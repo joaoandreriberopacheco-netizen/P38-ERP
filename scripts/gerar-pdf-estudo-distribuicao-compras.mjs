@@ -15,20 +15,29 @@ import { requireP38SupabaseAdmin } from './p38-supabase-admin.mjs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const OUT_DIR = path.join(ROOT, 'docs/exports');
-const OUT_PDF = path.join(OUT_DIR, 'P38-estudo-distribuicao-compras-2026-10-11.pdf');
-const OUT_PDF_LOTES = path.join(OUT_DIR, 'P38-estudo-lotes-compras-2026-10-11.pdf');
-const OUT_PDF_ESCALONAMENTO = path.join(OUT_DIR, 'P38-estudo-escalonamento-compras-2026-10-11.pdf');
+/** Carimbo do estudo (compras do mês seguinte ao fim do período de vendas). */
+const ESTUDO_STAMP = '2026-12-01';
+const OUT_PDF = path.join(OUT_DIR, `P38-estudo-distribuicao-compras-${ESTUDO_STAMP}.pdf`);
+const OUT_PDF_LOTES = path.join(OUT_DIR, `P38-estudo-lotes-compras-${ESTUDO_STAMP}.pdf`);
+const OUT_PDF_ESCALONAMENTO = path.join(OUT_DIR, `P38-estudo-escalonamento-compras-${ESTUDO_STAMP}.pdf`);
 
+/** Vendas out–nov/2026 → plano de compra dezembro/2026. */
+const MES_COMPRA_LABEL = 'Dezembro/2026';
 const DATA_INICIO = '2026-10-01';
-const DATA_FIM = '2026-11-18';
-const TOTAL_VENDAS = 342139.86;
-const PEDIDOS = 1066;
-const CONSERVADOR = 92000;
-const AGRESSIVO = 120000;
+const DATA_FIM = '2026-11-30';
+/** Teto de mercadoria (lotes/escalonamento); frete e avaria à parte — ver notas no PDF. */
+const TETO_COMPRA_RS = 160000;
+const CONSERVADOR = TETO_COMPRA_RS;
+const AGRESSIVO = TETO_COMPRA_RS;
+const CENARIO_UNICO = CONSERVADOR === AGRESSIVO;
+/** Referência operacional P38 (embarque Tintão / pedidos típicos). */
+const VARIACAO_ESTIMADA_PCT = 2;
+let TOTAL_VENDAS = 0;
+let PEDIDOS = 0;
 const LOTE_CIMENTO_RS = 13800;
 const LOTE_CIMENTO_SACOS = 320;
 const LOTE_PADRAO_RS = 5000;
-/** Diferença máxima aceitável antes de ajustar o último lote ao teto do cenário (R$ 92k / R$ 120k). */
+/** Diferença máxima aceitável antes de ajustar o último lote ao teto do cenário. */
 const TOLERANCIA_LOTE_RS = 1;
 /** Forro PVC — pedido único (não escala em rodadas extra). */
 const LOTE_FORRO_PVC_RS = 10000;
@@ -209,12 +218,16 @@ async function loadCategorias() {
     byH1[label] = (byH1[label] || 0) + val;
   }
 
+  const totalVendas = Object.values(byH1).reduce((s, v) => s + v, 0);
+  TOTAL_VENDAS = Math.round(totalVendas * 100) / 100;
+  PEDIDOS = pedidoIds.length;
+
   const sorted = Object.entries(byH1)
     .sort((a, b) => b[1] - a[1])
     .map(([categoria, valor]) => ({
       categoria,
       valor: Math.round(valor * 100) / 100,
-      pct: Math.round((100 * valor) / TOTAL_VENDAS * 100) / 100,
+      pct: totalVendas > 0 ? Math.round((100 * valor) / totalVendas * 100) / 100 : 0,
     }));
 
   return sorted;
@@ -476,15 +489,20 @@ function buildHtml(categorias) {
 <body class="distrib-doc">
   <h1>Estudo de Distribuição de Compras</h1>
   <p class="meta">
-    <strong>Período:</strong> ${formatDateBr(DATA_INICIO)} a ${formatDateBr(DATA_FIM)} · Tabatinga ·
-    <strong>Vendas:</strong> R$ ${brl(TOTAL_VENDAS)} (${PEDIDOS.toLocaleString('pt-BR')} pedidos, ${categorias.length} categorias h1 consolidadas em ${linhas.length} grupos)
+    <strong>Plano de compras:</strong> ${esc(MES_COMPRA_LABEL)} · teto mercadoria <strong>R$ ${brl(TETO_COMPRA_RS)}</strong> ·
+    <strong>Vendas base (${formatDateBr(DATA_INICIO)} a ${formatDateBr(DATA_FIM)}):</strong> R$ ${brl(TOTAL_VENDAS)}
+    (${PEDIDOS.toLocaleString('pt-BR')} pedidos, ${categorias.length} categorias h1 → ${linhas.length} grupos)
   </p>
+  ${notaFreteVariacaoHtml()}
   <div class="tinta-callout">
-    <strong>Tinta (fim de ano):</strong> ${pctStr(TINTA_DESTAQUE.pct)} das vendas (R$ ${brl(TINTA_DESTAQUE.valorVendas)}) →
-    compra sugerida <strong>R$ ${brl(tintaCons)}</strong> (92k) / <strong>R$ ${brl(tintaAgr)}</strong> (120k).
-  <em>Sazonalidade:</em> reservar folga no orçamento; esmaltes/spray entram em &quot;Pintura — complementos&quot;.
+    <strong>Tinta (fim de ano):</strong> ${
+      tintaRow
+        ? `${pctStr(tintaRow.pctVendas)} das vendas (R$ ${brl(tintaRow.valor)}) → compra sugerida <strong>R$ ${brl(tintaCons)}</strong>.`
+        : `${pctStr(TINTA_DESTAQUE.pct)} (referência) → <strong>R$ ${brl(tintaCons)}</strong>.`
+    }
+  <em>Sazonalidade:</em> reservar folga; esmaltes/spray em &quot;Pintura — complementos&quot;.
   </div>
-  <p class="note">Vendas do período por grupo (${esc(GRUPO_EXCLUIDO_ALOC)} omitido da tabela e da alocação de compras — ${pctStr(blocoPct)} redistribuído no PDF de lotes). Blocos principais: ${main.length}; itens menores: ${small.length}. Alocação 92k/120k e contagem de lotes: ver PDF de lotes. <strong>Ferramentas</strong> inclui linha de pedreiro e espátula.</p>
+  <p class="note">Vendas do período por grupo (${esc(GRUPO_EXCLUIDO_ALOC)} omitido da alocação — ${pctStr(blocoPct)} redistribuído). Principais: ${main.length}; itens menores: ${small.length}. Lotes/rodadas: PDF <code>P38-estudo-escalonamento-compras-${ESTUDO_STAMP}.pdf</code>. <strong>Ferramentas</strong> inclui linha de pedreiro e espátula.</p>
   <table class="study-table distrib-table">
     <colgroup>
       <col class="col-grupo" /><col class="col-pct" /><col class="col-val" />
@@ -506,6 +524,15 @@ function esc(s) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+function notaFreteVariacaoHtml() {
+  const reservaVaria = roundMoney((TETO_COMPRA_RS * VARIACAO_ESTIMADA_PCT) / 100);
+  return `<div class="callout">
+    <strong>${esc(MES_COMPRA_LABEL)} — envelope de compra:</strong> R$ ${brl(TETO_COMPRA_RS)} <em>só mercadoria</em>
+    (alocação e lotes). <strong>Frete:</strong> cotar e pagar à parte por pedido (não entra nos R$ ${brl(TETO_COMPRA_RS)}).
+    <strong>Variação / avaria estimada:</strong> reserva de referência ~${VARIACAO_ESTIMADA_PCT}% (≈ R$ ${brl(reservaVaria)}) nas compras com embarque, se aplicável.
+  </div>`;
 }
 
 function formatDateBr(iso) {
@@ -791,8 +818,9 @@ function buildHtmlLotes(lotes, prep) {
   <h1>Estudo — Lotes e número de compras</h1>
   <p class="meta">
     <strong>Período de vendas:</strong> ${formatDateBr(DATA_INICIO)} a ${formatDateBr(DATA_FIM)} ·
-    tetos <strong>R$ ${brl(CONSERVADOR)}</strong> (conservador) e <strong>R$ ${brl(AGRESSIVO)}</strong> (agressivo). <strong>${esc(GRUPO_EXCLUIDO_ALOC)}</strong> fora da alocação (${pctStr(prep?.blocoPct ?? 0)} redistribuído).
+    teto mercadoria <strong>R$ ${brl(TETO_COMPRA_RS)}</strong> (${esc(MES_COMPRA_LABEL)}). <strong>${esc(GRUPO_EXCLUIDO_ALOC)}</strong> fora da alocação (${pctStr(prep?.blocoPct ?? 0)} redistribuído).
   </p>
+  ${notaFreteVariacaoHtml()}
   <div class="callout">
     <strong>Cimento Portland:</strong> lote fixo ${LOTE_CIMENTO_SACOS} sacos ≈ R$ ${brl(LOTE_CIMENTO_RS)}.
     Alocação R$ ${brl(cimento?.alocCons ?? 0)} → ${cimento?.comprasCons ?? 0} compra(s) = ${cimento?.sacosCons ?? 0} sacos (≈ R$ ${brl(cimento?.valorPedidoCons ?? 0)} em pedidos).
@@ -805,7 +833,7 @@ function buildHtmlLotes(lotes, prep) {
     </colgroup>
     <thead>
       <tr>
-        <th>Grupo</th><th>% aloc.</th><th>Alocação R$ 92.000</th><th>Alocação R$ 120.000</th>
+        <th>Grupo</th><th>% aloc.</th><th>Alocação R$ ${brl(TETO_COMPRA_RS)}</th><th>${CENARIO_UNICO ? '—' : `Alocação R$ ${brl(AGRESSIVO)}`}</th>
       </tr>
     </thead>
     <tbody>${rows.join('\n')}</tbody>
@@ -830,10 +858,11 @@ function buildHtmlEscalonamento(lotes, prep) {
 <body class="escala-doc">
   <h1>Escalonamento por rodada</h1>
   <p class="meta">
-    <strong>Período de vendas:</strong> ${formatDateBr(DATA_INICIO)} a ${formatDateBr(DATA_FIM)} ·
-    tetos <strong>R$ ${brl(CONSERVADOR)}</strong> (conservador) e <strong>R$ ${brl(AGRESSIVO)}</strong> (agressivo). <strong>${esc(GRUPO_EXCLUIDO_ALOC)}</strong> fora da alocação (${pctStr(prep?.blocoPct ?? 0)} redistribuído).
+    <strong>${esc(MES_COMPRA_LABEL)}</strong> · vendas base ${formatDateBr(DATA_INICIO)} a ${formatDateBr(DATA_FIM)} ·
+    teto mercadoria <strong>R$ ${brl(TETO_COMPRA_RS)}</strong>. <strong>${esc(GRUPO_EXCLUIDO_ALOC)}</strong> fora da alocação (${pctStr(prep?.blocoPct ?? 0)} redistribuído).
   </p>
-  <p class="note">Rodada 1: um lote de cada grupo (A–Z). Rodadas seguintes: próximo lote dos grupos com saldo. <strong>${esc(GRUPO_PISO)}</strong> só no final. Valores na grelha são só o montante em R$ do lote naquela rodada.</p>
+  ${notaFreteVariacaoHtml()}
+  <p class="note">Rodada 1: um lote de cada grupo (A–Z). Rodadas seguintes: próximo lote dos grupos com saldo. <strong>${esc(GRUPO_PISO)}</strong> só no final. Valores na grelha são só o montante em R$ do lote naquela rodada (mercadoria).</p>
   ${htmlTabelaEscalonamentoUnificada(lotes)}
   <p class="foot">Estudo apenas — não altera o sistema P38-ERP. Gerado ${new Date().toLocaleString('pt-BR', { timeZone: 'America/Rio_Branco' })}.</p>
 </body>
@@ -1064,9 +1093,11 @@ function celulaValorLote(v) {
 }
 
 function htmlTabelaEscalonamentoUnificada(lotes) {
-  const r92 = montarEscalonamentoRodadas(lotes, 'cons');
-  const r120 = montarEscalonamentoRodadas(lotes, 'agr');
-  const linhas = mesclarRodadasCenarios(r92, r120);
+  const rCons = montarEscalonamentoRodadas(lotes, 'cons');
+  const rAgr = CENARIO_UNICO ? null : montarEscalonamentoRodadas(lotes, 'agr');
+  const linhas = CENARIO_UNICO
+    ? mesclarRodadasCenarios(rCons, rCons).map((row) => ({ ...row, valAgr: null }))
+    : mesclarRodadasCenarios(rCons, rAgr);
   if (!linhas.length) {
     return '<p class="note">Sem compras previstas para escalonamento.</p>';
   }
@@ -1075,14 +1106,22 @@ function htmlTabelaEscalonamentoUnificada(lotes) {
       row.rodadaRowspan > 0
         ? `<td class="num" rowspan="${row.rodadaRowspan}"><strong>${row.numRodada}</strong></td>`
         : '';
-    return `<tr class="escala-row">${rodadaCell}<td>${esc(row.grupo)}</td><td class="num val-rs">${celulaValorLote(row.valCons)}</td><td class="num val-rs">${celulaValorLote(row.valAgr)}</td></tr>`;
+    const valCol = CENARIO_UNICO
+      ? `<td class="num val-rs">${celulaValorLote(row.valCons)}</td>`
+      : `<td class="num val-rs">${celulaValorLote(row.valCons)}</td><td class="num val-rs">${celulaValorLote(row.valAgr)}</td>`;
+    return `<tr class="escala-row">${rodadaCell}<td>${esc(row.grupo)}</td>${valCol}</tr>`;
   });
+  const headVal = CENARIO_UNICO
+    ? `<th>Lote (R$ ${brl(TETO_COMPRA_RS)} mercadoria)</th>`
+    : `<th>Cenário A (R$ ${brl(CONSERVADOR)})</th><th>Cenário B (R$ ${brl(AGRESSIVO)})</th>`;
+  const cols = CENARIO_UNICO
+    ? `<col class="c-r" /><col class="c-g" /><col class="c-92" />`
+    : `<col class="c-r" /><col class="c-g" /><col class="c-92" /><col class="c-120" />`;
   return `
   <table class="study-table escalonamento-table">
-    <colgroup><col class="c-r" /><col class="c-g" /><col class="c-92" /><col class="c-120" /></colgroup>
+    <colgroup>${cols}</colgroup>
     <thead><tr>
-      <th>Rodada</th><th>Grupo</th>
-      <th>Cenário A (R$ 92.000)</th><th>Cenário B (R$ 120.000)</th>
+      <th>Rodada</th><th>Grupo</th>${headVal}
     </tr></thead>
     <tbody>${body.join('\n')}</tbody>
   </table>`;
@@ -1139,19 +1178,22 @@ async function main() {
 
   if (onlyLotes) await writeLotesPdf();
   if (onlyEscalonamento) await writeEscalonamentoPdf();
-  if (onlyLotes && onlyEscalonamento) return;
-  if (onlyEscalonamento) return;
-  if (onlyLotes) return;
+  if (onlyLotes && !onlyEscalonamento && !onlyDistrib) return;
+  if (onlyEscalonamento && !onlyLotes && !onlyDistrib) return;
+  if (onlyLotes && onlyEscalonamento && !onlyDistrib) return;
 
-  console.log(`[pdf] ${linhasCons.length} grupos + total = ${linhasCons.length + 1} linhas na tabela`);
-
-  const html = buildHtml(categorias);
-  const htmlPath = path.join(OUT_DIR, '_tmp-estudo-distribuicao-compras.html');
-  writeFileSync(htmlPath, html, 'utf8');
-  await renderPdfFromHtml(html, OUT_PDF);
-  console.log(`[pdf] Distribuição: ${OUT_PDF}`);
+  const runDistrib = onlyDistrib || (!onlyLotes && !onlyEscalonamento);
+  if (runDistrib) {
+    console.log(`[pdf] ${linhasCons.length} grupos + total = ${linhasCons.length + 1} linhas na tabela`);
+    const html = buildHtml(categorias);
+    const htmlPath = path.join(OUT_DIR, '_tmp-estudo-distribuicao-compras.html');
+    writeFileSync(htmlPath, html, 'utf8');
+    await renderPdfFromHtml(html, OUT_PDF);
+    console.log(`[pdf] Distribuição: ${OUT_PDF}`);
+  }
 
   if (onlyDistrib) return;
+  if (onlyLotes || onlyEscalonamento) return;
 
   await writeLotesPdf();
   await writeEscalonamentoPdf();
