@@ -3,8 +3,8 @@
  * Gera PDF do estudo de distribuição de compras (one-off / relatório).
  * Uso: node scripts/gerar-pdf-estudo-distribuicao-compras.mjs
  *       node scripts/gerar-pdf-estudo-distribuicao-compras.mjs --lotes-pdf
- *       node scripts/gerar-pdf-estudo-distribuicao-compras.mjs --escalonamento-pdf
- *       node scripts/gerar-pdf-estudo-distribuicao-compras.mjs --distrib-pdf
+ * Padrão: só PDF de distribuição (compra R$ por grupo no teto de R$ 160k).
+ * Opcional: --lotes-pdf · --escalonamento-pdf (legado — compras manuais, sem escalonar).
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -437,82 +437,78 @@ function alocacaoPar(row) {
   return { c, a };
 }
 
+function fecharTetoAlocacaoRows(rows, getterCompra) {
+  const valores = rows.map((r) => ({ row: r, compra: getterCompra(r) }));
+  let soma = roundMoney(valores.reduce((s, x) => s + x.compra, 0));
+  const diff = roundMoney(TETO_COMPRA_RS - soma);
+  if (Math.abs(diff) > 0.004) {
+    for (let i = valores.length - 1; i >= 0; i -= 1) {
+      if (valores[i].compra > 0) {
+        valores[i].compra = roundMoney(valores[i].compra + diff);
+        break;
+      }
+    }
+    soma = roundMoney(valores.reduce((s, x) => s + x.compra, 0));
+  }
+  return { valores, somaCompra: soma };
+}
+
 function buildHtml(categorias) {
   const { main, small, ordered, blocoPct } = prepararLinhasAlocacao(consolidarParaTabela(categorias));
-  const linhas = ordered;
-
-  const tintaRow = ordered.find((r) => r.nome === 'Tinta');
-  const tintaCons = tintaRow ? alocacaoPar(tintaRow).c : Math.round((TINTA_DESTAQUE.pct / 100) * CONSERVADOR * 100) / 100;
-  const tintaAgr = tintaRow ? alocacaoPar(tintaRow).a : Math.round((TINTA_DESTAQUE.pct / 100) * AGRESSIVO * 100) / 100;
+  const { valores, somaCompra } = fecharTetoAlocacaoRows(ordered, (row) => alocacaoPar(row).c);
 
   const linhasTabela = [];
-  let somaPct = 0;
-  let somaValor = 0;
+  let somaPctAloc = 0;
 
-  const pushDataRow = (row) => {
-    somaPct += row.pctVendas;
-    somaValor += row.valor;
+  const pushDataRow = (row, compra) => {
+    somaPctAloc += row.pctAloc;
     const trClass = row.nome === 'Tinta' ? ' class="row-emphasis"' : '';
     linhasTabela.push(
-      `<tr${trClass}><td>${esc(row.nome)}</td><td class="num">${pctStr(row.pctVendas)}</td><td class="num val-rs">${brl(row.valor)}</td></tr>`,
+      `<tr${trClass}><td>${esc(row.nome)}</td><td class="num">${pctStr(row.pctAloc)}</td><td class="num val-rs"><strong>${brl(compra)}</strong></td></tr>`,
     );
   };
 
-  for (const row of main) pushDataRow(row);
+  const secMap = new Map(valores.map((v) => [v.row.nome, v]));
+  for (const row of main) pushDataRow(row, secMap.get(row.nome).compra);
   if (small.length) {
     linhasTabela.push(
-      `<tr class="section-small-header"><td colspan="3">Itens menores (&lt; ${LIMITE_ITENS_PEQUENOS_PCT}% vendas e satélites temáticos)</td></tr>`,
+      `<tr class="section-small-header"><td colspan="3">Itens menores (&lt; ${LIMITE_ITENS_PEQUENOS_PCT}% vendas)</td></tr>`,
     );
-    for (const row of small) pushDataRow(row);
+    for (const row of small) pushDataRow(row, secMap.get(row.nome).compra);
   }
 
   linhasTabela.push(
-    `<tr class="total"><td><strong>TOTAL</strong></td><td class="num"><strong>${pctStr(Math.round(somaPct * 10) / 10)}</strong></td><td class="num val-rs"><strong>${brl(Math.round(somaValor * 100) / 100)}</strong></td></tr>`,
+    `<tr class="total"><td><strong>TOTAL</strong></td><td class="num"><strong>${pctStr(Math.round(somaPctAloc * 10) / 10)}</strong></td><td class="num val-rs"><strong>${brl(somaCompra)}</strong></td></tr>`,
   );
 
   return `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8" />
-  <title>Estudo de Distribuição de Compras</title>
+  <title>Distribuição de compras — ${esc(MES_COMPRA_LABEL)}</title>
   ${pdfBarlowFontLink()}
   <style>
     ${pdfStudyStyles()}
     ${pdfDistribExtrasStyles()}
-    .tinta-callout {
-      border: 1px solid #c88a00;
-      background-color: #fff8eb;
-      color: #000;
-    }
   </style>
 </head>
 <body class="distrib-doc">
-  <h1>Estudo de Distribuição de Compras</h1>
+  <h1>Distribuição de compras — ${esc(MES_COMPRA_LABEL)}</h1>
   <p class="meta">
-    <strong>Plano de compras:</strong> ${esc(MES_COMPRA_LABEL)} · teto mercadoria <strong>R$ ${brl(TETO_COMPRA_RS)}</strong> ·
-    <strong>Vendas base (${formatDateBr(DATA_INICIO)} a ${formatDateBr(DATA_FIM)}):</strong> R$ ${brl(TOTAL_VENDAS)}
-    (${PEDIDOS.toLocaleString('pt-BR')} pedidos, ${categorias.length} categorias h1 → ${linhas.length} grupos)
+    Quanto comprar em cada grupo para fechar <strong>R$ ${brl(TETO_COMPRA_RS)}</strong> em mercadoria.
+    Proporção: vendas ${formatDateBr(DATA_INICIO)}–${formatDateBr(DATA_FIM)} (R$ ${brl(TOTAL_VENDAS)} · ${PEDIDOS.toLocaleString('pt-BR')} pedidos).
+    ${esc(GRUPO_EXCLUIDO_ALOC)} fora (${pctStr(blocoPct)} redistribuído nos demais).
   </p>
-  ${notaFreteVariacaoHtml()}
-  <div class="tinta-callout">
-    <strong>Tinta (fim de ano):</strong> ${
-      tintaRow
-        ? `${pctStr(tintaRow.pctVendas)} das vendas (R$ ${brl(tintaRow.valor)}) → compra sugerida <strong>R$ ${brl(tintaCons)}</strong>.`
-        : `${pctStr(TINTA_DESTAQUE.pct)} (referência) → <strong>R$ ${brl(tintaCons)}</strong>.`
-    }
-  <em>Sazonalidade:</em> reservar folga; esmaltes/spray em &quot;Pintura — complementos&quot;.
-  </div>
-  <p class="note">Vendas do período por grupo (${esc(GRUPO_EXCLUIDO_ALOC)} omitido da alocação — ${pctStr(blocoPct)} redistribuído). Principais: ${main.length}; itens menores: ${small.length}. Lotes/rodadas: PDF <code>P38-estudo-escalonamento-compras-${ESTUDO_STAMP}.pdf</code>. <strong>Ferramentas</strong> inclui linha de pedreiro e espátula.</p>
   <table class="study-table distrib-table">
     <colgroup>
-      <col class="col-grupo" /><col class="col-pct" /><col class="col-val" />
+      <col class="col-grupo" /><col class="col-pct" /><col class="col-compra" />
     </colgroup>
-    <thead><tr><th>Grupo / categoria</th><th>% vendas</th><th>Vendas (R$)</th></tr></thead>
+    <thead><tr><th>Grupo</th><th>% da compra</th><th>Comprar (R$)</th></tr></thead>
     <tbody>${linhasTabela.join('\n')}</tbody>
   </table>
   <p class="foot">
-    Estudo apenas — não altera o sistema P38-ERP. Fonte: Supabase <code>pedido_venda_item</code> (sem cancelados/orçamentos).
-    Gerado ${new Date().toLocaleString('pt-BR', { timeZone: 'America/Rio_Branco' })}.
+    Só mercadoria — frete e avaria (~${VARIACAO_ESTIMADA_PCT}% se embarque) à parte. Estudo P38; fonte vendas Supabase.
+    ${new Date().toLocaleString('pt-BR', { timeZone: 'America/Rio_Branco' })}.
   </p>
 </body>
 </html>`;
@@ -616,9 +612,9 @@ function pdfDistribExtrasStyles() {
     }
     body.distrib-doc .foot { font-size: 8pt; margin-top: 10px; padding-top: 8px; }
     ${pdfResumoGlobalTableCss('table.distrib-table')}
-    col.col-grupo { width: 52%; }
-    col.col-pct { width: 16%; }
-    col.col-val { width: 32%; }
+    col.col-grupo { width: 48%; }
+    col.col-pct { width: 22%; }
+    col.col-compra { width: 30%; }
   `;
 }
 
@@ -1150,7 +1146,8 @@ async function main() {
 
   const prep = linhasParaEstudo(categorias);
   const linhasCons = prep.ordered;
-  const lotes = comprasPorLote(linhasCons);
+  const needLotes = onlyLotes || onlyEscalonamento;
+  const lotes = needLotes ? comprasPorLote(linhasCons) : [];
 
   async function writeLotesPdf() {
     const htmlLotes = buildHtmlLotes(lotes, prep);
@@ -1194,41 +1191,6 @@ async function main() {
 
   if (onlyDistrib) return;
   if (onlyLotes || onlyEscalonamento) return;
-
-  await writeLotesPdf();
-  await writeEscalonamentoPdf();
-
-  let pages = null;
-  try {
-    const { stdout } = await import('node:child_process').then(({ execFile }) =>
-      new Promise((resolve, reject) => {
-        execFile('pdfinfo', [OUT_PDF], (err, out) => (err ? reject(err) : resolve({ stdout: out })));
-      }),
-    );
-    const m = stdout.match(/Pages:\s+(\d+)/);
-    if (m) pages = Number(m[1]);
-  } catch {
-    /* pdfinfo opcional */
-  }
-
-  console.log(`[pdf] Salvo: ${OUT_PDF}${pages != null ? ` (${pages} página(s))` : ''}`);
-  if (pages != null && pages > 1) {
-    console.warn(`[pdf] AVISO: esperado 1 página, obteve ${pages}.`);
-  }
-
-  try {
-    const { execFileSync } = await import('node:child_process');
-    const text = execFileSync('pdftotext', [OUT_PDF, '-'], { encoding: 'utf8', maxBuffer: 2_000_000 });
-    const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
-    const hasTotal = lines.some((l) => l.includes('TOTAL'));
-    const hasTinta = lines.some((l) => /tinta/i.test(l));
-    console.log(`[pdf] Texto extraível: ${lines.length} linhas; TOTAL=${hasTotal}; Tinta=${hasTinta}`);
-    if (!hasTotal || !hasTinta || lines.length < 15) {
-      console.warn('[pdf] AVISO: camada de texto pode estar incompleta.');
-    }
-  } catch {
-  /* pdftotext opcional */
-  }
 }
 
 main().catch((err) => {
