@@ -59,6 +59,8 @@ import {
   FILTRO_COMPRAS_PAGAMENTO_APROV_SOMENTE,
   FILTRO_COMPRAS_PAGAMENTO_APROV_TODOS,
 } from '@/lib/pedidoCompraFiltroPagamentoAprovado';
+import FiltroCompetenciaMulti from '@/components/compras/FiltroCompetenciaMulti';
+import { formatCompetenciaLabel } from '@/lib/budgetCalculos';
 
 const ETA_FILTRO_MODOS = [
   { value: 'antes', label: 'Antes de' },
@@ -318,6 +320,8 @@ function FiltrosComprasPainel({
   onPagamentoInicial,
   pagamentoFinal,
   onPagamentoFinal,
+  competenciasSel,
+  onCompetenciasSel,
   onFiltroSomenteNaoConcluidos,
   searchTag,
   onSearchTag,
@@ -392,6 +396,13 @@ function FiltrosComprasPainel({
             onDataFinal('');
           }}
         />
+      </FilterSection>
+
+      <FilterSection title="Competência" className={layout === 'desktop' ? 'h-full' : undefined}>
+        <p className="text-[10px] font-light text-muted-foreground leading-snug mb-2">
+          Mês civil do pedido (coluna competencia). Pode escolher vários meses.
+        </p>
+        <FiltroCompetenciaMulti value={competenciasSel} onChange={onCompetenciasSel} />
       </FilterSection>
 
       <FilterSection title="Período da ETA" icon={CalendarClock} className={layout === 'desktop' ? 'h-full' : undefined}>
@@ -626,6 +637,8 @@ export default function FiltrosCompras({
   onPagamentoInicial,
   pagamentoFinal,
   onPagamentoFinal,
+  competenciasSel,
+  onCompetenciasSel,
   hasActiveFilters,
   onLimparFiltros,
   mobileLeading = null,
@@ -637,6 +650,7 @@ export default function FiltrosCompras({
   const activeFilterCount = useMemo(() => {
     let count = 0;
     if (dataInicial || dataFinal) count += 1;
+    count += (competenciasSel || []).length;
     if (recebimentoInicial || recebimentoFinal) count += 1;
     if (aprovacaoFinanceiraInicial || aprovacaoFinanceiraFinal) count += 1;
     if (pagamentoInicial || pagamentoFinal) count += 1;
@@ -655,6 +669,7 @@ export default function FiltrosCompras({
   }, [
     dataInicial,
     dataFinal,
+    competenciasSel,
     recebimentoInicial,
     recebimentoFinal,
     aprovacaoFinanceiraInicial,
@@ -690,6 +705,15 @@ export default function FiltrosCompras({
         },
       });
     }
+
+    (competenciasSel || []).forEach((ym) => {
+      chips.push({
+        key: `competencia-${ym}`,
+        label: `Competência: ${formatCompetenciaLabel(ym)}`,
+        tone: 'neutral',
+        onRemove: () => onCompetenciasSel?.((competenciasSel || []).filter((c) => c !== ym)),
+      });
+    });
 
     if (recebimentoInicial || recebimentoFinal) {
       const label = recebimentoInicial && recebimentoFinal
@@ -838,6 +862,7 @@ export default function FiltrosCompras({
   }, [
     dataInicial,
     dataFinal,
+    competenciasSel,
     recebimentoInicial,
     recebimentoFinal,
     aprovacaoFinanceiraInicial,
@@ -858,6 +883,8 @@ export default function FiltrosCompras({
     onAprovacaoFinanceiraFinal,
     onPagamentoInicial,
     onPagamentoFinal,
+    competenciasSel,
+    onCompetenciasSel,
     onEtaFiltroModo,
     onEtaData,
     onEtaInicial,
@@ -900,6 +927,8 @@ export default function FiltrosCompras({
     onPagamentoInicial,
     pagamentoFinal,
     onPagamentoFinal,
+    competenciasSel,
+    onCompetenciasSel,
     onFiltroSomenteNaoConcluidos,
     searchTag,
     onSearchTag: setSearchTag,

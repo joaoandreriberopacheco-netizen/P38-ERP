@@ -46,7 +46,7 @@ export const PEDIDO_VENDA_COLUMNS = [
 ];
 
 export const PEDIDO_COMPRA_COLUMNS = [
-  'numero', 'fornecedor_id', 'fornecedor_nome', 'data_emissao', 'data_prevista_entrega',
+  'numero', 'fornecedor_id', 'fornecedor_nome', 'competencia', 'data_emissao', 'data_prevista_entrega',
   'status', 'status_aprovacao_financeira', 'status_embarque', 'percentual_valor_embarcado', 'status_recebimento_geral',
   'itens', 'valor_total', 'valor_frete', 'valor_desconto', 'forma_pagamento_compra',
   'observacoes', 'historico', 'tags', 'nfe_emitida',

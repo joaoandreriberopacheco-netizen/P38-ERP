@@ -22,6 +22,7 @@ export function buildComprasGestaoFiltrosDefault() {
     tagsSel: [],
     dataInicial: '',
     dataFinal: '',
+    competenciasSel: [],
     etaFiltroModo: '',
     etaData: '',
     etaInicial: '',
@@ -52,6 +53,7 @@ export function readComprasGestaoFiltrosNav() {
     ...navFiltrosSnapshot,
     statusSel: cloneArray(navFiltrosSnapshot.statusSel, defaults.statusSel),
     tagsSel: cloneArray(navFiltrosSnapshot.tagsSel, defaults.tagsSel),
+    competenciasSel: cloneArray(navFiltrosSnapshot.competenciasSel, defaults.competenciasSel),
   };
 }
 
@@ -62,5 +64,6 @@ export function writeComprasGestaoFiltrosNav(partial) {
     ...partial,
     ...(partial.statusSel != null ? { statusSel: cloneArray(partial.statusSel) } : {}),
     ...(partial.tagsSel != null ? { tagsSel: cloneArray(partial.tagsSel) } : {}),
+    ...(partial.competenciasSel != null ? { competenciasSel: cloneArray(partial.competenciasSel) } : {}),
   };
 }

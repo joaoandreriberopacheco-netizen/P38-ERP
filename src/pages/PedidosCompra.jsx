@@ -43,6 +43,7 @@ import {
   FILTRO_COMPRAS_PAGAMENTO_APROV_DEFAULT,
   passaFiltroPagamentoAprovadoPedidoCompra,
 } from '@/lib/pedidoCompraFiltroPagamentoAprovado';
+import { pedidoPassaFiltroCompetencia } from '@/lib/pedidoCompraCompetencia';
 import {
   cardEmbarqueMatchStatusFiltro,
   comparePedidosNoMesmoGrupoEmbarque,
@@ -180,6 +181,7 @@ const passaFiltrosEmbarqueCard = (
     pagamentoFinal,
     aprovacaoFinanceiraInicial,
     aprovacaoFinanceiraFinal,
+    competenciasSel = [],
     filtroEncomenda = FILTRO_COMPRAS_ENCOMENDA_DEFAULT,
     filtroPagamentoAprovado = FILTRO_COMPRAS_PAGAMENTO_APROV_DEFAULT,
     skipSearch = false,
@@ -232,6 +234,7 @@ const passaFiltrosEmbarqueCard = (
   if (tagsSel.length > 0 && !tagsSel.some((t) => (card.tags || []).includes(t))) return false;
   if (dataInicial && (!dataPedido || dataPedido < dataInicial)) return false;
   if (dataFinal && (!dataPedido || dataPedido > dataFinal)) return false;
+  if (!pedidoPassaFiltroCompetencia(card, competenciasSel)) return false;
   if (!etaMatchesFilter(embarque, etaFiltroModo, etaData, etaInicial, etaFinal)) return false;
   if (!recebimentoMatchesFilter(card, recebimentoInicial, recebimentoFinal)) return false;
   if (!pedidoPassaFiltroDataPagamento(card, pagamentoInicial, pagamentoFinal)) return false;
@@ -348,6 +351,7 @@ export default function PedidosCompraPage() {
   const [tagsSel, setTagsSel] = useState(filtrosNavInicial.tagsSel);
   const [dataInicial, setDataInicial] = useState(filtrosNavInicial.dataInicial);
   const [dataFinal, setDataFinal] = useState(filtrosNavInicial.dataFinal);
+  const [competenciasSel, setCompetenciasSel] = useState(filtrosNavInicial.competenciasSel ?? []);
   const [etaFiltroModo, setEtaFiltroModo] = useState(filtrosNavInicial.etaFiltroModo);
   const [etaData, setEtaData] = useState(filtrosNavInicial.etaData);
   const [etaInicial, setEtaInicial] = useState(filtrosNavInicial.etaInicial);
@@ -386,6 +390,7 @@ export default function PedidosCompraPage() {
       tagsSel,
       dataInicial,
       dataFinal,
+      competenciasSel,
       etaFiltroModo,
       etaData,
       etaInicial,
@@ -410,6 +415,7 @@ export default function PedidosCompraPage() {
     tagsSel,
     dataInicial,
     dataFinal,
+    competenciasSel,
     etaFiltroModo,
     etaData,
     etaInicial,
@@ -608,6 +614,7 @@ export default function PedidosCompraPage() {
       tagsSel,
       dataInicial,
       dataFinal,
+      competenciasSel,
       etaFiltroModo,
       etaData,
       etaInicial,
@@ -631,6 +638,7 @@ export default function PedidosCompraPage() {
       tagsSel,
       dataInicial,
       dataFinal,
+      competenciasSel,
       etaFiltroModo,
       etaData,
       etaInicial,
@@ -816,7 +824,8 @@ export default function PedidosCompraPage() {
     (etaFiltroModo === 'entre' && (etaInicial || etaFinal)) ||
     (etaFiltroModo === 'personalizado' && (etaInicial || etaFinal))
   );
-  const hasActiveFilters = search || tagsSel.length > 0 || dataInicial || dataFinal || hasEtaFilter
+  const hasActiveFilters = search || tagsSel.length > 0 || dataInicial || dataFinal
+    || (competenciasSel || []).length > 0 || hasEtaFilter
     || recebimentoInicial || recebimentoFinal || pagamentoInicial || pagamentoFinal
     || aprovacaoFinanceiraInicial || aprovacaoFinanceiraFinal
     || statusPedidoCompraExplicitos(statusSel).length > 0
@@ -983,6 +992,7 @@ export default function PedidosCompraPage() {
                 todasTags={todasTags} tagsSel={tagsSel} onTagsSel={setTagsSel}
                 dataInicial={dataInicial} onDataInicial={setDataInicial}
                 dataFinal={dataFinal} onDataFinal={setDataFinal}
+                competenciasSel={competenciasSel} onCompetenciasSel={setCompetenciasSel}
                 etaFiltroModo={etaFiltroModo} onEtaFiltroModo={setEtaFiltroModo}
                 etaData={etaData} onEtaData={setEtaData}
                 etaInicial={etaInicial} onEtaInicial={setEtaInicial}
@@ -1006,6 +1016,7 @@ export default function PedidosCompraPage() {
                   setTagsSel([]);
                   setDataInicial('');
                   setDataFinal('');
+                  setCompetenciasSel([]);
                   setEtaFiltroModo('');
                   setEtaData('');
                   setEtaInicial('');
@@ -1164,6 +1175,7 @@ export default function PedidosCompraPage() {
         todasTags={todasTags} tagsSel={tagsSel} onTagsSel={setTagsSel}
         dataInicial={dataInicial} onDataInicial={setDataInicial}
         dataFinal={dataFinal} onDataFinal={setDataFinal}
+        competenciasSel={competenciasSel} onCompetenciasSel={setCompetenciasSel}
         etaFiltroModo={etaFiltroModo} onEtaFiltroModo={setEtaFiltroModo}
         etaData={etaData} onEtaData={setEtaData}
         etaInicial={etaInicial} onEtaInicial={setEtaInicial}
@@ -1187,6 +1199,7 @@ export default function PedidosCompraPage() {
           setTagsSel([]);
           setDataInicial('');
           setDataFinal('');
+          setCompetenciasSel([]);
           setEtaFiltroModo('');
           setEtaData('');
           setEtaInicial('');

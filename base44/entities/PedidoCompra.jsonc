@@ -14,6 +14,10 @@
       "type": "string",
       "description": "Nome do fornecedor"
     },
+    "competencia": {
+      "type": "string",
+      "description": "Competência civil YYYY-MM (editável; default na criação)"
+    },
     "data_emissao": {
       "type": "string",
       "format": "date",
