@@ -163,7 +163,33 @@ function elegivel(pv) {
   return !!saleDate(pv);
 }
 
-async function loadCategorias() {
+function normalizarSiglaUnidade(sigla) {
+  const s = String(sigla || '').trim().toUpperCase();
+  if (!s) return 'UN';
+  if (s === 'CAIXA' || s === 'CXS') return 'CX';
+  if (s === 'SACO' || s === 'SACOS') return 'SC';
+  if (s === 'METRO' || s === 'M²' || s === 'M2') return 'M2';
+  return s;
+}
+
+function labelUnidadeHumana(sigla) {
+  const s = normalizarSiglaUnidade(sigla);
+  const map = {
+    CX: 'caixas',
+    SC: 'sacos',
+    UN: 'un.',
+    M2: 'm²',
+    PC: 'pç.',
+    FD: 'fardos',
+    RL: 'rolos',
+    GL: 'galões',
+    LT: 'L',
+    KG: 'kg',
+  };
+  return map[s] || s;
+}
+
+async function loadDadosVendas() {
   const supabase = requireP38SupabaseAdmin();
   const pedidoIds = [];
   for (let from = 0; ; from += 1000) {
@@ -187,7 +213,7 @@ async function loadCategorias() {
     for (let off = 0; ; off += 1000) {
       const { data, error } = await supabase
         .from('pedido_venda_item')
-        .select('produto_id, total, dados')
+        .select('produto_id, total, quantidade_comercial, unidade_sigla, dados')
         .in('pedido_venda_id', batch)
         .range(off, off + 999);
       if (error) throw error;
@@ -199,23 +225,53 @@ async function loadCategorias() {
 
   const produtoIds = [...new Set(itemRows.map((r) => r.produto_id).filter(Boolean))];
   const produtoH1 = new Map();
+  const produtoVitrine = new Map();
   for (let i = 0; i < produtoIds.length; i += 200) {
     const { data, error } = await supabase
       .from('produto')
-      .select('id, campo_hierarquico_1, dados')
+      .select('id, campo_hierarquico_1, unidade_vitrine, unidade_principal, dados')
       .in('id', produtoIds.slice(i, i + 200));
     if (error) throw error;
     for (const p of data || []) {
       produtoH1.set(p.id, (p.campo_hierarquico_1 || p.dados?.campo_hierarquico_1 || '').trim());
+      const uv =
+        p.unidade_vitrine ||
+        p.dados?.unidade_vitrine ||
+        p.unidade_principal ||
+        p.dados?.unidade_principal ||
+        'UN';
+      produtoVitrine.set(p.id, normalizarSiglaUnidade(uv));
     }
   }
 
   const byH1 = {};
+  /** @type {Map<string, Map<string, { qtd: number, valor: number }>>} */
+  const porGrupoUnidade = new Map();
+
   for (const row of itemRows) {
     const val = Number(row.total) || Number(row.dados?.total) || 0;
     if (!val) continue;
-    const label = produtoH1.get(row.produto_id) || '(sem campo_hierarquico_1)';
-    byH1[label] = (byH1[label] || 0) + val;
+    const h1 = produtoH1.get(row.produto_id) || '(sem campo_hierarquico_1)';
+    const grupo = linhaConsolidadaFinal(h1);
+    byH1[h1] = (byH1[h1] || 0) + val;
+
+    const qtd =
+      Number(row.quantidade_comercial) ||
+      Number(row.dados?.quantidade) ||
+      Number(row.dados?.quantidade_comercial) ||
+      0;
+    if (qtd <= 0) continue;
+
+    const siglaLinha = normalizarSiglaUnidade(row.unidade_sigla || row.dados?.unidade_medida);
+    const siglaVitrine = produtoVitrine.get(row.produto_id) || 'UN';
+    const sigla = siglaLinha && siglaLinha !== 'UN' ? siglaLinha : siglaVitrine;
+
+    if (!porGrupoUnidade.has(grupo)) porGrupoUnidade.set(grupo, new Map());
+    const bucket = porGrupoUnidade.get(grupo);
+    const cur = bucket.get(sigla) || { qtd: 0, valor: 0 };
+    cur.qtd += qtd;
+    cur.valor += val;
+    bucket.set(sigla, cur);
   }
 
   const totalVendas = Object.values(byH1).reduce((s, v) => s + v, 0);
@@ -230,7 +286,32 @@ async function loadCategorias() {
       pct: totalVendas > 0 ? Math.round((100 * valor) / totalVendas * 100) / 100 : 0,
     }));
 
-  return sorted;
+  const statsPorGrupo = new Map();
+  for (const [grupo, unidades] of porGrupoUnidade) {
+    let melhor = null;
+    for (const [sigla, stt] of unidades) {
+      if (!melhor || stt.valor > melhor.valor) melhor = { sigla, ...stt };
+    }
+    if (!melhor || melhor.qtd <= 0) {
+      statsPorGrupo.set(grupo, null);
+      continue;
+    }
+    const precoMedio = Math.round((melhor.valor / melhor.qtd) * 100) / 100;
+    statsPorGrupo.set(grupo, {
+      unidade: melhor.sigla,
+      precoMedio,
+      qtdVendida: Math.round(melhor.qtd * 100) / 100,
+      valorVendido: Math.round(melhor.valor * 100) / 100,
+    });
+  }
+
+  return { categorias: sorted, statsPorGrupo };
+}
+
+/** Compat: só a lista de categorias h1. */
+async function loadCategorias() {
+  const { categorias } = await loadDadosVendas();
+  return categorias;
 }
 
 /** Agrupa categorias &lt; 0,5% em blocos temáticos para leitura do PDF. */
@@ -453,7 +534,7 @@ function fecharTetoAlocacaoRows(rows, getterCompra) {
   return { valores, somaCompra: soma };
 }
 
-function buildHtml(categorias) {
+function buildHtml(categorias, statsPorGrupo = new Map()) {
   const { main, small, ordered, blocoPct } = prepararLinhasAlocacao(consolidarParaTabela(categorias));
   const { valores, somaCompra } = fecharTetoAlocacaoRows(ordered, (row) => alocacaoPar(row).c);
 
@@ -463,8 +544,9 @@ function buildHtml(categorias) {
   const pushDataRow = (row, compra) => {
     somaPctAloc += row.pctAloc;
     const trClass = row.nome === 'Tinta' ? ' class="row-emphasis"' : '';
+    const est = formatarEstimativaQuantidade(row.nome, compra, statsPorGrupo.get(row.nome));
     linhasTabela.push(
-      `<tr${trClass}><td>${esc(row.nome)}</td><td class="num">${pctStr(row.pctAloc)}</td><td class="num val-rs"><strong>${brl(compra)}</strong></td></tr>`,
+      `<tr${trClass}><td>${esc(row.nome)}</td><td class="num">${pctStr(row.pctAloc)}</td><td class="num val-rs"><strong>${brl(compra)}</strong></td><td class="num qty-est">${esc(est.texto)}</td></tr>`,
     );
   };
 
@@ -472,13 +554,13 @@ function buildHtml(categorias) {
   for (const row of main) pushDataRow(row, secMap.get(row.nome).compra);
   if (small.length) {
     linhasTabela.push(
-      `<tr class="section-small-header"><td colspan="3">Itens menores (&lt; ${LIMITE_ITENS_PEQUENOS_PCT}% vendas)</td></tr>`,
+      `<tr class="section-small-header"><td colspan="4">Itens menores (&lt; ${LIMITE_ITENS_PEQUENOS_PCT}% vendas)</td></tr>`,
     );
     for (const row of small) pushDataRow(row, secMap.get(row.nome).compra);
   }
 
   linhasTabela.push(
-    `<tr class="total"><td><strong>TOTAL</strong></td><td class="num"><strong>${pctStr(Math.round(somaPctAloc * 10) / 10)}</strong></td><td class="num val-rs"><strong>${brl(somaCompra)}</strong></td></tr>`,
+    `<tr class="total"><td><strong>TOTAL</strong></td><td class="num"><strong>${pctStr(Math.round(somaPctAloc * 10) / 10)}</strong></td><td class="num val-rs"><strong>${brl(somaCompra)}</strong></td><td class="num">—</td></tr>`,
   );
 
   return `<!DOCTYPE html>
@@ -501,13 +583,14 @@ function buildHtml(categorias) {
   </p>
   <table class="study-table distrib-table">
     <colgroup>
-      <col class="col-grupo" /><col class="col-pct" /><col class="col-compra" />
+      <col class="col-grupo" /><col class="col-pct" /><col class="col-compra" /><col class="col-qty" />
     </colgroup>
-    <thead><tr><th>Grupo</th><th>% da compra</th><th>Comprar (R$)</th></tr></thead>
+    <thead><tr><th>Grupo</th><th>% da compra</th><th>Comprar (R$)</th><th>Qtd. estimada</th></tr></thead>
     <tbody>${linhasTabela.join('\n')}</tbody>
   </table>
   <p class="foot">
-    Só mercadoria — frete e avaria (~${VARIACAO_ESTIMADA_PCT}% se embarque) à parte. Estudo P38; fonte vendas Supabase.
+    Qtd. estimada ≈ valor ÷ preço médio de venda no período, na unidade de vitrine mais vendida do grupo (ex.: CX, SC, un.).
+    Só mercadoria — frete e avaria (~${VARIACAO_ESTIMADA_PCT}% se embarque) à parte. Fonte: Supabase.
     ${new Date().toLocaleString('pt-BR', { timeZone: 'America/Rio_Branco' })}.
   </p>
 </body>
@@ -612,9 +695,11 @@ function pdfDistribExtrasStyles() {
     }
     body.distrib-doc .foot { font-size: 8pt; margin-top: 10px; padding-top: 8px; }
     ${pdfResumoGlobalTableCss('table.distrib-table')}
-    col.col-grupo { width: 48%; }
-    col.col-pct { width: 22%; }
-    col.col-compra { width: 30%; }
+    col.col-grupo { width: 34%; }
+    col.col-pct { width: 14%; }
+    col.col-compra { width: 20%; }
+    col.col-qty { width: 32%; }
+    td.qty-est { font-size: 8.5pt; color: ${PDF_MUTED}; }
   `;
 }
 
@@ -910,6 +995,36 @@ function roundMoney(v) {
   return Math.round(v * 100) / 100;
 }
 
+/** Quantidade aproximada na unidade de vitrine dominante do grupo (vendas do período). */
+function formatarEstimativaQuantidade(grupoNome, compraRs, stats) {
+  if (!compraRs || compraRs <= 0) return { texto: '—' };
+  let precoMedio = stats?.precoMedio;
+  let unidade = stats?.unidade || 'UN';
+
+  if (grupoNome === 'Cimento Portland') {
+    precoMedio = roundMoney(LOTE_CIMENTO_RS / LOTE_CIMENTO_SACOS);
+    unidade = 'SC';
+  }
+
+  if (!precoMedio || precoMedio <= 0) {
+    return { texto: '—' };
+  }
+
+  let qtd = compraRs / precoMedio;
+  const unidadesInteiras = new Set(['CX', 'SC', 'UN', 'PC', 'FD', 'RL']);
+  if (unidadesInteiras.has(unidade)) {
+    qtd = Math.ceil(qtd);
+  } else {
+    qtd = Math.round(qtd * 10) / 10;
+  }
+
+  const qtdStr = Number.isInteger(qtd)
+    ? qtd.toLocaleString('pt-BR')
+    : qtd.toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 1 });
+  const unLabel = labelUnidadeHumana(unidade);
+  return { texto: `≈ ${qtdStr} ${unLabel}` };
+}
+
 function somaLotesRows(rows, field) {
   let s = 0;
   for (const r of rows) {
@@ -1129,7 +1244,7 @@ function linhasParaEstudo(categorias) {
 
 async function main() {
   if (process.argv.includes('--lotes-compras')) {
-    const categorias = await loadCategorias();
+    const { categorias } = await loadDadosVendas();
     const prep = linhasParaEstudo(categorias);
     const out = comprasPorLote(prep.ordered);
     console.log(JSON.stringify(out, null, 2));
@@ -1141,7 +1256,7 @@ async function main() {
   const onlyDistrib = process.argv.includes('--distrib-pdf');
 
   console.log('[pdf] Carregando vendas Supabase…');
-  const categorias = await loadCategorias();
+  const { categorias, statsPorGrupo } = await loadDadosVendas();
   console.log(`[pdf] ${categorias.length} categorias`);
 
   const prep = linhasParaEstudo(categorias);
@@ -1182,7 +1297,7 @@ async function main() {
   const runDistrib = onlyDistrib || (!onlyLotes && !onlyEscalonamento);
   if (runDistrib) {
     console.log(`[pdf] ${linhasCons.length} grupos + total = ${linhasCons.length + 1} linhas na tabela`);
-    const html = buildHtml(categorias);
+    const html = buildHtml(categorias, statsPorGrupo);
     const htmlPath = path.join(OUT_DIR, '_tmp-estudo-distribuicao-compras.html');
     writeFileSync(htmlPath, html, 'utf8');
     await renderPdfFromHtml(html, OUT_PDF);
