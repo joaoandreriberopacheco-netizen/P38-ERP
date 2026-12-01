@@ -115,6 +115,12 @@ import {
 import { P38_PAGE_KICKER, P38_PAGE_SUBTITLE, P38_PAGE_TITLE } from '@/lib/p38FormTypography';
 import { valorEmbarqueSplit } from '@/lib/pedidoCompraValorExibicao';
 import { isPedidoCompraEncomenda } from '@/lib/pedidoCompraEncomenda';
+import {
+  competenciaMesDeDataEmissao,
+  derivarCompetenciaMesPedidoCompra,
+  normalizarCompetenciaPedidoCompra,
+} from '@/lib/pedidoCompraCompetencia';
+import { formatCompetenciaLabel } from '@/lib/budgetCalculos';
 
 export default function PedidoCompraForm({
   pedido,
@@ -137,6 +143,7 @@ export default function PedidoCompraForm({
     fornecedor_id: '',
     fornecedor_nome: '',
     data_emissao: format(new Date(), 'yyyy-MM-dd'),
+    competencia: competenciaMesDeDataEmissao(format(new Date(), 'yyyy-MM-dd')),
     data_prevista_entrega: '',
     prazo_entrega_dias: 0,
     status: 'Rascunho',
@@ -331,9 +338,17 @@ export default function PedidoCompraForm({
       // Se o pedido não tem data_emissao, usa a created_date como fallback
       const dataEmissao = pedido.data_emissao ||
         (pedido.created_date ? format(new Date(pedido.created_date), 'yyyy-MM-dd') : format(new Date(), 'yyyy-MM-dd'));
+      const competenciaInicial =
+        normalizarCompetenciaPedidoCompra(pedido.competencia)
+        || derivarCompetenciaMesPedidoCompra({
+          data_emissao: dataEmissao,
+          created_at: pedido.created_at,
+          created_date: pedido.created_date,
+        });
       const pedidoComData = {
         ...pedido,
         data_emissao: dataEmissao,
+        competencia: competenciaInicial,
         is_encomenda: isPedidoCompraEncomenda(pedido),
         despesas_rateadas: normalizeDespesasRateadasForEdit(
           pedido.despesas_rateadas ?? pedido?.dados?.despesas_rateadas,
@@ -573,6 +588,24 @@ export default function PedidoCompraForm({
       saveToHistory(newData);
       return newData;
     });
+  };
+
+  const handleDataEmissaoChange = (dataEmissao) => {
+    const ym = competenciaMesDeDataEmissao(dataEmissao);
+    setFormData((prev) => {
+      const newData = {
+        ...prev,
+        data_emissao: dataEmissao,
+        competencia: ym || prev.competencia,
+      };
+      saveToHistory(newData);
+      return newData;
+    });
+  };
+
+  const handleCompetenciaChange = (raw) => {
+    const ym = normalizarCompetenciaPedidoCompra(raw);
+    handleChange('competencia', ym || '');
   };
 
   /** Grava só a flag — permitido com pedido aprovado/bloqueado (sem reabrir itens). */
@@ -1890,9 +1923,28 @@ export default function PedidoCompraForm({
                     type="date"
                     className={COMPRAS_FIELD_H12}
                     value={formData.data_emissao || ''}
-                    onChange={e => handleChange('data_emissao', e.target.value)}
+                    onChange={e => handleDataEmissaoChange(e.target.value)}
                     disabled={isLocked}
                   />
+                </div>
+
+                <div className="col-span-12 md:col-span-6 lg:col-span-3">
+                  <Label className="text-sm font-light text-muted-foreground mb-2 block">Competência</Label>
+                  <Input
+                    type="month"
+                    className={COMPRAS_FIELD_H12}
+                    value={formData.competencia || ''}
+                    onChange={e => handleCompetenciaChange(e.target.value)}
+                    disabled={isLocked}
+                    aria-label="Competência ano e mês"
+                  />
+                  {formData.competencia ? (
+                    <p className="mt-1 text-[10px] font-light text-muted-foreground">
+                      {formatCompetenciaLabel(formData.competencia)}
+                      {' · '}
+                      segue a data do pedido; editável
+                    </p>
+                  ) : null}
                 </div>
 
                 <div className="col-span-12 md:col-span-6 lg:col-span-3">
