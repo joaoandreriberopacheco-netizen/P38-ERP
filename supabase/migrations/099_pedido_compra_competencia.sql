@@ -17,10 +17,14 @@ language plpgsql
 as $$
 begin
   if new.competencia is null then
-    new.competencia := to_char(
-      coalesce(new.created_at, now()) at time zone 'America/Rio_Branco',
-      'YYYY-MM'
-    );
+    if new.data_emissao is not null then
+      new.competencia := to_char(new.data_emissao, 'YYYY-MM');
+    else
+      new.competencia := to_char(
+        coalesce(new.created_at, now()) at time zone 'America/Rio_Branco',
+        'YYYY-MM'
+      );
+    end if;
   end if;
   return new;
 end;

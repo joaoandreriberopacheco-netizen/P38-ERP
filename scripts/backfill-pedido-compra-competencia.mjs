@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /**
- * Análise e backfill da coluna competencia em pedido_compra (YYYY-MM a partir de created_at, Tabatinga).
+ * Análise e backfill da coluna competencia em pedido_compra (YYYY-MM: data_emissao, senão created_at Tabatinga).
  *
  *   node scripts/backfill-pedido-compra-competencia.mjs
  *   node scripts/backfill-pedido-compra-competencia.mjs --apply
  *   node scripts/backfill-pedido-compra-competencia.mjs --apply --only-empty
  */
-import pg from 'pg';
 import { loadDotEnvFiles } from './base44-env.mjs';
 import { resolveP38Secrets } from './p38-secrets.mjs';
+import { connectPg } from './lib/pg-connect-ipv4.mjs';
 
 loadDotEnvFiles();
 resolveP38Secrets();
@@ -22,8 +22,7 @@ if (!databaseUrl) {
   process.exit(1);
 }
 
-const client = new pg.Client({ connectionString: databaseUrl });
-await client.connect();
+const client = await connectPg(databaseUrl);
 
 const colExists = await client.query(`
   select exists (
@@ -50,7 +49,10 @@ const impacto = await client.query(`
       competencia,
       created_at,
       data_emissao,
-      to_char(coalesce(created_at, now()) at time zone 'America/Rio_Branco', 'YYYY-MM') as competencia_derivada,
+      coalesce(
+        case when data_emissao is not null then to_char(data_emissao, 'YYYY-MM') else null end,
+        to_char(coalesce(created_at, now()) at time zone 'America/Rio_Branco', 'YYYY-MM')
+      ) as competencia_derivada,
       case when data_emissao is not null
         then to_char(data_emissao::timestamp at time zone 'America/Rio_Branco', 'YYYY-MM')
         else null end as mes_data_emissao,
@@ -82,7 +84,10 @@ const amostraConflitos = await client.query(`
     select
       numero,
       competencia,
-      to_char(coalesce(created_at, now()) at time zone 'America/Rio_Branco', 'YYYY-MM') as competencia_derivada,
+      coalesce(
+        case when data_emissao is not null then to_char(data_emissao, 'YYYY-MM') else null end,
+        to_char(coalesce(created_at, now()) at time zone 'America/Rio_Branco', 'YYYY-MM')
+      ) as competencia_derivada,
       case when data_emissao is not null
         then to_char(data_emissao::timestamp at time zone 'America/Rio_Branco', 'YYYY-MM')
         else null end as mes_data_emissao,
@@ -117,22 +122,30 @@ const plano = {
     '1. Deploy migration 099 (coluna + índice + default INSERT).',
     '2. Correr este script sem --apply e validar contagens.',
     '3. Backfill com --apply --only-empty (só NULL; não sobrescreve edições).',
-    '4. Pedidos sem created_at: preencher competencia manualmente na UI.',
+    '4. Pedidos sem data_emissao nem created_at: preencher competencia manualmente na UI.',
   ],
 };
 
 console.log(JSON.stringify(plano, null, 2));
 
 if (!apply) {
-  console.log('\nDry-run. Use --apply [--only-empty] para gravar competencia derivada de created_at.');
+  console.log('\nDry-run. Use --apply [--only-empty] para gravar competencia (data_emissao, senão created_at).');
   await client.end();
   process.exit(0);
 }
 
 const upd = await client.query(`
   update public.pedido_compra pc
-  set competencia = to_char(pc.created_at at time zone 'America/Rio_Branco', 'YYYY-MM')
-  where pc.created_at is not null
+  set competencia = coalesce(
+    case when pc.data_emissao is not null then to_char(pc.data_emissao, 'YYYY-MM') else null end,
+    case when pc.created_at is not null
+      then to_char(pc.created_at at time zone 'America/Rio_Branco', 'YYYY-MM')
+      else null end
+  )
+  where (
+    pc.data_emissao is not null
+    or pc.created_at is not null
+  )
     and (${
       onlyEmpty
         ? `(pc.competencia is null or trim(pc.competencia) = '')`
