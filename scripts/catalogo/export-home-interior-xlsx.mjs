@@ -11,13 +11,13 @@ import { parseHomeInteriorPdfs } from './parse-home-interior-pdf.mjs';
 
 const ROOT = process.cwd();
 const DEFAULT_DIR = '/home/ubuntu/.cursor/projects/agent-repos-varejosync/uploads';
-const OUT_DIR = path.join(ROOT, 'docs', 'imports-local', 'home-interior');
+const OUT_DIR = path.join(ROOT, 'docs', 'exports');
 
 const args = process.argv.slice(2);
 const pdfDir = args[0] || DEFAULT_DIR;
 const outFile = args[1]
   ? path.resolve(args[1])
-  : path.join(OUT_DIR, `catalogo-piso-interior-2026-12-03.xlsx`);
+  : path.join(OUT_DIR, 'CAT_PISO_INTERIOR_03.12.xlsx');
 
 const HEADERS = [
   'codigo_loja',

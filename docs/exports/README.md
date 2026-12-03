@@ -63,3 +63,15 @@ https://github.com/joaoandreriberopacheco-netizen/P38-ERP/raw/main/docs/exports/
 | [P38-linhas-catalogo-por-categoria.csv](./P38-linhas-catalogo-por-categoria.csv) | Mesmo em CSV |
 
 Regenerar: `npm run export:linhas-categoria`
+
+---
+
+## Home Center Coroado — CAT. PISO INTERIOR 03.12
+
+Tabela **HOME INTERIOR** (cerâmica, porcelanato, revestimento), extraída dos PDFs enviados pelo fornecedor.
+
+| Ficheiro | Descrição |
+|----------|-----------|
+| [CAT_PISO_INTERIOR_03.12.xlsx](./CAT_PISO_INTERIOR_03.12.xlsx) | Aba **Modelos** (223 itens), **Resumo PDFs**, **Por tipo** |
+
+Regenerar: `npm run catalogo:export-home-interior-xlsx` (PDFs na pasta indicada na CLI ou uploads do agente)
