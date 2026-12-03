@@ -115,6 +115,7 @@
     "catalogo:html-formigres": "node scripts/catalogo/gerar-html-formigres-catalogo.mjs",
     "catalogo:publicar-tintao": "node scripts/catalogo/gerar-html-tintao-catalogo.mjs",
     "catalogo:publicar-formigres": "node scripts/catalogo/classificar-formigres-completo.mjs && node scripts/catalogo/gerar-html-formigres-catalogo.mjs",
+    "catalogo:export-home-interior-xlsx": "node scripts/catalogo/export-home-interior-xlsx.mjs",
     "produto:nome:restaurar": "node scripts/restaurar-nomes-produto-hierarquia.mjs",
     "produto:nome:restaurar:apply": "node scripts/restaurar-nomes-produto-hierarquia.mjs --apply",
     "git:ship": "node scripts/git-ship.mjs",
