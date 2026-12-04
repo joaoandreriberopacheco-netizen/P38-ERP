@@ -24,6 +24,7 @@ const pedido = {
 const itensPorPedido = {
   'pv-1': [
     {
+      pedido_venda_id: 'pv-1',
       produto_id: 'sku-1',
       quantidade_base: 60,
       quantidade_comercial: 60,
@@ -44,5 +45,10 @@ assert.equal(getCatalogMedia30dFrom60d(v), 30, 'média 30d = metade de qtd60');
 
 const mapVazio = buildCatalogSalesVelocityMap([produto], [pedido]);
 assert.equal(getCatalogMedia30dFrom60d(mapVazio['sku-1']), 0, 'sem itens no pedido → zero');
+
+const mapIndex = buildCatalogSalesVelocityMap([produto], [pedido], {
+  itensPorProduto: { 'sku-1': itensPorPedido['pv-1'] },
+});
+assert.equal(getCatalogMedia30dFrom60d(mapIndex['sku-1']), 30, 'itensPorProduto cobre pedido sem espelho');
 
 console.log('OK — catalogSalesVelocity + hydratePedidosComItens');

@@ -21,13 +21,63 @@ function pedidoElegivelVendas(pedido) {
 }
 
 function lineQuantityBaseVendas(item) {
-  const qtyBase = item?.quantidade_base;
-  if (qtyBase != null && Number.isFinite(Number(qtyBase)) && Number(qtyBase) > 0) {
-    return Number(qtyBase) || 0;
-  }
-  const qty = Number(item?.quantidade ?? item?.quantidade_comercial ?? item?.qtd) || 0;
+  const qtyBase = Number(item?.quantidade_base);
+  if (Number.isFinite(qtyBase) && qtyBase > 0) return qtyBase;
+
+  const qCom = Number(item?.quantidade_comercial ?? item?.quantidade ?? item?.qtd) || 0;
   const fator = Number(item?.fator_conversao ?? item?.fator_aplicado) || 1;
-  return qty * fator;
+  if (qCom > 0) return qCom * fator;
+
+  if (Number.isFinite(qtyBase) && qtyBase !== 0) return qtyBase;
+  return 0;
+}
+
+function parsePedidoVendaDate(pedido) {
+  const rawDate = pedido?.created_date ?? pedido?.created_at;
+  if (!rawDate) return null;
+  const saleDate = new Date(rawDate);
+  if (Number.isNaN(saleDate.getTime())) return null;
+  return saleDate;
+}
+
+function vendaItemDedupeKey(item, pedidoId = '') {
+  const lineId = item?.id ?? item?.pedido_venda_item_id;
+  if (lineId != null && String(lineId).trim()) return `line:${lineId}`;
+  const pid = String(item?.produto_id ?? item?.produtoId ?? '').trim();
+  const pvid = String(item?.pedido_venda_id ?? pedidoId ?? '').trim();
+  const qb = Number(item?.quantidade_base);
+  const qc = Number(item?.quantidade_comercial ?? item?.quantidade);
+  return `fallback:${pvid}:${pid}:${qb}:${qc}`;
+}
+
+function accumulateVelocityForItem(map, prodId, product, item, saleDate, cut30, cut60, countedKeys) {
+  if (!product) return;
+  const in60 = saleDate >= cut60;
+  if (!in60) return;
+  const in30 = saleDate >= cut30;
+
+  const qtyBase = lineQuantityBaseVendas(item);
+  if (qtyBase <= 0) return;
+
+  if (countedKeys) {
+    const key = vendaItemDedupeKey(item, item?.pedido_venda_id);
+    if (countedKeys.has(key)) return;
+    countedKeys.add(key);
+  }
+
+  const resolved = resolveCommercialDisplay(
+    product,
+    qtyBase,
+    item.unidade_medida || item.unidade_sigla || product.unidade_principal || 'UN',
+  );
+
+  if (!map[prodId]) {
+    map[prodId] = emptyVelocity(product);
+  }
+
+  map[prodId].qtd60 += resolved.quantidade || 0;
+  if (in30) map[prodId].qtd30 += resolved.quantidade || 0;
+  map[prodId].unidade = resolved.unidade || map[prodId].unidade;
 }
 
 function resolveSkuUnidade(produto) {
@@ -48,7 +98,13 @@ function emptyVelocity(produto) {
  * Agrega quantidades vendidas por SKU em janelas de 30 e 60 dias.
  * Usa unidade comercial (mesma regra do Relatório de Margem).
  */
-export function buildCatalogSalesVelocityMap(produtos = [], pedidos = []) {
+/**
+ * @param {object[]} produtos
+ * @param {object[]} pedidos
+ * @param {{ itensPorProduto?: Record<string, object[]> }} [opts]
+ */
+export function buildCatalogSalesVelocityMap(produtos = [], pedidos = [], opts = {}) {
+  const itensPorProduto = opts?.itensPorProduto || null;
   const prodMap = Object.fromEntries(
     (produtos || [])
       .filter((p) => p?.id != null)
@@ -62,37 +118,60 @@ export function buildCatalogSalesVelocityMap(produtos = [], pedidos = []) {
   const cut60 = new Date(now);
   cut60.setDate(cut60.getDate() - 60);
 
+  const pedidoById = Object.fromEntries(
+    (pedidos || [])
+      .filter((p) => p?.id != null)
+      .map((p) => [String(p.id), p]),
+  );
+  const countedKeys = new Set();
+
   for (const pedido of pedidos || []) {
     if (!pedidoElegivelVendas(pedido)) continue;
-
-    const rawDate = pedido?.created_date ?? pedido?.created_at;
-    if (!rawDate) continue;
-    const saleDate = new Date(rawDate);
-    if (Number.isNaN(saleDate.getTime())) continue;
-
-    const in60 = saleDate >= cut60;
-    if (!in60) continue;
-    const in30 = saleDate >= cut30;
+    const saleDate = parsePedidoVendaDate(pedido);
+    if (!saleDate || saleDate < cut60) continue;
 
     for (const item of pedido.itens || []) {
-      const prodId = String(item?.produto_id ?? item?.produtoId ?? '');
-      const product = prodMap[prodId];
-      if (!product) continue;
-
-      const qtyBase = lineQuantityBaseVendas(item);
-      const resolved = resolveCommercialDisplay(
-        product,
-        qtyBase,
-        item.unidade_medida || product.unidade_principal || 'UN',
+      const prodId = String(item?.produto_id ?? item?.produtoId ?? '').trim();
+      if (!prodId) continue;
+      accumulateVelocityForItem(
+        map,
+        prodId,
+        prodMap[prodId],
+        item,
+        saleDate,
+        cut30,
+        cut60,
+        countedKeys,
       );
+    }
+  }
 
-      if (!map[prodId]) {
-        map[prodId] = emptyVelocity(product);
+  if (itensPorProduto && typeof itensPorProduto === 'object') {
+    for (const [prodIdRaw, linhas] of Object.entries(itensPorProduto)) {
+      const prodId = String(prodIdRaw).trim();
+      const product = prodMap[prodId];
+      if (!product || !Array.isArray(linhas)) continue;
+
+      for (const item of linhas) {
+        const pvid = String(item?.pedido_venda_id ?? '').trim();
+        if (!pvid) continue;
+
+        const pedido = pedidoById[pvid];
+        if (!pedido || !pedidoElegivelVendas(pedido)) continue;
+        const saleDate = parsePedidoVendaDate(pedido);
+        if (!saleDate || saleDate < cut60) continue;
+
+        accumulateVelocityForItem(
+          map,
+          prodId,
+          product,
+          item,
+          saleDate,
+          cut30,
+          cut60,
+          countedKeys,
+        );
       }
-
-      map[prodId].qtd60 += resolved.quantidade || 0;
-      if (in30) map[prodId].qtd30 += resolved.quantidade || 0;
-      map[prodId].unidade = resolved.unidade || map[prodId].unidade;
     }
   }
 

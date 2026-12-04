@@ -1222,8 +1222,9 @@ function ProdutosPageContent({ hierarchyMode = 'cadastro' } = {}) {
   const salesVelocityMap = useMemo(() => {
     if (!needsSalesVelocity) return {};
     const pedidos = dadosVenda90d?.pedidos90d ?? [];
-    return buildCatalogSalesVelocityMap(produtos, pedidos);
-  }, [needsSalesVelocity, produtos, dadosVenda90d?.pedidos90d]);
+    const itensPorProduto = dadosVenda90d?.itensPorProduto ?? null;
+    return buildCatalogSalesVelocityMap(produtos, pedidos, { itensPorProduto });
+  }, [needsSalesVelocity, produtos, dadosVenda90d?.pedidos90d, dadosVenda90d?.itensPorProduto]);
 
   const filteredProdutosBase = useMemo(
     () => filterProdutos(produtos, filters, { salesVelocityMap, catalogStockContext }),

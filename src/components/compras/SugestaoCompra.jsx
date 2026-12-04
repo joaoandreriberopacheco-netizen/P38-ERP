@@ -258,7 +258,9 @@ export default function SugestaoCompra({ onStatsChange }) {
       const agrupar = opts.agruparHierarquia ?? agruparHierarquia;
       const round = opts.roundingMode ?? roundingMode;
       const salesVelocityMap = opts.salesVelocityMap
-        ?? buildCatalogSalesVelocityMap(prods, pedidos);
+        ?? buildCatalogSalesVelocityMap(prods, pedidos, {
+          itensPorProduto: opts.itensPorProduto,
+        });
       return buildLinhasSugestaoCompra(prods, pedidos, movsPorProduto, pending, {
         agruparHierarquia: agrupar,
         roundingMode: round,
@@ -347,7 +349,9 @@ export default function SugestaoCompra({ onStatsChange }) {
     if (!ctx.prods?.length) return;
 
     const atualizarComPedidos = (pedidos, extra = {}) => {
-      const salesVelocityMap = buildCatalogSalesVelocityMap(ctx.prods, pedidos);
+      const salesVelocityMap = buildCatalogSalesVelocityMap(ctx.prods, pedidos, {
+        itensPorProduto: extra.itensPorProduto ?? ctx.vendasDados?.itensPorProduto,
+      });
       calcContextRef.current = {
         ...calcContextRef.current,
         pedidos,
@@ -449,7 +453,9 @@ export default function SugestaoCompra({ onStatsChange }) {
         const pedidos = vendasDados.pedidos90d?.length
           ? vendasDados.pedidos90d
           : calcContextRef.current.pedidos;
-        const salesVelocityMap = buildCatalogSalesVelocityMap(ctx.prods, pedidos);
+        const salesVelocityMap = buildCatalogSalesVelocityMap(ctx.prods, pedidos, {
+          itensPorProduto: vendasDados?.itensPorProduto,
+        });
         calcContextRef.current = {
           ...calcContextRef.current,
           pedidos,
@@ -463,6 +469,7 @@ export default function SugestaoCompra({ onStatsChange }) {
           calcContextRef.current.pending,
           {
             salesVelocityMap,
+            itensPorProduto: vendasDados?.itensPorProduto,
             considerarPedidosAprovadosEstoque: incluirPedidosAprovadosAtual(),
           },
         );
