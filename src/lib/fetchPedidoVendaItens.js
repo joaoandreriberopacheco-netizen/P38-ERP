@@ -41,7 +41,7 @@ export async function fetchPedidoVendaItensPorPedidos(base44, pedidoIds = []) {
   const allRows = await fetchRowsByCampoIn(pvi, 'pedido_venda_id', ids);
 
   for (const row of allRows) {
-    const pid = row?.pedido_venda_id;
+    const pid = String(row?.pedido_venda_id ?? '').trim();
     if (!pid) continue;
     if (!byPedido.has(pid)) byPedido.set(pid, []);
     byPedido.get(pid).push(row);
@@ -95,8 +95,8 @@ export async function hydratePedidosVendaItensFromSql(base44, pedidos = []) {
   );
 
   return pedidos.map((pedido) => {
-    const pid = String(pedido?.id ?? '');
-    const sqlRows = byPedido.get(pedido.id) ?? byPedido.get(pid);
+    const pid = String(pedido?.id ?? '').trim();
+    const sqlRows = byPedido.get(pid);
     if (sqlRows?.length) {
       return attachItensPedido(pedido, linhasPedidoVendaToLegacyItens(sqlRows), 'sql');
     }

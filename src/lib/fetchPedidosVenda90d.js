@@ -76,11 +76,16 @@ function rowsFromApi(batch) {
   return Array.isArray(batch) ? batch : batch?.data ?? [];
 }
 
-function hydratePedidosComItens(pedidos, itensPorPedido) {
+export function hydratePedidosComItens(pedidos, itensPorPedido) {
   return pedidos.map((pedido) => {
-    const carregados = itensPorPedido[String(pedido.id)] || [];
+    const pid = String(pedido?.id ?? '').trim();
+    const carregados = itensPorPedido[pid] || [];
     const { itens: _i, ...rest } = pedido;
-    return { ...rest, itens: carregados, _itens_fonte: carregados.length ? 'sql' : 'vazio' };
+    return {
+      ...rest,
+      itens: carregados,
+      _itens_fonte: carregados.length ? 'sql' : 'vazio',
+    };
   });
 }
 
@@ -303,13 +308,16 @@ export async function buildItensIndexes90d(pedidos90d) {
 
 /** Pedidos 90d com itens + índice por produto. */
 export async function fetchDadosVendaAbcd90d() {
-  const pedidos90d = await fetchPedidosVenda90d();
-  const itensPorProduto = buildItensPorProdutoFromPedidos(pedidos90d);
+  const pedidosBase = await fetchPedidosVenda90d();
+  const { itensPorProduto, itensPorPedido } = await buildItensIndexes90d(pedidosBase);
+  const pedidos90d = hydratePedidosComItens(pedidosBase, itensPorPedido);
 
   return {
     pedidos90d,
     itensPorProduto,
     itens_linhas: countLinhasItens(itensPorProduto),
+    pedidos_com_itens: pedidos90d.filter((p) => pedidoTemItens(p)).length,
+    pedidos_total: pedidos90d.length,
   };
 }
 
