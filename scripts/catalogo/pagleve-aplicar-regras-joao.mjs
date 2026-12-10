@@ -416,12 +416,12 @@ async function main() {
 
   // 82x82 — Rocha (loft)
   const rocha82 = {
-    '35486': 'loft-bege-ext',
+    '35486': 'loft-beg-ext',
     '35487': 'loft-cinza-ext',
   };
   for (const r of rows.filter((x) => x.formato === '82x82')) {
     if (r.status === 'confirmado_site') continue;
-    const slug = rocha82[r.codigo] || (modeloNome(r).toLowerCase().includes('loft bege') ? 'loft-bege-ext' : modeloNome(r).toLowerCase().includes('loft cinza') ? 'loft-cinza-ext' : '');
+    const slug = rocha82[r.codigo] || (modeloNome(r).toLowerCase().includes('loft bege') ? 'loft-beg-ext' : modeloNome(r).toLowerCase().includes('loft cinza') ? 'loft-cinza-ext' : '');
     const hit = slug ? tryRochaSlug(slug) : null;
     if (hit) applyHit(r, hit);
     else indicacao(r, 'Grupo Rocha', 'Rochamaxx', '82x82');

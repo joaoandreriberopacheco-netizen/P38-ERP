@@ -179,7 +179,7 @@ function extraRochaSlugs(row) {
   if (n.includes('FENIX')) out.push('fenix');
   if (n.includes('GRAFFIATO')) out.push('graffiato-bg');
   if (n.includes('BRECCIA')) out.push('breccia-lux');
-  if (n.includes('LOFT') && n.includes('BEGE')) out.push('loft-bege-ext');
+  if (n.includes('LOFT') && n.includes('BEGE')) out.push('loft-beg-ext', 'loft-bege-ext');
   return out;
 }
 

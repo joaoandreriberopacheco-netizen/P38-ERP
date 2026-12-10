@@ -187,6 +187,11 @@ function rochaSlugVariants(slug = '') {
     slugVariants.add(`r${s.slice(2)}`);
     slugVariants.add(s.slice(2));
   }
+  // URL pública loft-beg-ext; ficheiros CDN loft-bege-ext
+  if (s === 'loft-beg-ext' || s === 'loft-bege-ext') {
+    slugVariants.add('loft-beg-ext');
+    slugVariants.add('loft-bege-ext');
+  }
   return slugVariants;
 }
 
@@ -269,7 +274,7 @@ export function fetchRochaProductPage(slug, cMap, curlGet) {
 /** Slugs por código Tintão / nome comercial (Rochamaxx 61×116, Loft 82×82). */
 export function rochaNamedSlugCandidates(desc = '', codigoTintao = '') {
   const byCode = {
-    '35486': 'loft-bege-ext',
+    '35486': 'loft-beg-ext',
     '35487': 'loft-cinza-ext',
   };
   const out = [];
@@ -280,7 +285,7 @@ export function rochaNamedSlugCandidates(desc = '', codigoTintao = '') {
     .toLowerCase();
   if (n.includes('fenix')) out.push('fenix');
   if (n.includes('breccia')) out.push('breccia-lux');
-  if (n.includes('loft bege')) out.push('loft-bege-ext');
+  if (n.includes('loft bege')) out.push('loft-beg-ext', 'loft-bege-ext');
   if (n.includes('loft cinza')) out.push('loft-cinza-ext');
   return [...new Set(out)];
 }

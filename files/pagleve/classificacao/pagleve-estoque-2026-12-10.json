@@ -1,12 +1,12 @@
 {
-  "geradoEm": "2026-12-10T20:31:55.316Z",
+  "geradoEm": "2026-12-10T20:57:09.738Z",
   "fonte": "files/pagleve/pagleve-catalogo-ativo.csv",
   "fonte_descricao_estoque": "ESTOQUE DE PISO ate 03 12 26.XLSX",
   "resumo": {
     "porRotulo": {
       "Bold — antiderrapante": 25,
       "Bold — lisa": 36,
-      "Bold — ?": 15,
+      "Bold — ?": 14,
       "Retificada — lisa mate": 16,
       "Retificada — polido": 35,
       "Retificada — lisa brilhante": 4,
@@ -17,11 +17,11 @@
       "Retificada — ?": 8,
       "Bold — vivence": 1,
       "Bold — semiderrapante": 1,
-      "Retificada — safe step": 4
+      "Retificada — safe step": 5
     },
     "porLinha": {
-      "bold": 78,
-      "retificada": 88
+      "bold": 77,
+      "retificada": 89
     },
     "detalhe": {
       "bold": {
@@ -7833,40 +7833,57 @@
       "descricao_erp": "PISO 82X82 LOFT BEGE EXT ROCHAMAXX (2,70",
       "descricao": "Loft Bege (2,70",
       "formato": "82x82",
-      "linha": "bold",
+      "linha": "retificada",
       "subtipo": null,
       "variante_lisa": null,
-      "rotulo": "Bold — ?",
+      "rotulo": "Retificada — safe step",
       "confianca": "media",
       "motivo": "linha inferida; superfície não identificada",
-      "match_status": "sem_ficha",
-      "match_score": 0,
+      "match_status": "encontrado",
+      "match_score": 100,
       "formigres_id": "",
-      "formigres_titulo": "Loft Bege (2,70 · 82x82 · BOLD",
-      "formigres_tipo": "",
-      "formigres_acabamento": "",
-      "acabamento_label": "",
-      "marca_nome": "Rochaprime",
+      "formigres_titulo": "Loft Bege (2,70 · 82x82 · RET · Safe step",
+      "formigres_tipo": "RETIFICADO",
+      "formigres_acabamento": "SAFE STEP",
+      "acabamento_label": "Safe step",
+      "marca_nome": "Rochaforte / Rochamaxx (portal)",
       "fabricante_grupo": "Grupo Rocha",
       "pei_uso": "",
       "referencia": "35486",
-      "produto_url": "",
-      "imagem_url": "",
-      "imagens": [],
+      "produto_url": "https://www.portalgruporocha.com.br/produtos/loft-beg-ext",
+      "imagem_url": "https://api.portalgruporocha.com.br/storage/images/loft-bege-ext-f1-1788182810.webp",
+      "imagens": [
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/loft-bege-ext-f1-1788182810.webp",
+          "tipo": "principal"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/loft-bege-ext-f2-1788182818.webp",
+          "tipo": "principal"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/loft-bege-ext-f3-1788182824.webp",
+          "tipo": "principal"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/loft-bege-ext-f4-1788182831.webp",
+          "tipo": "principal"
+        }
+      ],
       "preco_m2": 44.9,
       "preco_fonte": "pre_os_codigo",
       "codigo_siah": "35486",
       "m2_por_caixa": null,
       "unidade": "",
-      "status_site": "nao_encontrado",
-      "observacao": "sem_ficha;ordem:rocha→formigres→lume→carmelo→cerbras",
+      "status_site": "confirmado_site",
+      "observacao": "portal https://portalgruporocha.com.br/produtos/loft-beg-ext (tipologia Safe Step); textura_site:portal_tipologia",
       "local_uso_erp": "",
       "local_uso_nbr": "",
       "local_uso_fonte": "",
       "textura_erp": "",
-      "textura_site": "",
+      "textura_site": "Safe step",
       "tipo_borda_erp": "",
-      "tipo_borda_site": "",
+      "tipo_borda_site": "retificada",
       "ficha_varredura_ok": ""
     },
     {
