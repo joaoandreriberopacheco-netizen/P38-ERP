@@ -21,6 +21,7 @@ import {
   loadEstoqueCasaIsrael,
   resolveEstoqueCasaIsraelPath,
 } from '../lib/pagleveEstoqueCasaIsrael.mjs';
+import { parseM2CaixaFromDescricao } from '../lib/pagleveM2Caixa.mjs';
 
 const ROOT = process.cwd();
 const IN_CSV =
@@ -159,13 +160,6 @@ function loadCsv(filePath) {
     rows.push(o);
   }
   return rows;
-}
-
-function parseM2Caixa(descricao) {
-  const m = String(descricao || '').match(/\((\d+[,.]\d+)\)/);
-  if (!m) return null;
-  const n = Number(m[1].replace(',', '.'));
-  return Number.isFinite(n) ? n : null;
 }
 
 function parseTipoAcabFromSite(descricaoNoSite) {
@@ -408,8 +402,13 @@ async function main() {
     const codigo = String(rowIn.codigo || '').trim();
     let row = overlayImagensRaioX(rowIn, imagemOverlayPorCodigo.get(codigo));
     const casaIsrael = estoqueCasaIsrael.get(codigo);
+    const descricaoCsv = String(row.descricao_erp || '').trim();
+    const descricaoExcel = String(casaIsrael?.descricao || '').trim();
     const descricao =
-      casaIsrael?.descricao || row.descricao_erp || row.modelo || row.codigo;
+      (descricaoCsv.length >= descricaoExcel.length ? descricaoCsv : descricaoExcel)
+      || descricaoCsv
+      || row.modelo
+      || row.codigo;
     if (/ROCHAPRIME|ROCHAMAXX|portalgruporocha/i.test(`${descricao} ${row.fabricante_grupo} ${row.evidencia_url}`)) {
       row = fillRochaPortalData(row, descricao);
     }
@@ -478,7 +477,7 @@ async function main() {
       : { preco_m2: null };
     const precoFinal = precoCsv ?? precoHit.preco_m2 ?? null;
     const precoFonte = precoCsv != null ? 'pre_os_coluna' : precoHit.fonte || '';
-    const descricaoErp = descricao;
+    const descricaoErp = descricaoCsv || descricao;
     const nomeCurto = catalogoNomeModelo || row.modelo || row.codigo;
     const item = {
       codigo_tintao: row.codigo,
@@ -511,7 +510,11 @@ async function main() {
       preco_m2: precoFinal,
       preco_fonte: precoFonte,
       codigo_siah: precoHit.codigo_siah || '',
-      m2_por_caixa: parseM2Caixa(descricaoErp),
+      m2_por_caixa:
+        parseM2CaixaFromDescricao(descricaoCsv)
+        ?? parseM2CaixaFromDescricao(String(row.modelo || ''))
+        ?? parseM2CaixaFromDescricao(descricaoExcel)
+        ?? parseM2CaixaFromDescricao(descricao),
       unidade: '',
       status_site: row.status,
       observacao: row.observacao || '',

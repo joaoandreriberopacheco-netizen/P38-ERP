@@ -1,0 +1,24 @@
+{
+  "geradoEm": "2026-12-10T21:04:28.973Z",
+  "csv": "/agent/repos/varejosync/files/pagleve/pagleve-catalogo-ativo.csv",
+  "json": "/agent/repos/varejosync/files/pagleve/classificacao/pagleve-estoque-2026-12-10.json",
+  "total": 166,
+  "ok": 164,
+  "divergencias": 0,
+  "pendencias": 2,
+  "itens": {
+    "divergencias": [],
+    "semM2": [
+      {
+        "codigo": "35507",
+        "motivo": "sem_dado",
+        "desc": "REV 75X75 SEMI GRES MONTERREY GRIGIO OUT"
+      },
+      {
+        "codigo": "35508",
+        "motivo": "sem_dado",
+        "desc": "REV 62X119 SEMI GRES PATAGONIA LIGHT \"A\""
+      }
+    ]
+  }
+}

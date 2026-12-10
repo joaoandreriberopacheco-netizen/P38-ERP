@@ -25,6 +25,9 @@ const EMBALAGEM_POR_FORMATO = {
   '32x66': { m2PorCaixa: 2.12, caixasPorPalete: 32, pesoKgCaixa: 38 },
   '43x88': { m2PorCaixa: 2.1, caixasPorPalete: 28, pesoKgCaixa: 40 },
   '40x81': { m2PorCaixa: 2.05, caixasPorPalete: 30, pesoKgCaixa: 38 },
+  '54x54': { m2PorCaixa: 2.62, caixasPorPalete: 36, pesoKgCaixa: 38 },
+  '57x57': { m2PorCaixa: 2.59, caixasPorPalete: 36, pesoKgCaixa: 38 },
+  '82x82': { m2PorCaixa: 2.7, caixasPorPalete: 28, pesoKgCaixa: 48 },
 };
 
 const KG_POR_M2_FALLBACK = 19;
