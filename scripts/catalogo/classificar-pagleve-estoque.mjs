@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
 import { pickRochaImagesFromHtml, resolveRochaTexturaCatalogo } from '../lib/rochaPortalPagina.mjs';
+import { enrichRowFormigresSite } from '../lib/formigresSiteClassificacao.mjs';
 import { classificarFormigres, resumirClassificacoes } from '../lib/formigresClassificar.mjs';
 import {
   extrairClassificacaoPei,
@@ -333,10 +334,29 @@ function subtituloCatalogoPagLeve(row, descricao, classif, acabLabel, siteHints)
 
 /** Ajusta rótulo retificada quando a textura veio do portal/ERP (acetinado, granilhado…). */
 function aplicarTexturaSiteNoRotulo(classifPl, acabLabel) {
-  if (classifPl.linha !== 'retificada' || classifPl.subtipo === 'polida') return classifPl;
   const tex = String(acabLabel || '').trim();
   if (!tex) return classifPl;
   const low = tex.toLowerCase();
+
+  if (classifPl.linha === 'bold' && (classifPl.rotulo === 'Bold — ?' || classifPl.subtipo == null)) {
+    if (/granilh/.test(low)) {
+      return { ...classifPl, subtipo: 'antiderrapante', variante_lisa: null, rotulo: 'Bold — antiderrapante' };
+    }
+    if (/aderent|protetiv/.test(low)) {
+      return { ...classifPl, subtipo: 'antiderrapante', variante_lisa: null, rotulo: 'Bold — antiderrapante' };
+    }
+    if (/\bmate\b/.test(low) || /acetinad/.test(low)) {
+      return { ...classifPl, subtipo: 'lisa', variante_lisa: 'mate', rotulo: 'Bold — lisa' };
+    }
+    if (/brilh/.test(low)) {
+      return { ...classifPl, subtipo: 'lisa', variante_lisa: 'brilhante', rotulo: 'Bold — lisa' };
+    }
+    if (classifPl.rotulo === 'Bold — ?') {
+      return { ...classifPl, rotulo: `Bold — ${low}` };
+    }
+  }
+
+  if (classifPl.linha !== 'retificada' || classifPl.subtipo === 'polida') return classifPl;
   if (/polid/.test(low)) {
     return { ...classifPl, subtipo: 'polida', variante_lisa: null, rotulo: 'Retificada — polido' };
   }
@@ -383,7 +403,8 @@ async function main() {
   const usarOverlayImagens = String(IN_CSV).includes('pagleve-base-cruzada');
   const imagemOverlayPorCodigo = usarOverlayImagens ? loadRaioXImagemOverlay() : new Map();
   const precosSiah = loadPrecosSiah();
-  const items = rows.map((rowIn) => {
+  const items = [];
+  for (const rowIn of rows) {
     const codigo = String(rowIn.codigo || '').trim();
     let row = overlayImagensRaioX(rowIn, imagemOverlayPorCodigo.get(codigo));
     const casaIsrael = estoqueCasaIsrael.get(codigo);
@@ -392,18 +413,29 @@ async function main() {
     if (/ROCHAPRIME|ROCHAMAXX|portalgruporocha/i.test(`${descricao} ${row.fabricante_grupo} ${row.evidencia_url}`)) {
       row = fillRochaPortalData(row, descricao);
     }
+    if (
+      row.fabricante_grupo === 'Grupo Formigres' ||
+      String(row.evidencia_url || '').includes('formigres.com.br/produto/')
+    ) {
+      row = await enrichRowFormigresSite(row, descricao);
+    }
     if (casaIsrael?.formato) {
       row.formato =
         resolveFormatoPagLeve(descricao, casaIsrael.formato.replace(/×/g, 'x')) || row.formato;
     }
     row.formato = resolveFormatoPagLeve(descricao, row.formato) || row.formato;
     const siteHints = parseTipoAcabFromSite(row.descricao_no_site);
-  const erpRocha = /ROCHAPRIME|ROCHAMAXX|ROCHAFORTE/i.test(descricao);
-  if (erpRocha) {
-    siteHints.tipo = '';
-    const acabMaybeFmt = String(siteHints.acabamento || '').replace(/×/g, 'x').toLowerCase();
-    if (/^\d{1,3}x\d{1,3}$/.test(acabMaybeFmt)) siteHints.acabamento = '';
-  }
+    const erpRocha = /ROCHAPRIME|ROCHAMAXX|ROCHAFORTE/i.test(descricao);
+    if (erpRocha) {
+      siteHints.tipo = '';
+      const acabMaybeFmt = String(siteHints.acabamento || '').replace(/×/g, 'x').toLowerCase();
+      if (/^\d{1,3}x\d{1,3}$/.test(acabMaybeFmt)) siteHints.acabamento = '';
+    }
+    if (row.tipo_borda_site === 'retificada') siteHints.tipo = 'RETIFICADO';
+    else if (row.tipo_borda_site === 'bold') siteHints.tipo = 'BOLD';
+    if (row.site_acabamento_label) {
+      siteHints.acabamento = String(row.site_acabamento_label).toUpperCase();
+    }
     const classif = classificarFormigres({
       tipo: siteHints.tipo,
       acabamento: siteHints.acabamento,
@@ -448,7 +480,7 @@ async function main() {
     const precoFonte = precoCsv != null ? 'pre_os_coluna' : precoHit.fonte || '';
     const descricaoErp = descricao;
     const nomeCurto = catalogoNomeModelo || row.modelo || row.codigo;
-    return {
+    const item = {
       codigo_tintao: row.codigo,
       modelo: catalogoNomeModelo || row.modelo || '',
       catalogo_nome_modelo: catalogoNomeModelo,
@@ -492,7 +524,8 @@ async function main() {
       tipo_borda_site: row.tipo_borda_site || '',
       ficha_varredura_ok: row.ficha_varredura_ok || '',
     };
-  });
+    items.push(item);
+  }
 
   const resumo = resumirClassificacoes(items);
   fs.mkdirSync(OUT_DIR, { recursive: true });
