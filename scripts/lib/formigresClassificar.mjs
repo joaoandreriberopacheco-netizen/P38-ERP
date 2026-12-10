@@ -15,14 +15,53 @@ function normTitulo(titulo) {
   return String(titulo || '').trim().toUpperCase();
 }
 
+/**
+ * Rochaprime (70×70 portal Rocha): linha retificada no catálogo; série PR costuma ser polida.
+ * "HD" no SIAH aqui é acabamento/série, não linha Bold Formigres (HD-50).
+ */
+export function inferirRochaPagLeve(descricao = '') {
+  const raw = String(descricao || '').toUpperCase();
+  if (!/\bROCHAPRIME\b/.test(raw)) return null;
+  const mate = /\bMATE\b/.test(raw);
+  const polidoExplicito = /RT\s*POLIDO|\bPOLIDO\b|\bPLD\b/.test(raw);
+  const cod = raw.match(/\b(PR|R)(\d{4,})\b/);
+  const seriePr = cod?.[1] === 'PR';
+  const polido = polidoExplicito || (seriePr && !mate);
+  return {
+    lista_polidos: polido,
+    retificada: true,
+    bold: false,
+    antiderrapante: false,
+    semiderrapante: /\bMRE\b/.test(raw),
+    mate,
+    brilhante: /BRILH/.test(raw),
+    polido,
+    motivoRocha: polido
+      ? seriePr
+        ? 'rochaprime série PR → polida'
+        : 'rochaprime polido explícito'
+      : mate
+        ? 'rochaprime MATE'
+        : 'rochaprime → retificada',
+  };
+}
+
 /** Tokens SIAH/PRE: RET = retificada; PLD/POL = polido (não confundir HD com linha Bold). */
 export function inferirDaDescricao(descricao = '') {
   const raw = String(descricao || '').toUpperCase();
+  const rocha = inferirRochaPagLeve(descricao);
+  if (rocha) {
+    const { motivoRocha, ...hints } = rocha;
+    return { ...hints, motivoRocha };
+  }
+
   const temRetificada = /\bRT\b|\bRET\b|\bRETI\b|RETIFICAD/.test(raw);
+  const hdBoldFormigres = /\bHD[-\s]?\d|\bHD-\d|\bBOLD\b/.test(raw);
+  const rochaMaxxBold = /\bROCHAMAXX\b/.test(raw) && /\bEXT\b/.test(raw);
   const hints = {
     lista_polidos: /RT\s*POLIDO|\bPOLIDO\b|\bPLD\b/.test(raw),
     retificada: temRetificada,
-    bold: (/\bHD\b|\bBOLD\b/.test(raw) || /\bROCHAMAXX\b/.test(raw)) && !temRetificada,
+    bold: (hdBoldFormigres || rochaMaxxBold) && !temRetificada,
     antiderrapante: /\bAD\b|ADERENTE|ABS\b|MATE\s*ABS|GRANILHADO\s*ABS|GRANILHAD/.test(raw),
     semiderrapante: /\bMRE\b|GOTEJAD|SEMIDERRAP/.test(raw) && !/GRANILHAD/.test(raw),
     mate: /\bMATE\b|\bMAT\b|ACETINAD/.test(raw),
@@ -48,6 +87,17 @@ export function classificarFormigres(input = {}) {
     || input.lista === 'polidos'
     || /RT\s*POLIDO|\bPOLIDO\b|\bPLD\b/.test(titulo);
 
+  if (isPolida && hints.motivoRocha) {
+    return {
+      linha: 'polida',
+      subtipo: 'polida',
+      variante_lisa: null,
+      rotulo: 'Polida',
+      confianca: 'alta',
+      motivo: hints.motivoRocha,
+    };
+  }
+
   if (isPolida) {
     return {
       linha: 'polida',
@@ -65,8 +115,8 @@ export function classificarFormigres(input = {}) {
     || input.lista?.includes('retific');
 
   const isBold = tipo === 'BOLD'
-    || hints.bold
-    || (!isRetificada && (tipo === '' || tipo.includes('BOLD')));
+    || (hints.bold && !hints.retificada)
+    || (!isRetificada && !hints.retificada && (tipo === '' || tipo.includes('BOLD')));
 
   const linha = isRetificada ? 'retificada' : (isBold ? 'bold' : 'desconhecida');
 
@@ -100,8 +150,13 @@ export function classificarFormigres(input = {}) {
     confianca = 'baixa';
     motivo = 'sem tipo/acabamento reconhecido';
   } else {
-    confianca = 'media';
-    motivo = 'linha inferida; superfície não identificada';
+    confianca = hints.motivoRocha ? 'alta' : 'media';
+    motivo = hints.motivoRocha || 'linha inferida; superfície não identificada';
+  }
+
+  if (hints.motivoRocha && isRetificada && subtipo === 'lisa' && varianteLisa === 'mate') {
+    motivo = hints.motivoRocha;
+    confianca = 'alta';
   }
 
   let rotulo;

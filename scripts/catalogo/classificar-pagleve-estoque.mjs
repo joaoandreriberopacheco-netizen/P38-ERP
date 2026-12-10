@@ -170,11 +170,15 @@ function parseTipoAcabFromSite(descricaoNoSite) {
     }
   }
   const tipoPart = parts.find((p) => /bold|retificad/i.test(p)) || '';
-  const acabPart = parts[parts.length - 1] || '';
+  let acabPart = parts[parts.length - 1] || '';
+  if (/^\d{1,3}x\d{1,3}$/i.test(String(acabPart).replace(/×/g, 'x'))) {
+    acabPart = parts.length > 2 ? parts[parts.length - 2] : '';
+  }
   let tipo = '';
   if (/bold/i.test(tipoPart)) tipo = 'BOLD';
   else if (/retificad/i.test(tipoPart)) tipo = 'RETIFICADO';
   const acab = acabPart.toUpperCase().replace(/\s+/g, ' ').trim();
+  if (!acab || /^\d{1,3}X\d{1,3}$/.test(acab)) return { tipo, acabamento: '' };
   if (isClasseUsoPei(acab)) return { tipo, acabamento: '' };
   return { tipo, acabamento: acab };
 }
@@ -347,6 +351,12 @@ async function main() {
     }
     row.formato = resolveFormatoPagLeve(descricao, row.formato) || row.formato;
     const siteHints = parseTipoAcabFromSite(row.descricao_no_site);
+  const erpRocha = /ROCHAPRIME|ROCHAMAXX|ROCHAFORTE/i.test(descricao);
+  if (erpRocha) {
+    siteHints.tipo = '';
+    const acabMaybeFmt = String(siteHints.acabamento || '').replace(/×/g, 'x').toLowerCase();
+    if (/^\d{1,3}x\d{1,3}$/.test(acabMaybeFmt)) siteHints.acabamento = '';
+  }
     const classif = classificarFormigres({
       tipo: siteHints.tipo,
       acabamento: siteHints.acabamento,
@@ -354,10 +364,13 @@ async function main() {
       descricao,
     });
     let acabLabel = inferAcabamentoLabel(descricao, row.descricao_no_site, classif, row);
-    const classifPl = normalizarLinhaPagLeve(classif, acabLabel);
-    if (classifPl.linha === 'retificada' && classif.linha === 'polida' && !acabLabel) {
+    if (
+      classif.linha === 'polida' &&
+      (!acabLabel || /^\d{1,3}x\d{1,3}$/i.test(String(acabLabel).replace(/×/g, 'x')))
+    ) {
       acabLabel = 'Polido';
     }
+    const classifPl = normalizarLinhaPagLeve(classif, acabLabel);
     if (isClasseUsoPei(acabLabel)) {
       acabLabel = inferAcabamentoFromDescricaoErp(descricao, classifPl);
     }
