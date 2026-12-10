@@ -1,5 +1,5 @@
 {
-  "geradoEm": "2026-12-10T20:28:23.670Z",
+  "geradoEm": "2026-12-10T20:31:55.316Z",
   "fonte": "files/pagleve/pagleve-catalogo-ativo.csv",
   "fonte_descricao_estoque": "ESTOQUE DE PISO ate 03 12 26.XLSX",
   "resumo": {
@@ -8,7 +8,7 @@
       "Bold — lisa": 36,
       "Bold — ?": 15,
       "Retificada — lisa mate": 16,
-      "Retificada — polido": 34,
+      "Retificada — polido": 35,
       "Retificada — lisa brilhante": 4,
       "Retificada — antiderrapante": 8,
       "Retificada — semiderrapante": 7,
@@ -17,8 +17,7 @@
       "Retificada — ?": 8,
       "Bold — vivence": 1,
       "Bold — semiderrapante": 1,
-      "Retificada — safe step": 4,
-      "Retificada — mate": 1
+      "Retificada — safe step": 4
     },
     "porLinha": {
       "bold": 78,
@@ -6712,33 +6711,37 @@
       "linha": "retificada",
       "subtipo": "polida",
       "variante_lisa": null,
-      "rotulo": "Retificada — mate",
+      "rotulo": "Retificada — polido",
       "confianca": "alta",
-      "motivo": "título/lista polida; polida→acabamento em retificada",
+      "motivo": "acabamento POLIDO; polida→acabamento em retificada",
       "match_status": "encontrado",
       "match_score": 100,
-      "formigres_id": "1039",
-      "formigres_titulo": "Artico · 88x88 · RET · Mate",
+      "formigres_id": "1040",
+      "formigres_titulo": "Artico · 88x88 · RET · Polido",
       "formigres_tipo": "RETIFICADO",
-      "formigres_acabamento": "MATE",
-      "acabamento_label": "Mate",
+      "formigres_acabamento": "POLIDO",
+      "acabamento_label": "Polido",
       "marca_nome": "Premium",
       "fabricante_grupo": "Grupo Formigres",
       "pei_uso": "LB",
       "referencia": "PEI LB",
-      "produto_url": "https://www.formigres.com.br/produto/1039",
-      "imagem_url": "https://www.formigres.com.br/uploads/produtos/premium/articomate87.jpg",
+      "produto_url": "https://www.formigres.com.br/produto/1040",
+      "imagem_url": "https://www.formigres.com.br/uploads/produtos/premium/articopolido87.jpg",
       "imagens": [
         {
-          "url": "https://www.formigres.com.br/uploads/produtos/premium/articomate87.jpg",
+          "url": "https://www.formigres.com.br/uploads/produtos/premium/articopolido87.jpg",
           "tipo": "principal"
         },
         {
-          "url": "https://www.formigres.com.br/uploads/produtos/premium/amb-articomate87.jpg",
+          "url": "https://www.formigres.com.br/uploads/produtos/premium/amb-branco.jpg",
           "tipo": "principal"
         },
         {
-          "url": "https://www.formigres.com.br/uploads/produtos/premium/articomate87-faces.jpg",
+          "url": "https://www.formigres.com.br/uploads/produtos/premium/piso-artico-polido87.jpg",
+          "tipo": "principal"
+        },
+        {
+          "url": "https://www.formigres.com.br/uploads/produtos/premium/articopolido87-faces.jpg",
           "tipo": "principal"
         }
       ],
@@ -6748,12 +6751,12 @@
       "m2_por_caixa": 2.32,
       "unidade": "",
       "status_site": "confirmado_site",
-      "observacao": "base PRE_OS×510 (FORMIGRES); auditoria_subtitulo:2026-12-10; formigres_site:1039; textura_site:formigres_api_produto",
+      "observacao": "base PRE_OS×510 (FORMIGRES); auditoria_site:2026-12-10; formigres_site:1040; textura_site:formigres_api_produto",
       "local_uso_erp": "",
       "local_uso_nbr": "",
       "local_uso_fonte": "",
       "textura_erp": "",
-      "textura_site": "Mate",
+      "textura_site": "Polido",
       "tipo_borda_erp": "",
       "tipo_borda_site": "retificada",
       "ficha_varredura_ok": ""
