@@ -1,0 +1,259 @@
+{
+  "geradoEm": "2026-12-10T20:30:43.764Z",
+  "csv": "/agent/repos/varejosync/files/pagleve/pagleve-catalogo-ativo.csv",
+  "aplicar": false,
+  "total": 166,
+  "comProblemas": 18,
+  "correcoesPreparadas": 0,
+  "linhasAplicadasCsv": 0,
+  "resumo": {
+    "porTipo": {
+      "titulo_nao_casa_erp": 13,
+      "sem_url_produto": 3,
+      "acabamento_erp_polido_site_mate": 1,
+      "rocha_com_url_formigres": 1
+    }
+  },
+  "itens": [
+    {
+      "codigo": "26623",
+      "descricaoErp": "PISO 45X45 ACETINADO BIANCO-45 A (2) PEI LD JUNTA 5MM",
+      "id_csv": "376",
+      "titulo_api": "MARMO BIANCO 45",
+      "issues": [
+        {
+          "tipo": "titulo_nao_casa_erp",
+          "titulo_api": "MARMO BIANCO 45",
+          "overlap": 0.3333333333333333
+        }
+      ],
+      "fix": null
+    },
+    {
+      "codigo": "26793",
+      "descricaoErp": "PISO 50X50 PORCELANAT CZ-50 A (2,5) PEI LD JUNTA 5MM",
+      "issues": [
+        {
+          "tipo": "sem_url_produto",
+          "detalhe": "vazio"
+        }
+      ],
+      "fix": null
+    },
+    {
+      "codigo": "27010",
+      "descricaoErp": "PISO 45X45 STONE45 A (2) PEI LD JUNTA 5MM",
+      "id_csv": "820",
+      "titulo_api": "STONE 45",
+      "issues": [
+        {
+          "tipo": "titulo_nao_casa_erp",
+          "titulo_api": "STONE 45",
+          "overlap": 0
+        }
+      ],
+      "fix": null
+    },
+    {
+      "codigo": "27528",
+      "descricaoErp": "PISO 50X50 ENDURO BEGE-50 A (2,5) PEI LE JUNTA 5MM",
+      "id_csv": "308",
+      "titulo_api": "ENDURO BG 50",
+      "issues": [
+        {
+          "tipo": "titulo_nao_casa_erp",
+          "titulo_api": "ENDURO BG 50",
+          "overlap": 0.3333333333333333
+        }
+      ],
+      "fix": null
+    },
+    {
+      "codigo": "27530",
+      "descricaoErp": "PISO 50X50 BRANCO-50 A (2,5) PEI LD JUNTA 5MM",
+      "id_csv": "142",
+      "titulo_api": "LAKA BR HD50",
+      "issues": [
+        {
+          "tipo": "titulo_nao_casa_erp",
+          "titulo_api": "LAKA BR HD50",
+          "overlap": 0
+        }
+      ],
+      "fix": null
+    },
+    {
+      "codigo": "27737",
+      "descricaoErp": "PISO 45X45 TREVISO45 A (2) PEI LD JUNTA 5MM",
+      "id_csv": "418",
+      "titulo_api": "TREVISO 45",
+      "issues": [
+        {
+          "tipo": "titulo_nao_casa_erp",
+          "titulo_api": "TREVISO 45",
+          "overlap": 0
+        }
+      ],
+      "fix": null
+    },
+    {
+      "codigo": "29062",
+      "descricaoErp": "PISO 50X50 GANTE BEGE-50 A (2,5) PEI LD JUNTA 5MM",
+      "id_csv": "1435",
+      "titulo_api": "GANTE BG 50",
+      "issues": [
+        {
+          "tipo": "titulo_nao_casa_erp",
+          "titulo_api": "GANTE BG 50",
+          "overlap": 0.3333333333333333
+        }
+      ],
+      "fix": null
+    },
+    {
+      "codigo": "31743",
+      "descricaoErp": "PISO 50X50 ENDURO CINZA-50 A (2,5) PEI LE JUNTA 5MM",
+      "id_csv": "310",
+      "titulo_api": "ENDURO CZ 50",
+      "issues": [
+        {
+          "tipo": "titulo_nao_casa_erp",
+          "titulo_api": "ENDURO CZ 50",
+          "overlap": 0.3333333333333333
+        }
+      ],
+      "fix": null
+    },
+    {
+      "codigo": "34235",
+      "descricaoErp": "LB 88X88 PISO 88X88 ARTICO POLIDO RT(2,32) PEI LB JUNTA 2MM",
+      "id_csv": "1039",
+      "titulo_api": "ARTICO MATE RT 88x88",
+      "issues": [
+        {
+          "tipo": "acabamento_erp_polido_site_mate",
+          "id_sugerido": "1040",
+          "titulo_sugerido": "ARTICO RT POLIDO 88x88"
+        }
+      ],
+      "fix": null
+    },
+    {
+      "codigo": "34616",
+      "descricaoErp": "PISO 82X82 MARMO DURO HD ROCHAMAXX (2,70) RT POLIDO PEI LC",
+      "issues": [
+        {
+          "tipo": "rocha_com_url_formigres",
+          "url": "https://www.formigres.com.br/produto/1287"
+        }
+      ],
+      "fix": null
+    },
+    {
+      "codigo": "35397",
+      "descricaoErp": "PISO 60X60 GRAFFIATO BG EXT A (2,15) RET PEI: LE LE 60X60 PISO 60X60 MILANO CZ A (2,15) RET GRANILHADO PEI: LE",
+      "issues": [
+        {
+          "tipo": "sem_url_produto",
+          "detalhe": "https://www.formigres.com.br/marca.php?marca=formigres&produto=50"
+        }
+      ],
+      "fix": null
+    },
+    {
+      "codigo": "35456",
+      "descricaoErp": "PISO 60X60 CORONHA A (2,15) RET MATE PEI: LD",
+      "id_csv": "37",
+      "titulo_api": "CORONHA MR RT 60",
+      "issues": [
+        {
+          "tipo": "titulo_nao_casa_erp",
+          "titulo_api": "CORONHA MR RT 60",
+          "overlap": 0.3333333333333333
+        }
+      ],
+      "fix": null
+    },
+    {
+      "codigo": "35465",
+      "descricaoErp": "PISO 60X60 DARWIN CZ EXT A (2,15) RET RUST PEI:LD",
+      "id_csv": "36",
+      "titulo_api": "DARWIN CZ EXT RT 60",
+      "issues": [
+        {
+          "tipo": "titulo_nao_casa_erp",
+          "titulo_api": "DARWIN CZ EXT RT 60",
+          "overlap": 0.3333333333333333
+        }
+      ],
+      "fix": null
+    },
+    {
+      "codigo": "35492",
+      "descricaoErp": "PISO 45X45 CENTAURO MR HD-45 A (2) BOLD GRAN PEI: LD",
+      "id_csv": "251",
+      "titulo_api": "CENTAURO MR HD45",
+      "issues": [
+        {
+          "tipo": "titulo_nao_casa_erp",
+          "titulo_api": "CENTAURO MR HD45",
+          "overlap": 0.25
+        }
+      ],
+      "fix": null
+    },
+    {
+      "codigo": "35493",
+      "descricaoErp": "PISO 50X50 TOZETO HD-50 A (2,5) BOLD MATE PEI LD JUNTA 5MM",
+      "id_csv": "307",
+      "titulo_api": "TOZETO HD50",
+      "issues": [
+        {
+          "tipo": "titulo_nao_casa_erp",
+          "titulo_api": "TOZETO HD50",
+          "overlap": 0.25
+        }
+      ],
+      "fix": null
+    },
+    {
+      "codigo": "35509",
+      "descricaoErp": "PISO 76X76 AVÓRIO BEGE HD \"A\"(2,88) RET",
+      "issues": [
+        {
+          "tipo": "sem_url_produto",
+          "detalhe": "vazio"
+        }
+      ],
+      "fix": null
+    },
+    {
+      "codigo": "35527",
+      "descricaoErp": "PISO 45X45 PLANALTO 45 A(2,00) BOLD GRAN PEI: LD JUNTA 5MM",
+      "id_csv": "595",
+      "titulo_api": "PLANALTO 45",
+      "issues": [
+        {
+          "tipo": "titulo_nao_casa_erp",
+          "titulo_api": "PLANALTO 45",
+          "overlap": 0.25
+        }
+      ],
+      "fix": null
+    },
+    {
+      "codigo": "35619",
+      "descricaoErp": "PISO 45X45 DECK-45 A (2,00) BOLD ADERENT PEI:LD JUNTA 5MM",
+      "id_csv": "406",
+      "titulo_api": "DECK 45",
+      "issues": [
+        {
+          "tipo": "titulo_nao_casa_erp",
+          "titulo_api": "DECK 45",
+          "overlap": 0.25
+        }
+      ],
+      "fix": null
+    }
+  ]
+}
