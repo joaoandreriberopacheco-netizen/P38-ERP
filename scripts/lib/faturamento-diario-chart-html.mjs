@@ -15,25 +15,25 @@ function esc(s) {
 /**
  * @param {Record<string, number>} salesByDay — chave = dia do mês (1..31)
  * @param {string} monthKey — yyyy-MM
- * @param {{ refDateKey?: string, title: string, subtitle?: string, color?: string }} opts
+ * @param {{ refDateKey?: string, fullMonthAxis?: boolean, title: string, subtitle?: string, color?: string }} opts
  */
 export function monthDailyBarChartSvg(salesByDay, monthKey, opts) {
   const [y, m] = monthKey.split('-').map(Number);
   const daysInMonth = getDaysInMonth(new Date(y, m - 1, 1));
   const refDateKey = opts.refDateKey;
-  const maxDay =
-    refDateKey && refDateKey.startsWith(monthKey)
-      ? Number(refDateKey.slice(8, 10))
-      : daysInMonth;
+  const fullMonthAxis = Boolean(opts.fullMonthAxis);
+  const mesParcial = Boolean(refDateKey && refDateKey.startsWith(monthKey));
+  const lastDataDay = mesParcial ? Number(refDateKey.slice(8, 10)) : daysInMonth;
+  const plotThrough = fullMonthAxis ? daysInMonth : lastDataDay;
 
   const series = [];
-  for (let d = 1; d <= daysInMonth; d += 1) {
-    if (d > maxDay) break;
-    const val = Number(salesByDay[String(d)] ?? salesByDay[d] ?? 0) || 0;
-    series.push({ day: d, val });
+  for (let d = 1; d <= plotThrough; d += 1) {
+    const beyondCutoff = mesParcial && d > lastDataDay;
+    const val = beyondCutoff ? 0 : Number(salesByDay[String(d)] ?? salesByDay[d] ?? 0) || 0;
+    series.push({ day: d, val, beyondCutoff });
   }
 
-  const valoresPositivos = series.filter((r) => r.val > 0).map((r) => r.val);
+  const valoresPositivos = series.filter((r) => !r.beyondCutoff && r.val > 0).map((r) => r.val);
   const media =
     valoresPositivos.length > 0
       ? valoresPositivos.reduce((s, x) => s + x, 0) / valoresPositivos.length
@@ -57,11 +57,13 @@ export function monthDailyBarChartSvg(salesByDay, monthKey, opts) {
 
   const bars = series
     .map((r, i) => {
+      if (r.beyondCutoff) return '';
       const x = padL + i * (barW + barGap);
       const bh = r.val > 0 ? chartH - (yScale(r.val) - padT) : 0;
       const y = padT + chartH - bh;
       const opacity = r.val > 0 ? 1 : 0.12;
-      return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(0, bh).toFixed(1)}" fill="${color}" opacity="${opacity}" rx="0.5"><title>Dia ${r.day}: R$ ${brl(r.val)}</title></rect>`;
+      const title = r.val > 0 ? `Dia ${r.day}: R$ ${brl(r.val)}` : `Dia ${r.day}: sem venda`;
+      return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(0, bh).toFixed(1)}" fill="${color}" opacity="${opacity}" rx="0.5"><title>${title}</title></rect>`;
     })
     .join('');
 
@@ -73,7 +75,7 @@ export function monthDailyBarChartSvg(salesByDay, monthKey, opts) {
 
   const xEvery = series.length > 20 ? 5 : series.length > 12 ? 3 : 2;
   const xLabels = series
-    .filter((r) => r.day === 1 || r.day % xEvery === 0 || r.day === maxDay)
+    .filter((r) => r.day === 1 || r.day % xEvery === 0 || r.day === daysInMonth)
     .map((r) => {
       const i = r.day - 1;
       const x = padL + i * (barW + barGap) + barW / 2;
@@ -81,8 +83,7 @@ export function monthDailyBarChartSvg(salesByDay, monthKey, opts) {
     })
     .join('');
 
-  const mesParcial = maxDay < daysInMonth;
-  const total = series.reduce((s, r) => s + r.val, 0);
+  const total = series.filter((r) => !r.beyondCutoff).reduce((s, r) => s + r.val, 0);
 
   return `<div class="chart-card">
     <div class="chart-head">

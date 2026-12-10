@@ -130,12 +130,14 @@ const comparisonMonths = issis.monthKeys.map((mk) => {
       title: `ISSIs — ${monthLabelPt(mk)}`,
       subtitle: 'Total Venta (líquido)',
       color: '#7c3aed',
+      fullMonthAxis: true,
     }),
     p38: monthDailyBarChartSvg(p38ByMonth[p38Mk] || {}, p38Mk, {
       title: `P38 — ${monthLabelPt(p38Mk)}`,
       subtitle: 'Faturamento líquido diário',
       color: '#2563eb',
       refDateKey: dataCorte,
+      fullMonthAxis: true,
     }),
   };
 });
@@ -149,6 +151,7 @@ const extraP38Months = p38All2026
       subtitle: 'Somente ERP',
       color: '#2563eb',
       refDateKey: dataCorte,
+      fullMonthAxis: true,
     }),
   );
 
