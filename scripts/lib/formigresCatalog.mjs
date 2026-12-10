@@ -389,6 +389,20 @@ export function scoreMatch(prod, parsed) {
   if (parsed.acab_excel === 'aderente' && (acab.includes('ADERENTE') || acab.includes('ABS'))) score += 8;
   if (parsed.acab_excel === 'granilhado' && acab.includes('GRANILH')) score += 8;
 
+  // TRÁFEGO 45 (cinza) vs TRÁFEGO BG 45 (bege) — cores diferentes no catálogo Marcela.
+  if (/TRAFEGO|TRÁFEGO/i.test(parsed.raw)) {
+    const rawU = stripAccents(parsed.raw).toUpperCase();
+    const erpBg =
+      /\bTRAFEGO\s+BG\b/.test(rawU)
+      || /\bTRAFEGO\s*BG[-/]/.test(rawU)
+      || /\bTRAFEGO-BG\b/.test(rawU)
+      || (/\bBG[-/ ]?45\b/.test(rawU) && /TRAFEGO/.test(rawU));
+    const titleBg = /\bBG\b/.test(title) && /TRAFEGO/.test(title);
+    if (erpBg && !titleBg) score -= 55;
+    if (!erpBg && titleBg) score -= 55;
+    if (!erpBg && /TRAFEGO/.test(title) && !/\bBG\b/.test(title)) score += 20;
+  }
+
   return score;
 }
 

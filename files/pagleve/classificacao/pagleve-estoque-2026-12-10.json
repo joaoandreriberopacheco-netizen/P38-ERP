@@ -1,5 +1,5 @@
 {
-  "geradoEm": "2026-12-10T20:04:07.178Z",
+  "geradoEm": "2026-12-10T20:10:54.744Z",
   "fonte": "files/pagleve/pagleve-catalogo-ativo.csv",
   "fonte_descricao_estoque": "ESTOQUE DE PISO ate 03 12 26.XLSX",
   "resumo": {
@@ -1333,7 +1333,7 @@
       "motivo": "acabamento GRANILHADO",
       "match_status": "encontrado",
       "match_score": 100,
-      "formigres_id": "752",
+      "formigres_id": "753",
       "formigres_titulo": "Trafego 45 (2) Jun · 45x45 · BOLD · Granilhado",
       "formigres_tipo": "BOLD",
       "formigres_acabamento": "GRANILHADO",
@@ -1342,11 +1342,11 @@
       "fabricante_grupo": "Grupo Formigres",
       "pei_uso": "LE",
       "referencia": "PEI LE",
-      "produto_url": "https://www.formigres.com.br/produto/752",
-      "imagem_url": "https://www.formigres.com.br/uploads/produtos/marcela/trafegobg45.jpg",
+      "produto_url": "https://www.formigres.com.br/produto/753",
+      "imagem_url": "https://www.formigres.com.br/uploads/produtos/marcela/trafego50.jpg",
       "imagens": [
         {
-          "url": "https://www.formigres.com.br/uploads/produtos/marcela/trafegobg45.jpg",
+          "url": "https://www.formigres.com.br/uploads/produtos/marcela/trafego50.jpg",
           "tipo": "principal"
         },
         {
@@ -1360,7 +1360,7 @@
       "m2_por_caixa": null,
       "unidade": "",
       "status_site": "confirmado_site",
-      "observacao": "lista fábrica (FORMIGRES) + PRE_OS; formigres_site:752; textura_site:formigres_api_produto",
+      "observacao": "corrigido: produto 753 (TRÁFEGO 45) não BG 752; formigres_site:753; textura_site:formigres_api_produto",
       "local_uso_erp": "",
       "local_uso_nbr": "",
       "local_uso_fonte": "",
