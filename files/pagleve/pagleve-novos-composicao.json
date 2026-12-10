@@ -1,0 +1,190 @@
+{
+  "geradoEm": "2026-12-10T19:21:00.262Z",
+  "added": 23,
+  "audit": [
+    {
+      "codigo": "26999",
+      "irmao": "26102",
+      "fonte": "ficha_historica+img_propria",
+      "preco_m2": 34.5,
+      "url": "https://www.formigres.com.br/produto/196",
+      "imagem": "sim"
+    },
+    {
+      "codigo": "28265",
+      "irmao": "26094",
+      "fonte": "irmao",
+      "preco_m2": 34.5,
+      "url": "https://www.formigres.com.br/produto/724",
+      "imagem": "sim"
+    },
+    {
+      "codigo": "30384",
+      "irmao": "30059",
+      "fonte": "ficha_historica",
+      "preco_m2": 54.9,
+      "url": "https://www.portalgruporocha.com.br/produtos/pr7080",
+      "imagem": "sim"
+    },
+    {
+      "codigo": "30969",
+      "irmao": "30586",
+      "fonte": "ficha_historica+img_propria",
+      "preco_m2": 34.5,
+      "url": "https://www.formigres.com.br/produto/573",
+      "imagem": "sim"
+    },
+    {
+      "codigo": "31364",
+      "irmao": "19919",
+      "fonte": "ficha_historica+img_propria",
+      "preco_m2": 32.9,
+      "url": "https://www.formigres.com.br/produto/717",
+      "imagem": "sim"
+    },
+    {
+      "codigo": "32085",
+      "irmao": "32092",
+      "fonte": "ficha_historica+img_propria",
+      "preco_m2": 37.5,
+      "url": "https://www.formigres.com.br/produto/54",
+      "imagem": "sim"
+    },
+    {
+      "codigo": "32156",
+      "irmao": "19919",
+      "fonte": "ficha_historica+img_propria",
+      "preco_m2": 32.9,
+      "url": "https://www.formigres.com.br/produto/601",
+      "imagem": "sim"
+    },
+    {
+      "codigo": "32157",
+      "irmao": "19919",
+      "fonte": "ficha_historica+img_propria",
+      "preco_m2": 32.9,
+      "url": "https://www.formigres.com.br/produto/554",
+      "imagem": "sim"
+    },
+    {
+      "codigo": "32184",
+      "irmao": "19919",
+      "fonte": "ficha_historica+img_propria",
+      "preco_m2": 32.9,
+      "url": "https://www.formigres.com.br/produto/229",
+      "imagem": "sim"
+    },
+    {
+      "codigo": "32293",
+      "irmao": "31142",
+      "fonte": "ficha_historica+img_propria",
+      "preco_m2": 46.5,
+      "url": "https://www.formigres.com.br/produto/1248",
+      "imagem": "sim"
+    },
+    {
+      "codigo": "32553",
+      "irmao": "32908",
+      "fonte": "ficha_historica+img_propria",
+      "preco_m2": 51,
+      "url": "https://www.formigres.com.br/produto/1013",
+      "imagem": "sim"
+    },
+    {
+      "codigo": "32560",
+      "irmao": "32559",
+      "fonte": "ficha_historica+img_propria",
+      "preco_m2": 68.5,
+      "url": "https://www.formigres.com.br/produto/1028",
+      "imagem": "sim"
+    },
+    {
+      "codigo": "32839",
+      "irmao": "26102",
+      "fonte": "ficha_historica+img_propria",
+      "preco_m2": 34.5,
+      "url": "https://www.formigres.com.br/produto/143",
+      "imagem": "sim"
+    },
+    {
+      "codigo": "33013",
+      "irmao": "31407",
+      "fonte": "ficha_historica+img_propria",
+      "preco_m2": 46.5,
+      "url": "https://www.formigres.com.br/produto/1287",
+      "imagem": "sim"
+    },
+    {
+      "codigo": "33246",
+      "irmao": "26623",
+      "fonte": "ficha_historica+img_propria",
+      "preco_m2": 31,
+      "url": "https://www.formigres.com.br/produto/416",
+      "imagem": "sim"
+    },
+    {
+      "codigo": "33448",
+      "irmao": "32555",
+      "fonte": "ficha_historica+img_propria",
+      "preco_m2": 51,
+      "url": "https://www.formigres.com.br/produto/1006",
+      "imagem": "sim"
+    },
+    {
+      "codigo": "33474",
+      "irmao": "35492",
+      "fonte": "ficha_historica",
+      "preco_m2": 32.9,
+      "url": "https://www.formigres.com.br/produto/251",
+      "imagem": "sim"
+    },
+    {
+      "codigo": "33994",
+      "irmao": "32559",
+      "fonte": "ficha_historica+img_propria",
+      "preco_m2": 68.5,
+      "url": "https://www.formigres.com.br/produto/1010",
+      "imagem": "sim"
+    },
+    {
+      "codigo": "35507",
+      "irmao": "34788",
+      "fonte": "ficha_historica",
+      "preco_m2": 48.9,
+      "url": "https://lumeceramica.com.br/portfolio-item/monterrey-grigio-75x75/",
+      "imagem": "nao"
+    },
+    {
+      "codigo": "35508",
+      "irmao": "19919",
+      "fonte": "ficha_historica",
+      "preco_m2": 67.9,
+      "url": "https://lumeceramica.com.br/portfolio-item/pol-patagonia-light-62x119/",
+      "imagem": "nao"
+    },
+    {
+      "codigo": "35509",
+      "irmao": "32083",
+      "fonte": "irmao",
+      "preco_m2": 43.9,
+      "url": "https://www.formigres.com.br/produto/56",
+      "imagem": "sim"
+    },
+    {
+      "codigo": "35692",
+      "irmao": "35616",
+      "fonte": "irmao",
+      "preco_m2": 39.9,
+      "url": "https://www.carmelofior.com.br/produto/retif-lirio-lux",
+      "imagem": "sim"
+    },
+    {
+      "codigo": "35693",
+      "irmao": "35616",
+      "fonte": "irmao",
+      "preco_m2": 39.9,
+      "url": "https://www.carmelofior.com.br/produto/retif-lirio-lux",
+      "imagem": "sim"
+    }
+  ]
+}

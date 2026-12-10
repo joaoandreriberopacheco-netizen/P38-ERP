@@ -1,0 +1,578 @@
+{
+  "geradoEm": "2026-12-10T16:50:05.663Z",
+  "itens": [
+    {
+      "codigo_novo": "26999",
+      "qtd": 220.5,
+      "descricao_erp": "REV. 34X60 JARDINS HD \"A\" (2,1) PEI LC J",
+      "formato": "34x60",
+      "ficha_propria_historica": {
+        "tipo": "ficha_historica_mesmo_codigo",
+        "codigo": "26999",
+        "modelo": ". Jardins",
+        "marca": "Formigres",
+        "fabricante": "Grupo Formigres",
+        "url": "https://www.formigres.com.br/produto/196",
+        "imagem": "https://www.formigres.com.br/uploads/produtos/formigres/jardinshd57.jpg"
+      },
+      "irmao_recomendado": {
+        "codigo": "26102",
+        "modelo": "Prisco",
+        "formato": "34x60",
+        "marca": "Stargolden",
+        "fabricante": "Grupo Formigres",
+        "url": "https://www.formigres.com.br/produto/1350",
+        "imagem": "https://www.formigres.com.br/uploads/produtos/stargolden/priscohd.jpg",
+        "rotulo": "Bold — lisa",
+        "pool": "catalogo_ativo_143",
+        "score": 126.66666666666667
+      }
+    },
+    {
+      "codigo_novo": "28265",
+      "qtd": 379.1,
+      "descricao_erp": "PISO 61X61 TAVOLA MR HD-61 \"A\" (2,23) PE",
+      "formato": "61x61",
+      "ficha_propria_historica": null,
+      "irmao_recomendado": {
+        "codigo": "26094",
+        "modelo": "Cambridje Bg 61 (2",
+        "formato": "61x61",
+        "marca": "Marcela",
+        "fabricante": "Grupo Formigres",
+        "url": "https://www.formigres.com.br/produto/724",
+        "imagem": "https://www.formigres.com.br/uploads/produtos/marcela/cambridjebghd61.jpg",
+        "rotulo": "Bold — lisa",
+        "pool": "catalogo_ativo_143",
+        "score": 126.66666666666667
+      }
+    },
+    {
+      "codigo_novo": "30384",
+      "qtd": 1056.44,
+      "descricao_erp": "PISO 70X70 PR70801 ROCHAPRIME \"A\" (3,43)",
+      "formato": "70x70",
+      "ficha_propria_historica": {
+        "tipo": "ficha_historica_mesmo_codigo",
+        "codigo": "30384",
+        "modelo": "Pr70801",
+        "marca": "Rochaforte / Rochamaxx (portal)",
+        "fabricante": "Grupo Rocha",
+        "url": "https://www.portalgruporocha.com.br/produtos/pr7080",
+        "imagem": "(sem imagem gravada)"
+      },
+      "irmao_recomendado": {
+        "codigo": "30059",
+        "modelo": "PR7067",
+        "formato": "70x70",
+        "marca": "Rochaforte / Rochamaxx (portal)",
+        "fabricante": "Grupo Rocha",
+        "url": "https://www.portalgruporocha.com.br/produtos/pr7067",
+        "imagem": "https://api.portalgruporocha.com.br/storage/images/pr7067-f1-1788208361.webp",
+        "rotulo": "Bold — ?",
+        "pool": "catalogo_ativo_143",
+        "score": 146.66666666666666
+      }
+    },
+    {
+      "codigo_novo": "30969",
+      "qtd": 205.8,
+      "descricao_erp": "REV. 34X60 MARMORE BG HD \"A\" (2,1) PEI L",
+      "formato": "34x60",
+      "ficha_propria_historica": {
+        "tipo": "ficha_historica_mesmo_codigo",
+        "codigo": "30969",
+        "modelo": ". Marmore Bg",
+        "marca": "JG",
+        "fabricante": "Grupo Formigres",
+        "url": "https://www.formigres.com.br/produto/573",
+        "imagem": "https://www.formigres.com.br/uploads/produtos/jg/marmorebghd57.jpg"
+      },
+      "irmao_recomendado": {
+        "codigo": "30586",
+        "modelo": "Marmore Br",
+        "formato": "34x60",
+        "marca": "JG",
+        "fabricante": "Grupo Formigres",
+        "url": "https://www.formigres.com.br/produto/575",
+        "imagem": "https://www.formigres.com.br/uploads/produtos/jg/marmorebrhd57.jpg",
+        "rotulo": "Bold — lisa",
+        "pool": "base_nov_228",
+        "score": 146.66666666666666
+      }
+    },
+    {
+      "codigo_novo": "31364",
+      "qtd": 1015,
+      "descricao_erp": "PISO 50X50 CORUMBA PE \"A\" (2,5) PEI LD J",
+      "formato": "50x50",
+      "ficha_propria_historica": {
+        "tipo": "ficha_historica_mesmo_codigo",
+        "codigo": "31364",
+        "modelo": "Corumba",
+        "marca": "Marcela",
+        "fabricante": "Grupo Formigres",
+        "url": "https://www.formigres.com.br/produto/717",
+        "imagem": "https://www.formigres.com.br/uploads/produtos/marcela/corumbabghd50.jpg"
+      },
+      "irmao_recomendado": {
+        "codigo": "19919",
+        "modelo": "Ravel Cl 50",
+        "formato": "50x50",
+        "marca": "Formigres",
+        "fabricante": "Grupo Formigres",
+        "url": "https://www.formigres.com.br/produto/113",
+        "imagem": "https://www.formigres.com.br/uploads/produtos/formigres/ravelczhd50.jpg",
+        "rotulo": "Bold — antiderrapante",
+        "pool": "catalogo_ativo_143",
+        "score": 126.66666666666667
+      }
+    },
+    {
+      "codigo_novo": "32085",
+      "qtd": 1003.58,
+      "descricao_erp": "REVESTIMENTO 33X59 TAIKO MARFIM \"A\" (2,0",
+      "formato": "33x59",
+      "ficha_propria_historica": {
+        "tipo": "ficha_historica_mesmo_codigo",
+        "codigo": "INDF-131",
+        "modelo": "Timento Taiko Marfim (2,0",
+        "marca": "Formigres",
+        "fabricante": "Grupo Formigres",
+        "url": "https://www.formigres.com.br/produto/54",
+        "imagem": "https://www.formigres.com.br/uploads/produtos/formigres/taikomarfimhd34x60-acetinado.jpg"
+      },
+      "irmao_recomendado": {
+        "codigo": "32092",
+        "modelo": "Taiko Cafe",
+        "formato": "33x59",
+        "marca": "Formigres",
+        "fabricante": "Grupo Formigres",
+        "url": "https://www.formigres.com.br/produto/55",
+        "imagem": "https://www.formigres.com.br/uploads/produtos/formigres/taikocafehd34x60-acetinado.jpg",
+        "rotulo": "Retificada — lisa mate",
+        "pool": "catalogo_ativo_143",
+        "score": 106.66666666666667
+      }
+    },
+    {
+      "codigo_novo": "32156",
+      "qtd": 540,
+      "descricao_erp": "PISO 50X50 VALENCIA BG HD-50 PE \"A\" (2,5",
+      "formato": "50x50",
+      "ficha_propria_historica": {
+        "tipo": "ficha_historica_mesmo_codigo",
+        "codigo": "INDF-089",
+        "modelo": "Valencia Bg 50 (2,5",
+        "marca": "JG",
+        "fabricante": "Grupo Formigres",
+        "url": "https://www.formigres.com.br/produto/601",
+        "imagem": "https://www.formigres.com.br/uploads/produtos/jg/valenciabg.jpg"
+      },
+      "irmao_recomendado": {
+        "codigo": "19919",
+        "modelo": "Ravel Cl 50",
+        "formato": "50x50",
+        "marca": "Formigres",
+        "fabricante": "Grupo Formigres",
+        "url": "https://www.formigres.com.br/produto/113",
+        "imagem": "https://www.formigres.com.br/uploads/produtos/formigres/ravelczhd50.jpg",
+        "rotulo": "Bold — antiderrapante",
+        "pool": "catalogo_ativo_143",
+        "score": 126.66666666666667
+      }
+    },
+    {
+      "codigo_novo": "32157",
+      "qtd": 490,
+      "descricao_erp": "PISO 50X50 RUGO HD-50 PE \"A\" (2,5) PEI L",
+      "formato": "50x50",
+      "ficha_propria_historica": null,
+      "irmao_recomendado": {
+        "codigo": "19919",
+        "modelo": "Ravel Cl 50",
+        "formato": "50x50",
+        "marca": "Formigres",
+        "fabricante": "Grupo Formigres",
+        "url": "https://www.formigres.com.br/produto/113",
+        "imagem": "https://www.formigres.com.br/uploads/produtos/formigres/ravelczhd50.jpg",
+        "rotulo": "Bold — antiderrapante",
+        "pool": "catalogo_ativo_143",
+        "score": 126.66666666666667
+      }
+    },
+    {
+      "codigo_novo": "32184",
+      "qtd": 504,
+      "descricao_erp": "PISO 50X50 ADERENTE CZ HD 50 (2,5) PEI L",
+      "formato": "50x50",
+      "ficha_propria_historica": null,
+      "irmao_recomendado": {
+        "codigo": "19919",
+        "modelo": "Ravel Cl 50",
+        "formato": "50x50",
+        "marca": "Formigres",
+        "fabricante": "Grupo Formigres",
+        "url": "https://www.formigres.com.br/produto/113",
+        "imagem": "https://www.formigres.com.br/uploads/produtos/formigres/ravelczhd50.jpg",
+        "rotulo": "Bold — antiderrapante",
+        "pool": "catalogo_ativo_143",
+        "score": 151.66666666666666
+      }
+    },
+    {
+      "codigo_novo": "32293",
+      "qtd": 445.22,
+      "descricao_erp": "PISO 81X81 CLEANTEC WHITE GRANILHAD RT(1",
+      "formato": "81x81",
+      "ficha_propria_historica": {
+        "tipo": "ficha_historica_mesmo_codigo",
+        "codigo": "INDF-141",
+        "modelo": "Cleantec White Granilhad (1",
+        "marca": "Prime",
+        "fabricante": "Grupo Formigres",
+        "url": "https://www.formigres.com.br/produto/1248",
+        "imagem": "https://www.formigres.com.br/uploads/produtos/prime/cleantecwhite81-granilhado.jpg"
+      },
+      "irmao_recomendado": {
+        "codigo": "31142",
+        "modelo": "Cleantec Grey Jt 2mm",
+        "formato": "81x81",
+        "marca": "Prime",
+        "fabricante": "Grupo Formigres",
+        "url": "https://www.formigres.com.br/produto/1250",
+        "imagem": "https://www.formigres.com.br/uploads/produtos/prime/cleantecgrey81-granilhado.jpg",
+        "rotulo": "Retificada — antiderrapante",
+        "pool": "base_nov_228",
+        "score": 191.66666666666666
+      }
+    },
+    {
+      "codigo_novo": "32553",
+      "qtd": 1760.88,
+      "descricao_erp": "PISO 88X88 ARENITO BLACK MATE RT (2,32)",
+      "formato": "88x88",
+      "ficha_propria_historica": {
+        "tipo": "ficha_historica_mesmo_codigo",
+        "codigo": "INDF-144",
+        "modelo": "Arenito Black",
+        "marca": "Premium",
+        "fabricante": "Grupo Formigres",
+        "url": "https://www.formigres.com.br/produto/1013",
+        "imagem": "https://www.formigres.com.br/uploads/produtos/premium/arenitoblack87-mate.jpg"
+      },
+      "irmao_recomendado": {
+        "codigo": "32908",
+        "modelo": "Arenito Cinza Mate",
+        "formato": "88x88",
+        "marca": "Premium",
+        "fabricante": "Grupo Formigres",
+        "url": "https://www.formigres.com.br/produto/1014",
+        "imagem": "https://www.formigres.com.br/uploads/produtos/premium/arenitocz87-mate.jpg",
+        "rotulo": "Retificada — lisa mate",
+        "pool": "catalogo_ativo_143",
+        "score": 191.66666666666666
+      }
+    },
+    {
+      "codigo_novo": "32560",
+      "qtd": 1721.44,
+      "descricao_erp": "PISO 88X88 CARBONO BLACK POLIDO RT(2,32)",
+      "formato": "88x88",
+      "ficha_propria_historica": {
+        "tipo": "ficha_historica_mesmo_codigo",
+        "codigo": "INDF-148",
+        "modelo": "Carbono Black",
+        "marca": "Premium",
+        "fabricante": "Grupo Formigres",
+        "url": "https://www.formigres.com.br/produto/1028",
+        "imagem": "https://www.formigres.com.br/uploads/produtos/premium/carbonoblackpolido87.jpg"
+      },
+      "irmao_recomendado": {
+        "codigo": "32559",
+        "modelo": "Ardosia",
+        "formato": "88x88",
+        "marca": "Premium",
+        "fabricante": "Grupo Formigres",
+        "url": "https://www.formigres.com.br/produto/1004",
+        "imagem": "https://www.formigres.com.br/uploads/produtos/premium/ardosia87-polido.jpg",
+        "rotulo": "Retificada — polido",
+        "pool": "catalogo_ativo_143",
+        "score": 131.66666666666666
+      }
+    },
+    {
+      "codigo_novo": "32839",
+      "qtd": 298.2,
+      "descricao_erp": "REV. 34X60 LAKA BR HD \"A\" (2,1) PEI LC J",
+      "formato": "34x60",
+      "ficha_propria_historica": {
+        "tipo": "ficha_historica_mesmo_codigo",
+        "codigo": "INDF-099",
+        "modelo": "Laka Br",
+        "marca": "Formigres",
+        "fabricante": "Grupo Formigres",
+        "url": "https://www.formigres.com.br/produto/143",
+        "imagem": "https://www.formigres.com.br/uploads/produtos/formigres/lakabrhd57.jpg"
+      },
+      "irmao_recomendado": {
+        "codigo": "26102",
+        "modelo": "Prisco",
+        "formato": "34x60",
+        "marca": "Stargolden",
+        "fabricante": "Grupo Formigres",
+        "url": "https://www.formigres.com.br/produto/1350",
+        "imagem": "https://www.formigres.com.br/uploads/produtos/stargolden/priscohd.jpg",
+        "rotulo": "Bold — lisa",
+        "pool": "catalogo_ativo_143",
+        "score": 126.66666666666667
+      }
+    },
+    {
+      "codigo_novo": "33013",
+      "qtd": 307.32,
+      "descricao_erp": "PISO 81X81 GOLDEN ORO RT MATE \"A\" (1,97)",
+      "formato": "81x81",
+      "ficha_propria_historica": {
+        "tipo": "ficha_historica_mesmo_codigo",
+        "codigo": "INDF-158",
+        "modelo": "Golden Oro",
+        "marca": "Prime",
+        "fabricante": "Grupo Formigres",
+        "url": "https://www.formigres.com.br/produto/1287",
+        "imagem": "https://www.formigres.com.br/uploads/produtos/prime/goldenoro81-polido.jpg"
+      },
+      "irmao_recomendado": {
+        "codigo": "31407",
+        "modelo": "Golden Lux Mate",
+        "formato": "81x81",
+        "marca": "Prime",
+        "fabricante": "Grupo Formigres",
+        "url": "https://www.formigres.com.br/produto/1285",
+        "imagem": "https://www.formigres.com.br/uploads/produtos/prime/goldenlux81-polido.jpg",
+        "rotulo": "Retificada — mate",
+        "pool": "catalogo_ativo_143",
+        "score": 166.66666666666666
+      }
+    },
+    {
+      "codigo_novo": "33246",
+      "qtd": 603.19,
+      "descricao_erp": "PISO 45X45 ROCHOSA -45 HD \"A\" (2) PEI LD",
+      "formato": "45x45",
+      "ficha_propria_historica": {
+        "tipo": "ficha_historica_mesmo_codigo",
+        "codigo": "INDF-108",
+        "modelo": "Rochosa 45",
+        "marca": "Formigres",
+        "fabricante": "Grupo Formigres",
+        "url": "https://www.formigres.com.br/produto/416",
+        "imagem": "https://www.formigres.com.br/uploads/produtos/formigres/rochosa45.jpg"
+      },
+      "irmao_recomendado": {
+        "codigo": "26623",
+        "modelo": "Marmo Bianco 45",
+        "formato": "45x45",
+        "marca": "Formigres",
+        "fabricante": "Grupo Formigres",
+        "url": "https://www.formigres.com.br/produto/376",
+        "imagem": "https://www.formigres.com.br/uploads/produtos/formigres/marmobianco45.jpg",
+        "rotulo": "Bold — lisa",
+        "pool": "catalogo_ativo_143",
+        "score": 126.66666666666667
+      }
+    },
+    {
+      "codigo_novo": "33448",
+      "qtd": 355.14,
+      "descricao_erp": "PISO 88X88 GRANILITE MATE RT (2,32) PEI",
+      "formato": "88x88",
+      "ficha_propria_historica": {
+        "tipo": "ficha_historica_mesmo_codigo",
+        "codigo": "INDF-165",
+        "modelo": "Granilite",
+        "marca": "Premium",
+        "fabricante": "Grupo Formigres",
+        "url": "https://www.formigres.com.br/produto/1006",
+        "imagem": "https://www.formigres.com.br/uploads/produtos/premium/granilite87-mate.jpg"
+      },
+      "irmao_recomendado": {
+        "codigo": "32555",
+        "modelo": "Cement Grigio Mate",
+        "formato": "88x88",
+        "marca": "Premium",
+        "fabricante": "Grupo Formigres",
+        "url": "https://www.formigres.com.br/produto/1061",
+        "imagem": "https://www.formigres.com.br/uploads/produtos/premium/cementgrigio87.jpg",
+        "rotulo": "Retificada — lisa mate",
+        "pool": "catalogo_ativo_143",
+        "score": 171.66666666666666
+      }
+    },
+    {
+      "codigo_novo": "33474",
+      "qtd": 684,
+      "descricao_erp": "PISO 45X45 CENTAURO BG HD \"A\" (2) PEI LD",
+      "formato": "45x45",
+      "ficha_propria_historica": {
+        "tipo": "ficha_historica_mesmo_codigo",
+        "codigo": "INDF-112",
+        "modelo": "Centauro Bg",
+        "marca": "Formigres",
+        "fabricante": "Grupo Formigres",
+        "url": "https://www.formigres.com.br/produto/251",
+        "imagem": "(sem imagem gravada)"
+      },
+      "irmao_recomendado": {
+        "codigo": "35492",
+        "modelo": "Centauro Mr 45 (2) Bol",
+        "formato": "45x45",
+        "marca": "Formigres",
+        "fabricante": "Grupo Formigres",
+        "url": "https://www.formigres.com.br/produto/251",
+        "imagem": "https://www.formigres.com.br/uploads/produtos/formigres/centauromrhd45.jpg",
+        "rotulo": "Bold — antiderrapante",
+        "pool": "catalogo_ativo_143",
+        "score": 146.66666666666666
+      }
+    },
+    {
+      "codigo_novo": "33994",
+      "qtd": 986,
+      "descricao_erp": "PISO 88X88 RUBI POLIDO RT (2,32) PEI LB",
+      "formato": "88x88",
+      "ficha_propria_historica": {
+        "tipo": "ficha_historica_mesmo_codigo",
+        "codigo": "INDF-014",
+        "modelo": "Rubi",
+        "marca": "Premium",
+        "fabricante": "Grupo Formigres",
+        "url": "https://www.formigres.com.br/produto/1010",
+        "imagem": "https://www.formigres.com.br/uploads/produtos/premium/rubirt87-mate.jpg"
+      },
+      "irmao_recomendado": {
+        "codigo": "32559",
+        "modelo": "Ardosia",
+        "formato": "88x88",
+        "marca": "Premium",
+        "fabricante": "Grupo Formigres",
+        "url": "https://www.formigres.com.br/produto/1004",
+        "imagem": "https://www.formigres.com.br/uploads/produtos/premium/ardosia87-polido.jpg",
+        "rotulo": "Retificada — polido",
+        "pool": "catalogo_ativo_143",
+        "score": 131.66666666666666
+      }
+    },
+    {
+      "codigo_novo": "35507",
+      "qtd": 303.88,
+      "descricao_erp": "REV 75X75 SEMI GRES MONTERREY GRIGIO OUT",
+      "formato": "75x75",
+      "ficha_propria_historica": {
+        "tipo": "ficha_historica_mesmo_codigo",
+        "codigo": "35507",
+        "modelo": "Monterrey Grigio Ou",
+        "marca": "Lume",
+        "fabricante": "Lume Cerâmica",
+        "url": "https://lumeceramica.com.br/portfolio-item/monterrey-grigio-75x75/",
+        "imagem": "(sem imagem gravada)"
+      },
+      "irmao_recomendado": {
+        "codigo": "34788",
+        "modelo": "Asphalt",
+        "formato": "75x75",
+        "marca": "Fiorano",
+        "fabricante": "Carmelo Fior",
+        "url": "https://www.carmelofior.com.br/produto/asphalt-ac-rt",
+        "imagem": "https://www.carmelofior.com.br/public/images/product/3639e164586db56f1ac24e4e4073f04b.webp",
+        "rotulo": "Retificada — lisa mate",
+        "pool": "base_nov_228",
+        "score": 86.66666666666667
+      }
+    },
+    {
+      "codigo_novo": "35508",
+      "qtd": 224.4,
+      "descricao_erp": "REV 62X119 SEMI GRES PATAGONIA LIGHT \"A\"",
+      "formato": "62x119",
+      "ficha_propria_historica": {
+        "tipo": "ficha_historica_mesmo_codigo",
+        "codigo": "35508",
+        "modelo": "Patagonia Light",
+        "marca": "Lume",
+        "fabricante": "Lume Cerâmica",
+        "url": "https://lumeceramica.com.br/portfolio-item/pol-patagonia-light-62x119/",
+        "imagem": "(sem imagem gravada)"
+      },
+      "irmao_recomendado": {
+        "codigo": "19919",
+        "modelo": "Ravel Cl 50",
+        "formato": "50x50",
+        "marca": "Formigres",
+        "fabricante": "Grupo Formigres",
+        "url": "https://www.formigres.com.br/produto/113",
+        "imagem": "https://www.formigres.com.br/uploads/produtos/formigres/ravelczhd50.jpg",
+        "rotulo": "Bold — antiderrapante",
+        "pool": "catalogo_ativo_143",
+        "score": 46.666666666666664
+      }
+    },
+    {
+      "codigo_novo": "35509",
+      "qtd": 320.56,
+      "descricao_erp": "PISO 76X76 AVÓRIO BEGE HD \"A\"(2,88) RET",
+      "formato": "76x76",
+      "ficha_propria_historica": null,
+      "irmao_recomendado": {
+        "codigo": "32083",
+        "modelo": "Taiko Bege Retificado",
+        "formato": "33x59",
+        "marca": "Formigres",
+        "fabricante": "Grupo Formigres",
+        "url": "https://www.formigres.com.br/produto/56",
+        "imagem": "https://www.formigres.com.br/uploads/produtos/formigres/taikobghd34x60-acetinado.jpg",
+        "rotulo": "Retificada — lisa mate",
+        "pool": "base_nov_228",
+        "score": 66.66666666666667
+      }
+    },
+    {
+      "codigo_novo": "35692",
+      "qtd": 598.91,
+      "descricao_erp": "PISO 67X67 ÍRIS LUX HD \"A\"(2,71) RET BRI",
+      "formato": "67x67",
+      "ficha_propria_historica": null,
+      "irmao_recomendado": {
+        "codigo": "35616",
+        "modelo": "Retif Lírio Lux",
+        "formato": "67x67",
+        "marca": "Arielle",
+        "fabricante": "Carmelo Fior",
+        "url": "https://www.carmelofior.com.br/produto/retif-lirio-lux",
+        "imagem": "https://www.carmelofior.com.br/public/images/product/41321dab97614ca16dcb187782d9699b.webp",
+        "rotulo": "Retificada — lisa brilhante",
+        "pool": "base_nov_228",
+        "score": 126.66666666666667
+      }
+    },
+    {
+      "codigo_novo": "35693",
+      "qtd": 663.95,
+      "descricao_erp": "PISO 67X67 LAREDO HD \"A\"(2,71) RET ACETI",
+      "formato": "67x67",
+      "ficha_propria_historica": null,
+      "irmao_recomendado": {
+        "codigo": "35616",
+        "modelo": "Retif Lírio Lux",
+        "formato": "67x67",
+        "marca": "Arielle",
+        "fabricante": "Carmelo Fior",
+        "url": "https://www.carmelofior.com.br/produto/retif-lirio-lux",
+        "imagem": "https://www.carmelofior.com.br/public/images/product/41321dab97614ca16dcb187782d9699b.webp",
+        "rotulo": "Retificada — lisa brilhante",
+        "pool": "base_nov_228",
+        "score": 126.66666666666667
+      }
+    }
+  ]
+}

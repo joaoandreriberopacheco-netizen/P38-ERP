@@ -1,8 +1,8 @@
 {
-  "geradoEm": "2026-12-10T16:41:23.745Z",
+  "geradoEm": "2026-12-10T19:21:00.535Z",
   "estoque": "ESTOQUE DE PISO ate 03 12 26.XLSX",
-  "base_cruzada": 228,
-  "catalogo_ativo": 143,
+  "base_cruzada": 251,
+  "catalogo_ativo": 166,
   "sairam_do_catalogo": 85,
   "codigos_removidos": [
     "26091",
@@ -91,121 +91,5 @@
     "35677",
     "35679"
   ],
-  "novos_na_planilha_sem_base": [
-    {
-      "codigo": "26999",
-      "descricao": "REV. 34X60 JARDINS HD \"A\" (2,1) PEI LC J",
-      "qtd": 220.5
-    },
-    {
-      "codigo": "28265",
-      "descricao": "PISO 61X61 TAVOLA MR HD-61 \"A\" (2,23) PE",
-      "qtd": 379.1
-    },
-    {
-      "codigo": "30384",
-      "descricao": "PISO 70X70 PR70801 ROCHAPRIME \"A\" (3,43)",
-      "qtd": 1056.44
-    },
-    {
-      "codigo": "30969",
-      "descricao": "REV. 34X60 MARMORE BG HD \"A\" (2,1) PEI L",
-      "qtd": 205.8
-    },
-    {
-      "codigo": "31364",
-      "descricao": "PISO 50X50 CORUMBA PE \"A\" (2,5) PEI LD J",
-      "qtd": 1015
-    },
-    {
-      "codigo": "32085",
-      "descricao": "REVESTIMENTO 33X59 TAIKO MARFIM \"A\" (2,0",
-      "qtd": 1003.58
-    },
-    {
-      "codigo": "32156",
-      "descricao": "PISO 50X50 VALENCIA BG HD-50 PE \"A\" (2,5",
-      "qtd": 540
-    },
-    {
-      "codigo": "32157",
-      "descricao": "PISO 50X50 RUGO HD-50 PE \"A\" (2,5) PEI L",
-      "qtd": 490
-    },
-    {
-      "codigo": "32184",
-      "descricao": "PISO 50X50 ADERENTE CZ HD 50 (2,5) PEI L",
-      "qtd": 504
-    },
-    {
-      "codigo": "32293",
-      "descricao": "PISO 81X81 CLEANTEC WHITE GRANILHAD RT(1",
-      "qtd": 445.22
-    },
-    {
-      "codigo": "32553",
-      "descricao": "PISO 88X88 ARENITO BLACK MATE RT (2,32)",
-      "qtd": 1760.88
-    },
-    {
-      "codigo": "32560",
-      "descricao": "PISO 88X88 CARBONO BLACK POLIDO RT(2,32)",
-      "qtd": 1721.44
-    },
-    {
-      "codigo": "32839",
-      "descricao": "REV. 34X60 LAKA BR HD \"A\" (2,1) PEI LC J",
-      "qtd": 298.2
-    },
-    {
-      "codigo": "33013",
-      "descricao": "PISO 81X81 GOLDEN ORO RT MATE \"A\" (1,97)",
-      "qtd": 307.32
-    },
-    {
-      "codigo": "33246",
-      "descricao": "PISO 45X45 ROCHOSA -45 HD \"A\" (2) PEI LD",
-      "qtd": 603.19
-    },
-    {
-      "codigo": "33448",
-      "descricao": "PISO 88X88 GRANILITE MATE RT (2,32) PEI",
-      "qtd": 355.14
-    },
-    {
-      "codigo": "33474",
-      "descricao": "PISO 45X45 CENTAURO BG HD \"A\" (2) PEI LD",
-      "qtd": 684
-    },
-    {
-      "codigo": "33994",
-      "descricao": "PISO 88X88 RUBI POLIDO RT (2,32) PEI LB",
-      "qtd": 986
-    },
-    {
-      "codigo": "35507",
-      "descricao": "REV 75X75 SEMI GRES MONTERREY GRIGIO OUT",
-      "qtd": 303.88
-    },
-    {
-      "codigo": "35508",
-      "descricao": "REV 62X119 SEMI GRES PATAGONIA LIGHT \"A\"",
-      "qtd": 224.4
-    },
-    {
-      "codigo": "35509",
-      "descricao": "PISO 76X76 AVÓRIO BEGE HD \"A\"(2,88) RET",
-      "qtd": 320.56
-    },
-    {
-      "codigo": "35692",
-      "descricao": "PISO 67X67 ÍRIS LUX HD \"A\"(2,71) RET BRI",
-      "qtd": 598.91
-    },
-    {
-      "codigo": "35693",
-      "descricao": "PISO 67X67 LAREDO HD \"A\"(2,71) RET ACETI",
-      "qtd": 663.95
-    }
-  ]
+  "novos_na_planilha_sem_base": []
 }
