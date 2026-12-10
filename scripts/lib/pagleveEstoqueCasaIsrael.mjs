@@ -16,19 +16,46 @@ function cellStr(v) {
   return String(v).trim();
 }
 
-/** Último ficheiro `ESTOQUE PARA CASA ISRAEL*.XLSX` em docs/ (ou env). */
-export function resolveEstoqueCasaIsraelPath() {
-  const fromEnv = String(process.env.PAGLEVE_ESTOQUE_CASA_ISRAEL || '').trim();
-  if (fromEnv && fs.existsSync(fromEnv)) return fromEnv;
-  if (!fs.existsSync(DOCS_DIR)) return '';
-  const candidates = fs
-    .readdirSync(DOCS_DIR)
-    .filter((f) => /^ESTOQUE PARA CASA ISRAEL/i.test(f) && /\.xlsx$/i.test(f))
-    .map((f) => path.join(DOCS_DIR, f))
-  ;
+function newestXlsx(candidates) {
   if (!candidates.length) return '';
   candidates.sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs);
   return candidates[0];
+}
+
+/** Estoque SIAH/PagLeve em `docs/` — env `PAGLEVE_ESTOQUE` ou `PAGLEVE_ESTOQUE_CASA_ISRAEL`. */
+export function resolveEstoqueCasaIsraelPath() {
+  const fromEnv = String(
+    process.env.PAGLEVE_ESTOQUE || process.env.PAGLEVE_ESTOQUE_CASA_ISRAEL || '',
+  ).trim();
+  if (fromEnv && fs.existsSync(fromEnv)) return fromEnv;
+  if (!fs.existsSync(DOCS_DIR)) return '';
+  const piso = fs
+    .readdirSync(DOCS_DIR)
+    .filter((f) => /^ESTOQUE\s+DE\s+PISO/i.test(f) && /\.xlsx$/i.test(f))
+    .map((f) => path.join(DOCS_DIR, f));
+  const casa = fs
+    .readdirSync(DOCS_DIR)
+    .filter((f) => /^ESTOQUE PARA CASA ISRAEL/i.test(f) && /\.xlsx$/i.test(f))
+    .map((f) => path.join(DOCS_DIR, f));
+  return newestXlsx(piso) || newestXlsx(casa);
+}
+
+function parseQtd(v) {
+  if (typeof v === 'number' && Number.isFinite(v)) return v;
+  return Number(String(v ?? '').replace(',', '.'));
+}
+
+/** Formato aproximado a partir da descrição ERP (ex. PISO 50X50 …). */
+function formatoFromDescricao(descricao) {
+  const m = String(descricao || '').match(/(\d{2,3})\s*[xX×]\s*(\d{2,3})/);
+  if (!m) return '';
+  return `${m[1]}x${m[2]}`;
+}
+
+function detectEstoqueLayout(sheet) {
+  const h1 = cellStr(sheet.getRow(1).getCell(1).value).toUpperCase();
+  if (h1.includes('IDSUBPRODUTO') || h1.includes('SUBPRODUTO')) return 'siah_piso';
+  return 'casa_israel';
 }
 
 /**
@@ -43,16 +70,26 @@ export async function loadEstoqueCasaIsrael(filePath = resolveEstoqueCasaIsraelP
   const sheet = wb.worksheets[0];
   if (!sheet) return map;
 
+  const layout = detectEstoqueLayout(sheet);
+
   sheet.eachRow((row, rowNumber) => {
     if (rowNumber === 1) return;
-    const codigo = cellStr(row.getCell(1).value).replace(/\.0+$/, '').trim();
-    const formato = cellStr(row.getCell(2).value).replace(/×/g, 'X');
-    const descricao = cellStr(row.getCell(3).value);
-    const qtdRaw = row.getCell(4).value;
-    const qtd =
-      typeof qtdRaw === 'number' && Number.isFinite(qtdRaw)
-        ? qtdRaw
-        : Number(String(qtdRaw ?? '').replace(',', '.'));
+    let codigo;
+    let formato;
+    let descricao;
+    let qtdRaw;
+    if (layout === 'siah_piso') {
+      codigo = cellStr(row.getCell(1).value).replace(/\.0+$/, '').trim();
+      descricao = cellStr(row.getCell(2).value);
+      qtdRaw = row.getCell(5).value;
+      formato = formatoFromDescricao(descricao);
+    } else {
+      codigo = cellStr(row.getCell(1).value).replace(/\.0+$/, '').trim();
+      formato = cellStr(row.getCell(2).value).replace(/×/g, 'X');
+      descricao = cellStr(row.getCell(3).value);
+      qtdRaw = row.getCell(4).value;
+    }
+    const qtd = parseQtd(qtdRaw);
     if (!codigo || !descricao) return;
     map.set(codigo, {
       codigo,
@@ -63,4 +100,14 @@ export async function loadEstoqueCasaIsrael(filePath = resolveEstoqueCasaIsraelP
   });
 
   return map;
+}
+
+/** Códigos com quantidade > 0 na planilha de estoque mais recente. */
+export async function loadCodigosEstoqueAtivo(filePath = resolveEstoqueCasaIsraelPath()) {
+  const map = await loadEstoqueCasaIsrael(filePath);
+  const ativos = new Set();
+  for (const [cod, row] of map) {
+    if ((row.qtd ?? 0) > 0) ativos.add(cod);
+  }
+  return { filePath, ativos, rows: map };
 }
