@@ -1,0 +1,167 @@
+{
+  "geradoEm": "2026-12-10T19:34:21.718Z",
+  "vazias": 20,
+  "preenchidas": 13,
+  "audit": [
+    {
+      "codigo": "26793",
+      "modelo": "PORCELANAT CZ 50",
+      "evidencia": "",
+      "ok": false,
+      "fonte": null,
+      "imagem": ""
+    },
+    {
+      "codigo": "30059",
+      "modelo": "PR70671",
+      "evidencia": "https://www.portalgruporocha.com.br/produtos/pr7067",
+      "ok": true,
+      "fonte": "rocha_html",
+      "imagem": "https://api.portalgruporocha.com.br/storage/images/pr7067-f1-1788208361.webp"
+    },
+    {
+      "codigo": "31355",
+      "modelo": "R70741",
+      "evidencia": "https://www.portalgruporocha.com.br/produtos/r7074",
+      "ok": true,
+      "fonte": "rocha_html",
+      "imagem": "https://api.portalgruporocha.com.br/storage/images/r7074-f1-1787948972.webp"
+    },
+    {
+      "codigo": "31721",
+      "modelo": "PR70811",
+      "evidencia": "https://www.portalgruporocha.com.br/produtos/pr7081",
+      "ok": true,
+      "fonte": "rocha_html",
+      "imagem": "https://api.portalgruporocha.com.br/storage/images/pr7081-f1-1788207304.webp"
+    },
+    {
+      "codigo": "31778",
+      "modelo": "R70601",
+      "evidencia": "https://www.portalgruporocha.com.br/produtos/r7060",
+      "ok": true,
+      "fonte": "rocha_html",
+      "imagem": "https://api.portalgruporocha.com.br/storage/images/r7060-f1-1788179133.webp"
+    },
+    {
+      "codigo": "33205",
+      "modelo": "PR70961",
+      "evidencia": "https://www.portalgruporocha.com.br/produtos/pr7096",
+      "ok": true,
+      "fonte": "rocha_html",
+      "imagem": "https://api.portalgruporocha.com.br/storage/images/pr7096-f1-1788202890.webp"
+    },
+    {
+      "codigo": "33346",
+      "modelo": "R70931",
+      "evidencia": "https://www.portalgruporocha.com.br/produtos/r7093",
+      "ok": true,
+      "fonte": "rocha_html",
+      "imagem": "https://api.portalgruporocha.com.br/storage/images/7093-f1-1787946802.webp"
+    },
+    {
+      "codigo": "33558",
+      "modelo": "PR70201",
+      "evidencia": "https://www.portalgruporocha.com.br/produtos/pr7020",
+      "ok": true,
+      "fonte": "rocha_html",
+      "imagem": "https://api.portalgruporocha.com.br/storage/images/pr7020-f1-1788209390.webp"
+    },
+    {
+      "codigo": "34137",
+      "modelo": "PR70971",
+      "evidencia": "https://www.portalgruporocha.com.br/produtos/pr7097",
+      "ok": true,
+      "fonte": "rocha_html",
+      "imagem": "https://api.portalgruporocha.com.br/storage/images/pr7097-f1-1788202641.webp"
+    },
+    {
+      "codigo": "35039",
+      "modelo": "FENIX",
+      "evidencia": "",
+      "ok": false,
+      "fonte": null,
+      "imagem": ""
+    },
+    {
+      "codigo": "35043",
+      "modelo": "PR7068",
+      "evidencia": "https://www.portalgruporocha.com.br/produtos/pr7068",
+      "ok": true,
+      "fonte": "rocha_html",
+      "imagem": "https://api.portalgruporocha.com.br/storage/images/pr7068-f1-1788208182.webp"
+    },
+    {
+      "codigo": "35049",
+      "modelo": "R7042",
+      "evidencia": "https://www.portalgruporocha.com.br/produtos/r7042",
+      "ok": true,
+      "fonte": "rocha_html",
+      "imagem": "https://api.portalgruporocha.com.br/storage/images/r7042-f1-1788183005.webp"
+    },
+    {
+      "codigo": "35397",
+      "modelo": "GRAFFIATO BG",
+      "evidencia": "https://www.formigres.com.br/marca.php?marca=formigres&produto=50",
+      "ok": false,
+      "fonte": null,
+      "imagem": ""
+    },
+    {
+      "codigo": "35447",
+      "modelo": "61X116 BRECCIA",
+      "evidencia": "",
+      "ok": false,
+      "fonte": null,
+      "imagem": ""
+    },
+    {
+      "codigo": "35486",
+      "modelo": "LOFT BEGE",
+      "evidencia": "",
+      "ok": false,
+      "fonte": null,
+      "imagem": ""
+    },
+    {
+      "codigo": "35507",
+      "modelo": "MONTERREY GRIGIO OUT",
+      "evidencia": "https://lumeceramica.com.br/portfolio-item/monterrey-grigio-75x75/",
+      "ok": false,
+      "fonte": null,
+      "imagem": ""
+    },
+    {
+      "codigo": "35508",
+      "modelo": "PATAGONIA LIGHT",
+      "evidencia": "https://lumeceramica.com.br/portfolio-item/pol-patagonia-light-62x119/",
+      "ok": true,
+      "fonte": "lume_portfolio",
+      "imagem": "https://lumeceramica.com.br/wp-content/uploads/2026/03/Pol-Patagonia-Light-F6-ro"
+    },
+    {
+      "codigo": "35509",
+      "modelo": "AVÓRIO BEGE",
+      "evidencia": "https://www.formigres.com.br/produto/56",
+      "ok": false,
+      "fonte": null,
+      "imagem": ""
+    },
+    {
+      "codigo": "35637",
+      "modelo": "R7061",
+      "evidencia": "https://www.portalgruporocha.com.br/produtos/r7061",
+      "ok": true,
+      "fonte": "rocha_html",
+      "imagem": "https://api.portalgruporocha.com.br/storage/images/r7061-f1-1788178609.webp"
+    },
+    {
+      "codigo": "35638",
+      "modelo": "R7005",
+      "evidencia": "https://www.portalgruporocha.com.br/produtos/r7005",
+      "ok": true,
+      "fonte": "rocha_html",
+      "imagem": "https://api.portalgruporocha.com.br/storage/images/r7005-f1-1788196217.webp"
+    }
+  ]
+}

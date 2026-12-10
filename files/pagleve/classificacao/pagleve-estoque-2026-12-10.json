@@ -1,5 +1,5 @@
 {
-  "geradoEm": "2026-12-10T19:21:20.203Z",
+  "geradoEm": "2026-12-10T19:34:21.943Z",
   "fonte": "files/pagleve/pagleve-catalogo-ativo.csv",
   "fonte_descricao_estoque": "ESTOQUE DE PISO ate 03 12 26.XLSX",
   "resumo": {
@@ -68,7 +68,9 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/formigres/ravelczhd50.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         }
       ],
       "preco_m2": 32.9,
@@ -85,7 +87,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 40,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 32,
+      "peso_kg_palete": 1280
     },
     {
       "codigo_tintao": "26094",
@@ -116,17 +122,21 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/marcela/cambridjebghd61.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
-          "url": "https://www.formigres.com.br/produtos/marcela/amb-cambridjebgachd61.jpg",
-          "tipo": "principal"
+          "url": "https://www.formigres.com.br/uploads/produtos/marcela/amb-cambridjebgachd61.jpg",
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         }
       ],
       "preco_m2": 34.5,
       "preco_fonte": "pre_os_codigo",
       "codigo_siah": "26094",
-      "m2_por_caixa": null,
+      "m2_por_caixa": 2.23,
       "unidade": "",
       "status_site": "confirmado_site",
       "observacao": "lista fábrica (FORMIGRES) + PRE_OS",
@@ -137,7 +147,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 36,
+      "m2_por_palete": 80.28,
+      "peso_kg_caixa": 38,
+      "peso_kg_palete": 1368
     },
     {
       "codigo_tintao": "26102",
@@ -168,11 +182,15 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/stargolden/priscohd.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/stargolden/amb-priscohd.jpg",
-          "tipo": "principal"
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         }
       ],
       "preco_m2": 34.5,
@@ -189,7 +207,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 40,
+      "m2_por_palete": 84,
+      "peso_kg_caixa": 34,
+      "peso_kg_palete": 1360
     },
     {
       "codigo_tintao": "26548",
@@ -221,6 +243,10 @@
         {
           "url": "https://www.carmelofior.com.br/public/images/product/4eedca51082768095d04bce9ea4596c5.webp",
           "tipo": "principal"
+        },
+        {
+          "url": "https://www.carmelofior.com.br/public/images/product/30a8b5706c43a9724336b296083f382e.webp",
+          "tipo": "ambiente"
         }
       ],
       "preco_m2": 33.9,
@@ -237,7 +263,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "26623",
@@ -268,13 +298,15 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/formigres/marmobianco45.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         }
       ],
       "preco_m2": 32.9,
       "preco_fonte": "pre_os_codigo",
       "codigo_siah": "26623",
-      "m2_por_caixa": null,
+      "m2_por_caixa": 2,
       "unidade": "",
       "status_site": "confirmado_site",
       "observacao": "base PRE_OS×510 (FORMIGRES)",
@@ -285,7 +317,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 50,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 28,
+      "peso_kg_palete": 1400
     },
     {
       "codigo_tintao": "26635",
@@ -316,11 +352,15 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/formigres/alamedabghd61.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
-          "url": "https://www.formigres.com.br/produtos/formigres/amb-alamedabghd61.jpg",
-          "tipo": "principal"
+          "url": "https://www.formigres.com.br/uploads/produtos/formigres/amb-alamedabghd61.jpg",
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         }
       ],
       "preco_m2": 34.5,
@@ -337,7 +377,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 36,
+      "m2_por_palete": 80.28,
+      "peso_kg_caixa": 38,
+      "peso_kg_palete": 1368
     },
     {
       "codigo_tintao": "26643",
@@ -368,11 +412,15 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/marcela/ducalehd50.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/marcela/amb-ducalehd50.jpg",
-          "tipo": "principal"
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         }
       ],
       "preco_m2": 32.9,
@@ -389,7 +437,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 40,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 32,
+      "peso_kg_palete": 1280
     },
     {
       "codigo_tintao": "26646",
@@ -420,11 +472,15 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/marcela/muranohd50.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/marcela/amb-muranohd50.jpg",
-          "tipo": "principal"
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         }
       ],
       "preco_m2": 32.9,
@@ -441,7 +497,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 40,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 32,
+      "peso_kg_palete": 1280
     },
     {
       "codigo_tintao": "26769",
@@ -472,17 +532,21 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/formigres/valemrhd45.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/formigres/amb-vallemrhd45.jpg",
-          "tipo": "principal"
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         }
       ],
       "preco_m2": 33.45,
       "preco_fonte": "pre_os_codigo",
       "codigo_siah": "26769",
-      "m2_por_caixa": null,
+      "m2_por_caixa": 2,
       "unidade": "",
       "status_site": "confirmado_site",
       "observacao": "base PRE_OS×510 (FORMIGRES)",
@@ -493,7 +557,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 50,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 28,
+      "peso_kg_palete": 1400
     },
     {
       "codigo_tintao": "26774",
@@ -524,11 +592,15 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/formigres/giardinoclhd50.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/LEGADO:formigres/img/productos/ambientes/giardinoclshd50.jpg",
-          "tipo": "principal"
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         }
       ],
       "preco_m2": 32.9,
@@ -545,7 +617,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 40,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 32,
+      "peso_kg_palete": 1280
     },
     {
       "codigo_tintao": "26793",
@@ -588,7 +664,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 40,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 32,
+      "peso_kg_palete": 1280
     },
     {
       "codigo_tintao": "26817",
@@ -619,17 +699,21 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/formigres/branco57.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
-          "url": "https://www.formigres.com.br/produtos/formigres/amb-branco32.jpg",
-          "tipo": "principal"
+          "url": "https://www.formigres.com.br/uploads/produtos/formigres/amb-branco32.jpg",
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         }
       ],
       "preco_m2": 33.9,
       "preco_fonte": "pre_os_codigo",
       "codigo_siah": "26817",
-      "m2_por_caixa": null,
+      "m2_por_caixa": 2,
       "unidade": "",
       "status_site": "confirmado_site",
       "observacao": "lista fábrica (FORMIGRES) + PRE_OS",
@@ -640,7 +724,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 50,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 26,
+      "peso_kg_palete": 1300
     },
     {
       "codigo_tintao": "26826",
@@ -671,11 +759,21 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/avela60x120.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
-          "url": "https://www.formigres.com.br/produtos/premium/amb-avela60x120big.jpg",
-          "tipo": "principal"
+          "url": "https://www.formigres.com.br/uploads/produtos/premium/amb-avela60x120big.jpg",
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
+        },
+        {
+          "url": "https://www.formigres.com.br/uploads/produtos/premium/avela60x120faces.jpg",
+          "tipo": "face",
+          "ordem": 30,
+          "principal": false
         }
       ],
       "preco_m2": 47.9,
@@ -692,7 +790,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 24,
+      "m2_por_palete": 51.84,
+      "peso_kg_caixa": 41,
+      "peso_kg_palete": 984
     },
     {
       "codigo_tintao": "26981",
@@ -723,13 +825,15 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/marcela/javabege45.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         }
       ],
       "preco_m2": 32.9,
       "preco_fonte": "pre_os_codigo",
       "codigo_siah": "26981",
-      "m2_por_caixa": null,
+      "m2_por_caixa": 2,
       "unidade": "",
       "status_site": "confirmado_site",
       "observacao": "base PRE_OS×510 (FORMIGRES)",
@@ -740,7 +844,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 50,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 28,
+      "peso_kg_palete": 1400
     },
     {
       "codigo_tintao": "26987",
@@ -771,11 +879,15 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/marcela/cambridjebghd61.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/marcela/amb-cambridjebgachd61.jpg",
-          "tipo": "principal"
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         }
       ],
       "preco_m2": 34.5,
@@ -792,7 +904,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 36,
+      "m2_por_palete": 80.28,
+      "peso_kg_caixa": 38,
+      "peso_kg_palete": 1368
     },
     {
       "codigo_tintao": "26999",
@@ -823,7 +939,15 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/formigres/jardinshd57.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
+        },
+        {
+          "url": "https://www.formigres.com.br/uploads/produtos/formigres/amb-jardinshd57.jpg",
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         }
       ],
       "preco_m2": 34.5,
@@ -840,7 +964,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 40,
+      "m2_por_palete": 84,
+      "peso_kg_caixa": 34,
+      "peso_kg_palete": 1360
     },
     {
       "codigo_tintao": "27010",
@@ -871,17 +999,21 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/marcela/stone45.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/marcela/amb-stone45.jpg",
-          "tipo": "principal"
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         }
       ],
       "preco_m2": 33.45,
       "preco_fonte": "pre_os_codigo",
       "codigo_siah": "27010",
-      "m2_por_caixa": null,
+      "m2_por_caixa": 2,
       "unidade": "",
       "status_site": "confirmado_site",
       "observacao": "lista fábrica (FORMIGRES) + PRE_OS",
@@ -892,7 +1024,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 50,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 28,
+      "peso_kg_palete": 1400
     },
     {
       "codigo_tintao": "27014",
@@ -923,23 +1059,33 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/marcela/andorrahd50-brilhantes-f1.webp",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/marcela/amb-andorrahd50-1.webp",
-          "tipo": "principal"
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/marcela/andorrahd50-brilhantes-f2.webp",
-          "tipo": "principal"
+          "tipo": "face",
+          "ordem": 31,
+          "principal": false
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/marcela/andorrahd50-brilhantes-f3.webp",
-          "tipo": "principal"
+          "tipo": "face",
+          "ordem": 32,
+          "principal": false
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/marcela/andorrahd50-brilhantes-f4.webp",
-          "tipo": "principal"
+          "tipo": "face",
+          "ordem": 33,
+          "principal": false
         }
       ],
       "preco_m2": 32.9,
@@ -956,7 +1102,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 40,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 32,
+      "peso_kg_palete": 1280
     },
     {
       "codigo_tintao": "27088",
@@ -987,17 +1137,21 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/marcela/javaverde45.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/marcela/amb-javavd45.jpg",
-          "tipo": "principal"
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         }
       ],
       "preco_m2": 33.45,
       "preco_fonte": "pre_os_codigo",
       "codigo_siah": "27088",
-      "m2_por_caixa": null,
+      "m2_por_caixa": 2,
       "unidade": "",
       "status_site": "confirmado_site",
       "observacao": "base PRE_OS×510 (FORMIGRES)",
@@ -1008,7 +1162,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 50,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 28,
+      "peso_kg_palete": 1400
     },
     {
       "codigo_tintao": "27091",
@@ -1039,11 +1197,15 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/marcela/articohd50.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/marcela/amb-articohd50.jpg",
-          "tipo": "principal"
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         }
       ],
       "preco_m2": 32.9,
@@ -1060,7 +1222,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 40,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 32,
+      "peso_kg_palete": 1280
     },
     {
       "codigo_tintao": "27261",
@@ -1092,6 +1258,10 @@
         {
           "url": "https://www.carmelofior.com.br/public/images/product/2c07c02ebf46f1668065afdb3ddd126f.webp",
           "tipo": "principal"
+        },
+        {
+          "url": "https://www.carmelofior.com.br/public/images/product/d1eda54ed443ff550235858d0c121fa8.webp",
+          "tipo": "ambiente"
         }
       ],
       "preco_m2": 33.9,
@@ -1108,7 +1278,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "27528",
@@ -1139,7 +1313,9 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/formigres/endurobg50.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         }
       ],
       "preco_m2": 32.9,
@@ -1156,7 +1332,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 40,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 32,
+      "peso_kg_palete": 1280
     },
     {
       "codigo_tintao": "27530",
@@ -1187,11 +1367,15 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/formigres/lakabrhd50.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/formigres/amb-laka.jpg",
-          "tipo": "principal"
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         }
       ],
       "preco_m2": 32.9,
@@ -1208,7 +1392,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 40,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 32,
+      "peso_kg_palete": 1280
     },
     {
       "codigo_tintao": "27531",
@@ -1239,11 +1427,15 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/formigres/madeirohd50.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/formigres/amb-madeirohd50.jpg",
-          "tipo": "principal"
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         }
       ],
       "preco_m2": 32.9,
@@ -1260,7 +1452,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 40,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 32,
+      "peso_kg_palete": 1280
     },
     {
       "codigo_tintao": "27532",
@@ -1291,17 +1487,21 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/formigres/rochedohd45.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
-          "url": "https://www.formigres.com.br/produtos/formigres/amb-rochedohd45.jpg",
-          "tipo": "principal"
+          "url": "https://www.formigres.com.br/uploads/produtos/formigres/amb-rochedohd45.jpg",
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         }
       ],
       "preco_m2": 32.9,
       "preco_fonte": "pre_os_codigo",
       "codigo_siah": "27532",
-      "m2_por_caixa": null,
+      "m2_por_caixa": 2,
       "unidade": "",
       "status_site": "confirmado_site",
       "observacao": "lista fábrica (FORMIGRES) + PRE_OS",
@@ -1312,7 +1512,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 50,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 28,
+      "peso_kg_palete": 1400
     },
     {
       "codigo_tintao": "27551",
@@ -1343,17 +1547,21 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/marcela/trafegobg45.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/marcela/amb-trafego45.jpg",
-          "tipo": "principal"
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         }
       ],
       "preco_m2": 32.9,
       "preco_fonte": "pre_os_codigo",
       "codigo_siah": "27551",
-      "m2_por_caixa": null,
+      "m2_por_caixa": 2,
       "unidade": "",
       "status_site": "confirmado_site",
       "observacao": "lista fábrica (FORMIGRES) + PRE_OS",
@@ -1364,7 +1572,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 50,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 28,
+      "peso_kg_palete": 1400
     },
     {
       "codigo_tintao": "27683",
@@ -1395,17 +1607,21 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/formigres/troia45.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/formigres/amb-troia45.jpg",
-          "tipo": "principal"
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         }
       ],
       "preco_m2": 33.45,
       "preco_fonte": "pre_os_codigo",
       "codigo_siah": "27683",
-      "m2_por_caixa": null,
+      "m2_por_caixa": 2,
       "unidade": "",
       "status_site": "confirmado_site",
       "observacao": "lista fábrica (FORMIGRES) + PRE_OS",
@@ -1416,7 +1632,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 50,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 28,
+      "peso_kg_palete": 1400
     },
     {
       "codigo_tintao": "27693",
@@ -1447,13 +1667,15 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/formigres/freijom45.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         }
       ],
       "preco_m2": 32.9,
       "preco_fonte": "pre_os_codigo",
       "codigo_siah": "27693",
-      "m2_por_caixa": null,
+      "m2_por_caixa": 2,
       "unidade": "",
       "status_site": "confirmado_site",
       "observacao": "base PRE_OS×510 (FORMIGRES)",
@@ -1464,7 +1686,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 50,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 28,
+      "peso_kg_palete": 1400
     },
     {
       "codigo_tintao": "27707",
@@ -1495,15 +1721,21 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/calacatablue66polido.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/calacata-blue-rt-polido-66x66-p1106-imgamb.webp",
-          "tipo": "principal"
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/calacatablue66-faces.jpg",
-          "tipo": "principal"
+          "tipo": "face",
+          "ordem": 30,
+          "principal": false
         }
       ],
       "preco_m2": 55.9,
@@ -1520,7 +1752,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 36,
+      "m2_por_palete": 78.48,
+      "peso_kg_caixa": 41,
+      "peso_kg_palete": 1476
     },
     {
       "codigo_tintao": "27709",
@@ -1551,15 +1787,21 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/grafite.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/amb-grafite.jpg",
-          "tipo": "principal"
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/grafite-faces.jpg",
-          "tipo": "principal"
+          "tipo": "face",
+          "ordem": 30,
+          "principal": false
         }
       ],
       "preco_m2": 43.5,
@@ -1576,7 +1818,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 36,
+      "m2_por_palete": 78.48,
+      "peso_kg_caixa": 41,
+      "peso_kg_palete": 1476
     },
     {
       "codigo_tintao": "27737",
@@ -1607,13 +1853,15 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/formigres/treviso45.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         }
       ],
       "preco_m2": 33.45,
       "preco_fonte": "pre_os_codigo",
       "codigo_siah": "27737",
-      "m2_por_caixa": null,
+      "m2_por_caixa": 2,
       "unidade": "",
       "status_site": "confirmado_site",
       "observacao": "base PRE_OS×510 (FORMIGRES)",
@@ -1624,7 +1872,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 50,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 28,
+      "peso_kg_palete": 1400
     },
     {
       "codigo_tintao": "27906",
@@ -1655,11 +1907,15 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/formigres/branco59r.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
-          "url": "https://www.formigres.com.br/produtos/formigres/amb-brancoretificado.jpg",
-          "tipo": "principal"
+          "url": "https://www.formigres.com.br/uploads/produtos/formigres/amb-brancoretificado.jpg",
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         }
       ],
       "preco_m2": 37.5,
@@ -1676,7 +1932,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 40,
+      "m2_por_palete": 80.8,
+      "peso_kg_caixa": 34,
+      "peso_kg_palete": 1360
     },
     {
       "codigo_tintao": "27950",
@@ -1707,11 +1967,15 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/formigres/bege50.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/formigres/amb-bege50.jpg",
-          "tipo": "principal"
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         }
       ],
       "preco_m2": 32.9,
@@ -1728,7 +1992,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 40,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 32,
+      "peso_kg_palete": 1280
     },
     {
       "codigo_tintao": "27974",
@@ -1759,7 +2027,9 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/formigres/branco50.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         }
       ],
       "preco_m2": 34.5,
@@ -1776,7 +2046,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 36,
+      "m2_por_palete": 80.28,
+      "peso_kg_caixa": 38,
+      "peso_kg_palete": 1368
     },
     {
       "codigo_tintao": "28265",
@@ -1793,25 +2067,29 @@
       "motivo": "linha inferida; superfície não identificada",
       "match_status": "encontrado",
       "match_score": 100,
-      "formigres_id": "724",
+      "formigres_id": "134",
       "formigres_titulo": "Tavola Mr 61 · 61x61 · BOLD · 61x61",
       "formigres_tipo": "",
       "formigres_acabamento": "61X61",
       "acabamento_label": "61x61",
-      "marca_nome": "Marcela",
+      "marca_nome": "Formigres",
       "fabricante_grupo": "Grupo Formigres",
       "pei_uso": "",
       "referencia": "28265",
-      "produto_url": "https://www.formigres.com.br/produto/724",
-      "imagem_url": "https://www.formigres.com.br/uploads/produtos/marcela/cambridjebghd61.jpg",
+      "produto_url": "https://www.formigres.com.br/produto/134",
+      "imagem_url": "https://www.formigres.com.br/uploads/produtos/formigres/tavolamrhd61.jpg",
       "imagens": [
         {
-          "url": "https://www.formigres.com.br/uploads/produtos/marcela/cambridjebghd61.jpg",
-          "tipo": "principal"
+          "url": "https://www.formigres.com.br/uploads/produtos/formigres/tavolamrhd61.jpg",
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
-          "url": "https://www.formigres.com.br/produtos/marcela/amb-cambridjebgachd61.jpg",
-          "tipo": "principal"
+          "url": "https://www.formigres.com.br/uploads/produtos/formigres/amb-tavolamrhd61.jpg",
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         }
       ],
       "preco_m2": 34.5,
@@ -1820,7 +2098,7 @@
       "m2_por_caixa": 2.23,
       "unidade": "",
       "status_site": "confirmado_site",
-      "observacao": "entrada estoque 03/12/26; composicao_irmao; irmao=26094",
+      "observacao": "entrada estoque 03/12/26; composicao_irmao; irmao=26094; foto_equalizada:override_tavola_mr_134",
       "local_uso_erp": "",
       "local_uso_nbr": "",
       "local_uso_fonte": "",
@@ -1828,7 +2106,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 36,
+      "m2_por_palete": 80.28,
+      "peso_kg_caixa": 38,
+      "peso_kg_palete": 1368
     },
     {
       "codigo_tintao": "28470",
@@ -1859,11 +2141,15 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/formigres/taboeirohd50.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
-          "url": "https://www.formigres.com.br/produtos/formigres/amb-taboeirohd50.jpg",
-          "tipo": "principal"
+          "url": "https://www.formigres.com.br/uploads/produtos/formigres/amb-taboeirohd50.jpg",
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         }
       ],
       "preco_m2": 32.9,
@@ -1880,7 +2166,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 40,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 32,
+      "peso_kg_palete": 1280
     },
     {
       "codigo_tintao": "28473",
@@ -1911,7 +2201,9 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/marcela/carrarabege34x60.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         }
       ],
       "preco_m2": 34.5,
@@ -1928,7 +2220,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 40,
+      "m2_por_palete": 84,
+      "peso_kg_caixa": 34,
+      "peso_kg_palete": 1360
     },
     {
       "codigo_tintao": "28690",
@@ -1959,7 +2255,9 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/formigres/branco57.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         }
       ],
       "preco_m2": 34.5,
@@ -1976,7 +2274,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 40,
+      "m2_por_palete": 84,
+      "peso_kg_caixa": 34,
+      "peso_kg_palete": 1360
     },
     {
       "codigo_tintao": "28693",
@@ -2007,13 +2309,15 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/formigres/imbuiam45.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         }
       ],
       "preco_m2": 32.9,
       "preco_fonte": "pre_os_codigo",
       "codigo_siah": "28693",
-      "m2_por_caixa": null,
+      "m2_por_caixa": 2,
       "unidade": "",
       "status_site": "confirmado_site",
       "observacao": "lista fábrica (FORMIGRES) + PRE_OS",
@@ -2024,7 +2328,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 50,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 28,
+      "peso_kg_palete": 1400
     },
     {
       "codigo_tintao": "28809",
@@ -2055,17 +2363,21 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/marcela/trafegobg45.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/marcela/amb-trafego45.jpg",
-          "tipo": "principal"
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         }
       ],
       "preco_m2": 33.45,
       "preco_fonte": "pre_os_codigo",
       "codigo_siah": "28809",
-      "m2_por_caixa": null,
+      "m2_por_caixa": 2,
       "unidade": "",
       "status_site": "confirmado_site",
       "observacao": "lista fábrica (FORMIGRES) + PRE_OS",
@@ -2076,7 +2388,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 50,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 28,
+      "peso_kg_palete": 1400
     },
     {
       "codigo_tintao": "28929",
@@ -2108,6 +2424,26 @@
         {
           "url": "https://www.carmelofior.com.br/public/images/product/eff45154d7e4dba0d081dca54537b316.webp",
           "tipo": "principal"
+        },
+        {
+          "url": "https://www.carmelofior.com.br/public/images/product/a5397ae82b502e1d836d8c69b3f65eb7.webp",
+          "tipo": "ambiente"
+        },
+        {
+          "url": "https://www.carmelofior.com.br/public/images/product/41ec701542b78ba6cf9c72da20722bc5.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://www.carmelofior.com.br/public/images/product/82eac5cdee88fbe44a5fa2dba6085ab9.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://www.carmelofior.com.br/public/images/product/9c0647c5ff778068f819fba0d4a66d39.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://www.carmelofior.com.br/public/images/product/79b8c4c2159d3220e9b602663bee1568.webp",
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 32.9,
@@ -2124,7 +2460,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "28931",
@@ -2156,6 +2496,26 @@
         {
           "url": "https://www.carmelofior.com.br/public/images/product/5d2cbba13c6bd962db2e2587aaef8436.webp",
           "tipo": "principal"
+        },
+        {
+          "url": "https://www.carmelofior.com.br/public/images/product/62b9b3285d154811340ed7bd37f1bee6.webp",
+          "tipo": "ambiente"
+        },
+        {
+          "url": "https://www.carmelofior.com.br/public/images/product/c1376539c09f3f92b9ed0342e8955bf8.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://www.carmelofior.com.br/public/images/product/84413a4d99c6cb4b8247ce478b942506.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://www.carmelofior.com.br/public/images/product/0d1bda008836163d49238e740fe841cd.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://www.carmelofior.com.br/public/images/product/34b90e91f5346e117511031d046d4ec2.webp",
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 33.9,
@@ -2172,7 +2532,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "29044",
@@ -2203,11 +2567,15 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/stargolden/amazonasmrhd50.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/stargolden/amb-amazonasmrhd50.jpg",
-          "tipo": "principal"
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         }
       ],
       "preco_m2": 32.9,
@@ -2224,7 +2592,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 40,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 32,
+      "peso_kg_palete": 1280
     },
     {
       "codigo_tintao": "29062",
@@ -2255,11 +2627,15 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/stargolden/gantemr50.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/stargolden/amb-gantemr.jpg",
-          "tipo": "principal"
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         }
       ],
       "preco_m2": 32.9,
@@ -2276,7 +2652,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 40,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 32,
+      "peso_kg_palete": 1280
     },
     {
       "codigo_tintao": "29215",
@@ -2308,6 +2688,18 @@
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/olimpo-f1-1788202469.webp",
           "tipo": "principal"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/olimpo-f2-1788202477.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/olimpo-f3-1788202484.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/olimpo-1788202586.webp",
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 33.9,
@@ -2324,7 +2716,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "29978",
@@ -2380,7 +2776,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 36,
+      "m2_por_palete": 78.48,
+      "peso_kg_caixa": 41,
+      "peso_kg_palete": 1476
     },
     {
       "codigo_tintao": "30059",
@@ -2406,7 +2806,7 @@
       "fabricante_grupo": "Grupo Rocha",
       "pei_uso": "",
       "referencia": "30059",
-      "produto_url": "https://www.portalgruporocha.com.br/produtos/pr7067",
+      "produto_url": "https://www.portalgruporocha.com.br/produtos/pr7067?c=804502",
       "imagem_url": "https://api.portalgruporocha.com.br/storage/images/pr7067-f1-1788208361.webp",
       "imagens": [
         {
@@ -2415,11 +2815,11 @@
         },
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/pr7067-f2-1788208371.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/pr7067-f3-1788208380.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 54.9,
@@ -2428,7 +2828,7 @@
       "m2_por_caixa": 3.43,
       "unidade": "",
       "status_site": "confirmado_site",
-      "observacao": "portal slug pr7067 (SIAH→site)",
+      "observacao": "portal slug pr7067 (SIAH→site); foto_preenchida:rocha_html",
       "local_uso_erp": "",
       "local_uso_nbr": "",
       "local_uso_fonte": "",
@@ -2436,7 +2836,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "30108",
@@ -2467,15 +2871,21 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/statuario66.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/amb-statuariomate66.jpg",
-          "tipo": "principal"
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/statuario66-faces.jpg",
-          "tipo": "principal"
+          "tipo": "face",
+          "ordem": 30,
+          "principal": false
         }
       ],
       "preco_m2": 43.5,
@@ -2492,7 +2902,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 36,
+      "m2_por_palete": 78.48,
+      "peso_kg_caixa": 41,
+      "peso_kg_palete": 1476
     },
     {
       "codigo_tintao": "30179",
@@ -2523,7 +2937,9 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/marcela/bianco50-brilhante.webp",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         }
       ],
       "preco_m2": 32.9,
@@ -2540,7 +2956,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 40,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 32,
+      "peso_kg_palete": 1280
     },
     {
       "codigo_tintao": "30218",
@@ -2571,15 +2991,21 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/araucariart20x120.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/araucariart20x120faces1.jpg",
-          "tipo": "principal"
+          "tipo": "face",
+          "ordem": 30,
+          "principal": false
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/araucariart20x120faces2.jpg",
-          "tipo": "principal"
+          "tipo": "face",
+          "ordem": 31,
+          "principal": false
         }
       ],
       "preco_m2": 49.9,
@@ -2596,7 +3022,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 24,
+      "m2_por_palete": 57.6,
+      "peso_kg_caixa": 43,
+      "peso_kg_palete": 1032
     },
     {
       "codigo_tintao": "30219",
@@ -2627,27 +3057,51 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/granmarmideluxe-polido.webp",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/amb-granmarmidelux-polido.jpg",
-          "tipo": "principal"
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/piso-granmarmideluxe-polido.webp",
-          "tipo": "principal"
+          "tipo": "piso",
+          "ordem": 20,
+          "principal": false
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/granmarmideluxe-polido-f1.webp",
-          "tipo": "principal"
+          "tipo": "face",
+          "ordem": 30,
+          "principal": false
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/granmarmideluxe-polido-f2.webp",
-          "tipo": "principal"
+          "tipo": "face",
+          "ordem": 31,
+          "principal": false
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/granmarmideluxe-polido-f3.webp",
-          "tipo": "principal"
+          "tipo": "face",
+          "ordem": 32,
+          "principal": false
+        },
+        {
+          "url": "https://www.formigres.com.br/uploads/produtos/premium/granmarmideluxe-polido-f4.webp",
+          "tipo": "face",
+          "ordem": 33,
+          "principal": false
+        },
+        {
+          "url": "https://www.formigres.com.br/uploads/produtos/premium/granmarmideluxe-polido-f5.webp",
+          "tipo": "face",
+          "ordem": 34,
+          "principal": false
         }
       ],
       "preco_m2": 65.9,
@@ -2664,7 +3118,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 24,
+      "m2_por_palete": 51.84,
+      "peso_kg_caixa": 41,
+      "peso_kg_palete": 984
     },
     {
       "codigo_tintao": "30220",
@@ -2695,25 +3153,33 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/solocinzagranilha66.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/amb-solocinza66.jpg",
-          "tipo": "principal"
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/piso-solocz-granilha66.jpg",
-          "tipo": "principal"
+          "tipo": "piso",
+          "ordem": 20,
+          "principal": false
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/soloczgranilha66-faces.jpg",
-          "tipo": "principal"
+          "tipo": "face",
+          "ordem": 30,
+          "principal": false
         }
       ],
       "preco_m2": 43.5,
       "preco_fonte": "pre_os_codigo",
       "codigo_siah": "30220",
-      "m2_por_caixa": null,
+      "m2_por_caixa": 2.18,
       "unidade": "",
       "status_site": "confirmado_site",
       "observacao": "base PRE_OS×510 (FORMIGRES)",
@@ -2724,7 +3190,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 36,
+      "m2_por_palete": 78.48,
+      "peso_kg_caixa": 41,
+      "peso_kg_palete": 1476
     },
     {
       "codigo_tintao": "30230",
@@ -2755,19 +3225,27 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/granstatuariopolido.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/amb-granstatuariopolido.jpg",
-          "tipo": "principal"
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/piso-granstatuario-polido.jpg",
-          "tipo": "principal"
+          "tipo": "piso",
+          "ordem": 20,
+          "principal": false
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/granstatuariofaces.jpg",
-          "tipo": "principal"
+          "tipo": "face",
+          "ordem": 30,
+          "principal": false
         }
       ],
       "preco_m2": 64.9,
@@ -2784,7 +3262,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 24,
+      "m2_por_palete": 51.84,
+      "peso_kg_caixa": 41,
+      "peso_kg_palete": 984
     },
     {
       "codigo_tintao": "30384",
@@ -2810,12 +3292,20 @@
       "fabricante_grupo": "Grupo Rocha",
       "pei_uso": "",
       "referencia": "30384",
-      "produto_url": "https://www.portalgruporocha.com.br/produtos/pr7080",
-      "imagem_url": "https://api.portalgruporocha.com.br/storage/images/pr7067-f1-1788208361.webp",
+      "produto_url": "https://www.portalgruporocha.com.br/produtos/pr7080?c=809085",
+      "imagem_url": "https://api.portalgruporocha.com.br/storage/images/pr7080-f1-1788207798.webp",
       "imagens": [
         {
-          "url": "https://api.portalgruporocha.com.br/storage/images/pr7067-f1-1788208361.webp",
+          "url": "https://api.portalgruporocha.com.br/storage/images/pr7080-f1-1788207798.webp",
           "tipo": "principal"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/pr7080-f2-1788207808.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/pr7080-f3-1788207816.webp",
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 54.9,
@@ -2832,7 +3322,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "30623",
@@ -2863,25 +3357,33 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/prime/lombardiacz81-gotejado.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/prime/amb-lombardiacinzartgotejado81.jpg",
-          "tipo": "principal"
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/prime/piso-lombardiacz-gotejado81.jpg",
-          "tipo": "principal"
+          "tipo": "piso",
+          "ordem": 20,
+          "principal": false
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/prime/lombardiaczgotejado-faces.jpg",
-          "tipo": "principal"
+          "tipo": "face",
+          "ordem": 30,
+          "principal": false
         }
       ],
       "preco_m2": 46.5,
       "preco_fonte": "pre_os_codigo",
       "codigo_siah": "30623",
-      "m2_por_caixa": null,
+      "m2_por_caixa": 2.2,
       "unidade": "",
       "status_site": "confirmado_site",
       "observacao": "lista fábrica (FORMIGRES) + PRE_OS",
@@ -2892,7 +3394,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 30,
+      "m2_por_palete": 66,
+      "peso_kg_caixa": 42,
+      "peso_kg_palete": 1260
     },
     {
       "codigo_tintao": "30624",
@@ -2923,19 +3429,27 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/prime/placebr81-mate.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/prime/amb-placebrpolido81.jpg",
-          "tipo": "principal"
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/prime/piso-placebr-polido81.jpg",
-          "tipo": "principal"
+          "tipo": "piso",
+          "ordem": 20,
+          "principal": false
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/prime/placebr81-faces.jpg",
-          "tipo": "principal"
+          "tipo": "face",
+          "ordem": 30,
+          "principal": false
         }
       ],
       "preco_m2": 46.5,
@@ -2952,7 +3466,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 30,
+      "m2_por_palete": 66,
+      "peso_kg_caixa": 42,
+      "peso_kg_palete": 1260
     },
     {
       "codigo_tintao": "30638",
@@ -2984,6 +3502,18 @@
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/gran-calacata-f1-1788177100.webp",
           "tipo": "principal"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/gran-calacata-f2-1788177108.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/gran-calacata-f3-1788177115.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/gran-calacata-1796664929.webp",
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 59.5,
@@ -3000,7 +3530,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "30884",
@@ -3031,25 +3565,33 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/prime/marmoblue81-mate.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/prime/amb-marmobluepolido81.jpg",
-          "tipo": "principal"
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/prime/piso-marmoblue-polido81.jpg",
-          "tipo": "principal"
+          "tipo": "piso",
+          "ordem": 20,
+          "principal": false
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/prime/marmoblue81-faces.jpg",
-          "tipo": "principal"
+          "tipo": "face",
+          "ordem": 30,
+          "principal": false
         }
       ],
       "preco_m2": 61.5,
       "preco_fonte": "pre_os_codigo",
       "codigo_siah": "30884",
-      "m2_por_caixa": null,
+      "m2_por_caixa": 2.2,
       "unidade": "",
       "status_site": "confirmado_site",
       "observacao": "lista fábrica (FORMIGRES) + PRE_OS",
@@ -3060,7 +3602,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 30,
+      "m2_por_palete": 66,
+      "peso_kg_caixa": 42,
+      "peso_kg_palete": 1260
     },
     {
       "codigo_tintao": "30940",
@@ -3091,11 +3637,15 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/marcela/woodhd50.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/marcela/amb-woodhd50.jpg",
-          "tipo": "principal"
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         }
       ],
       "preco_m2": 32.9,
@@ -3112,7 +3662,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 40,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 32,
+      "peso_kg_palete": 1280
     },
     {
       "codigo_tintao": "30941",
@@ -3143,7 +3697,9 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/marcela/dakotabghd50.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         }
       ],
       "preco_m2": 32.9,
@@ -3160,7 +3716,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 40,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 32,
+      "peso_kg_palete": 1280
     },
     {
       "codigo_tintao": "30942",
@@ -3191,7 +3751,9 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/marcela/dakotaczhd50.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         }
       ],
       "preco_m2": 32.9,
@@ -3208,7 +3770,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 40,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 32,
+      "peso_kg_palete": 1280
     },
     {
       "codigo_tintao": "30969",
@@ -3239,7 +3805,15 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/jg/marmorebghd57.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
+        },
+        {
+          "url": "https://www.formigres.com.br/uploads/produtos/jg/amb-marmorebghd57.jpg",
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         }
       ],
       "preco_m2": 34.5,
@@ -3256,7 +3830,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 40,
+      "m2_por_palete": 84,
+      "peso_kg_caixa": 34,
+      "peso_kg_palete": 1360
     },
     {
       "codigo_tintao": "31001",
@@ -3287,19 +3865,27 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/prime/placebr81-mate.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/prime/amb-placebrpolido81.jpg",
-          "tipo": "principal"
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/prime/piso-placebr-polido81.jpg",
-          "tipo": "principal"
+          "tipo": "piso",
+          "ordem": 20,
+          "principal": false
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/prime/placebr81-faces.jpg",
-          "tipo": "principal"
+          "tipo": "face",
+          "ordem": 30,
+          "principal": false
         }
       ],
       "preco_m2": 61.9,
@@ -3316,7 +3902,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 30,
+      "m2_por_palete": 66,
+      "peso_kg_caixa": 42,
+      "peso_kg_palete": 1260
     },
     {
       "codigo_tintao": "31042",
@@ -3348,6 +3938,30 @@
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/oro-realle-f1-1788205002.webp",
           "tipo": "principal"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/oro-realle-f1-1788205520.webp",
+          "tipo": "principal"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/oro-realle-f2-1788205009.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/oro-realle-f2-1788205536.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/oro-realle-f3-1788205017.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/oro-realle-f3-1788205544.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/oro-realle-1793985954.webp",
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 59.5,
@@ -3364,7 +3978,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "31086",
@@ -3401,7 +4019,7 @@
       "preco_m2": 34.9,
       "preco_fonte": "pre_os_codigo",
       "codigo_siah": "31086",
-      "m2_por_caixa": null,
+      "m2_por_caixa": 2,
       "unidade": "",
       "status_site": "confirmado_site",
       "observacao": "base PRE_OS×510 (FORMIGRES)",
@@ -3412,7 +4030,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 50,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 28,
+      "peso_kg_palete": 1400
     },
     {
       "codigo_tintao": "31344",
@@ -3443,11 +4065,15 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/jg/calendulahd50.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/jg/amb-calendulahd50.jpg",
-          "tipo": "principal"
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         }
       ],
       "preco_m2": 32.9,
@@ -3464,7 +4090,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 40,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 32,
+      "peso_kg_palete": 1280
     },
     {
       "codigo_tintao": "31355",
@@ -3490,7 +4120,7 @@
       "fabricante_grupo": "Grupo Rocha",
       "pei_uso": "",
       "referencia": "31355",
-      "produto_url": "https://www.portalgruporocha.com.br/produtos/r7074",
+      "produto_url": "https://www.portalgruporocha.com.br/produtos/r7074?c=808851",
       "imagem_url": "https://api.portalgruporocha.com.br/storage/images/r7074-f1-1787948972.webp",
       "imagens": [
         {
@@ -3499,15 +4129,15 @@
         },
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/r7074-f2-1787948981.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/r7074-f3-1787948990.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/r7074-1787949075.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 39.9,
@@ -3516,7 +4146,7 @@
       "m2_por_caixa": null,
       "unidade": "",
       "status_site": "confirmado_site",
-      "observacao": "portal slug r7074 (SIAH→site)",
+      "observacao": "portal slug r7074 (SIAH→site); foto_preenchida:rocha_html",
       "local_uso_erp": "",
       "local_uso_nbr": "",
       "local_uso_fonte": "",
@@ -3524,7 +4154,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "31364",
@@ -3555,7 +4189,15 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/marcela/corumbabghd50.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
+        },
+        {
+          "url": "https://www.formigres.com.br/uploads/produtos/marcela/amb-corumbabghd50.jpg",
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         }
       ],
       "preco_m2": 32.9,
@@ -3572,7 +4214,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 40,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 32,
+      "peso_kg_palete": 1280
     },
     {
       "codigo_tintao": "31407",
@@ -3603,19 +4249,27 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/prime/goldenlux81-polido.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/prime/amb-goldenluxpolido81.jpg",
-          "tipo": "principal"
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/prime/piso-goldenlux-polido81.jpg",
-          "tipo": "principal"
+          "tipo": "piso",
+          "ordem": 20,
+          "principal": false
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/prime/goldenlux81polido-faces.jpg",
-          "tipo": "principal"
+          "tipo": "face",
+          "ordem": 30,
+          "principal": false
         }
       ],
       "preco_m2": 46.5,
@@ -3632,7 +4286,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 30,
+      "m2_por_palete": 66,
+      "peso_kg_caixa": 42,
+      "peso_kg_palete": 1260
     },
     {
       "codigo_tintao": "31721",
@@ -3658,7 +4316,7 @@
       "fabricante_grupo": "Grupo Rocha",
       "pei_uso": "",
       "referencia": "31721",
-      "produto_url": "https://www.portalgruporocha.com.br/produtos/pr7081",
+      "produto_url": "https://www.portalgruporocha.com.br/produtos/pr7081?c=809072",
       "imagem_url": "https://api.portalgruporocha.com.br/storage/images/pr7081-f1-1788207304.webp",
       "imagens": [
         {
@@ -3667,15 +4325,15 @@
         },
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/pr7081-f2-1788207314.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/pr7081-f3-1788207322.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/pr7081-1795702010.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 54.9,
@@ -3684,7 +4342,7 @@
       "m2_por_caixa": 3.43,
       "unidade": "",
       "status_site": "confirmado_site",
-      "observacao": "portal slug pr7081 (SIAH→site)",
+      "observacao": "portal slug pr7081 (SIAH→site); foto_preenchida:rocha_html",
       "local_uso_erp": "",
       "local_uso_nbr": "",
       "local_uso_fonte": "",
@@ -3692,7 +4350,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "31743",
@@ -3723,7 +4385,9 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/formigres/endurocz50.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         }
       ],
       "preco_m2": 32.9,
@@ -3740,7 +4404,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 40,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 32,
+      "peso_kg_palete": 1280
     },
     {
       "codigo_tintao": "31778",
@@ -3766,7 +4434,7 @@
       "fabricante_grupo": "Grupo Rocha",
       "pei_uso": "",
       "referencia": "31778",
-      "produto_url": "https://www.portalgruporocha.com.br/produtos/r7060",
+      "produto_url": "https://www.portalgruporocha.com.br/produtos/r7060?c=801187",
       "imagem_url": "https://api.portalgruporocha.com.br/storage/images/r7060-f1-1788179133.webp",
       "imagens": [
         {
@@ -3775,15 +4443,15 @@
         },
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/r7060-f2-1788179148.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/r7060-f3-1788179157.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/r7060-1788179186.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 41,
@@ -3792,7 +4460,7 @@
       "m2_por_caixa": 3.43,
       "unidade": "",
       "status_site": "confirmado_site",
-      "observacao": "portal slug r7060 (SIAH→site)",
+      "observacao": "portal slug r7060 (SIAH→site); foto_preenchida:rocha_html",
       "local_uso_erp": "",
       "local_uso_nbr": "",
       "local_uso_fonte": "",
@@ -3800,7 +4468,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "31918",
@@ -3832,6 +4504,18 @@
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/bianco-supreme-f1-1787924410.webp",
           "tipo": "principal"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/bianco-supreme-f2-1787924488.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/bianco-supreme-f3-1787924496.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/bianco-supreme-1787924725.webp",
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 59.5,
@@ -3848,7 +4532,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "32085",
@@ -3885,7 +4573,7 @@
       "preco_m2": 37.5,
       "preco_fonte": "pre_os_codigo",
       "codigo_siah": "32085",
-      "m2_por_caixa": null,
+      "m2_por_caixa": 2.02,
       "unidade": "",
       "status_site": "confirmado_site",
       "observacao": "entrada estoque 03/12/26; composicao_ficha_historica+img_propria; irmao=32092; ficha_ref=INDF-131",
@@ -3896,7 +4584,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 40,
+      "m2_por_palete": 80.8,
+      "peso_kg_caixa": 34,
+      "peso_kg_palete": 1360
     },
     {
       "codigo_tintao": "32092",
@@ -3927,15 +4619,21 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/formigres/taikocafehd34x60-acetinado.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/formigres/amb-taikocafehd34x59.jpg",
-          "tipo": "principal"
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/formigres/taikocafehd34x60-faces.jpg",
-          "tipo": "principal"
+          "tipo": "face",
+          "ordem": 30,
+          "principal": false
         }
       ],
       "preco_m2": 38.9,
@@ -3952,7 +4650,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 40,
+      "m2_por_palete": 80.8,
+      "peso_kg_caixa": 34,
+      "peso_kg_palete": 1360
     },
     {
       "codigo_tintao": "32094",
@@ -3983,25 +4685,33 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/prime/cleantecwhite81-granilhado.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/prime/amb-cleantecwhitegranilha81.jpg",
-          "tipo": "principal"
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/prime/piso-cleantecwhite-granilhado81.jpg",
-          "tipo": "principal"
+          "tipo": "piso",
+          "ordem": 20,
+          "principal": false
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/prime/cleantecwhite81granilhado-faces.jpg",
-          "tipo": "principal"
+          "tipo": "face",
+          "ordem": 30,
+          "principal": false
         }
       ],
       "preco_m2": 59.5,
       "preco_fonte": "pre_os_codigo",
       "codigo_siah": "32094",
-      "m2_por_caixa": null,
+      "m2_por_caixa": 2.2,
       "unidade": "",
       "status_site": "confirmado_site",
       "observacao": "",
@@ -4012,7 +4722,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 30,
+      "m2_por_palete": 66,
+      "peso_kg_caixa": 42,
+      "peso_kg_palete": 1260
     },
     {
       "codigo_tintao": "32102",
@@ -4047,27 +4761,23 @@
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/ca199a714d09839b3c1589ca449a197c.webp",
-          "tipo": "principal"
+          "tipo": "ambiente"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/af807389d15bc861de2d8c4b3aab295a.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/cf65175da321fe9a7a4c5a96d07ac640.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/701bf38a5fd69fc6d0997640604132d0.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/58a9bf3be8c0f04e059ff83f73185645.webp",
-          "tipo": "principal"
-        },
-        {
-          "url": "https://www.carmelofior.com.br/public/images/product/9f33628135eb480a14446074a146c5b2.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 45.9,
@@ -4084,7 +4794,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "32103",
@@ -4119,19 +4833,19 @@
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/fdc699267b8d381e1a302ed9182f4ce6.webp",
-          "tipo": "principal"
+          "tipo": "ambiente"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/655b5614093ccaa209cfdeed6edde83d.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/dd8dc9b8526b3f1393c4894b873033d9.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/5079d69df0c43c5bafa9eabb01cd552a.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 45.9,
@@ -4148,7 +4862,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "32137",
@@ -4183,19 +4901,19 @@
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/592b896d00fa5f7876acfd9389eeb26c.webp",
-          "tipo": "principal"
+          "tipo": "ambiente"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/1df48fce9534c3a1451ec064d8d7a017.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/d8863dd2fceb3c6118aebb097994378d.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/53149404bf0331ba43df183b740b0123.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 45.9,
@@ -4212,7 +4930,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "32138",
@@ -4247,19 +4969,19 @@
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/346b56613eec408cd5708184afcf9b76.webp",
-          "tipo": "principal"
+          "tipo": "ambiente"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/6dba6a1f512443fd86d033291db03f1d.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/51440f476b8d4c5313cb7285a8679aa0.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/279de15e9d7e28e6af6cb81e35dfd84c.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 45.9,
@@ -4276,7 +4998,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "32156",
@@ -4307,13 +5033,21 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/jg/valenciabg.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
+        },
+        {
+          "url": "https://www.formigres.com.br/uploads/produtos/jg/amb-valenciabg.jpg",
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         }
       ],
       "preco_m2": 32.9,
       "preco_fonte": "pre_os_codigo",
       "codigo_siah": "32156",
-      "m2_por_caixa": null,
+      "m2_por_caixa": 2.5,
       "unidade": "",
       "status_site": "confirmado_site",
       "observacao": "entrada estoque 03/12/26; composicao_ficha_historica+img_propria; irmao=19919; ficha_ref=INDF-089",
@@ -4324,7 +5058,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 40,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 32,
+      "peso_kg_palete": 1280
     },
     {
       "codigo_tintao": "32157",
@@ -4355,11 +5093,15 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/jg/rugohd50.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/jg/amb-rugohd50.jpg",
-          "tipo": "principal"
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         }
       ],
       "preco_m2": 32.9,
@@ -4376,7 +5118,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 40,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 32,
+      "peso_kg_palete": 1280
     },
     {
       "codigo_tintao": "32159",
@@ -4407,7 +5153,9 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/marcela/trafego50.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         }
       ],
       "preco_m2": 32.9,
@@ -4424,7 +5172,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 40,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 32,
+      "peso_kg_palete": 1280
     },
     {
       "codigo_tintao": "32184",
@@ -4455,11 +5207,15 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/formigres/aderenteczhd50.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/formigres/amb-aderenteczhd50.jpg",
-          "tipo": "principal"
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         }
       ],
       "preco_m2": 32.9,
@@ -4476,7 +5232,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 40,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 32,
+      "peso_kg_palete": 1280
     },
     {
       "codigo_tintao": "32185",
@@ -4507,15 +5267,21 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/formigres/streethd50.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/formigres/amb-streethd50.jpg",
-          "tipo": "principal"
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/formigres/streethd50-faces.jpg",
-          "tipo": "principal"
+          "tipo": "face",
+          "ordem": 30,
+          "principal": false
         }
       ],
       "preco_m2": 32.9,
@@ -4532,7 +5298,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 40,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 32,
+      "peso_kg_palete": 1280
     },
     {
       "codigo_tintao": "32292",
@@ -4563,19 +5333,27 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/fresnocl-20x120.webp",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/fresno-cl-granilhado-rt-hd-20x120-p1067-imgamb.jpg",
-          "tipo": "principal"
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/fresnocl20x120-faces-1.webp",
-          "tipo": "principal"
+          "tipo": "face",
+          "ordem": 30,
+          "principal": false
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/fresnocl20x120-faces2.webp",
-          "tipo": "principal"
+          "tipo": "face",
+          "ordem": 31,
+          "principal": false
         }
       ],
       "preco_m2": 49.9,
@@ -4592,7 +5370,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 24,
+      "m2_por_palete": 57.6,
+      "peso_kg_caixa": 43,
+      "peso_kg_palete": 1032
     },
     {
       "codigo_tintao": "32293",
@@ -4623,13 +5405,33 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/prime/cleantecwhite81-granilhado.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
+        },
+        {
+          "url": "https://www.formigres.com.br/uploads/produtos/prime/amb-cleantecwhitegranilha81.jpg",
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
+        },
+        {
+          "url": "https://www.formigres.com.br/uploads/produtos/prime/piso-cleantecwhite-granilhado81.jpg",
+          "tipo": "piso",
+          "ordem": 20,
+          "principal": false
+        },
+        {
+          "url": "https://www.formigres.com.br/uploads/produtos/prime/cleantecwhite81granilhado-faces.jpg",
+          "tipo": "face",
+          "ordem": 30,
+          "principal": false
         }
       ],
       "preco_m2": 46.5,
       "preco_fonte": "pre_os_codigo",
       "codigo_siah": "32293",
-      "m2_por_caixa": null,
+      "m2_por_caixa": 2.2,
       "unidade": "",
       "status_site": "confirmado_site",
       "observacao": "entrada estoque 03/12/26; composicao_ficha_historica+img_propria; irmao=31142; ficha_ref=INDF-141",
@@ -4640,7 +5442,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 30,
+      "m2_por_palete": 66,
+      "peso_kg_caixa": 42,
+      "peso_kg_palete": 1260
     },
     {
       "codigo_tintao": "32325",
@@ -4671,25 +5477,33 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/prime/acapulcosilver81-granilhado.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/prime/amb-acapulcosilver81mate.webp",
-          "tipo": "principal"
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/prime/piso-acapulcosilver81-mate.webp",
-          "tipo": "principal"
+          "tipo": "piso",
+          "ordem": 20,
+          "principal": false
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/prime/acapulcosilver81granilhado-faces.jpg",
-          "tipo": "principal"
+          "tipo": "face",
+          "ordem": 30,
+          "principal": false
         }
       ],
       "preco_m2": 46.5,
       "preco_fonte": "pre_os_codigo",
       "codigo_siah": "32325",
-      "m2_por_caixa": null,
+      "m2_por_caixa": 2.2,
       "unidade": "",
       "status_site": "confirmado_site",
       "observacao": "",
@@ -4700,7 +5514,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 30,
+      "m2_por_palete": 66,
+      "peso_kg_caixa": 42,
+      "peso_kg_palete": 1260
     },
     {
       "codigo_tintao": "32553",
@@ -4731,7 +5549,21 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/arenitoblack87-mate.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
+        },
+        {
+          "url": "https://www.formigres.com.br/uploads/produtos/premium/amb-arenitoblackmate87.jpg",
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
+        },
+        {
+          "url": "https://www.formigres.com.br/uploads/produtos/premium/arenitoblack87-mate-faces.jpg",
+          "tipo": "face",
+          "ordem": 30,
+          "principal": false
         }
       ],
       "preco_m2": 51,
@@ -4748,7 +5580,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 28,
+      "m2_por_palete": 64.96,
+      "peso_kg_caixa": 45,
+      "peso_kg_palete": 1260
     },
     {
       "codigo_tintao": "32555",
@@ -4779,15 +5615,21 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/cementgrigio87.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/amb-cementgrigiort88mate.webp",
-          "tipo": "principal"
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/cementgrigio87-faces.jpg",
-          "tipo": "principal"
+          "tipo": "face",
+          "ordem": 30,
+          "principal": false
         }
       ],
       "preco_m2": 51,
@@ -4804,7 +5646,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 28,
+      "m2_por_palete": 64.96,
+      "peso_kg_caixa": 45,
+      "peso_kg_palete": 1260
     },
     {
       "codigo_tintao": "32559",
@@ -4835,19 +5681,27 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/ardosia87-polido.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/amb-ardosiapolido87.jpg",
-          "tipo": "principal"
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/piso-ardosia-polido87.jpg",
-          "tipo": "principal"
+          "tipo": "piso",
+          "ordem": 20,
+          "principal": false
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/ardosiart87-polido-faces.jpg",
-          "tipo": "principal"
+          "tipo": "face",
+          "ordem": 30,
+          "principal": false
         }
       ],
       "preco_m2": 68.5,
@@ -4864,7 +5718,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 28,
+      "m2_por_palete": 64.96,
+      "peso_kg_caixa": 45,
+      "peso_kg_palete": 1260
     },
     {
       "codigo_tintao": "32560",
@@ -4895,7 +5753,27 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/carbonoblackpolido87.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
+        },
+        {
+          "url": "https://www.formigres.com.br/uploads/produtos/premium/amb-carbonoblackpolido87.jpg",
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
+        },
+        {
+          "url": "https://www.formigres.com.br/uploads/produtos/premium/piso-carbonoblack-polido87.jpg",
+          "tipo": "piso",
+          "ordem": 20,
+          "principal": false
+        },
+        {
+          "url": "https://www.formigres.com.br/uploads/produtos/premium/carbonoblackpolido87-faces.jpg",
+          "tipo": "face",
+          "ordem": 30,
+          "principal": false
         }
       ],
       "preco_m2": 68.5,
@@ -4912,7 +5790,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 28,
+      "m2_por_palete": 64.96,
+      "peso_kg_caixa": 45,
+      "peso_kg_palete": 1260
     },
     {
       "codigo_tintao": "32646",
@@ -4944,6 +5826,30 @@
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/damasco-f1-1787947187.webp",
           "tipo": "principal"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/hd-damasco-f1-1787947454.webp",
+          "tipo": "principal"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/damasco-f2-1787947198.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/hd-damasco-f2-1787947468.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/damasco-f3-1787947206.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/hd-damasco-f3-1787947479.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/damasco-1787947161.webp",
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 59.5,
@@ -4960,7 +5866,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "32726",
@@ -4992,6 +5902,18 @@
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/statuario-f1-1787943057.webp",
           "tipo": "principal"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/statuario-f2-1787943066.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/statuario-f3-1787943075.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/statuario-1787943109.webp",
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 62.9,
@@ -5008,7 +5930,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "32787",
@@ -5065,7 +5991,7 @@
       "preco_m2": 64.9,
       "preco_fonte": "pre_os_codigo",
       "codigo_siah": "32787",
-      "m2_por_caixa": null,
+      "m2_por_caixa": 2.16,
       "unidade": "",
       "status_site": "confirmado_site",
       "observacao": "",
@@ -5076,7 +6002,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 24,
+      "m2_por_palete": 51.84,
+      "peso_kg_caixa": 41,
+      "peso_kg_palete": 984
     },
     {
       "codigo_tintao": "32839",
@@ -5107,7 +6037,15 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/formigres/lakabrhd57.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
+        },
+        {
+          "url": "https://www.formigres.com.br/uploads/produtos/formigres/amb-laka.jpg",
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         }
       ],
       "preco_m2": 34.5,
@@ -5124,7 +6062,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 40,
+      "m2_por_palete": 84,
+      "peso_kg_caixa": 34,
+      "peso_kg_palete": 1360
     },
     {
       "codigo_tintao": "32885",
@@ -5156,6 +6098,22 @@
         {
           "url": "https://grupoincopisos.com.br/wp-content/uploads/2024/11/Studio-Cotto-F1.jpg",
           "tipo": "principal"
+        },
+        {
+          "url": "https://grupoincopisos.com.br/wp-content/uploads/2024/11/Studio-Cotto-F2.jpg",
+          "tipo": "ambiente"
+        },
+        {
+          "url": "https://grupoincopisos.com.br/wp-content/uploads/2024/11/Studio-Cotto-F3.jpg",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://grupoincopisos.com.br/wp-content/uploads/2024/11/Studio-Cotto-F4.jpg",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://grupoincopisos.com.br/wp-content/uploads/2024/11/Studio-Cotto-e1755793519772.jpg",
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 39.9,
@@ -5172,7 +6130,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "32908",
@@ -5224,7 +6186,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 28,
+      "m2_por_palete": 64.96,
+      "peso_kg_caixa": 45,
+      "peso_kg_palete": 1260
     },
     {
       "codigo_tintao": "32955",
@@ -5259,19 +6225,19 @@
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/7ba268bae35f8f52c428ad1b82e3593a.webp",
-          "tipo": "principal"
+          "tipo": "ambiente"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/39f1e0cf51f62ec19c12048f6d86bb3d.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/e80cc75749b61eb89e8df6c5188c12ad.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/10fc8670d9221a95b0e56a8b4009c5ec.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 45.9,
@@ -5288,7 +6254,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "33013",
@@ -5319,7 +6289,27 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/prime/goldenoro81-polido.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
+        },
+        {
+          "url": "https://www.formigres.com.br/uploads/produtos/prime/amb-goldenoropolido81.jpg",
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
+        },
+        {
+          "url": "https://www.formigres.com.br/uploads/produtos/prime/piso-goldenoro-polido81.jpg",
+          "tipo": "piso",
+          "ordem": 20,
+          "principal": false
+        },
+        {
+          "url": "https://www.formigres.com.br/uploads/produtos/prime/goldenoro81polido-faces.jpg",
+          "tipo": "face",
+          "ordem": 30,
+          "principal": false
         }
       ],
       "preco_m2": 46.5,
@@ -5336,7 +6326,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 30,
+      "m2_por_palete": 66,
+      "peso_kg_caixa": 42,
+      "peso_kg_palete": 1260
     },
     {
       "codigo_tintao": "33042",
@@ -5367,7 +6361,9 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/stargolden/stilusblack50.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         }
       ],
       "preco_m2": 32.9,
@@ -5384,7 +6380,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 40,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 32,
+      "peso_kg_palete": 1280
     },
     {
       "codigo_tintao": "33200",
@@ -5419,7 +6419,7 @@
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/71be8d1753b394813693ec8bfa08e605.webp",
-          "tipo": "principal"
+          "tipo": "ambiente"
         }
       ],
       "preco_m2": 32,
@@ -5436,7 +6436,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "33205",
@@ -5462,7 +6466,7 @@
       "fabricante_grupo": "Grupo Rocha",
       "pei_uso": "",
       "referencia": "33205",
-      "produto_url": "https://www.portalgruporocha.com.br/produtos/pr7096",
+      "produto_url": "https://www.portalgruporocha.com.br/produtos/pr7096?c=824461",
       "imagem_url": "https://api.portalgruporocha.com.br/storage/images/pr7096-f1-1788202890.webp",
       "imagens": [
         {
@@ -5471,15 +6475,15 @@
         },
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/pr7096-f2-1788202901.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/pr7096-f3-1788202911.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/pr7096-f4-1788202922.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 54.9,
@@ -5488,7 +6492,7 @@
       "m2_por_caixa": 3.43,
       "unidade": "",
       "status_site": "confirmado_site",
-      "observacao": "portal slug pr7096 (SIAH→site)",
+      "observacao": "portal slug pr7096 (SIAH→site); foto_preenchida:rocha_html",
       "local_uso_erp": "",
       "local_uso_nbr": "",
       "local_uso_fonte": "",
@@ -5496,7 +6500,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "33246",
@@ -5533,7 +6541,7 @@
       "preco_m2": 31,
       "preco_fonte": "pre_os_codigo",
       "codigo_siah": "33246",
-      "m2_por_caixa": null,
+      "m2_por_caixa": 2,
       "unidade": "",
       "status_site": "confirmado_site",
       "observacao": "entrada estoque 03/12/26; composicao_ficha_historica+img_propria; irmao=26623; ficha_ref=INDF-108",
@@ -5544,7 +6552,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 50,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 28,
+      "peso_kg_palete": 1400
     },
     {
       "codigo_tintao": "33251",
@@ -5576,6 +6588,30 @@
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/damasco-f1-1787947187.webp",
           "tipo": "principal"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/hd-damasco-f1-1787947454.webp",
+          "tipo": "principal"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/damasco-f2-1787947198.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/hd-damasco-f2-1787947468.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/damasco-f3-1787947206.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/hd-damasco-f3-1787947479.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/damasco-1787947161.webp",
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 62.9,
@@ -5592,7 +6628,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "33346",
@@ -5618,7 +6658,7 @@
       "fabricante_grupo": "Grupo Rocha",
       "pei_uso": "",
       "referencia": "33346",
-      "produto_url": "https://www.portalgruporocha.com.br/produtos/r7093",
+      "produto_url": "https://www.portalgruporocha.com.br/produtos/r7093?c=824019",
       "imagem_url": "https://api.portalgruporocha.com.br/storage/images/7093-f1-1787946802.webp",
       "imagens": [
         {
@@ -5627,15 +6667,15 @@
         },
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/7093-f2-1787946813.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/7093-f3-1787946822.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/r7093-1787946901.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 39.9,
@@ -5644,7 +6684,7 @@
       "m2_por_caixa": 3.43,
       "unidade": "",
       "status_site": "confirmado_site",
-      "observacao": "portal slug r7093 (SIAH→site)",
+      "observacao": "portal slug r7093 (SIAH→site); foto_preenchida:rocha_html",
       "local_uso_erp": "",
       "local_uso_nbr": "",
       "local_uso_fonte": "",
@@ -5652,7 +6692,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "33448",
@@ -5683,7 +6727,27 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/granilite87-mate.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
+        },
+        {
+          "url": "https://www.formigres.com.br/uploads/produtos/premium/amb-granilitemate87.jpg",
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
+        },
+        {
+          "url": "https://www.formigres.com.br/uploads/produtos/premium/granilitert87-mate-faces.jpg",
+          "tipo": "face",
+          "ordem": 30,
+          "principal": false
+        },
+        {
+          "url": "https://www.formigres.com.br/uploads/produtos/premium/granilitert87-mate-faces2.jpg",
+          "tipo": "face",
+          "ordem": 31,
+          "principal": false
         }
       ],
       "preco_m2": 51,
@@ -5700,7 +6764,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 28,
+      "m2_por_palete": 64.96,
+      "peso_kg_caixa": 45,
+      "peso_kg_palete": 1260
     },
     {
       "codigo_tintao": "33473",
@@ -5731,11 +6799,15 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/formigres/sienahd50.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/formigres/amb-sienahd50.jpg",
-          "tipo": "principal"
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         }
       ],
       "preco_m2": 32.9,
@@ -5752,7 +6824,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 40,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 32,
+      "peso_kg_palete": 1280
     },
     {
       "codigo_tintao": "33474",
@@ -5769,7 +6845,7 @@
       "motivo": "linha inferida; superfície não identificada",
       "match_status": "encontrado",
       "match_score": 100,
-      "formigres_id": "251",
+      "formigres_id": "253",
       "formigres_titulo": "Centauro Bg (2) · 45x45 · BOLD",
       "formigres_tipo": "",
       "formigres_acabamento": "45X45",
@@ -5778,21 +6854,23 @@
       "fabricante_grupo": "Grupo Formigres",
       "pei_uso": "LD",
       "referencia": "PEI LD",
-      "produto_url": "https://www.formigres.com.br/produto/251",
-      "imagem_url": "https://www.formigres.com.br/uploads/produtos/formigres/centauromrhd45.jpg",
+      "produto_url": "https://www.formigres.com.br/produto/253",
+      "imagem_url": "https://www.formigres.com.br/uploads/produtos/formigres/centaurobghd45.jpg",
       "imagens": [
         {
-          "url": "https://www.formigres.com.br/uploads/produtos/formigres/centauromrhd45.jpg",
-          "tipo": "principal"
+          "url": "https://www.formigres.com.br/uploads/produtos/formigres/centaurobghd45.jpg",
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         }
       ],
       "preco_m2": 32.9,
       "preco_fonte": "pre_os_codigo",
       "codigo_siah": "33474",
-      "m2_por_caixa": null,
+      "m2_por_caixa": 2,
       "unidade": "",
       "status_site": "confirmado_site",
-      "observacao": "entrada estoque 03/12/26; composicao_ficha_historica; irmao=35492; ficha_ref=INDF-112",
+      "observacao": "entrada estoque 03/12/26; composicao_ficha_historica; irmao=35492; ficha_ref=INDF-112; foto_equalizada:formigres_snap:253",
       "local_uso_erp": "",
       "local_uso_nbr": "",
       "local_uso_fonte": "",
@@ -5800,7 +6878,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 50,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 28,
+      "peso_kg_palete": 1400
     },
     {
       "codigo_tintao": "33526",
@@ -5835,27 +6917,23 @@
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/dfc90eede9698bb502fbf585e91faf76.webp",
-          "tipo": "principal"
+          "tipo": "ambiente"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/0472c4f46d2077f724d93114365543e4.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/f8e18dcb1b5b7acb4367ad1f6d8621cc.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/1cfbd215dc92d226d346e7a3aca7e4b5.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/37cfc4acb2a7d49b11e5e31d9868c00d.webp",
-          "tipo": "principal"
-        },
-        {
-          "url": "https://www.carmelofior.com.br/public/images/product/c012292c59e0be49b1f5d315c7a6c40e.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 54.9,
@@ -5872,7 +6950,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "33530",
@@ -5907,27 +6989,23 @@
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/da4a52a0ed2c9f875c631f2b3b03105c.webp",
-          "tipo": "principal"
+          "tipo": "ambiente"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/48577d6eaa8a959cf29c5b5a59df8ba9.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/aceb12edb2747c2cd0dd17cb0f97849c.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/70411272889347dcb0e197ff2aeb0691.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/5710b431e9b50fd525f9509cb26d5612.webp",
-          "tipo": "principal"
-        },
-        {
-          "url": "https://www.carmelofior.com.br/public/images/product/e19fc8c6d27ba0df4ee57dae0135f8df.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 45.9,
@@ -5944,7 +7022,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "33557",
@@ -5976,6 +7058,18 @@
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/marmo-allure-f1-1788183890.webp",
           "tipo": "principal"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/marmo-allure-f2-1788183897.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/marmo-allure-f3-1788183931.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/marmo-allure-1788183868.webp",
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 61.9,
@@ -5992,7 +7086,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "33558",
@@ -6018,7 +7116,7 @@
       "fabricante_grupo": "Grupo Rocha",
       "pei_uso": "",
       "referencia": "33558",
-      "produto_url": "https://www.portalgruporocha.com.br/produtos/pr7020",
+      "produto_url": "https://www.portalgruporocha.com.br/produtos/pr7020?c=792508",
       "imagem_url": "https://api.portalgruporocha.com.br/storage/images/pr7020-f1-1788209390.webp",
       "imagens": [
         {
@@ -6027,15 +7125,15 @@
         },
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/pr7020-f2-1788209401.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/pr7020-f3-1788209412.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/pr7020-1788209442.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 54.9,
@@ -6044,7 +7142,7 @@
       "m2_por_caixa": 3.43,
       "unidade": "",
       "status_site": "confirmado_site",
-      "observacao": "portal slug pr7020 (SIAH→site)",
+      "observacao": "portal slug pr7020 (SIAH→site); foto_preenchida:rocha_html",
       "local_uso_erp": "",
       "local_uso_nbr": "",
       "local_uso_fonte": "",
@@ -6052,7 +7150,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "33938",
@@ -6084,6 +7186,18 @@
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/olimpo-f1-1788202469.webp",
           "tipo": "principal"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/olimpo-f2-1788202477.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/olimpo-f3-1788202484.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/olimpo-1788202586.webp",
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 59.5,
@@ -6100,7 +7214,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "33939",
@@ -6135,19 +7253,19 @@
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/f43ab2e48d9aeea87f2fc997cd033f49.webp",
-          "tipo": "principal"
+          "tipo": "ambiente"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/3253c80e1ac0caff7c7460aa315e68cd.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/2cf8ad487d5f8edf1edaac8d2f09f9dc.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/72daa6cc5758e7adad7d6e8d280a9132.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 32,
@@ -6164,7 +7282,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "33992",
@@ -6196,6 +7318,22 @@
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/cinza-urbano-f1-1787943066.webp",
           "tipo": "principal"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/cinza-urbano-f2-1787943078.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/cinza-urbano-f3-1787943087.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/cinza-urbano-f4-1787943096.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/cinza-urbano-1787943038.webp",
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 41,
@@ -6212,7 +7350,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "33994",
@@ -6260,7 +7402,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 28,
+      "m2_por_palete": 64.96,
+      "peso_kg_caixa": 45,
+      "peso_kg_palete": 1260
     },
     {
       "codigo_tintao": "33995",
@@ -6292,6 +7438,18 @@
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/metropole-f1-1788201254.webp",
           "tipo": "principal"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/metropole-f2-1788201262.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/metropole-f3-1788201269.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/metropole-1788201233.webp",
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 39.9,
@@ -6308,7 +7466,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "33999",
@@ -6343,27 +7505,23 @@
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/1d42c253cd51c753bf2c730532932e05.webp",
-          "tipo": "principal"
+          "tipo": "ambiente"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/e64dae6d8807729d36ba0fc083faeb2c.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/c75cd98c24a6621c34bc11e95ef76064.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/d7b8e117a5161afbf13439892c01edc0.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/17b6e047fe92be676f3d26ac2a37bba0.webp",
-          "tipo": "principal"
-        },
-        {
-          "url": "https://www.carmelofior.com.br/public/images/product/1d889e39fb4f7f11bf66cbe2b09a3434.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 45.9,
@@ -6380,7 +7538,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "34002",
@@ -6415,27 +7577,23 @@
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/88f3244e636907139c05d7395720a650.webp",
-          "tipo": "principal"
+          "tipo": "ambiente"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/ac73cdc88800eb652b01070f9d318a78.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/4520b4cbd3b32346a14da5315c3a34f2.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/17a452dc9f4785a44e6194ab80fa523c.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/b4e9a0110b635424845e7bbb19d6a1ee.webp",
-          "tipo": "principal"
-        },
-        {
-          "url": "https://www.carmelofior.com.br/public/images/product/faa010f7149c4b5a8179ab9cdb608d88.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 45.9,
@@ -6452,7 +7610,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "34003",
@@ -6487,19 +7649,19 @@
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/926822ad32850c8be28e9020490d5c35.webp",
-          "tipo": "principal"
+          "tipo": "ambiente"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/7d0d7a71fe9d2bc45fdb4d50392e4fd4.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/4db1fa6febf349f917a6bc4c020e27a4.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/424fd244c6991b3cbdae5eb94baf4e70.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 45.9,
@@ -6516,7 +7678,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "34137",
@@ -6542,7 +7708,7 @@
       "fabricante_grupo": "Grupo Rocha",
       "pei_uso": "",
       "referencia": "34137",
-      "produto_url": "https://www.portalgruporocha.com.br/produtos/pr7097",
+      "produto_url": "https://www.portalgruporocha.com.br/produtos/pr7097?c=824578",
       "imagem_url": "https://api.portalgruporocha.com.br/storage/images/pr7097-f1-1788202641.webp",
       "imagens": [
         {
@@ -6551,23 +7717,23 @@
         },
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/pr7097-f2-1788202651.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/pr7097-f3-1788202661.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/pr7097-f4-1788202673.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/pr7097-f5-1788202684.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/pr7097-f6-1788202694.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 54.9,
@@ -6576,7 +7742,7 @@
       "m2_por_caixa": 3.43,
       "unidade": "",
       "status_site": "confirmado_site",
-      "observacao": "portal slug pr7097 (SIAH→site)",
+      "observacao": "portal slug pr7097 (SIAH→site); foto_preenchida:rocha_html",
       "local_uso_erp": "",
       "local_uso_nbr": "",
       "local_uso_fonte": "",
@@ -6584,7 +7750,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "34158",
@@ -6619,7 +7789,7 @@
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/2d00dd650a7bdd2c9b8a47c74c318eaa.webp",
-          "tipo": "principal"
+          "tipo": "ambiente"
         }
       ],
       "preco_m2": 32,
@@ -6636,7 +7806,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "34235",
@@ -6667,15 +7841,21 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/articomate87.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/amb-articomate87.jpg",
-          "tipo": "principal"
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/articomate87-faces.jpg",
-          "tipo": "principal"
+          "tipo": "face",
+          "ordem": 30,
+          "principal": false
         }
       ],
       "preco_m2": 68.5,
@@ -6692,7 +7872,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 28,
+      "m2_por_palete": 64.96,
+      "peso_kg_caixa": 45,
+      "peso_kg_palete": 1260
     },
     {
       "codigo_tintao": "34426",
@@ -6724,6 +7908,22 @@
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/terra-firme-f1-1787938970.webp",
           "tipo": "principal"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/terra-firme-f2-1787938984.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/terra-firme-f3-1787938997.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/terra-firme-f4-1787939009.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/terra-firme-1794407844.webp",
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 39.9,
@@ -6740,7 +7940,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "34427",
@@ -6772,6 +7976,22 @@
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/pedra-nobre-f1-1788208409.webp",
           "tipo": "principal"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/pedra-nobre-f2-1788208426.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/pedra-nobre-f3-1788208440.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/pedra-nobre-f4-1788208447.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/pedra-nobre-1788208366.webp",
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 41,
@@ -6788,7 +8008,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "34487",
@@ -6820,6 +8044,18 @@
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/crema-f1-1787944460.webp",
           "tipo": "principal"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/crema-f2-1787944479.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/crema-f3-1787944488.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/crema-1796647523.webp",
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 59.5,
@@ -6836,7 +8072,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "34488",
@@ -6871,27 +8111,23 @@
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/fb63bb17b9fca64b9128cc292a44ec65.webp",
-          "tipo": "principal"
+          "tipo": "ambiente"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/104d7b2a1dae4c79611c692f4adadf23.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/ef4baa9eb5e25fbea2dae3492b55eb10.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/0b2796ee393053e846c7e9abc1ad1f16.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/ab146b0cc079b21c17c8fd24af19088a.webp",
-          "tipo": "principal"
-        },
-        {
-          "url": "https://www.carmelofior.com.br/public/images/product/12f269e32e13c912138a5d045ba81b7d.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 45.9,
@@ -6908,7 +8144,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "34489",
@@ -6943,19 +8183,19 @@
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/cbc497d3f6e39a4b784225e5f34c6bf5.webp",
-          "tipo": "principal"
+          "tipo": "ambiente"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/ad70dfa87f5438ae52856b5a7e558d55.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/e06cc3ed3ce1c1cf4974ee72a17fe018.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/910b88c8403d4f08a98b180ccbc84f61.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 45.9,
@@ -6972,7 +8212,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "34494",
@@ -7007,27 +8251,23 @@
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/6a672a1cbd4738446e1fc026e99633a7.webp",
-          "tipo": "principal"
+          "tipo": "ambiente"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/4d97a4d8806ae0e8e70233f5a844601e.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/56048083d42caef0c0fad5138e35d6e6.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/9e74ca5806c66604c5ea14c7ed0366e2.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/107aa5630e937112c073179d63f141a5.webp",
-          "tipo": "principal"
-        },
-        {
-          "url": "https://www.carmelofior.com.br/public/images/product/f9530107d5eba564baf2ca4337e162ca.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 45.9,
@@ -7044,7 +8284,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "34495",
@@ -7092,7 +8336,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "34609",
@@ -7127,7 +8375,7 @@
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/4decc387489c174f714595532f0da1c1.webp",
-          "tipo": "principal"
+          "tipo": "ambiente"
         }
       ],
       "preco_m2": 33.5,
@@ -7144,7 +8392,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "34616",
@@ -7185,7 +8437,7 @@
       "preco_m2": 59.5,
       "preco_fonte": "pre_os_codigo",
       "codigo_siah": "34616",
-      "m2_por_caixa": null,
+      "m2_por_caixa": 2.2,
       "unidade": "",
       "status_site": "confirmado_site",
       "observacao": "base PRE_OS×510 (ROCHAPRIME)",
@@ -7196,7 +8448,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 30,
+      "m2_por_palete": 66,
+      "peso_kg_caixa": 42,
+      "peso_kg_palete": 1260
     },
     {
       "codigo_tintao": "35039",
@@ -7222,7 +8478,7 @@
       "fabricante_grupo": "Grupo Rocha",
       "pei_uso": "",
       "referencia": "35039",
-      "produto_url": "",
+      "produto_url": "https://www.portalgruporocha.com.br/produtos/fenix?c=820848",
       "imagem_url": "",
       "imagens": [],
       "preco_m2": 59.9,
@@ -7239,7 +8495,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "35043",
@@ -7265,7 +8525,7 @@
       "fabricante_grupo": "Grupo Rocha",
       "pei_uso": "",
       "referencia": "35043",
-      "produto_url": "https://www.portalgruporocha.com.br/produtos/pr7068",
+      "produto_url": "https://www.portalgruporocha.com.br/produtos/pr7068?c=805127",
       "imagem_url": "https://api.portalgruporocha.com.br/storage/images/pr7068-f1-1788208182.webp",
       "imagens": [
         {
@@ -7274,15 +8534,15 @@
         },
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/pr7068-f2-1788208190.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/pr7068-f3-1788208201.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/pr7068-1795702046.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 54.9,
@@ -7291,7 +8551,7 @@
       "m2_por_caixa": 3.43,
       "unidade": "",
       "status_site": "confirmado_site",
-      "observacao": "portal slug pr7068 (SIAH→site)",
+      "observacao": "portal slug pr7068 (SIAH→site); foto_preenchida:rocha_html",
       "local_uso_erp": "",
       "local_uso_nbr": "",
       "local_uso_fonte": "",
@@ -7299,7 +8559,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "35049",
@@ -7325,7 +8589,7 @@
       "fabricante_grupo": "Grupo Rocha",
       "pei_uso": "",
       "referencia": "35049",
-      "produto_url": "https://www.portalgruporocha.com.br/produtos/r7042",
+      "produto_url": "https://www.portalgruporocha.com.br/produtos/r7042?c=798605",
       "imagem_url": "https://api.portalgruporocha.com.br/storage/images/r7042-f1-1788183005.webp",
       "imagens": [
         {
@@ -7334,15 +8598,15 @@
         },
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/r7042-f2-1788183029.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/r7042-f3-1788183039.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/r7042-1788183068.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 42,
@@ -7351,7 +8615,7 @@
       "m2_por_caixa": 3.43,
       "unidade": "",
       "status_site": "confirmado_site",
-      "observacao": "portal slug r7042 (SIAH→site)",
+      "observacao": "portal slug r7042 (SIAH→site); foto_preenchida:rocha_html",
       "local_uso_erp": "",
       "local_uso_nbr": "",
       "local_uso_fonte": "",
@@ -7359,7 +8623,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "35064",
@@ -7391,6 +8659,14 @@
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/bariloche-f1-1787856103.webp",
           "tipo": "principal"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/bariloche-f2-1787856148.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/bariloche-f3-1787856155.webp",
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 59.9,
@@ -7407,7 +8683,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "35397",
@@ -7450,7 +8730,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 40,
+      "m2_por_palete": 86,
+      "peso_kg_caixa": 35,
+      "peso_kg_palete": 1400
     },
     {
       "codigo_tintao": "35447",
@@ -7476,7 +8760,7 @@
       "fabricante_grupo": "Grupo Rocha",
       "pei_uso": "",
       "referencia": "35447",
-      "produto_url": "",
+      "produto_url": "https://www.portalgruporocha.com.br/produtos/breccia-lux?c=820864",
       "imagem_url": "",
       "imagens": [],
       "preco_m2": 61.9,
@@ -7493,7 +8777,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "35449",
@@ -7525,6 +8813,30 @@
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/dommus-f1-1787947961.webp",
           "tipo": "principal"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/dommus-f1-1787948155.webp",
+          "tipo": "principal"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/dommus-f2-1787947968.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/dommus-f2-1787948167.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/dommus-f3-1787947975.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/dommus-f3-1787948177.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/dommus-urban-1787947921.webp",
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 62.9,
@@ -7541,7 +8853,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "35454",
@@ -7572,15 +8888,21 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/jg/milano-cinza-rt-granilhado-60x60-p1494-imgprincipal.webp",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/jg/milano-cinza-rt-granilhado-60x60-p1494-imgpiso.webp",
-          "tipo": "principal"
+          "tipo": "piso",
+          "ordem": 20,
+          "principal": false
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/jg/milano-cinza-rt-granilhado-60x60-p1494-imgf1.webp",
-          "tipo": "principal"
+          "tipo": "face",
+          "ordem": 30,
+          "principal": false
         }
       ],
       "preco_m2": 37.5,
@@ -7597,7 +8919,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 40,
+      "m2_por_palete": 86,
+      "peso_kg_caixa": 35,
+      "peso_kg_palete": 1400
     },
     {
       "codigo_tintao": "35455",
@@ -7628,15 +8954,21 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/jg/cement-clear-mate-rt-60x60-p1493-imgprincipal.webp",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/jg/cement-clear-mate-rt-60x60-p1493-imgpiso.webp",
-          "tipo": "principal"
+          "tipo": "piso",
+          "ordem": 20,
+          "principal": false
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/jg/cement-clear-mate-rt-60x60-p1493-imgf1.webp",
-          "tipo": "principal"
+          "tipo": "face",
+          "ordem": 30,
+          "principal": false
         }
       ],
       "preco_m2": 37.5,
@@ -7653,7 +8985,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 40,
+      "m2_por_palete": 86,
+      "peso_kg_caixa": 35,
+      "peso_kg_palete": 1400
     },
     {
       "codigo_tintao": "35456",
@@ -7684,11 +9020,15 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/formigres/coronhamrrt60.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/formigres/coronhamrrt60-faces.jpg",
-          "tipo": "principal"
+          "tipo": "face",
+          "ordem": 30,
+          "principal": false
         }
       ],
       "preco_m2": 37.5,
@@ -7705,7 +9045,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 40,
+      "m2_por_palete": 86,
+      "peso_kg_caixa": 35,
+      "peso_kg_palete": 1400
     },
     {
       "codigo_tintao": "35465",
@@ -7736,11 +9080,15 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/formigres/darwinczextrt60.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/formigres/darwinczextrt60-faces.jpg",
-          "tipo": "principal"
+          "tipo": "face",
+          "ordem": 30,
+          "principal": false
         }
       ],
       "preco_m2": 37.5,
@@ -7757,7 +9105,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 40,
+      "m2_por_palete": 86,
+      "peso_kg_caixa": 35,
+      "peso_kg_palete": 1400
     },
     {
       "codigo_tintao": "35486",
@@ -7783,7 +9135,7 @@
       "fabricante_grupo": "Grupo Rocha",
       "pei_uso": "",
       "referencia": "35486",
-      "produto_url": "",
+      "produto_url": "https://www.portalgruporocha.com.br/produtos/loft-bege-ext?c=830634",
       "imagem_url": "",
       "imagens": [],
       "preco_m2": 44.9,
@@ -7800,7 +9152,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "35492",
@@ -7831,17 +9187,21 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/formigres/centauromrhd45.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/formigres/amb-centauromrhd45.jpg",
-          "tipo": "principal"
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         }
       ],
       "preco_m2": 32.9,
       "preco_fonte": "pre_os_codigo",
       "codigo_siah": "35492",
-      "m2_por_caixa": null,
+      "m2_por_caixa": 2,
       "unidade": "",
       "status_site": "confirmado_site",
       "observacao": "base PRE_OS×510 (FORMIGRES)",
@@ -7852,7 +9212,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 50,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 28,
+      "peso_kg_palete": 1400
     },
     {
       "codigo_tintao": "35493",
@@ -7883,11 +9247,15 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/formigres/tozetohd50.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/formigres/amb-tozetohd50.jpg",
-          "tipo": "principal"
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         }
       ],
       "preco_m2": 32.9,
@@ -7904,7 +9272,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 40,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 32,
+      "peso_kg_palete": 1280
     },
     {
       "codigo_tintao": "35507",
@@ -7931,8 +9303,33 @@
       "pei_uso": "",
       "referencia": "35507",
       "produto_url": "https://lumeceramica.com.br/portfolio-item/monterrey-grigio-75x75/",
-      "imagem_url": "",
-      "imagens": [],
+      "imagem_url": "https://lumeceramica.com.br/wp-content/uploads/2021/03/Lume-logo.png",
+      "imagens": [
+        {
+          "url": "https://lumeceramica.com.br/wp-content/uploads/2021/03/Lume-logo.png",
+          "tipo": "principal"
+        },
+        {
+          "url": "https://lumeceramica.com.br/wp-content/uploads/2021/03/Lume-logo@2x.png",
+          "tipo": "ambiente"
+        },
+        {
+          "url": "https://lumeceramica.com.br/wp-content/uploads/2021/06/Lume-logo-negativo-300x133.png",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://lumeceramica.com.br/wp-content/uploads/2021/06/Lume-logo-negativo-260x115.png",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://lumeceramica.com.br/wp-content/uploads/2021/06/Lume-logo-negativo-50x22.png",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://lumeceramica.com.br/wp-content/uploads/2021/06/Lume-logo-negativo-150x66.png",
+          "tipo": "detalhe"
+        }
+      ],
       "preco_m2": 48.9,
       "preco_fonte": "pre_os_codigo",
       "codigo_siah": "35507",
@@ -7947,7 +9344,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "35508",
@@ -7974,15 +9375,40 @@
       "pei_uso": "",
       "referencia": "35508",
       "produto_url": "https://lumeceramica.com.br/portfolio-item/pol-patagonia-light-62x119/",
-      "imagem_url": "",
-      "imagens": [],
+      "imagem_url": "https://lumeceramica.com.br/wp-content/uploads/2026/04/Jatoba-Marfim-Perfil-Site-960x720.jpg",
+      "imagens": [
+        {
+          "url": "https://lumeceramica.com.br/wp-content/uploads/2026/04/Jatoba-Marfim-Perfil-Site-960x720.jpg",
+          "tipo": "principal"
+        },
+        {
+          "url": "https://lumeceramica.com.br/wp-content/uploads/2026/04/Jatoba-Marfim-Perfil-Site-1024x1024.jpg",
+          "tipo": "ambiente"
+        },
+        {
+          "url": "https://lumeceramica.com.br/wp-content/uploads/2026/07/Jatoba-Marrom-Perfil-Site-960x720.jpg",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://lumeceramica.com.br/wp-content/uploads/2026/07/Jatoba-Marrom-Perfil-Site-1024x1024.jpg",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://lumeceramica.com.br/wp-content/uploads/2026/03/Pol-Patagonia-Light-F6-rotated.jpg",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://lumeceramica.com.br/wp-content/uploads/2026/03/Pol-Patagonia-Light-F5-rotated.jpg",
+          "tipo": "detalhe"
+        }
+      ],
       "preco_m2": 67.9,
       "preco_fonte": "pre_os_codigo",
       "codigo_siah": "35508",
       "m2_por_caixa": null,
       "unidade": "",
       "status_site": "confirmado_site",
-      "observacao": "entrada estoque 03/12/26; composicao_ficha_historica; irmao=19919",
+      "observacao": "entrada estoque 03/12/26; composicao_ficha_historica; irmao=19919; foto_preenchida:lume_portfolio",
       "local_uso_erp": "",
       "local_uso_nbr": "",
       "local_uso_fonte": "",
@@ -7990,7 +9416,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "35509",
@@ -8022,14 +9452,6 @@
         {
           "url": "https://www.formigres.com.br/uploads/produtos/formigres/taikobghd34x60-acetinado.jpg",
           "tipo": "principal"
-        },
-        {
-          "url": "https://www.formigres.com.br/uploads/produtos/formigres/amb-taikobghd34x59.jpg",
-          "tipo": "principal"
-        },
-        {
-          "url": "https://www.formigres.com.br/uploads/produtos/formigres/taikobghd34x60-faces.jpg",
-          "tipo": "principal"
         }
       ],
       "preco_m2": 43.9,
@@ -8038,7 +9460,7 @@
       "m2_por_caixa": 2.88,
       "unidade": "",
       "status_site": "confirmado_site",
-      "observacao": "entrada estoque 03/12/26; composicao_irmao; irmao=32083",
+      "observacao": "entrada estoque 03/12/26; composicao_irmao; irmao=32083; foto_equalizada:sem_foto_propria",
       "local_uso_erp": "",
       "local_uso_nbr": "",
       "local_uso_fonte": "",
@@ -8046,7 +9468,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 40,
+      "m2_por_palete": 80.8,
+      "peso_kg_caixa": 34,
+      "peso_kg_palete": 1360
     },
     {
       "codigo_tintao": "35527",
@@ -8077,11 +9503,15 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/jg/planalto45.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/jg/amb-planalto45.jpg",
-          "tipo": "principal"
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         }
       ],
       "preco_m2": 32.9,
@@ -8098,7 +9528,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 50,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 28,
+      "peso_kg_palete": 1400
     },
     {
       "codigo_tintao": "35601",
@@ -8130,6 +9564,26 @@
         {
           "url": "https://www.carmelofior.com.br/public/images/product/796405265a3b2ea9cd5472cd03be472c.webp",
           "tipo": "principal"
+        },
+        {
+          "url": "https://www.carmelofior.com.br/public/images/product/4f0e760f918a717d080d7eac1eaf1aed.webp",
+          "tipo": "ambiente"
+        },
+        {
+          "url": "https://www.carmelofior.com.br/public/images/product/c80095c696459f31837e300b859e2471.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://www.carmelofior.com.br/public/images/product/efe48bc9bbeb2d579687f58a99fe61a3.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://www.carmelofior.com.br/public/images/product/229ab72d09a8ef26a24aabc5561ed504.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://www.carmelofior.com.br/public/images/product/8e8debdd2eba9ea608e97aa9be8838e4.webp",
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 33.9,
@@ -8146,7 +9600,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "35602",
@@ -8178,6 +9636,22 @@
         {
           "url": "https://www.carmelofior.com.br/public/images/product/4769a0ec99d996d6036c12be3b9571e8.webp",
           "tipo": "principal"
+        },
+        {
+          "url": "https://www.carmelofior.com.br/public/images/product/b40ebb79e490beee08ad6d73badb8bb9.webp",
+          "tipo": "ambiente"
+        },
+        {
+          "url": "https://www.carmelofior.com.br/public/images/product/502d742bbf6b5c453948c96fce7d7409.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://www.carmelofior.com.br/public/images/product/167ac857a8bd9c53664cffb4a040360d.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://www.carmelofior.com.br/public/images/product/f9eb69e31bc7e417db3d69efb5ae975d.webp",
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 33.9,
@@ -8194,7 +9668,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "35604",
@@ -8226,6 +9704,22 @@
         {
           "url": "https://www.carmelofior.com.br/public/images/product/3a6e7a5b1e4976f72a713235808ce27f.webp",
           "tipo": "principal"
+        },
+        {
+          "url": "https://www.carmelofior.com.br/public/images/product/7a45667a6b0d7810079e2ce96c0054a7.webp",
+          "tipo": "ambiente"
+        },
+        {
+          "url": "https://www.carmelofior.com.br/public/images/product/b42e044021a7b8fe480457750c114da1.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://www.carmelofior.com.br/public/images/product/3025616d5c0565ff4965694a05135ed3.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://www.carmelofior.com.br/public/images/product/18c57d3162e82feac77d7402d97d1ea9.webp",
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 33.9,
@@ -8242,7 +9736,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "35617",
@@ -8274,6 +9772,22 @@
         {
           "url": "https://www.carmelofior.com.br/public/images/product/a988da4e538ea4111ac75b3b2efa2f5e.webp",
           "tipo": "principal"
+        },
+        {
+          "url": "https://www.carmelofior.com.br/public/images/product/9d5de38646dc3e3ab81e996b66081f0e.webp",
+          "tipo": "ambiente"
+        },
+        {
+          "url": "https://www.carmelofior.com.br/public/images/product/fa03d21ed1a076410128d69be839c83e.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://www.carmelofior.com.br/public/images/product/e62e6b4f7407fd9761b4e238c7cb894f.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://www.carmelofior.com.br/public/images/product/b1d708f20f9adaf15b2b9a99923bf77d.webp",
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 33.9,
@@ -8290,7 +9804,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "35618",
@@ -8322,6 +9840,22 @@
         {
           "url": "https://www.carmelofior.com.br/public/images/product/cf6626c25af08b9db08cd6b12fe74419.webp",
           "tipo": "principal"
+        },
+        {
+          "url": "https://www.carmelofior.com.br/public/images/product/a80662c78c99854bd390b6e917b8f133.webp",
+          "tipo": "ambiente"
+        },
+        {
+          "url": "https://www.carmelofior.com.br/public/images/product/775109facd854067c14ceee62472992d.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://www.carmelofior.com.br/public/images/product/24414dbdb9d4970547945f5c3f778407.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://www.carmelofior.com.br/public/images/product/5c45b29009a91ad26872e1a0d61b4fa3.webp",
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 33.9,
@@ -8338,7 +9872,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "35619",
@@ -8369,7 +9907,9 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/formigres/deck45.jpg",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         }
       ],
       "preco_m2": 32.9,
@@ -8386,7 +9926,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 50,
+      "m2_por_palete": 100,
+      "peso_kg_caixa": 28,
+      "peso_kg_palete": 1400
     },
     {
       "codigo_tintao": "35629",
@@ -8417,27 +9961,51 @@
       "imagens": [
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/piemont-granilhado-rt-hd-20x120-p1533-imgprincipal.webp",
-          "tipo": "principal"
+          "tipo": "principal",
+          "ordem": 0,
+          "principal": true
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/piemont-granilhado-rt-hd-20x120-p1533-imgamb.webp",
-          "tipo": "principal"
+          "tipo": "ambiente",
+          "ordem": 10,
+          "principal": false
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/piemont-granilhado-rt-hd-20x120-p1533-imgf1.webp",
-          "tipo": "principal"
+          "tipo": "face",
+          "ordem": 30,
+          "principal": false
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/piemont-granilhado-rt-hd-20x120-p1533-imgf2.webp",
-          "tipo": "principal"
+          "tipo": "face",
+          "ordem": 31,
+          "principal": false
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/piemont-granilhado-rt-hd-20x120-p1533-imgf3.webp",
-          "tipo": "principal"
+          "tipo": "face",
+          "ordem": 32,
+          "principal": false
         },
         {
           "url": "https://www.formigres.com.br/uploads/produtos/premium/piemont-granilhado-rt-hd-20x120-p1533-imgf4.webp",
-          "tipo": "principal"
+          "tipo": "face",
+          "ordem": 33,
+          "principal": false
+        },
+        {
+          "url": "https://www.formigres.com.br/uploads/produtos/premium/piemont-granilhado-rt-hd-20x120-p1533-imgf5.webp",
+          "tipo": "face",
+          "ordem": 34,
+          "principal": false
+        },
+        {
+          "url": "https://www.formigres.com.br/uploads/produtos/premium/piemont-granilhado-rt-hd-20x120-p1533-imgf6.webp",
+          "tipo": "face",
+          "ordem": 35,
+          "principal": false
         }
       ],
       "preco_m2": 49.9,
@@ -8454,7 +10022,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": 24,
+      "m2_por_palete": 57.6,
+      "peso_kg_caixa": 43,
+      "peso_kg_palete": 1032
     },
     {
       "codigo_tintao": "35637",
@@ -8480,7 +10052,7 @@
       "fabricante_grupo": "Grupo Rocha",
       "pei_uso": "",
       "referencia": "35637",
-      "produto_url": "https://www.portalgruporocha.com.br/produtos/r7061",
+      "produto_url": "https://www.portalgruporocha.com.br/produtos/r7061?c=801291",
       "imagem_url": "https://api.portalgruporocha.com.br/storage/images/r7061-f1-1788178609.webp",
       "imagens": [
         {
@@ -8489,11 +10061,11 @@
         },
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/r7061-f2-1788178621.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/r7061-f3-1788178631.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 41,
@@ -8502,7 +10074,7 @@
       "m2_por_caixa": 3.43,
       "unidade": "",
       "status_site": "confirmado_site",
-      "observacao": "portal slug r7061 (SIAH→site)",
+      "observacao": "portal slug r7061 (SIAH→site); foto_preenchida:rocha_html",
       "local_uso_erp": "",
       "local_uso_nbr": "",
       "local_uso_fonte": "",
@@ -8510,7 +10082,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "35638",
@@ -8536,7 +10112,7 @@
       "fabricante_grupo": "Grupo Rocha",
       "pei_uso": "",
       "referencia": "35638",
-      "produto_url": "https://www.portalgruporocha.com.br/produtos/r7005",
+      "produto_url": "https://www.portalgruporocha.com.br/produtos/r7005?c=789445",
       "imagem_url": "https://api.portalgruporocha.com.br/storage/images/r7005-f1-1788196217.webp",
       "imagens": [
         {
@@ -8545,11 +10121,11 @@
         },
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/r7005-f2-1788196228.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/r7005-f3-1788196238.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 41,
@@ -8558,7 +10134,7 @@
       "m2_por_caixa": 3.43,
       "unidade": "",
       "status_site": "confirmado_site",
-      "observacao": "portal slug r7005 (SIAH→site)",
+      "observacao": "portal slug r7005 (SIAH→site); foto_preenchida:rocha_html",
       "local_uso_erp": "",
       "local_uso_nbr": "",
       "local_uso_fonte": "",
@@ -8566,7 +10142,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "35648",
@@ -8598,6 +10178,22 @@
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/strato-grigio-f1-1787941685.webp",
           "tipo": "principal"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/strato-grigio-f2-1787941695.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/strato-grigio-f3-1787941707.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/strato-grigio-f4-1787941719.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/strato-grigio-1787941840.webp",
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 45.9,
@@ -8614,7 +10210,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "35651",
@@ -8646,6 +10246,22 @@
         {
           "url": "https://api.portalgruporocha.com.br/storage/images/strato-grigio-f1-1787941685.webp",
           "tipo": "principal"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/strato-grigio-f2-1787941695.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/strato-grigio-f3-1787941707.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/strato-grigio-f4-1787941719.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://api.portalgruporocha.com.br/storage/images/strato-grigio-1787941840.webp",
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 45.9,
@@ -8662,7 +10278,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "35676",
@@ -8697,19 +10317,19 @@
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/b07798e1d878041b69b39ad288bfa6f8.webp",
-          "tipo": "principal"
+          "tipo": "ambiente"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/8777328f5b4974b7efafe3917f8c6c60.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/36b5eac14055782a28bf8f8bfcad8f6e.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/a015ffd33d4414ead9eefbf8a80eaf85.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 45.9,
@@ -8726,7 +10346,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "35678",
@@ -8761,27 +10385,23 @@
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/5599db8ad14ba025ef05d33685b3b204.webp",
-          "tipo": "principal"
+          "tipo": "ambiente"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/22acbf46ffb636084cee5e15345727de.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/7f41b18c47cf361ba95c00223a87461e.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/69da4a3787a62b7f206aa3d2f3fddb61.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         },
         {
           "url": "https://www.carmelofior.com.br/public/images/product/8c3da44535e3ba7bc076284e4de05b2b.webp",
-          "tipo": "principal"
-        },
-        {
-          "url": "https://www.carmelofior.com.br/public/images/product/3ca4d3593926e1207f9293cd59787b27.webp",
-          "tipo": "principal"
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 45.9,
@@ -8798,7 +10418,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "35692",
@@ -8824,12 +10448,32 @@
       "fabricante_grupo": "Carmelo Fior",
       "pei_uso": "",
       "referencia": "35692",
-      "produto_url": "https://www.carmelofior.com.br/produto/retif-lirio-lux",
-      "imagem_url": "https://www.carmelofior.com.br/public/images/product/41321dab97614ca16dcb187782d9699b.webp",
+      "produto_url": "https://www.carmelofior.com.br/produto/retif-iris-lux",
+      "imagem_url": "https://www.carmelofior.com.br/public/images/product/2138908f842dce491546ced160c4dbc9.webp",
       "imagens": [
         {
-          "url": "https://www.carmelofior.com.br/public/images/product/41321dab97614ca16dcb187782d9699b.webp",
+          "url": "https://www.carmelofior.com.br/public/images/product/2138908f842dce491546ced160c4dbc9.webp",
           "tipo": "principal"
+        },
+        {
+          "url": "https://www.carmelofior.com.br/public/images/product/e8a70dc5d764f262bacf5dd08b619910.webp",
+          "tipo": "ambiente"
+        },
+        {
+          "url": "https://www.carmelofior.com.br/public/images/product/305db014b8b7e22750b513f6a138cf1b.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://www.carmelofior.com.br/public/images/product/904229f95d8765073462907ef21dd2c1.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://www.carmelofior.com.br/public/images/product/5208b3ba9da1a45cffd6da8ed0e342cf.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://www.carmelofior.com.br/public/images/product/d7e54f86a217789f18843cb5dfce5e3d.webp",
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 39.9,
@@ -8838,7 +10482,7 @@
       "m2_por_caixa": 2.71,
       "unidade": "",
       "status_site": "confirmado_site",
-      "observacao": "entrada estoque 03/12/26; composicao_irmao; irmao=35616",
+      "observacao": "entrada estoque 03/12/26; composicao_irmao; irmao=35616; foto_equalizada:override_carmelo_iris",
       "local_uso_erp": "",
       "local_uso_nbr": "",
       "local_uso_fonte": "",
@@ -8846,7 +10490,11 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     },
     {
       "codigo_tintao": "35693",
@@ -8872,12 +10520,28 @@
       "fabricante_grupo": "Carmelo Fior",
       "pei_uso": "",
       "referencia": "35693",
-      "produto_url": "https://www.carmelofior.com.br/produto/retif-lirio-lux",
-      "imagem_url": "https://www.carmelofior.com.br/public/images/product/41321dab97614ca16dcb187782d9699b.webp",
+      "produto_url": "https://www.carmelofior.com.br/produto/retif-laredo",
+      "imagem_url": "https://www.carmelofior.com.br/public/images/product/0c99f1b2d8dfb99fc12b82634ddf07ec.webp",
       "imagens": [
         {
-          "url": "https://www.carmelofior.com.br/public/images/product/41321dab97614ca16dcb187782d9699b.webp",
+          "url": "https://www.carmelofior.com.br/public/images/product/0c99f1b2d8dfb99fc12b82634ddf07ec.webp",
           "tipo": "principal"
+        },
+        {
+          "url": "https://www.carmelofior.com.br/public/images/product/9bd2b07447da15a28f1faf8c7a027ff1.webp",
+          "tipo": "ambiente"
+        },
+        {
+          "url": "https://www.carmelofior.com.br/public/images/product/7bff99e3d0501bff1a757c442336ce17.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://www.carmelofior.com.br/public/images/product/fa0149af6a8a132b43a4e1e369a58b42.webp",
+          "tipo": "detalhe"
+        },
+        {
+          "url": "https://www.carmelofior.com.br/public/images/product/d30eb781bd176f1f6c4d3892c853e612.webp",
+          "tipo": "detalhe"
         }
       ],
       "preco_m2": 39.9,
@@ -8886,7 +10550,7 @@
       "m2_por_caixa": 2.71,
       "unidade": "",
       "status_site": "confirmado_site",
-      "observacao": "entrada estoque 03/12/26; composicao_irmao; irmao=35616",
+      "observacao": "entrada estoque 03/12/26; composicao_irmao; irmao=35616; foto_equalizada:override_carmelo_laredo",
       "local_uso_erp": "",
       "local_uso_nbr": "",
       "local_uso_fonte": "",
@@ -8894,7 +10558,12 @@
       "textura_site": "",
       "tipo_borda_erp": "",
       "tipo_borda_site": "",
-      "ficha_varredura_ok": ""
+      "ficha_varredura_ok": "",
+      "caixas_por_palete": null,
+      "m2_por_palete": null,
+      "peso_kg_caixa": null,
+      "peso_kg_palete": null
     }
-  ]
+  ],
+  "enriquecidoEm": "2026-12-10T19:38:49.896Z"
 }

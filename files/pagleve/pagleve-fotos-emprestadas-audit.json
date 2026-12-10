@@ -1,0 +1,76 @@
+{
+  "geradoEm": "2026-12-10T19:33:55.202Z",
+  "count": 5,
+  "audit": [
+    {
+      "codigo": "28265",
+      "modelo": "TAVOLA MR 61",
+      "antes": {
+        "url": "https://www.formigres.com.br/produto/724",
+        "img": "https://www.formigres.com.br/uploads/produtos/marcela/cambridjebghd61.jpg"
+      },
+      "depois": {
+        "url": "https://www.formigres.com.br/produto/134",
+        "img": "https://www.formigres.com.br/uploads/produtos/formigres/tavolamrhd61.jpg"
+      },
+      "fonte": "override_tavola_mr_134",
+      "limpou_emprestada": false
+    },
+    {
+      "codigo": "33474",
+      "modelo": "CENTAURO BG (2)",
+      "antes": {
+        "url": "https://www.formigres.com.br/produto/251",
+        "img": "https://www.formigres.com.br/uploads/produtos/formigres/centauromrhd45.jpg"
+      },
+      "depois": {
+        "url": "https://www.formigres.com.br/produto/253",
+        "img": "https://www.formigres.com.br/uploads/produtos/formigres/centaurobghd45.jpg"
+      },
+      "fonte": "formigres_snap:253",
+      "limpou_emprestada": false
+    },
+    {
+      "codigo": "35509",
+      "modelo": "AVÓRIO BEGE",
+      "antes": {
+        "url": "https://www.formigres.com.br/produto/56",
+        "img": "https://www.formigres.com.br/uploads/produtos/formigres/taikobghd34x60-acetinado.jpg"
+      },
+      "depois": {
+        "url": "https://www.formigres.com.br/produto/56",
+        "img": ""
+      },
+      "fonte": "sem_foto_propria",
+      "limpou_emprestada": true
+    },
+    {
+      "codigo": "35692",
+      "modelo": "ÍRIS LUX BRI",
+      "antes": {
+        "url": "https://www.carmelofior.com.br/produto/retif-lirio-lux",
+        "img": "https://www.carmelofior.com.br/public/images/product/41321dab97614ca16dcb187782d9699b.webp"
+      },
+      "depois": {
+        "url": "https://www.carmelofior.com.br/produto/retif-iris-lux",
+        "img": "https://www.carmelofior.com.br/public/images/product/2138908f842dce491546ced160c4dbc9.webp"
+      },
+      "fonte": "override_carmelo_iris",
+      "limpou_emprestada": false
+    },
+    {
+      "codigo": "35693",
+      "modelo": "LAREDO ACETI",
+      "antes": {
+        "url": "https://www.carmelofior.com.br/produto/retif-lirio-lux",
+        "img": "https://www.carmelofior.com.br/public/images/product/41321dab97614ca16dcb187782d9699b.webp"
+      },
+      "depois": {
+        "url": "https://www.carmelofior.com.br/produto/retif-laredo",
+        "img": "https://www.carmelofior.com.br/public/images/product/0c99f1b2d8dfb99fc12b82634ddf07ec.webp"
+      },
+      "fonte": "override_carmelo_laredo",
+      "limpou_emprestada": false
+    }
+  ]
+}
