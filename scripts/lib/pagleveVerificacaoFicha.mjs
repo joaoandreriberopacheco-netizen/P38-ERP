@@ -22,7 +22,9 @@ const TEXTURA_ALIASES = [
 
 export function inferTexturaErp(descricao = '') {
   const u = String(descricao).toUpperCase();
+  const rochaPrime = /\bROCHAPRIME\b/.test(u);
   for (const [key, ...patterns] of TEXTURA_ALIASES) {
+    if (key === 'protetiva' && rochaPrime && /\bHD\b/.test(u) && !/\bHD[-\s]?\d/.test(u)) continue;
     if (patterns.some((re) => re.test(u))) return key;
   }
   return '';

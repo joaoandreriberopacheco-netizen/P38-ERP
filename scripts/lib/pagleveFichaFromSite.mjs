@@ -10,6 +10,7 @@ import {
   normalizeProdutoFromHtml,
 } from './carmeloFiorCatalog.mjs';
 import { normalizeLocalUsoNbr, fabricanteKeyFromGrupo } from './pagleveLocalUsoNbr.mjs';
+import { parseRochaTipologiaFromHtml } from './rochaPortalPagina.mjs';
 
 function metaOg(html, prop) {
   const re = new RegExp(`<meta property="${prop}" content="([^"]+)"`, 'i');
@@ -31,8 +32,7 @@ function parseRochaLu(html) {
 }
 
 function parseRochaTipologia(html) {
-  const m = html.match(/Tipologia:<\/span><span[^>]*>([^<]+)</i) || html.match(/Tipologia:([^<\n]+)/i);
-  return m ? m[1].trim() : '';
+  return parseRochaTipologiaFromHtml(html);
 }
 
 function extractRochaImgs(html, url) {

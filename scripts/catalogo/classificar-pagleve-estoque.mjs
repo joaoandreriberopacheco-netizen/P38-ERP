@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
-import { pickRochaImagesFromHtml } from '../lib/rochaPortalPagina.mjs';
+import { pickRochaImagesFromHtml, resolveRochaTexturaCatalogo } from '../lib/rochaPortalPagina.mjs';
 import { classificarFormigres, resumirClassificacoes } from '../lib/formigresClassificar.mjs';
 import {
   extrairClassificacaoPei,
@@ -63,24 +63,43 @@ function curlRochaPortal(url) {
   }
 }
 
-/** Portal Rocha: base cruzada costuma ter URL sem imagens (ex. R7007 / irmãs Rochaprime). */
-function fillRochaPortalImagens(row) {
-  if (String(row.imagem_url || '').trim()) return row;
+function rochaPortalHtmlForRow(row) {
   const url = String(row.evidencia_url || '').trim().split('?')[0];
-  if (!url.includes('portalgruporocha.com.br/produtos/')) return row;
+  if (!url.includes('portalgruporocha.com.br/produtos/')) return { html: '', slug: '', url: '' };
   const slug = url.match(/\/produtos\/([^/?#]+)/i)?.[1]?.toLowerCase() || '';
-  if (!slug) return row;
+  if (!slug) return { html: '', slug: '', url };
   let html = rochaPortalHtmlCache.get(slug);
   if (html === undefined) {
-    html = curlRochaPortal(url);
+    html = curlRochaPortal(row.evidencia_url || url);
     rochaPortalHtmlCache.set(slug, html);
   }
+  return { html, slug, url };
+}
+
+/** Portal Rocha: imagens + textura (tipologia) alinhada ao formato/descrição ERP. */
+function fillRochaPortalData(row, descricaoErp = '') {
+  const { html, slug } = rochaPortalHtmlForRow(row);
   if (!html) return row;
-  const picks = pickRochaImagesFromHtml(html, slug);
-  if (!picks.length) return row;
   const next = { ...row };
-  next.imagem_url = picks[0];
-  next.imagens_json = JSON.stringify(picks.slice(0, 8));
+  if (!String(next.imagem_url || '').trim()) {
+    const picks = pickRochaImagesFromHtml(html, slug);
+    if (picks.length) {
+      next.imagem_url = picks[0];
+      next.imagens_json = JSON.stringify(picks.slice(0, 8));
+    }
+  }
+  const textura = resolveRochaTexturaCatalogo(html, {
+    descricaoErp: descricaoErp || row.descricao_erp,
+    formato: row.formato,
+  });
+  if (textura.label) {
+    next.textura_site = textura.label;
+    next.site_acabamento_label = textura.label;
+    next.tipo_borda_site = 'retificada';
+    if (textura.fonte) {
+      next.observacao = [row.observacao, `textura_site:${textura.fonte}`].filter(Boolean).join('; ');
+    }
+  }
   return next;
 }
 
@@ -312,6 +331,33 @@ function subtituloCatalogoPagLeve(row, descricao, classif, acabLabel, siteHints)
   return parts.join(' · ');
 }
 
+/** Ajusta rótulo retificada quando a textura veio do portal/ERP (acetinado, granilhado…). */
+function aplicarTexturaSiteNoRotulo(classifPl, acabLabel) {
+  if (classifPl.linha !== 'retificada' || classifPl.subtipo === 'polida') return classifPl;
+  const tex = String(acabLabel || '').trim();
+  if (!tex) return classifPl;
+  const low = tex.toLowerCase();
+  if (/polid/.test(low)) {
+    return { ...classifPl, subtipo: 'polida', variante_lisa: null, rotulo: 'Retificada — polido' };
+  }
+  if (/granilh/.test(low)) {
+    return { ...classifPl, subtipo: 'antiderrapante', variante_lisa: null, rotulo: 'Retificada — antiderrapante' };
+  }
+  if (/\bmate\b/.test(low)) {
+    return { ...classifPl, subtipo: 'lisa', variante_lisa: 'mate', rotulo: 'Retificada — lisa mate' };
+  }
+  if (/acetinad/.test(low)) {
+    return { ...classifPl, subtipo: 'lisa', variante_lisa: 'mate', rotulo: 'Retificada — acetinado' };
+  }
+  if (/brilh/.test(low)) {
+    return { ...classifPl, subtipo: 'lisa', variante_lisa: 'brilhante', rotulo: 'Retificada — lisa brilhante' };
+  }
+  if (classifPl.rotulo === 'Retificada — ?') {
+    return { ...classifPl, rotulo: `Retificada — ${low}` };
+  }
+  return classifPl;
+}
+
 /** PagLeve: polida é textura (acabamento), não linha comercial à parte de Bold/Retificada. */
 function normalizarLinhaPagLeve(classif, acabLabel) {
   if (classif.linha !== 'polida') return classif;
@@ -339,12 +385,13 @@ async function main() {
   const precosSiah = loadPrecosSiah();
   const items = rows.map((rowIn) => {
     const codigo = String(rowIn.codigo || '').trim();
-    const row = fillRochaPortalImagens(
-      overlayImagensRaioX(rowIn, imagemOverlayPorCodigo.get(codigo)),
-    );
+    let row = overlayImagensRaioX(rowIn, imagemOverlayPorCodigo.get(codigo));
     const casaIsrael = estoqueCasaIsrael.get(codigo);
     const descricao =
       casaIsrael?.descricao || row.descricao_erp || row.modelo || row.codigo;
+    if (/ROCHAPRIME|ROCHAMAXX|portalgruporocha/i.test(`${descricao} ${row.fabricante_grupo} ${row.evidencia_url}`)) {
+      row = fillRochaPortalData(row, descricao);
+    }
     if (casaIsrael?.formato) {
       row.formato =
         resolveFormatoPagLeve(descricao, casaIsrael.formato.replace(/×/g, 'x')) || row.formato;
@@ -364,13 +411,18 @@ async function main() {
       descricao,
     });
     let acabLabel = inferAcabamentoLabel(descricao, row.descricao_no_site, classif, row);
+    const texSite = String(row.textura_site || row.site_acabamento_label || '').trim();
+    if (texSite && (!acabLabel || /^\d{1,3}x\d{1,3}$/i.test(String(acabLabel).replace(/×/g, 'x')))) {
+      acabLabel = texSite;
+    }
     if (
       classif.linha === 'polida' &&
       (!acabLabel || /^\d{1,3}x\d{1,3}$/i.test(String(acabLabel).replace(/×/g, 'x')))
     ) {
       acabLabel = 'Polido';
     }
-    const classifPl = normalizarLinhaPagLeve(classif, acabLabel);
+    let classifPl = normalizarLinhaPagLeve(classif, acabLabel);
+    classifPl = aplicarTexturaSiteNoRotulo(classifPl, acabLabel);
     if (isClasseUsoPei(acabLabel)) {
       acabLabel = inferAcabamentoFromDescricaoErp(descricao, classifPl);
     }

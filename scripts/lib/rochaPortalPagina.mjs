@@ -3,6 +3,108 @@
  */
 export const ROCHA_PORTAL_BASE = 'https://www.portalgruporocha.com.br';
 
+function inferTexturaErpRocha(descricao = '') {
+  const u = String(descricao || '').toUpperCase();
+  const rochaPrime = /\bROCHAPRIME\b/.test(u);
+  if (/\bMATE\b/.test(u)) return 'mate';
+  if (/ACETINAD/.test(u)) return 'acetinado';
+  if (/GRANILHAD/.test(u)) return 'granilhado';
+  if (/RT\s*POLIDO|\bPOLIDO\b|\bPLD\b/.test(u)) return 'polido';
+  if (/BRILH/.test(u)) return 'brilhante';
+  if (!rochaPrime && (/\bPROTETIVA\b|\bHD[-\s]?\d/.test(u))) return 'protetiva';
+  return '';
+}
+
+function normalizeTexturaKey(raw = '') {
+  const t = String(raw)
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .trim();
+  if (!t) return '';
+  if (/polid/.test(t)) return 'polido';
+  if (/granilh/.test(t)) return 'granilhado';
+  if (/acetin/.test(t)) return 'acetinado';
+  if (/\bmate\b/.test(t)) return 'mate';
+  if (/brilh/.test(t)) return 'brilhante';
+  return t.slice(0, 32);
+}
+
+function labelFromTexturaKey(key) {
+  const k = String(key || '').toLowerCase();
+  if (k === 'polido') return 'Polido';
+  if (k === 'mate') return 'Mate';
+  if (k === 'acetinado') return 'Acetinado';
+  if (k === 'granilhado') return 'Granilhado';
+  if (k === 'brilhante') return 'Brilhante';
+  if (k === 'gotejado') return 'Gotejado';
+  return key ? key.charAt(0).toUpperCase() + key.slice(1) : '';
+}
+
+/** Tipologia principal na ficha SSR / payload Nuxt. */
+export function parseRochaTipologiaFromHtml(html) {
+  const raw = String(html || '');
+  const span = raw.match(/Tipologia:<\/span><span[^>]*>([^<]+)</i)?.[1]?.trim();
+  if (span && !/^tipologia$/i.test(span)) return span;
+  const m =
+    raw.match(/"tipologia","Tipologia","([^"]+)"/i) ||
+    raw.match(/"Tipologia","([^"]+)","(?:acetinado|granilhado|polido|mate|brilhante)"/i);
+  return m?.[1]?.trim() || '';
+}
+
+/** Variantes por formato (ex. "Acetinado | 70x70cm"). */
+export function parseRochaTexturasPorFormato(html) {
+  const map = new Map();
+  for (const m of String(html || '').matchAll(
+    /(Acetinado|Granilhado|Polido|Mate|Brilhante)\s*\|\s*(\d{1,3})\s*x\s*(\d{1,3})/gi,
+  )) {
+    const fmt = `${m[2]}x${m[3]}`.toLowerCase();
+    if (!map.has(fmt)) map.set(fmt, m[1]);
+  }
+  return map;
+}
+
+/**
+ * Textura para catálogo: prioriza formato do ERP, depois hint ERP (MATE, etc.), depois tipologia geral.
+ */
+export function resolveRochaTexturaCatalogo(html, { descricaoErp = '', formato = '' } = {}) {
+  const erpKey = inferTexturaErpRocha(descricaoErp);
+  const fmt = String(formato || '').replace(/×/g, 'x').toLowerCase();
+  const byFmt = parseRochaTexturasPorFormato(html);
+
+  if (fmt && byFmt.has(fmt)) {
+    const lab = byFmt.get(fmt);
+    return { label: lab, fonte: `portal_fmt:${fmt}`, erpKey, tipologia: lab };
+  }
+
+  if (erpKey && byFmt.size) {
+    for (const [f, lab] of byFmt) {
+      if (normalizeTexturaKey(lab) === erpKey) {
+        return { label: lab, fonte: `portal_fmt_erp:${f}`, erpKey, tipologia: lab };
+      }
+    }
+  }
+
+  const tip = parseRochaTipologiaFromHtml(html);
+  if (tip) {
+    const tipKey = normalizeTexturaKey(tip);
+    if (!erpKey || erpKey === tipKey || tipKey.includes(erpKey) || erpKey.includes(tipKey)) {
+      return {
+        label: tip.charAt(0).toUpperCase() + tip.slice(1).toLowerCase(),
+        fonte: 'portal_tipologia',
+        erpKey,
+        tipologia: tip,
+      };
+    }
+  }
+
+  if (erpKey) {
+    return { label: labelFromTexturaKey(erpKey), fonte: 'erp_textura', erpKey, tipologia: '' };
+  }
+
+  return { label: '', fonte: '', erpKey: '', tipologia: '' };
+}
+
 /** PR701001 no SIAH → pr70100 (remove dígito final opcional; não truncar a 4 dígitos). */
 export function rochaSlugFromSiahDesc(desc) {
   const m = String(desc || '').match(/\b(PR|R)(\d{4,})\b/i);
