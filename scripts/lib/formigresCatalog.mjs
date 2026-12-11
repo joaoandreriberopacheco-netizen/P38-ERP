@@ -3,6 +3,32 @@
  */
 export const FORMIGRES_BASE = 'https://www.formigres.com.br';
 
+/** Slug `marca` em marca.php (API Formigres). */
+export const FORMIGRES_MARCA_SLUG_BY_ID = {
+  1: 'formigres',
+  2: 'jg',
+  3: 'marcela',
+  4: 'premium',
+  5: 'prime',
+  6: 'stargolden',
+};
+
+/** URL pública da ficha no site Formigres (marca.php — /produto/{id} devolve 404). */
+export function formigresProdutoPageUrl(prod) {
+  const id = String(prod?.id ?? prod?.formigres_id ?? '').trim();
+  if (!id) return '';
+  const marcaId = String(prod?.marca_id ?? '').trim();
+  let slug = FORMIGRES_MARCA_SLUG_BY_ID[marcaId];
+  if (!slug) {
+    const nome = stripAccents(String(prod?.marca_nome || prod?.informacao_linha || 'formigres'))
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '');
+    slug = nome || 'formigres';
+  }
+  const qs = new URLSearchParams({ marca: slug, produto: id });
+  return `${FORMIGRES_BASE}/marca.php?${qs.toString()}`;
+}
+
 export const FORMATOS_SITE = new Set([
   '20x120', '20x60', '32x45', '32x66', '33x59', '34x60', '40x81', '43x88',
   '45x45', '50x50', '60x120', '60x60', '61x61', '66x66', '81x81', '88x88',

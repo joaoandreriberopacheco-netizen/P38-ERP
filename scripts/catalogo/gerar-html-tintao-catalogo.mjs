@@ -10,7 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { readJson, snapshotPath } from '../lib/catalogoPaths.mjs';
-import { extractImagensFromDetalhe, fetchProdutoDetalhe } from '../lib/formigresCatalog.mjs';
+import { extractImagensFromDetalhe, fetchProdutoDetalhe, formigresProdutoPageUrl } from '../lib/formigresCatalog.mjs';
 import { extractImagensFromProduto } from '../lib/carmeloFiorCatalog.mjs';
 import { loadSnapshotFromFile } from '../lib/formigresSnapshot.mjs';
 import { dedupeFormigresGemeas } from '../lib/formigresGemeas.mjs';
@@ -423,7 +423,9 @@ function enrichItens(itens, snapshot, cfg = CFG) {
       ...item,
       imagem_url,
       imagem_amb_url,
-      produto_url: prod?.produto_url || '',
+      produto_url: cfg.skin === 'formigres' && prod
+        ? formigresProdutoPageUrl(prod)
+        : (prod?.produto_url || ''),
       marca_nome: prod?.marca_nome || item.marca_nome || '',
       referencia: prod?.referencia || item.referencia || '',
       imagens: imagens.length ? imagens : (imagem_url ? [{ url: imagem_url, tipo: 'principal' }] : []),
@@ -6350,15 +6352,45 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       syncBodyScrollLock();
     }
 
+    const FORMIGRES_MARCA_SLUG = {
+      formigres: 'formigres',
+      premium: 'premium',
+      marcela: 'marcela',
+      stargolden: 'stargolden',
+      jg: 'jg',
+      prime: 'prime',
+    };
+    function formigresMarcaSlugFromItem(item) {
+      const nome = normalize(String(item?.marca_nome || 'formigres').trim());
+      if (FORMIGRES_MARCA_SLUG[nome]) return FORMIGRES_MARCA_SLUG[nome];
+      const compact = nome.replace(/[^a-z0-9]+/g, '');
+      return FORMIGRES_MARCA_SLUG[compact] || compact || 'formigres';
+    }
+    function formigresProdutoUrlFromItem(item) {
+      const id = String(item?.formigres_id || '').trim();
+      if (!id) return '';
+      const marca = formigresMarcaSlugFromItem(item);
+      return 'https://www.formigres.com.br/marca.php?marca=' + encodeURIComponent(marca) + '&produto=' + encodeURIComponent(id);
+    }
+    function resolveFabricanteProdutoUrl(item) {
+      if (!item) return '';
+      const raw = String(item.produto_url || '').trim();
+      if (CATALOG_SKIN === 'arielle') {
+        return /^https?:\\/\\//i.test(raw) ? raw : '';
+      }
+      if (CATALOG_SKIN === 'formigres') {
+        if (raw && raw.includes('marca.php')) return raw;
+        return formigresProdutoUrlFromItem(item) || (/^https?:\\/\\//i.test(raw) ? raw : '');
+      }
+      if (/^https?:\\/\\//i.test(raw)) return raw;
+      if (item.formigres_id) return formigresProdutoUrlFromItem(item);
+      return '';
+    }
     function onThumbClick(btn) {
       const title = btn.dataset.title || 'Modelo';
       const item = itemsByCode.get(String(btn.dataset.cod || ''));
       const imagens = item ? getGaleria(item) : [];
-      let produtoUrl = item?.produto_url || '';
-      if (!produtoUrl && item?.formigres_id) {
-        produtoUrl = 'https://www.formigres.com.br/produto/' + item.formigres_id;
-      }
-      openGaleria(imagens, title, false, produtoUrl);
+      openGaleria(imagens, title, false, resolveFabricanteProdutoUrl(item));
     }
 
     btnPrev.addEventListener('click', () => renderGaleriaIdx(galeriaIdx - 1));
