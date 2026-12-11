@@ -21,7 +21,7 @@ import {
   buildCatalogTourFabHtml,
   buildCatalogTourHtml,
 } from '../lib/catalogoTour.mjs';
-import { buildPublicUrl, ensureFormigresRootLanding, readAccessSlug } from '../lib/catalogoFormigresAcesso.mjs';
+import { ensureFormigresPublicRootAccess } from '../lib/catalogoFormigresAcesso.mjs';
 import { PEI_USO_CLASSES } from '../lib/paglevePeiResistencia.mjs';
 
 const ROOT = process.cwd();
@@ -167,10 +167,6 @@ const CONFIGS = {
 };
 
 const CFG = CONFIGS[MODO] || CONFIGS.tintao;
-if (MODO === 'formigres') {
-  const slug = readAccessSlug();
-  if (slug) CFG.publicUrl = buildPublicUrl(slug);
-}
 const CLASSIF_DIR = CFG.classifDir;
 const OUT_HTML = CFG.outHtml;
 const OUT_DEPLOY_HTML = CFG.outDeploy;
@@ -6511,7 +6507,7 @@ async function mainAsync() {
   fs.writeFileSync(OUT_HTML, html);
   fs.writeFileSync(OUT_DEPLOY_HTML, html);
   fs.writeFileSync(OUT_PDF_THUMBS, `${JSON.stringify(pdfThumbs)}\n`);
-  if (MODO === 'formigres') ensureFormigresRootLanding();
+  if (MODO === 'formigres') ensureFormigresPublicRootAccess();
 
   const htmlKb = Math.round(fs.statSync(OUT_DEPLOY_HTML).size / 1024);
   const thumbsKb = Math.round(fs.statSync(OUT_PDF_THUMBS).size / 1024);
