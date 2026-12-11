@@ -10,7 +10,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { readJson, snapshotPath } from '../lib/catalogoPaths.mjs';
-import { extractImagensFromDetalhe, fetchProdutoDetalhe, formigresProdutoPageUrl } from '../lib/formigresCatalog.mjs';
+import {
+  enrichItensImagensFromApi,
+  extractImagensFromDetalhe,
+  formigresProdutoPageUrl,
+} from '../lib/formigresCatalog.mjs';
 import { extractImagensFromProduto } from '../lib/carmeloFiorCatalog.mjs';
 import { loadSnapshotFromFile } from '../lib/formigresSnapshot.mjs';
 import { dedupeFormigresGemeas } from '../lib/formigresGemeas.mjs';
@@ -68,7 +72,7 @@ const CONFIGS = {
     outDeploy: path.join(ROOT, 'deploy', 'catalogo-formigres', 'catalogo.html'),
     outPdfThumbs: path.join(ROOT, 'docs', 'imports-local', 'formigres', 'catalogo-formigres-pdf-thumbs.json'),
     publicUrl: (process.env.CATALOGO_FORMIGRES_PUBLIC_URL || 'https://p38-fg-catalogo-2be33ba9.vercel.app/').replace(/\/?$/, '/'),
-    skipApiEnrich: true,
+    skipApiEnrich: process.env.CATALOGO_FORMIGRES_SKIP_API_ENRICH === '1',
     skipPdfThumbs: false,
     title: 'Catálogo Formigres — Pisos e Porcelanatos',
     h1: 'Pisos e Revestimentos Cerâmicos',
@@ -431,32 +435,6 @@ function enrichItens(itens, snapshot, cfg = CFG) {
       imagens: imagens.length ? imagens : (imagem_url ? [{ url: imagem_url, tipo: 'principal' }] : []),
     };
   });
-}
-
-async function enrichImagensFromApi(itens) {
-  const out = [];
-  for (const item of itens) {
-    if (!item.formigres_id) {
-      out.push(item);
-      continue;
-    }
-    try {
-      const det = await fetchProdutoDetalhe(item.formigres_id);
-      const imgs = extractImagensFromDetalhe(det ? {
-        imagem_url: fixImageUrl(det.imagem_url || det.imagem),
-        imagem_amb_url: fixImageUrl(det.imagem_amb_url || det.imagem_ambiente),
-        imagem_piso_url: fixImageUrl(det.imagem_piso_url || det.imagem_piso),
-        faces: Array.isArray(det.faces) ? det.faces : (det.imagens_faces ? JSON.parse(det.imagens_faces || '[]') : []),
-      } : null);
-      out.push({
-        ...item,
-        imagens: imgs.length ? imgs : item.imagens,
-      });
-    } catch {
-      out.push(item);
-    }
-  }
-  return out;
 }
 
 function slimItem(item) {
@@ -6509,10 +6487,13 @@ async function mainAsync() {
   const itensBase = enrichItens(classif.itens || [], snapshot, CFG);
   let itens = itensBase;
   if (!CFG.skipApiEnrich) {
-    console.error('A carregar fotos do site Formigres…');
-    itens = await enrichImagensFromApi(itensBase);
+    console.error('A carregar galerias do site Formigres (api/produto.php)…');
+    itens = await enrichItensImagensFromApi(itensBase, {
+      concurrency: 16,
+      onProgress: (done, total) => console.error(`  galerias ${done}/${total}`),
+    });
   } else {
-    console.error('Modo snapshot — a saltar chamadas API individuais.');
+    console.error('Modo snapshot — a saltar chamadas API individuais (só foto principal). Use CATALOGO_FORMIGRES_SKIP_API_ENRICH=1 para publicação rápida.');
   }
   let gemeasStats = null;
   if (CFG.skin === 'formigres' && !CFG.skipGemeasDedup) {
