@@ -28,6 +28,16 @@ const EMBALAGEM_POR_FORMATO = {
 
 const KG_POR_M2_FALLBACK = 19;
 
+/** Placas/caixa alinhadas à ficha técnica Formigres (NBR 13006) — derivadas de m²/cx e dimensão nominal. */
+function placasPorCaixaFromFmt(fmt, m2PorCaixa) {
+  if (!fmt || m2PorCaixa == null) return null;
+  const m = String(fmt).match(/^(\d+)x(\d+)$/);
+  if (!m) return null;
+  const m2Peca = (Number(m[1]) / 100) * (Number(m[2]) / 100);
+  if (!m2Peca) return null;
+  return Math.round(Number(m2PorCaixa) / m2Peca);
+}
+
 function normFormato(raw) {
   let fmt = normFmt(raw);
   if (FORMATO_ALIASES[fmt]) fmt = FORMATO_ALIASES[fmt];
@@ -35,7 +45,7 @@ function normFormato(raw) {
 }
 
 /**
- * @returns {{ m2_por_caixa: number, caixas_por_palete: number, peso_kg_caixa: number, m2_por_palete: number, peso_kg_palete: number, formato: string }}
+ * @returns {{ m2_por_caixa: number, caixas_por_palete: number, placas_por_caixa: number|null, peso_kg_caixa: number, m2_por_palete: number, peso_kg_palete: number, formato: string }}
  */
 export function resolveEmbalagemFormigres(prod) {
   const fmt = normFormato(prod?.formato || prod?.titulo || '');
@@ -52,11 +62,13 @@ export function resolveEmbalagemFormigres(prod) {
   const pesoKgPalete = pesoKgCaixa && caixasPorPalete
     ? Math.round(pesoKgCaixa * caixasPorPalete * 10) / 10
     : null;
+  const placasPorCaixa = placasPorCaixaFromFmt(fmt, m2PorCaixa);
 
   return {
     formato: fmt,
     m2_por_caixa: m2PorCaixa,
     caixas_por_palete: caixasPorPalete,
+    placas_por_caixa: placasPorCaixa,
     peso_kg_caixa: pesoKgCaixa,
     m2_por_palete: m2PorPalete,
     peso_kg_palete: pesoKgPalete,

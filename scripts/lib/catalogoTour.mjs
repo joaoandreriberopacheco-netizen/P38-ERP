@@ -39,7 +39,7 @@ export function buildCatalogTourSteps({ skin = 'formigres', qtyLabelPl = 'palete
   const marca = isPortfolio
     ? 'Ecuaceramica (exemplo portfolio P38)'
     : (isTintao ? 'Formigres (Tintão)' : (isArielle ? 'Arielle · Carmelo Fior' : 'Formigres'));
-  const linhas = isArielle ? 'Bold e Retificada' : 'Bold, Retificada e Polida';
+  const linhas = (isArielle || skin === 'formigres') ? 'Bold e Retificada' : 'Bold, Retificada e Polida';
   const regimeOrigem = isArielle
     ? 'Origem Sergipe (Polo SE).'
     : 'Origem São Paulo (SP).';
@@ -113,8 +113,8 @@ export function buildCatalogTourSteps({ skin = 'formigres', qtyLabelPl = 'palete
       selectorDesktop: '#group-by-desktop',
       selectorMobile: '#group-by',
       title: 'Agrupar catálogo',
-      text: isArielle
-        ? 'Escolha ver por formato › acabamento ou acabamento › formato — Bold/Retificada e Mate/Brilhante/Polida ficam organizados.'
+      text: (isArielle || skin === 'formigres')
+        ? 'Escolha ver por formato › acabamento ou acabamento › formato — Bold e Retificada no topo; polida e demais texturas ficam dentro de Retificada.'
         : 'Escolha ver por formato › acabamento ou acabamento › formato — Bold, Retificada e Polida no mesmo nível, com acabamentos dentro de cada linha.',
       placement: 'bottom',
       prepare: 'closePanels',
@@ -125,7 +125,9 @@ export function buildCatalogTourSteps({ skin = 'formigres', qtyLabelPl = 'palete
       title: 'Montar o pedido',
       text: isTintao
         ? 'Navegue por linha (Bold, Retificada, Polida), formato e acabamento. Na coluna Caixas, indique quantas unidades quer — o m²/cx e o m² total calculam automaticamente.'
-        : `Abra ${linhas}, escolha formato e acabamento e preencha a coluna de ${qtyLabelPl} em cada linha.`,
+        : (skin === 'formigres'
+          ? `Abra ${linhas} (polida como textura sob Retificada), escolha formato e acabamento. A coluna Embalagem mostra m²/cx, placas/cx e cx/pl — preencha ${qtyLabelPl} em cada linha.`
+          : `Abra ${linhas}, escolha formato e acabamento e preencha a coluna de ${qtyLabelPl} em cada linha.`),
       placement: 'top',
       prepare: 'closePanels',
     },

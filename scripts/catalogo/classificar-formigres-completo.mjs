@@ -57,6 +57,7 @@ function main() {
       preco_faixa: faixa,
       preco_motivo: motivo || null,
       m2_por_caixa: emb.m2_por_caixa,
+      placas_por_caixa: emb.placas_por_caixa,
       caixas_por_palete: emb.caixas_por_palete,
       m2_por_palete: emb.m2_por_palete,
       peso_kg_caixa: emb.peso_kg_caixa,

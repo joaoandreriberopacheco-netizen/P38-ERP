@@ -81,6 +81,7 @@ const CONFIGS = {
     descontoKey: 'formigres-catalog-desconto-v1',
     regimeKey: 'formigres-regime-especial-v1',
     groupKey: 'formigres-catalog-group-v1',
+    tourKey: 'formigres-catalog-tour-v3',
     pdfLayout: 'landscape',
     classifError: 'JSON de classificação não encontrado. Rode: npm run catalogo:classificar-formigres',
     skin: 'formigres',
@@ -134,18 +135,16 @@ function loadPdfFontFaceCss() {
   }
 }
 
-const LINHA_ORDER = ['bold', 'retificada', 'polida', 'desconhecida'];
+const LINHA_ORDER = ['bold', 'retificada', 'desconhecida'];
 const LINHA_LABEL = {
   bold: 'Bold',
   retificada: 'Retificada',
-  polida: 'Polida',
   desconhecida: 'Sem classificação',
 };
 
 const TIPO_ORDER = {
   bold: ['antiderrapante', 'semiderrapante', 'lisa'],
-  retificada: ['antiderrapante', 'semiderrapante', 'lisa_mate', 'lisa_brilhante', 'lisa'],
-  polida: ['polida'],
+  retificada: ['polida', 'antiderrapante', 'semiderrapante', 'lisa_mate', 'lisa_brilhante', 'lisa'],
   desconhecida: ['outros'],
 };
 
@@ -184,6 +183,7 @@ function findLatestClassifJson() {
 
 function tipoKey(item) {
   if (item.linha === 'polida') return 'polida';
+  if (item.subtipo === 'polida') return 'polida';
   if (item.linha === 'retificada' && item.subtipo === 'lisa') {
     return item.variante_lisa ? `lisa_${item.variante_lisa}` : 'lisa';
   }
@@ -330,6 +330,7 @@ function slimItem(item) {
     match_status: item.match_status,
     preco_m2: item.preco_m2,
     m2_por_caixa: item.m2_por_caixa ?? null,
+    placas_por_caixa: item.placas_por_caixa ?? null,
     caixas_por_palete: item.caixas_por_palete ?? null,
     m2_por_palete: item.m2_por_palete ?? null,
     peso_kg_caixa: item.peso_kg_caixa ?? null,
@@ -2908,6 +2909,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     }
     function tipoKey(item) {
       if (item.linha === 'polida') return 'polida';
+      if (item.subtipo === 'polida') return 'polida';
       if (item.linha === 'retificada' && item.subtipo === 'lisa') {
         return item.variante_lisa ? 'lisa_' + item.variante_lisa : 'lisa';
       }
@@ -2997,6 +2999,9 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const emb = itemEmbalagem(item);
       if (QTY_UNIT === 'palete') {
         const parts = [];
+        const m2cx = parseM2Caixa(item);
+        if (m2cx) parts.push(fmtDecimal(m2cx) + ' m²/cx');
+        if (item.placas_por_caixa) parts.push(item.placas_por_caixa + ' pl/cx');
         if (emb.cxpl) parts.push(emb.cxpl + ' cx/pl');
         if (emb.m2pl) parts.push(fmtDecimal(emb.m2pl) + ' m²/pl');
         if (emb.pesoPl) parts.push(fmtDecimal(emb.pesoPl, 1) + ' kg/pl');

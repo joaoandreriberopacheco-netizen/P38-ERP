@@ -60,7 +60,8 @@ function isRetificada(prod, classif) {
 function isPolida(prod, classif) {
   const acab = normUpper(prod.acabamento);
   const titulo = normUpper(prod.titulo);
-  return classif.linha === 'polida'
+  return classif.subtipo === 'polida'
+    || classif.linha === 'polida'
     || acab === 'POLIDO'
     || /RT\s*POLIDO|\bPOLIDO\b/.test(titulo);
 }

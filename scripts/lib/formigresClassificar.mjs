@@ -1,6 +1,7 @@
 /**
- * Classificação Formigres → linha comercial (Bold / Retificada / Polida)
- * e superfície (antiderrapante, semiderrapante, lisa mate/brilhante).
+ * Classificação Formigres → linha comercial (Bold / Retificada)
+ * e textura/superfície (polida, antiderrapante, semiderrapante, lisa mate/brilhante).
+ * Polida não é linha de primeiro nível — fica sob Retificada.
  */
 
 function normTipo(tipo) {
@@ -41,31 +42,22 @@ export function classificarFormigres(input = {}) {
   const desc = normTitulo(input.descricao);
   const hints = inferirDaDescricao(desc);
 
-  const isPolida = acab === 'POLIDO'
+  const isPolidaSurface = acab === 'POLIDO'
     || hints.polido
     || hints.lista_polidos
     || input.lista === 'polidos'
     || /RT\s*POLIDO|\bPOLIDO\b/.test(titulo);
 
-  if (isPolida) {
-    return {
-      linha: 'polida',
-      subtipo: 'polida',
-      variante_lisa: null,
-      rotulo: 'Polida',
-      confianca: input.tipo || input.acabamento ? 'alta' : 'media',
-      motivo: acab === 'POLIDO' ? 'acabamento POLIDO' : 'título/lista polida',
-    };
-  }
-
   const isRetificada = tipo.includes('RETIFICAD')
     || hints.retificada
     || /\bRT\b/.test(titulo)
-    || input.lista?.includes('retific');
+    || input.lista?.includes('retific')
+    || isPolidaSurface;
 
-  const isBold = tipo === 'BOLD'
-    || hints.bold
-    || (!isRetificada && (tipo === '' || tipo.includes('BOLD')));
+  const isBold = !isRetificada
+    && (tipo === 'BOLD'
+      || hints.bold
+      || (tipo === '' || tipo.includes('BOLD')));
 
   const linha = isRetificada ? 'retificada' : (isBold ? 'bold' : 'desconhecida');
 
@@ -76,7 +68,11 @@ export function classificarFormigres(input = {}) {
 
   const textoAcab = `${acab} ${titulo} ${desc}`;
 
-  if (/PROTETIVA\s*ADERENTE|GRANILHADO\s*ABS|MATE\s*ABS/.test(textoAcab)
+  if (isPolidaSurface) {
+    subtipo = 'polida';
+    motivo = acab === 'POLIDO' ? 'acabamento POLIDO (retificada)' : 'textura polida sob retificada';
+    confianca = input.tipo || input.acabamento ? 'alta' : 'media';
+  } else if (/PROTETIVA\s*ADERENTE|GRANILHADO\s*ABS|MATE\s*ABS/.test(textoAcab)
     || (/\bABS\b/.test(textoAcab) && /GRANILHAD|MATE|EXT/.test(textoAcab))
     || /ADERENTE/.test(textoAcab)
     || hints.antiderrapante) {
@@ -104,7 +100,9 @@ export function classificarFormigres(input = {}) {
   if (linha === 'bold') {
     rotulo = subtipo === 'lisa' ? 'Bold — lisa' : `Bold — ${subtipo || '?'}`;
   } else if (linha === 'retificada') {
-    if (subtipo === 'lisa' && varianteLisa) {
+    if (subtipo === 'polida') {
+      rotulo = 'Retificada — polida';
+    } else if (subtipo === 'lisa' && varianteLisa) {
       rotulo = `Retificada — lisa ${varianteLisa}`;
     } else {
       rotulo = subtipo ? `Retificada — ${subtipo}` : 'Retificada — ?';
@@ -129,8 +127,7 @@ export function resumirClassificacoes(rows) {
   const porLinha = {};
   const detalhe = {
     bold: { antiderrapante: 0, semiderrapante: 0, lisa: 0 },
-    retificada: { antiderrapante: 0, semiderrapante: 0, lisa_mate: 0, lisa_brilhante: 0, lisa: 0 },
-    polida: 0,
+    retificada: { polida: 0, antiderrapante: 0, semiderrapante: 0, lisa_mate: 0, lisa_brilhante: 0, lisa: 0 },
     desconhecida: 0,
   };
 
@@ -149,7 +146,9 @@ export function resumirClassificacoes(rows) {
         detalhe.retificada[row.subtipo] += 1;
       }
     } else if (linha === 'polida') {
-      detalhe.polida += 1;
+      detalhe.retificada.polida += 1;
+      porLinha.retificada = (porLinha.retificada || 0) + 1;
+      porLinha.polida = Math.max(0, (porLinha.polida || 1) - 1);
     } else if (linha === 'desconhecida') {
       detalhe.desconhecida += 1;
     }
