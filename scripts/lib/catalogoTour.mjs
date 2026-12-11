@@ -125,7 +125,9 @@ export function buildCatalogTourSteps({ skin = 'formigres', qtyLabelPl = 'palete
   if (skin === 'pagleve') return buildCatalogTourStepsPagLeve({ qtyLabelPl });
   const isArielle = skin === 'arielle';
   const marca = isArielle ? 'Arielle · Carmelo Fior' : 'Formigres';
-  const linhas = isArielle ? 'Bold e Retificada' : 'Bold, Retificada e Polida';
+  const linhas = isArielle
+    ? 'Bold e Retificada (Polida e demais superfícies dentro de Retificada)'
+    : 'Bold e Retificada (Polida dentro de Retificada, não como linha separada)';
   const regimeOrigem = isArielle
     ? 'Origem Sergipe (Polo SE).'
     : 'Origem São Paulo (SP).';
@@ -176,8 +178,8 @@ export function buildCatalogTourSteps({ skin = 'formigres', qtyLabelPl = 'palete
       selectorMobile: '#group-by',
       title: 'Agrupar catálogo',
       text: isArielle
-        ? 'Escolha ver por formato › acabamento ou acabamento › formato — Bold/Retificada e Mate/Brilhante/Polida ficam organizados.'
-        : 'Escolha ver por formato › acabamento ou acabamento › formato — Bold, Retificada e Polida no mesmo nível, com acabamentos dentro de cada linha.',
+        ? 'Escolha ver por formato › acabamento ou acabamento › formato — Bold e Retificada no topo; Mate, Brilhante, Polida e MRE ficam dentro de Retificada.'
+        : 'Escolha ver por formato › acabamento ou acabamento › formato — só Bold e Retificada no topo; Polida aparece como acabamento dentro de Retificada, junto com Mate, antiderrapante etc.',
       placement: 'bottom',
       prepare: 'closePanels',
     },

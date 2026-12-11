@@ -307,14 +307,16 @@ function getCatalogConfig(cfg = CFG) {
       tipoOrder: TIPO_ORDER,
       tipoLabel: TIPO_LABEL,
       acabOrder: ARIELLE_ACAB_ORDER,
+      polidaDentroRetificada: true,
     };
   }
   return {
-    linhaOrder: LINHA_ORDER,
+    linhaOrder: ['bold', 'retificada', 'desconhecida'],
     linhaLabel: LINHA_LABEL,
     tipoOrder: TIPO_ORDER,
     tipoLabel: TIPO_LABEL,
     acabOrder: FORMIGRES_ACAB_ORDER,
+    polidaDentroRetificada: true,
   };
 }
 
@@ -4433,12 +4435,12 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const a = String(item.formigres_acabamento || '').trim();
       return a || 'Sem acabamento';
     }
-    function pagLeveNestPolidaInRetificada() {
-      return CATALOG_SKIN === 'pagleve' && !!CFG.polidaDentroRetificada;
+    function nestPolidaInRetificada() {
+      return !!CFG.polidaDentroRetificada;
     }
     function catalogLinhaKey(item) {
       const linha = item.linha || 'desconhecida';
-      if (!pagLeveNestPolidaInRetificada()) return linha;
+      if (!nestPolidaInRetificada()) return linha;
       if (linha === 'polida') return 'retificada';
       const acabNorm = String(acabKey(item)).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
       if (acabNorm === 'polido' || acabNorm === 'polida') return 'retificada';
@@ -4447,7 +4449,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       return linha;
     }
     function catalogAcabKey(item) {
-      if (pagLeveNestPolidaInRetificada() && (item.linha === 'polida' || /^polid/i.test(String(acabKey(item)).normalize('NFD').replace(/[\u0300-\u036f]/g, '')))) {
+      if (nestPolidaInRetificada() && (item.linha === 'polida' || /^polid/i.test(String(acabKey(item)).normalize('NFD').replace(/[\u0300-\u036f]/g, '')))) {
         const cur = acabKey(item);
         if (/^polid/i.test(String(cur).normalize('NFD').replace(/[\u0300-\u036f]/g, ''))) return cur;
         return 'Polido';
