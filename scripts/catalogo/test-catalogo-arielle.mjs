@@ -27,6 +27,8 @@ const logoPageHeadRight = html.includes('page-head-brand-lockup') && html.includ
 const hasTour = html.includes('catalog-tour-overlay') && html.includes('help-tour-fab');
 const hasTexturaBadgeCss = html.includes('pedido-meta-textura');
 const hasTexturaLabelJson = html.includes('"textura_label"');
+const hasB2bMobileCards = html.includes('catalog-card-b2b') && html.includes('catalog-card-preco');
+const hasArielleMobileTableHide = html.includes('html[data-skin="arielle"] .catalog-table-wrap');
 
 let classifSummary = null;
 if (fs.existsSync(classifDir)) {
@@ -58,7 +60,9 @@ const ok = hasSkin
   && logoPageHeadRight
   && hasTour
   && hasTexturaBadgeCss
-  && hasTexturaLabelJson;
+  && hasTexturaLabelJson
+  && hasB2bMobileCards
+  && hasArielleMobileTableHide;
 
 console.log(JSON.stringify({
   ok,
@@ -75,6 +79,8 @@ console.log(JSON.stringify({
   hasTour,
   hasTexturaBadgeCss,
   hasTexturaLabelJson,
+  hasB2bMobileCards,
+  hasArielleMobileTableHide,
   htmlKb: Math.round(fs.statSync(htmlPath).size / 1024),
   classifSummary,
 }, null, 2));

@@ -2180,6 +2180,38 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       color: var(--muted);
       font-weight: 500;
     }
+    html[data-skin="formigres"] .catalog-card.catalog-card-b2b .pedido-card-preco {
+      justify-self: end;
+      align-self: start;
+      text-align: right;
+      min-width: 0;
+      padding: 0 2px;
+    }
+    html[data-skin="formigres"] .catalog-card.catalog-card-b2b .pedido-card-preco-val {
+      display: block;
+      font-size: .78rem;
+      font-weight: 700;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-strong);
+    }
+    html[data-skin="formigres"] .catalog-card.catalog-card-b2b .pedido-card-preco-val .preco-orig {
+      display: block;
+      font-size: .58rem;
+      font-weight: 500;
+      color: var(--muted);
+      text-decoration: line-through;
+    }
+    html[data-skin="formigres"] .catalog-card.catalog-card-b2b .pedido-card-preco-val .preco-desc {
+      display: block;
+      font-size: .78rem;
+      font-weight: 700;
+    }
+    html[data-skin="formigres"] .catalog-card.catalog-card-b2b .pedido-card-spec { display: none !important; }
+    html[data-skin="formigres"] .catalog-card.catalog-card-b2b .pedido-card-meta {
+      font-size: .68rem;
+      line-height: 1.3;
+    }
     html[data-skin="formigres"] .model-gemeas-detail-card {
       padding: 0 8px 10px;
       background: var(--surface-2);
@@ -3191,38 +3223,80 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       .pedido-cards-wrap { display: block; overflow-x: hidden; max-width: 100%; }
       .pedido-cards { overflow-x: hidden; max-width: 100%; }
       .pedido-card { max-width: 100%; overflow: hidden; box-sizing: border-box; }
-      html[data-skin="formigres"] .catalog-table-wrap { display: none !important; }
+      html[data-skin="formigres"] .catalog-table-wrap,
+      html[data-skin="arielle"] .catalog-table-wrap { display: none !important; }
       html[data-skin="pagleve"] .catalog-table-wrap { display: none !important; }
       html[data-skin="formigres"] .catalog-cards-wrap,
+      html[data-skin="arielle"] .catalog-cards-wrap,
       html[data-skin="pagleve"] .catalog-cards-wrap {
         display: block;
         padding: 0 0 10px;
         overflow-x: hidden;
         max-width: 100%;
       }
-      html[data-skin="formigres"] .acc-inner {
+      html[data-skin="formigres"] .acc-inner,
+      html[data-skin="arielle"] .acc-inner {
         padding-left: 0;
         padding-right: 0;
       }
-      html[data-skin="formigres"] .acc-acab {
+      html[data-skin="formigres"] .acc-acab,
+      html[data-skin="arielle"] .acc-acab {
         --depth: 2;
       }
       html[data-skin="formigres"] details.acc > .catalog-items,
-      html[data-skin="formigres"] .catalog-items {
+      html[data-skin="formigres"] .catalog-items,
+      html[data-skin="arielle"] details.acc > .catalog-items,
+      html[data-skin="arielle"] .catalog-items {
         padding-left: 0;
         padding-right: 0;
       }
-      html[data-skin="formigres"] .model-gemeas-detail-card {
+      html[data-skin="formigres"] .model-gemeas-detail-card,
+      html[data-skin="arielle"] .model-gemeas-detail-card {
         padding: 0 0 10px;
       }
-      html[data-skin="formigres"] .catalog-cards {
+      html[data-skin="formigres"] .catalog-cards,
+      html[data-skin="arielle"] .catalog-cards {
         display: flex;
         flex-direction: column;
         overflow-x: hidden;
         max-width: 100%;
       }
       html[data-skin="formigres"] .wrap,
-      html[data-skin="formigres"] .catalogo { overflow-x: hidden; max-width: 100%; }
+      html[data-skin="formigres"] .catalogo,
+      html[data-skin="arielle"] .wrap,
+      html[data-skin="arielle"] .catalogo {
+        overflow-x: hidden;
+        max-width: 100%;
+      }
+      html[data-skin="formigres"] .catalog-card.catalog-card-b2b .pedido-card-thumb,
+      html[data-skin="arielle"] .catalog-card.catalog-card-b2b .pedido-card-thumb,
+      html[data-skin="formigres"] .catalog-card.catalog-card-b2b .catalog-card-thumb-btn,
+      html[data-skin="arielle"] .catalog-card.catalog-card-b2b .catalog-card-thumb-btn,
+      html[data-skin="formigres"] .catalog-card.catalog-card-b2b .pedido-card-thumb-empty,
+      html[data-skin="arielle"] .catalog-card.catalog-card-b2b .pedido-card-thumb-empty {
+        width: 72px;
+        height: 72px;
+      }
+      html[data-skin="formigres"] .catalog-card.catalog-card-b2b .pedido-card-head,
+      html[data-skin="arielle"] .catalog-card.catalog-card-b2b .pedido-card-head {
+        grid-template-columns: 72px minmax(0, 1fr);
+        column-gap: 10px;
+      }
+      html[data-skin="formigres"] .catalog-card.catalog-card-b2b .pedido-card-head-main,
+      html[data-skin="arielle"] .catalog-card.catalog-card-b2b .pedido-card-head-main {
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 0.9fr);
+        column-gap: 6px;
+      }
+      html[data-skin="formigres"] .catalog-card.catalog-card-b2b .catalog-card-qty-edit .qty-input,
+      html[data-skin="arielle"] .catalog-card.catalog-card-b2b .catalog-card-qty-edit .qty-input {
+        width: 52px;
+        min-height: 40px;
+      }
+      html[data-skin="formigres"] .table-wrap,
+      html[data-skin="arielle"] .table-wrap {
+        overflow-x: hidden;
+        max-width: 100%;
+      }
       .pedido-card-head { column-gap: 8px; }
       .pedido-card-head-main { column-gap: 8px; }
       .pedido-card-hero { font-size: .82rem; font-weight: 700; line-height: 1.15; }
@@ -3275,15 +3349,6 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       .col-pack, .col-preco,
       .model-table:not(.catalog-pedido-table) thead th:nth-child(3),
       .model-table:not(.catalog-pedido-table) thead th:nth-child(4) { display: none; }
-      html[data-skin="formigres"] .catalog-pedido-table {
-        min-width: 860px;
-        font-size: .78rem;
-      }
-      html[data-skin="formigres"] .catalog-table-wrap .catalog-pedido-table {
-        min-width: 860px;
-      }
-      html[data-skin="formigres"] .catalog-pedido-table td,
-      html[data-skin="formigres"] .catalog-pedido-table th { padding: 8px 6px; }
       .model-table:not(.catalog-pedido-table) { font-size: .78rem; }
       .model-table td, .model-table th { padding: 8px 6px; }
       .col-foto { width: 44px; }
@@ -4830,6 +4895,16 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
           '<div class="pagleve-card-slot-heart">' + renderMarkButtonHtml(cod, marked) + '</div>' +
         '</div></article>';
     }
+    function renderB2bCatalogCardMeta(item, cod) {
+      const codStr = cod != null ? cod : item.codigo_tintao;
+      const parts = ['#' + esc(codStr), esc(item.formato || '—')];
+      if (CATALOG_SKIN === 'arielle') {
+        const tex = renderTexturaBadge(item);
+        if (tex) parts.push(tex);
+      }
+      return parts.join(' · ');
+    }
+    /** Card mobile B2B — mesma disposição do carrinho (foto · título/meta · qty · preço/m²), só o essencial. */
     function renderCatalogCardFormigres(item) {
       const imgs = getGaleria(item);
       const img = imgs[0]?.url || item.imagem_url || '';
@@ -4837,44 +4912,29 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const cod = item.codigo_tintao;
       const qty = getQty(cod);
       const pack = fmtEmbalagemText(item);
-      const emb = itemEmbalagem(item);
-      const m2unit = itemM2Unit(item);
       const m2tot = qty ? itemM2Total(item, qty) : null;
-      const cxTot = qty ? itemCaixasTotal(item, qty) : null;
-      const pesoTot = qty ? itemPesoTotal(item, qty) : null;
-      const sub = qty ? itemSubtotal(item, qty) : null;
       const gemeasTrigger = renderGemeasTrigger(item, cod);
       const searchExtra = gemeasSearchText(item);
       const warn = item.match_status !== 'encontrado' ? ' <span class="badge warn">sem match</span>' : '';
       const thumb = renderCatalogCardThumb(item, cod, titulo, imgs, img);
-      const titleHtml = gemeasTrigger
+      const titleLine = gemeasTrigger
         ? '<span class="pedido-row-title-line"><span class="pedido-card-title pedido-card-hero">' + esc(titulo) + '</span>' + gemeasTrigger + '</span>' + warn
         : '<div class="pedido-card-title pedido-card-hero">' + esc(titulo) + warn + '</div>';
       const row1 = '<div class="pedido-card-head">' + thumb +
         '<div class="pedido-card-head-main">' +
           '<div class="pedido-card-desc">' +
-            titleHtml +
-            renderGemeasMarcasLine(item, 'catalog') +
-            '<div class="pedido-card-meta">' + renderItemMetaHtml(item, cod) + '</div>' +
+            titleLine +
+            '<div class="pedido-card-meta">' + renderB2bCatalogCardMeta(item, cod) + '</div>' +
           '</div>' +
           renderCatalogCardQtyEdit(cod, qty, m2tot) +
-          '<div class="pedido-card-total">' +
-            '<strong class="pedido-card-hero model-col-sub">' + esc(sub != null ? fmtMoney(sub) : '—') + '</strong>' +
-            '<span class="pedido-card-total-label">Subtotal</span>' +
+          '<div class="pedido-card-preco catalog-card-preco">' +
+            '<span class="pedido-card-preco-val">' + fmtPrecoHtml(item.preco_m2) + '</span>' +
+            '<span class="pedido-card-total-label">Preço/m²</span>' +
           '</div>' +
         '</div>' +
       '</div>';
-      const embParts = [];
-      if (emb.cxpl) embParts.push(emb.cxpl + ' cx/pl');
-      if (m2unit) embParts.push(fmtDecimal(m2unit) + ' m²/pl');
-      const spec = renderPedidoSpecTable([
-        { label: 'Preço/m²', preco: true, html: fmtPrecoHtml(item.preco_m2) },
-        { label: 'Caixas', extraClass: 'model-col-cx', text: cxTot ? fmtDecimal(cxTot, 0) : '—' },
-        { label: 'Peso', extraClass: 'model-col-peso', text: pesoTot ? fmtKg(pesoTot) : '—' },
-        { label: 'Por palete', palete: true, text: embParts.length ? embParts.join(' · ') : '—' },
-      ]);
-      return '<article class="catalog-card pedido-card model-row' + (qty > 0 ? ' has-qty' : '') + '" data-cod="' + esc(cod) + '" data-search="' + esc(formigresItemSearchKey(item, cod, pack, titulo, searchExtra)) + '" data-qty="' + qty + '">' +
-        '<div class="pedido-card-layout">' + row1 + spec + '</div></article>';
+      return '<article class="catalog-card catalog-card-b2b pedido-card model-row' + (qty > 0 ? ' has-qty' : '') + '" data-cod="' + esc(cod) + '" data-search="' + esc(formigresItemSearchKey(item, cod, pack, titulo, searchExtra)) + '" data-qty="' + qty + '">' +
+        '<div class="pedido-card-layout">' + row1 + '</div></article>';
     }
     function renderItemsTable(items) {
       if (IS_B2B_CATALOG) {
