@@ -59,6 +59,10 @@ jobs:
             echo "::error::catalogo.html demasiado pequeno ($catalog_bytes bytes)."
             exit 1
           fi
+          if [ ! -f deploy/catalogo-formigres/index.html ]; then
+            echo "::error::index.html em falta (raiz do domínio). Rode npm run catalogo:publicar-formigres"
+            exit 1
+          fi
           if [ ! -f deploy/catalogo-formigres/access-slug.json ]; then
             echo "::error::access-slug.json em falta. Rode npm run catalogo:rotacionar-acesso-formigres"
             exit 1

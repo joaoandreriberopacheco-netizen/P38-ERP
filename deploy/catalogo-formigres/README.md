@@ -2,6 +2,10 @@
 
 Site estático **separado** do ERP. Linha completa Formigres (~1 500 modelos) — demonstração B2B.
 
+## Domínio raiz (permanece ativo)
+
+`https://p38-fg-catalogo-2be33ba9.vercel.app/` — responde sempre (página “acesso restrito”). Isto mantém o endereço Vercel válido; **não** expõe o catálogo na raiz.
+
 ## Link de acesso (caminho secreto)
 
 O catálogo **não** abre na raiz do domínio. Só funciona com o link completo que inclui um código no caminho (ex.: `https://p38-fg-catalogo-2be33ba9.vercel.app/fg-…/`).
