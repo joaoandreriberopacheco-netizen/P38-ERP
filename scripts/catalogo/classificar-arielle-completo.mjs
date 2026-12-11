@@ -6,7 +6,11 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { classificarArielle, resumirClassificacoesArielle } from '../lib/classificarArielle.mjs';
+import {
+  classificarArielle,
+  labelTexturaExibicaoArielle,
+  resumirClassificacoesArielle,
+} from '../lib/classificarArielle.mjs';
 import { readJson, snapshotPath } from '../lib/catalogoPaths.mjs';
 import { loadSnapshotFromFile } from '../lib/carmeloFiorSnapshot.mjs';
 import { resolvePrecoArielle, TABELA_ARIELLE_META } from '../lib/arielleTabelaPrecos.mjs';
@@ -52,6 +56,12 @@ function main() {
       formigres_tipo: p.tipo || '',
       formigres_acabamento: p.acabamento || '',
       acabamento_label: classif.acabamento_label || '',
+      textura_fabricante: String(p.acabamento_info || '').trim(),
+      textura_label: labelTexturaExibicaoArielle({
+        acabamento_info: p.acabamento_info,
+        acabamento: p.acabamento,
+        acabamento_label: classif.acabamento_label,
+      }),
       referencia: p.referencia || p.codigo || '',
       marca_nome: p.marca_nome || 'Arielle',
       preco_m2: preco,

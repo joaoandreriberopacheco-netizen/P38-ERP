@@ -25,6 +25,8 @@ const fabricanteUfSe = html.includes('const FABRICANTE_UF = "SE"');
 const fabricanteHintSe = html.includes('Polo SE') && html.includes('(SE)');
 const logoPageHeadRight = html.includes('page-head-brand-lockup') && html.includes('page-head-logo');
 const hasTour = html.includes('catalog-tour-overlay') && html.includes('help-tour-fab');
+const hasTexturaBadgeCss = html.includes('pedido-meta-textura');
+const hasTexturaLabelJson = html.includes('"textura_label"');
 
 let classifSummary = null;
 if (fs.existsSync(classifDir)) {
@@ -54,7 +56,9 @@ const ok = hasSkin
   && fabricanteUfSe
   && fabricanteHintSe
   && logoPageHeadRight
-  && hasTour;
+  && hasTour
+  && hasTexturaBadgeCss
+  && hasTexturaLabelJson;
 
 console.log(JSON.stringify({
   ok,
@@ -69,6 +73,8 @@ console.log(JSON.stringify({
   fabricanteHintSe,
   logoPageHeadRight,
   hasTour,
+  hasTexturaBadgeCss,
+  hasTexturaLabelJson,
   htmlKb: Math.round(fs.statSync(htmlPath).size / 1024),
   classifSummary,
 }, null, 2));

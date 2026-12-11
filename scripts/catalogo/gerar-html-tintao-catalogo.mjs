@@ -473,6 +473,8 @@ function slimItem(item) {
     formigres_titulo: item.formigres_titulo || '',
     formigres_acabamento: item.formigres_acabamento || '',
     acabamento_label: item.acabamento_label || '',
+    textura_fabricante: item.textura_fabricante || '',
+    textura_label: item.textura_label || '',
     marca_nome: item.marca_nome || '',
     fabricante_grupo: item.fabricante_grupo || '',
     referencia: item.referencia || '',
@@ -2615,6 +2617,19 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       letter-spacing: .1em;
       color: var(--text-strong);
     }
+    html[data-skin="arielle"] .pedido-meta-textura {
+      display: inline-block;
+      font-weight: 700;
+      font-size: .68rem;
+      letter-spacing: .04em;
+      color: var(--accent);
+      background: rgba(var(--accent-rgb), .1);
+      border: 1px solid rgba(var(--accent-rgb), .22);
+      border-radius: 999px;
+      padding: 1px 7px;
+      vertical-align: middle;
+      margin-left: 2px;
+    }
     .pedido-col-foto { width: 52px; padding-left: 0; padding-right: 6px; }
     .pedido-col-modelo { min-width: 0; }
     .pedido-row-title {
@@ -4567,6 +4582,22 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const resist = modelResistencia(item);
       return resist ? '<strong class="pedido-meta-resist">' + esc(resist) + '</strong> ' : '';
     }
+    function catalogTexturaBadgeLabel(item) {
+      if (CATALOG_SKIN !== 'arielle') return '';
+      const lbl = String(item.textura_label || '').trim();
+      if (lbl) return lbl;
+      const fab = String(item.textura_fabricante || '').trim();
+      if (fab) return fab;
+      return String(item.acabamento_label || item.formigres_acabamento || '').trim();
+    }
+    function renderTexturaBadge(item) {
+      const label = catalogTexturaBadgeLabel(item);
+      if (!label) return '';
+      const tip = item.textura_fabricante
+        ? 'Textura / superfície — ' + item.textura_fabricante
+        : 'Textura / superfície (especificação Arielle)';
+      return '<span class="pedido-meta-textura" title="' + esc(tip) + '">' + esc(label) + '</span>';
+    }
     function renderItemMetaHtml(item, cod) {
       const codStr = cod != null ? cod : item.codigo_tintao;
       const parts = ['#' + esc(codStr)];
@@ -4574,6 +4605,10 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         if (item.marca_nome) parts.push(esc(item.marca_nome));
       }
       parts.push(esc(item.formato || '—'));
+      if (CATALOG_SKIN === 'arielle') {
+        const tex = renderTexturaBadge(item);
+        if (tex) parts.push(tex);
+      }
       return renderResistenciaBold(item) + parts.join(' · ');
     }
     function renderGemeasMarcasLine(item, kind) {
@@ -4676,7 +4711,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         const titleHtml = gemeasTrigger
           ? '<span class="pedido-row-title-line"><span class="pedido-row-title">' + esc(titulo) + '</span>' + gemeasTrigger + '</span>'
           : '<span class="pedido-row-title">' + esc(titulo) + '</span>';
-        return '<tr class="model-row' + (qty > 0 ? ' has-qty' : '') + '" data-cod="' + esc(cod) + '" data-search="' + esc(normalize((titulo + ' ' + pagLeveBuscaExtra(item) + ' ' + item.formigres_acabamento + ' ' + item.formato + ' ' + formatSearchBlob(item.formato) + ' ' + cod + ' ' + pack + ' ' + resistSearch + ' ' + searchExtra))) + '" data-qty="' + qty + '">' +
+        const texturaSearch = CATALOG_SKIN === 'arielle' ? (' ' + catalogTexturaBadgeLabel(item)) : '';
+        return '<tr class="model-row' + (qty > 0 ? ' has-qty' : '') + '" data-cod="' + esc(cod) + '" data-search="' + esc(normalize((titulo + texturaSearch + ' ' + pagLeveBuscaExtra(item) + ' ' + item.formigres_acabamento + ' ' + item.formato + ' ' + formatSearchBlob(item.formato) + ' ' + cod + ' ' + pack + ' ' + resistSearch + ' ' + searchExtra))) + '" data-qty="' + qty + '">' +
           '<td class="pedido-col-foto col-foto">' + foto + '</td>' +
           '<td class="pedido-col-modelo col-modelo">' + titleHtml + warn + gemeasMarcasHtml + '<div class="pedido-row-meta">' + rowMeta + '</div></td>' +
           '<td class="pedido-col-qty col-qty">' +
