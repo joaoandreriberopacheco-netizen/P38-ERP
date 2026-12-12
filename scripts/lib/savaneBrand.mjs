@@ -81,16 +81,8 @@ export function buildSavaneSplashCss() {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
       margin: 0 auto 14px;
-      max-width: min(280px, 78vw);
-    }
-    html[data-savane-splash="1"] .load-girafa-mark {
-      width: 80px;
-      height: 80px;
-      object-fit: cover;
-      border-radius: 14px 6px 14px 6px;
-      box-shadow: 0 10px 28px rgba(${b.terracottaRgb}, .35);
+      max-width: min(300px, 82vw);
     }
     html[data-savane-splash="1"] .load-logo-savane img {
       height: auto;
@@ -139,13 +131,18 @@ export function buildSavaneB2bLayoutCss() {
     }
     ${s} .page-head-logo { max-height: 48px; width: auto; height: auto; max-width: min(220px, 45vw); }
     ${s} .site-bar-inner { align-items: center; }
-    ${s} .site-girafa-mark {
-      width: 38px;
-      height: 38px;
-      object-fit: cover;
-      border-radius: 8px 3px 8px 3px;
+    ${s} .site-bar-brand-lockup {
+      display: inline-flex;
+      align-items: center;
       flex-shrink: 0;
-      box-shadow: 0 2px 8px rgba(0,0,0,.25);
+      line-height: 0;
+    }
+    ${s} .site-bar-logo {
+      height: 34px;
+      width: auto;
+      max-width: min(150px, 36vw);
+      object-fit: contain;
+      display: block;
     }
     ${s} .site-bar-lead-wrap {
       display: inline-flex;

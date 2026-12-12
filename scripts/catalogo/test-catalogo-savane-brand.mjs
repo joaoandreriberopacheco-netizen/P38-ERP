@@ -9,8 +9,8 @@ const checks = {
   savaneSkin: /data-skin="savane"/.test(html),
   savaneSplash: /data-savane-splash="1"/.test(html),
   lockupLogo: /savane-logo-lockup|load-logo-savane/.test(html),
-  girafaSplash: /load-girafa-mark/.test(html),
-  girafaSiteBar: /site-girafa-mark/.test(html),
+  lockupSiteBar: /<img class="site-bar-logo"/.test(html),
+  noLonelyGirafa: !/<img class="site-girafa-mark"/.test(html) && !/<img class="load-girafa-mark"/.test(html),
   girafaFavicon: /rel="icon"/.test(html) && /apple-touch-icon/.test(html),
   mobileCards: /html\[data-skin="savane"\] \.catalog-table-wrap[\s\S]*display: none/.test(html),
   brandBlack: html.includes('#373435') || html.includes('55,52,53'),
@@ -18,9 +18,9 @@ const checks = {
   montserratFont: html.includes('Montserrat'),
   noArielleCopy: !/paridade Arielle|especificação Arielle/i.test(html),
   noDemoBanner: !/<p class="demo-banner"/.test(html),
-  singleBarGirafa:
-    (html.match(/<img class="site-girafa-mark"/g) || []).length === 1 &&
-    !html.includes('class="page-head-girafa"'),
+  pdfSavaneFilename: /PDF_FILENAME_PREFIX = "pedido-savane-ceramica"/.test(html),
+  pdfSavaneTitle: html.includes('Savane Cerâmica — Pedido'),
+  pdfSavaneLogo: html.includes('print-brand-logo') && html.includes('PDF_BRAND_LOGO'),
   catalogCardB2b: html.includes('catalog-card-b2b'),
 };
 

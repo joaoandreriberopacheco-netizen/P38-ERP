@@ -217,14 +217,15 @@ const CONFIGS = {
     hideThemeToggle: true,
     fontsUrl: 'https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;500;600;700;800&display=swap',
     logoPath: savaneLogoPath(),
-    /** Cabeçalho: só tipografia (a girafa fica na barra). */
-    pageHeadLogoPath: path.join(ROOT, 'scripts', 'catalogo', 'assets', 'savane-logo.png'),
     girafaIconPath: savaneGirafaIconPath(),
+    pdfFilenamePrefix: 'pedido-savane-ceramica',
+    pdfPrintTitle: 'Savane Cerâmica — Pedido',
+    pdfBrandLogo: true,
     faviconPath: savaneFaviconPath(),
     brandSiteUrl: 'https://www.savane.com.br/',
     brandSiteLabel: 'Savane — site oficial',
     fabricanteUf: 'SP',
-    fabricanteNome: 'Savane · Rio Claro / SP',
+    fabricanteNome: 'Savane Cerâmica',
     brandAccentCss: buildSavaneBrandAccentCss(),
     savaneMarcaSplash: true,
   },
@@ -1731,13 +1732,16 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   const headerLogo = brandLogoDataUri || antLogoDataUri;
   const pageHeadLogoExtra = cfg.pageHeadLogoPath ? loadImageDataUri(cfg.pageHeadLogoPath) : '';
   const pageHeadLogo = pageHeadLogoExtra || headerLogo;
+  const pdfSkinTokens = BRAND_SKIN_TOKENS[cfg.skin] || BRAND_SKIN_TOKENS.formigres;
+  const pdfFilenamePrefixJs = JSON.stringify(cfg.pdfFilenamePrefix || '');
+  const pdfPrintTitleJs = JSON.stringify(cfg.pdfPrintTitle || cfg.h1 || '');
+  const pdfBrandLogoJs = cfg.pdfBrandLogo && headerLogo ? JSON.stringify(headerLogo) : '""';
+  const pdfPrintAccentJs = JSON.stringify(pdfSkinTokens.accentBright || pdfSkinTokens.accent);
+  const pdfPrintHeadJs = JSON.stringify(cfg.skin === 'savane' ? '#373435' : '#2f2f2f');
   const loaderHtml = isPagleveSkin
     ? `<div class="load-logo-pagleve" aria-hidden="true"><img src="${headerLogo}" alt="" width="220" height="220" /></div>`
     : savaneMarcaSplash
-    ? `<div class="load-brand-lockup" aria-hidden="true">
-        ${girafaIconDataUri ? `<img class="load-girafa-mark" src="${girafaIconDataUri}" alt="" width="80" height="80" />` : ''}
-        <div class="load-logo-savane"><img src="${headerLogo}" alt="" width="300" height="64" /></div>
-      </div>`
+    ? `<div class="load-logo-savane load-brand-lockup" aria-hidden="true"><img src="${headerLogo}" alt="" width="300" height="64" /></div>`
     : isB2bSkin
     ? `<div class="load-logo-${escTpl(cfg.skin)}" aria-hidden="true"><img src="${headerLogo}" alt="" width="240" height="41" /></div>`
     : `<div class="load-logo-ant" aria-hidden="true">
@@ -1756,15 +1760,15 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     || (cfg.skin === 'arielle' ? 'Arielle' : cfg.skin === 'savane' ? 'Savane' : cfg.skin === 'pagleve' ? 'Pague Leve' : 'Formigres');
   const pageHeadBrandHtml = (isB2bSkin || isPagleveSkin) && pageHeadLogo
     ? `<a class="page-head-brand-lockup" href="${escTpl(cfg.brandSiteUrl || (cfg.skin === 'arielle' ? 'https://www.carmelofior.com.br/produtos?category=4' : cfg.skin === 'savane' ? 'https://www.savane.com.br/' : cfg.skin === 'pagleve' ? 'https://www.instagram.com/paguelevepisoseporcelanatos/' : 'https://www.formigres.com.br/'))}" target="_blank" rel="noopener noreferrer" aria-label="${escTpl(cfg.brandSiteLabel || headBrandName)}">
-        <img class="page-head-logo" src="${pageHeadLogo}" alt="${escTpl(headBrandName)}" width="${cfg.skin === 'pagleve' ? '120' : cfg.skin === 'savane' ? '160' : '180'}" height="${cfg.skin === 'pagleve' ? '120' : cfg.skin === 'savane' ? '28' : '31'}" />
+        <img class="page-head-logo" src="${pageHeadLogo}" alt="${escTpl(headBrandName)}" width="${cfg.skin === 'pagleve' ? '120' : cfg.skin === 'savane' ? '200' : '180'}" height="${cfg.skin === 'pagleve' ? '120' : cfg.skin === 'savane' ? '42' : '31'}" />
       </a>`
     : '';
   const siteHubHtml = cfg.carmeloHubUrl
     ? `<a class="site-hub-link" href="${escTpl(String(cfg.carmeloHubUrl).replace(/\/?$/, '/'))}">← Marcas</a><span class="site-divider" aria-hidden="true"></span>`
     : '';
   const siteBarLeadHtml = isB2bSkin
-    ? (cfg.skin === 'savane' && girafaIconDataUri
-      ? `${siteHubHtml}<span class="site-bar-lead-wrap"><img class="site-girafa-mark" src="${girafaIconDataUri}" alt="" width="38" height="38" /><span class="site-sub site-sub-lead">${escTpl(cfg.siteSub || 'Catálogo B2B')}</span></span>`
+    ? (cfg.skin === 'savane' && headerLogo
+      ? `${siteHubHtml}<span class="site-bar-lead-wrap"><a class="site-bar-brand-lockup" href="${escTpl(cfg.brandSiteUrl || 'https://www.savane.com.br/')}" target="_blank" rel="noopener noreferrer" aria-label="${escTpl(cfg.brandSiteLabel || headBrandName)}"><img class="site-bar-logo" src="${headerLogo}" alt="" width="150" height="36" /></a><span class="site-sub site-sub-lead">${escTpl(cfg.siteSub || 'Catálogo B2B')}</span></span>`
       : `${siteHubHtml}<span class="site-sub site-sub-lead">${escTpl(cfg.siteSub || 'Catálogo B2B')}</span>`)
     : `${siteBrandHtml}<span class="site-divider" aria-hidden="true"></span><span class="site-sub">${escTpl(cfg.siteSub || 'Pedido B2B · Lojistas')}</span>`;
   const faviconHtml = faviconDataUri
@@ -3738,6 +3742,11 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       itemsByCode = new Map();
     }
     const PDF_TITLE = '${escTpl(cfg.h1)}';
+    const PDF_FILENAME_PREFIX = ${pdfFilenamePrefixJs};
+    const PDF_PRINT_TITLE = ${pdfPrintTitleJs};
+    const PDF_BRAND_LOGO = ${pdfBrandLogoJs};
+    const PDF_PRINT_ACCENT = ${pdfPrintAccentJs};
+    const PDF_PRINT_HEAD = ${pdfPrintHeadJs};
     const CATALOG_SKIN = '${escTpl(cfg.skin || 'default')}';
     const PAGLEVE_TEXTURA_GRUPO_ORDER = ${JSON.stringify(PAGLEVE_TEXTURA_GRUPO_ORDER)};
     const PAGLEVE_PEI_USO_ORDER = ${JSON.stringify(PEI_USO_CLASSES)};
@@ -5602,9 +5611,14 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
             descNote +
           '</footer>'
         : '';
+      const printTitle = (PDF_PRINT_TITLE && String(PDF_PRINT_TITLE).trim()) ? PDF_PRINT_TITLE : PDF_TITLE;
+      const brandLogoHtml = (PDF_BRAND_LOGO && String(PDF_BRAND_LOGO).length)
+        ? '<div class="print-brand-row"><img class="print-brand-logo" src="' + PDF_BRAND_LOGO + '" alt="" /></div>'
+        : '';
       return '<div class="print-sheet">' +
         '<header class="print-head">' +
-          '<h1>' + esc(PDF_TITLE) + '</h1>' +
+          brandLogoHtml +
+          '<h1>' + esc(printTitle) + '</h1>' +
           '<p class="print-meta">1ª via · Gerado em ' + esc(new Date().toLocaleString('pt-BR')) + '</p>' +
         '</header>' +
         resumo +
@@ -5614,7 +5628,13 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       '</div>';
     }
     function printPedidoPrintCss(pageWmm, pageHmm) {
-      const rowLine = '#d5d5d5';
+      const savanePdf = CATALOG_SKIN === 'savane';
+      const accent = savanePdf && PDF_PRINT_ACCENT ? PDF_PRINT_ACCENT : '#b01219';
+      const headColor = savanePdf && PDF_PRINT_HEAD ? PDF_PRINT_HEAD : '#2f2f2f';
+      const fontStack = savanePdf
+        ? '"Montserrat", "Segoe UI", system-ui, -apple-system, sans-serif'
+        : '"Libre Franklin", "Segoe UI", system-ui, -apple-system, sans-serif';
+      const rowLine = savanePdf ? '#e0dbd6' : '#d5d5d5';
       const desktopA4 = pageWmm >= 200;
       const thumbPx = desktopA4 ? 64 : 48;
       const titlePx = desktopA4 ? 13 : 12;
@@ -5626,14 +5646,16 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         '*, *::before, *::after { box-sizing: border-box; }' +
         'html { margin: 0; padding: 0; color-scheme: only light; background: #ffffff !important; }' +
         'body { margin: 0; padding: 0; background: #ffffff !important; color: #5a5a5a !important; }' +
-        '.print-render-root { background: #ffffff; color: #5a5a5a; font-family: "Libre Franklin", "Segoe UI", system-ui, -apple-system, sans-serif; font-size: 13px; -webkit-print-color-adjust: exact; print-color-adjust: exact; box-sizing: border-box; width: 100%; }' +
+        '.print-render-root { background: #ffffff; color: #5a5a5a; font-family: ' + fontStack + '; font-size: 13px; -webkit-print-color-adjust: exact; print-color-adjust: exact; box-sizing: border-box; width: 100%; }' +
         '.print-sheet { width: 100%; max-width: 100%; margin: 0 auto; box-sizing: border-box; background: #ffffff; color: #5a5a5a; padding: 4px 12px 8px; overflow: hidden; }' +
         '.print-head { margin-bottom: 10px; }' +
-        'h1 { margin: 0 0 4px; font-size: 16px; letter-spacing: .06em; text-transform: uppercase; color: #2f2f2f; font-weight: 600; }' +
+        '.print-brand-row { margin-bottom: 8px; }' +
+        '.print-brand-logo { display: block; max-height: 42px; width: auto; max-width: min(220px, 70vw); object-fit: contain; }' +
+        'h1 { margin: 0 0 4px; font-size: 16px; letter-spacing: .06em; text-transform: uppercase; color: ' + headColor + '; font-weight: 600; }' +
         '.print-meta, .print-note { margin: 0 0 6px; color: #767676; font-size: 10px; line-height: 1.35; }' +
         '.print-resumo { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }' +
         '.print-resumo-stat { flex: 1 1 28%; min-width: 0; text-align: center; padding: 7px 4px; border: 1px solid ' + rowLine + '; background: #f7f7f7; font-size: 9px; color: #767676; }' +
-        '.print-resumo-stat strong { display: block; font-size: 13px; color: #2f2f2f; margin-bottom: 2px; font-weight: 600; }' +
+        '.print-resumo-stat strong { display: block; font-size: 13px; color: ' + headColor + '; margin-bottom: 2px; font-weight: 600; }' +
         '.print-cards { display: flex; flex-direction: column; width: 100%; max-width: 100%; }' +
         '.pedido-card-pdf { width: 100%; max-width: 100%; padding: 12px 0; break-inside: avoid; page-break-inside: avoid; background: #ffffff; border-top: 1px solid ' + rowLine + '; overflow: hidden; }' +
         '.print-cards > .pedido-card-pdf:first-child { border-top: none; }' +
@@ -5641,13 +5663,13 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         '.pedido-card-pdf .pedido-card-head { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; align-items: start; }' +
         '.pedido-card-pdf .pedido-card-head-main { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(68px, 0.95fr); column-gap: 6px; align-items: start; min-width: 0; }' +
         '.pedido-card-pdf .pedido-card-desc { min-width: 0; overflow: hidden; }' +
-        '.pedido-card-pdf .pedido-card-title { font-size: ' + titlePx + 'px; font-weight: 700; line-height: 1.2; color: #2f2f2f; word-break: break-word; }' +
+        '.pedido-card-pdf .pedido-card-title { font-size: ' + titlePx + 'px; font-weight: 700; line-height: 1.2; color: ' + headColor + '; word-break: break-word; }' +
         '.pedido-card-pdf .pedido-card-meta { margin-top: 2px; font-size: 10px; color: #767676; line-height: 1.3; word-break: break-word; }' +
         '.pedido-card-pdf .pedido-card-qty { text-align: center; min-width: 0; }' +
-        '.pedido-card-pdf .pedido-card-qty-main { display: block; font-size: 12px; font-weight: 700; color: #2f2f2f; line-height: 1.15; font-variant-numeric: tabular-nums; }' +
+        '.pedido-card-pdf .pedido-card-qty-main { display: block; font-size: 12px; font-weight: 700; color: ' + headColor + '; line-height: 1.15; font-variant-numeric: tabular-nums; }' +
         '.pedido-card-pdf .pedido-card-qty-sub { display: block; margin-top: 2px; font-size: 10px; color: #767676; font-variant-numeric: tabular-nums; }' +
         '.pedido-card-pdf .pedido-card-total { text-align: right; min-width: 0; }' +
-        '.pedido-card-pdf .pedido-card-total .pedido-card-hero { display: block; font-size: 12px; font-weight: 700; color: #b01219; white-space: nowrap; font-variant-numeric: tabular-nums; }' +
+        '.pedido-card-pdf .pedido-card-total .pedido-card-hero { display: block; font-size: 12px; font-weight: 700; color: ' + accent + '; white-space: nowrap; font-variant-numeric: tabular-nums; }' +
         '.pedido-card-pdf .pedido-card-total-label { display: block; font-size: 8px; text-transform: uppercase; letter-spacing: .05em; color: #767676; margin-top: 2px; }' +
         '.pedido-card-pdf .pedido-card-thumb { width: ' + thumbPx + 'px; height: ' + thumbPx + 'px; border-radius: 6px; object-fit: cover; flex-shrink: 0; background: #fafafa; display: block; }' +
         '.pedido-card-pdf .pedido-card-thumb-empty { display: flex; align-items: center; justify-content: center; color: #767676; font-size: 11px; }' +
@@ -5662,7 +5684,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         '.print-peso { margin: 6px 0 0; font-size: 11px; color: #767676; text-align: right; }' +
         '.print-peso strong { color: #2f2f2f; font-weight: 600; }' +
         '.print-totals { margin: 0; font-size: 13px; color: #5a5a5a; text-align: right; }' +
-        '.print-totals strong { font-size: 16px; color: #b01219; font-weight: 700; }' +
+        '.print-totals strong { font-size: 16px; color: ' + accent + '; font-weight: 700; }' +
         '.print-footer .print-note { margin: 8px 0 0; text-align: right; font-size: 9px; color: #767676; }' +
         '.print-fmt-resumo-wrap { margin-top: 14px; break-inside: avoid; page-break-inside: avoid; width: 100%; max-width: 100%; overflow: hidden; }' +
         '.print-fmt-resumo-title { margin: 0 0 6px; font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: #767676; }' +
@@ -5686,8 +5708,18 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     let pedidoPdfBlobUrl = null;
 
     function pedidoPdfFilename() {
-      const prefix = CATALOG_SKIN === 'pagleve' ? 'pedido-pague-leve' : 'pedido-formigres';
-      return prefix + '-' + new Date().toISOString().slice(0, 10) + '.pdf';
+      const date = new Date().toISOString().slice(0, 10);
+      if (PDF_FILENAME_PREFIX && String(PDF_FILENAME_PREFIX).trim()) {
+        return String(PDF_FILENAME_PREFIX).trim() + '-' + date + '.pdf';
+      }
+      const prefix = CATALOG_SKIN === 'pagleve'
+        ? 'pedido-pague-leve'
+        : CATALOG_SKIN === 'savane'
+          ? 'pedido-savane-ceramica'
+          : CATALOG_SKIN === 'arielle'
+            ? 'pedido-arielle'
+            : 'pedido-formigres';
+      return prefix + '-' + date + '.pdf';
     }
     function revokePedidoPdfBlob() {
       if (pedidoPdfBlobUrl) {
@@ -5711,6 +5743,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     function injectPdfPrintClone(clonedDoc) {
       injectPdfFontClone(clonedDoc);
       if (!clonedDoc) return;
+      const accent = CATALOG_SKIN === 'savane' && PDF_PRINT_ACCENT ? PDF_PRINT_ACCENT : '#b01219';
+      const headColor = CATALOG_SKIN === 'savane' && PDF_PRINT_HEAD ? PDF_PRINT_HEAD : '#2f2f2f';
       clonedDoc.documentElement.setAttribute('data-theme', 'light');
       clonedDoc.documentElement.style.colorScheme = 'only light';
       clonedDoc.documentElement.style.background = '#ffffff';
@@ -5721,8 +5755,9 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const style = clonedDoc.createElement('style');
       style.textContent =
         'html, body, .print-render-root, .print-sheet, .pedido-card-pdf { background: #ffffff !important; color: #5a5a5a !important; color-scheme: only light !important; }' +
-        '.pedido-card-title, .pedido-card-qty-main, .pedido-card-spec-v, .print-fmt-resumo-fmt { color: #2f2f2f !important; }' +
-        '.preco-stack, .preco-stack strong, .preco-desc { color: #2f2f2f !important; }';
+        '.pedido-card-title, .pedido-card-qty-main, .pedido-card-spec-v, .print-fmt-resumo-fmt { color: ' + headColor + ' !important; }' +
+        '.preco-stack, .preco-stack strong, .preco-desc { color: ' + headColor + ' !important; }' +
+        '.pedido-card-hero, .print-totals strong { color: ' + accent + ' !important; }';
       clonedDoc.head.appendChild(style);
     }
     async function waitPrintImagesRoot(root) {
