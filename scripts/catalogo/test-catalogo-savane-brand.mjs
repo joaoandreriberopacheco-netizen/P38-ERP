@@ -17,6 +17,10 @@ const checks = {
   terracotta: html.includes('#b05b20') || html.includes('176,91,32'),
   montserratFont: html.includes('Montserrat'),
   noArielleCopy: !/paridade Arielle|especificação Arielle/i.test(html),
+  noDemoBanner: !/<p class="demo-banner"/.test(html),
+  singleBarGirafa:
+    (html.match(/<img class="site-girafa-mark"/g) || []).length === 1 &&
+    !html.includes('class="page-head-girafa"'),
   catalogCardB2b: html.includes('catalog-card-b2b'),
 };
 

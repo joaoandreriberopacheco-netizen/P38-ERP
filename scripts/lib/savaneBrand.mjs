@@ -153,19 +153,6 @@ export function buildSavaneB2bLayoutCss() {
       gap: 10px;
       min-width: 0;
     }
-    ${s} .page-head-brand-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-shrink: 0;
-    }
-    ${s} .page-head-girafa {
-      width: 44px;
-      height: 44px;
-      object-fit: cover;
-      border-radius: 10px 4px 10px 4px;
-      box-shadow: 0 4px 12px rgba(${b.terracottaRgb}, .25);
-    }
     ${s} .catalog-card.pedido-card {
       border-bottom: 1px solid var(--border-subtle);
       max-width: 100%;

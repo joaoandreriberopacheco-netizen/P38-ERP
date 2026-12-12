@@ -11,6 +11,7 @@ import { SAVANE_BRAND } from '../lib/savaneBrand.mjs';
 const ROOT = process.cwd();
 const ASSETS = path.join(ROOT, 'scripts', 'catalogo', 'assets');
 const DEPLOY_ASSETS = path.join(ROOT, 'deploy', 'catalogo-savane', 'assets');
+const TEXT_LOGO_URL = `${SAVANE_BASE}/public/images/logo-footer.png`;
 const GIRAFA_URL = `${SAVANE_BASE}/public/images/favicons/apple-icon-180x180.png`;
 
 async function download(url, out) {
@@ -31,6 +32,8 @@ async function main() {
     );
   }
   await sharp(lockupSrc).png({ compressionLevel: 9 }).toFile(lockupOut);
+  const textLogoOut = path.join(ASSETS, 'savane-logo.png');
+  await download(TEXT_LOGO_URL, textLogoOut);
   const girafaSrc = path.join(ASSETS, SAVANE_BRAND.girafaFile);
   if (!fs.existsSync(girafaSrc)) {
     try {
@@ -48,6 +51,7 @@ async function main() {
   if (fs.existsSync(path.dirname(DEPLOY_ASSETS))) {
     fs.mkdirSync(DEPLOY_ASSETS, { recursive: true });
     fs.copyFileSync(lockupOut, path.join(DEPLOY_ASSETS, SAVANE_BRAND.logoFile));
+    if (fs.existsSync(textLogoOut)) fs.copyFileSync(textLogoOut, path.join(DEPLOY_ASSETS, 'savane-logo.png'));
     for (const f of [SAVANE_BRAND.girafaFile, SAVANE_BRAND.girafaIconFile, SAVANE_BRAND.faviconFile]) {
       const p = path.join(ASSETS, f);
       if (fs.existsSync(p)) fs.copyFileSync(p, path.join(DEPLOY_ASSETS, f));

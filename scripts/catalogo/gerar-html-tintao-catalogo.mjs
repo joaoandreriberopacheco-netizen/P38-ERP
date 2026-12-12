@@ -204,8 +204,7 @@ const CONFIGS = {
     qtyUnit: 'palete',
     qtyLabel: 'Paletes',
     qtyLabelPl: 'paletes',
-    demoBanner:
-      'Catálogo demonstrativo portfolio P38. Preços e condições são ilustrativos — confirme valores e estoque com a Savane Cerâmica.',
+    demoBanner: '',
     themeKey: 'savane-catalog-theme-v1',
     qtyKey: 'savane-catalog-qty-v1',
     descontoKey: 'savane-catalog-desconto-v1',
@@ -218,6 +217,8 @@ const CONFIGS = {
     hideThemeToggle: true,
     fontsUrl: 'https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;500;600;700;800&display=swap',
     logoPath: savaneLogoPath(),
+    /** Cabeçalho: só tipografia (a girafa fica na barra). */
+    pageHeadLogoPath: path.join(ROOT, 'scripts', 'catalogo', 'assets', 'savane-logo.png'),
     girafaIconPath: savaneGirafaIconPath(),
     faviconPath: savaneFaviconPath(),
     brandSiteUrl: 'https://www.savane.com.br/',
@@ -1728,6 +1729,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   const girafaIconDataUri = cfg.girafaIconPath ? loadImageDataUri(cfg.girafaIconPath) : '';
   const faviconDataUri = cfg.faviconPath ? loadImageDataUri(cfg.faviconPath) : girafaIconDataUri;
   const headerLogo = brandLogoDataUri || antLogoDataUri;
+  const pageHeadLogoExtra = cfg.pageHeadLogoPath ? loadImageDataUri(cfg.pageHeadLogoPath) : '';
+  const pageHeadLogo = pageHeadLogoExtra || headerLogo;
   const loaderHtml = isPagleveSkin
     ? `<div class="load-logo-pagleve" aria-hidden="true"><img src="${headerLogo}" alt="" width="220" height="220" /></div>`
     : savaneMarcaSplash
@@ -1751,17 +1754,10 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       : `<span class="site-brand">Formigres</span>`;
   const headBrandName = cfg.pageHeadLogoAlt
     || (cfg.skin === 'arielle' ? 'Arielle' : cfg.skin === 'savane' ? 'Savane' : cfg.skin === 'pagleve' ? 'Pague Leve' : 'Formigres');
-  const pageHeadBrandHtml = (isB2bSkin || isPagleveSkin) && headerLogo
-    ? (cfg.skin === 'savane' && girafaIconDataUri
-      ? `<a class="page-head-brand-lockup" href="${escTpl(cfg.brandSiteUrl || 'https://www.savane.com.br/')}" target="_blank" rel="noopener noreferrer" aria-label="${escTpl(cfg.brandSiteLabel || headBrandName)}">
-        <span class="page-head-brand-row">
-          <img class="page-head-girafa" src="${girafaIconDataUri}" alt="" width="44" height="44" />
-          <img class="page-head-logo" src="${headerLogo}" alt="${escTpl(headBrandName)}" width="180" height="48" />
-        </span>
+  const pageHeadBrandHtml = (isB2bSkin || isPagleveSkin) && pageHeadLogo
+    ? `<a class="page-head-brand-lockup" href="${escTpl(cfg.brandSiteUrl || (cfg.skin === 'arielle' ? 'https://www.carmelofior.com.br/produtos?category=4' : cfg.skin === 'savane' ? 'https://www.savane.com.br/' : cfg.skin === 'pagleve' ? 'https://www.instagram.com/paguelevepisoseporcelanatos/' : 'https://www.formigres.com.br/'))}" target="_blank" rel="noopener noreferrer" aria-label="${escTpl(cfg.brandSiteLabel || headBrandName)}">
+        <img class="page-head-logo" src="${pageHeadLogo}" alt="${escTpl(headBrandName)}" width="${cfg.skin === 'pagleve' ? '120' : cfg.skin === 'savane' ? '160' : '180'}" height="${cfg.skin === 'pagleve' ? '120' : cfg.skin === 'savane' ? '28' : '31'}" />
       </a>`
-      : `<a class="page-head-brand-lockup" href="${escTpl(cfg.brandSiteUrl || (cfg.skin === 'arielle' ? 'https://www.carmelofior.com.br/produtos?category=4' : cfg.skin === 'pagleve' ? 'https://www.instagram.com/paguelevepisoseporcelanatos/' : 'https://www.formigres.com.br/'))}" target="_blank" rel="noopener noreferrer" aria-label="${escTpl(cfg.brandSiteLabel || headBrandName)}">
-        <img class="page-head-logo" src="${headerLogo}" alt="${escTpl(headBrandName)}" width="${cfg.skin === 'pagleve' ? '120' : '180'}" height="${cfg.skin === 'pagleve' ? '120' : '31'}" />
-      </a>`)
     : '';
   const siteHubHtml = cfg.carmeloHubUrl
     ? `<a class="site-hub-link" href="${escTpl(String(cfg.carmeloHubUrl).replace(/\/?$/, '/'))}">← Marcas</a><span class="site-divider" aria-hidden="true"></span>`
