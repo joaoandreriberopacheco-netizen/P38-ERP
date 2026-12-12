@@ -6585,6 +6585,10 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         if (raw && raw.includes('marca.php')) return raw;
         return formigresProdutoUrlFromItem(item) || (/^https?:\\/\\//i.test(raw) ? raw : '');
       }
+      if (CATALOG_SKIN === 'savane') {
+        if (raw && raw.includes('/produto/')) return raw;
+        return /^https?:\\/\\//i.test(raw) ? raw : '';
+      }
       if (/^https?:\\/\\//i.test(raw)) return raw;
       if (item.formigres_id) return formigresProdutoUrlFromItem(item);
       return '';

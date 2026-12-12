@@ -50,7 +50,7 @@ export function savaneImageUrl(file) {
 
 export function savaneProdutoPageUrl(prod) {
   const slug = String(prod?.slug || '').trim();
-  return slug ? `${SAVANE_BASE}/produtos/${slug}` : '';
+  return slug ? `${SAVANE_BASE}/produto/${slug}` : '';
 }
 
 function attrValues(attributes, titleRe) {
@@ -130,15 +130,20 @@ export function normalizeProduto(raw) {
 }
 
 export function extractImagensFromSavane(prod) {
-  const out = [];
+  const urls = [];
   const seen = new Set();
   for (const img of prod?.images || []) {
     const url = img.url || savaneImageUrl(img.image || img.thumb);
     if (!url || seen.has(url)) continue;
     seen.add(url);
-    out.push({ url, tipo: out.length === 0 ? 'principal' : 'detalhe' });
+    urls.push(url);
   }
-  if (!out.length && prod?.imagem_url) out.push({ url: prod.imagem_url, tipo: 'principal' });
+  if (!urls.length && prod?.imagem_url) urls.push(prod.imagem_url);
+
+  const out = [];
+  if (urls[0]) out.push({ url: urls[0], tipo: 'principal' });
+  if (urls[1]) out.push({ url: urls[1], tipo: 'ambiente' });
+  for (let i = 2; i < urls.length; i += 1) out.push({ url: urls[i], tipo: 'detalhe' });
   return out;
 }
 

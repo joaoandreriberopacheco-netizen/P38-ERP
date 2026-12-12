@@ -13,6 +13,8 @@ const ASSETS = path.join(ROOT, 'scripts', 'catalogo', 'assets');
 const DEPLOY_ASSETS = path.join(ROOT, 'deploy', 'catalogo-savane', 'assets');
 const TEXT_LOGO_URL = `${SAVANE_BASE}/public/images/logo-footer.png`;
 const GIRAFA_URL = `${SAVANE_BASE}/public/images/favicons/apple-icon-180x180.png`;
+const FAVICON_32_URL = `${SAVANE_BASE}/public/images/favicons/favicon-32x32.png`;
+const FAVICON_16_URL = `${SAVANE_BASE}/public/images/favicons/favicon-16x16.png`;
 
 async function download(url, out) {
   const res = await fetch(url, { headers: { 'User-Agent': 'P38-ERP-catalogo/1.0' } });
@@ -44,10 +46,21 @@ async function main() {
   }
   const iconOut = path.join(ASSETS, SAVANE_BRAND.girafaIconFile);
   const favOut = path.join(ASSETS, SAVANE_BRAND.faviconFile);
-  if (fs.existsSync(girafaSrc)) {
-    await sharp(girafaSrc).resize(192, 192, { fit: 'cover', position: 'centre' }).png().toFile(iconOut);
-    await sharp(iconOut).resize(32, 32).toFile(favOut);
+  try {
+    await download(FAVICON_32_URL, favOut);
+  } catch {
+    if (fs.existsSync(girafaSrc)) {
+      await sharp(girafaSrc).resize(192, 192, { fit: 'cover', position: 'centre' }).png().toFile(iconOut);
+      await sharp(iconOut).resize(32, 32).toFile(favOut);
+    }
   }
+  if (fs.existsSync(girafaSrc) && !fs.existsSync(iconOut)) {
+    await sharp(girafaSrc).resize(192, 192, { fit: 'cover', position: 'centre' }).png().toFile(iconOut);
+  }
+  try {
+    const fav16 = path.join(ASSETS, 'savane-favicon-16.png');
+    await download(FAVICON_16_URL, fav16);
+  } catch { /* opcional */ }
   if (fs.existsSync(path.dirname(DEPLOY_ASSETS))) {
     fs.mkdirSync(DEPLOY_ASSETS, { recursive: true });
     fs.copyFileSync(lockupOut, path.join(DEPLOY_ASSETS, SAVANE_BRAND.logoFile));
