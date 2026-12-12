@@ -42,7 +42,9 @@ import {
   buildSavaneB2bLayoutCss,
   buildSavaneBrandAccentCss,
   buildSavaneSplashCss,
-  savaneGirafaPath,
+  savaneFaviconPath,
+  savaneGirafaIconPath,
+  savaneLogoPath,
 } from '../lib/savaneBrand.mjs';
 
 const ROOT = process.cwd();
@@ -215,8 +217,9 @@ const CONFIGS = {
     siteSub: 'Savane Cerâmica · Catálogo B2B',
     hideThemeToggle: true,
     fontsUrl: 'https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;500;600;700;800&display=swap',
-    logoPath: path.join(ROOT, 'scripts', 'catalogo', 'assets', 'savane-logo.png'),
-    girafaPath: savaneGirafaPath(),
+    logoPath: savaneLogoPath(),
+    girafaIconPath: savaneGirafaIconPath(),
+    faviconPath: savaneFaviconPath(),
     brandSiteUrl: 'https://www.savane.com.br/',
     brandSiteLabel: 'Savane — site oficial',
     fabricanteUf: 'SP',
@@ -1722,12 +1725,14 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   const carmeloMarcaSplash = Boolean(cfg.carmeloMarcaSplash && cfg.marcaSlug);
   const savaneMarcaSplash = Boolean(cfg.savaneMarcaSplash && cfg.skin === 'savane');
   const brandMarcaSplash = carmeloMarcaSplash || savaneMarcaSplash;
-  const girafaDataUri = cfg.girafaPath ? loadImageDataUri(cfg.girafaPath) : '';
+  const girafaIconDataUri = cfg.girafaIconPath ? loadImageDataUri(cfg.girafaIconPath) : '';
+  const faviconDataUri = cfg.faviconPath ? loadImageDataUri(cfg.faviconPath) : girafaIconDataUri;
   const headerLogo = brandLogoDataUri || antLogoDataUri;
   const loaderHtml = isPagleveSkin
     ? `<div class="load-logo-pagleve" aria-hidden="true"><img src="${headerLogo}" alt="" width="220" height="220" /></div>`
     : savaneMarcaSplash
     ? `<div class="load-brand-lockup" aria-hidden="true">
+        ${girafaIconDataUri ? `<img class="load-girafa-mark" src="${girafaIconDataUri}" alt="" width="80" height="80" />` : ''}
         <div class="load-logo-savane"><img src="${headerLogo}" alt="" width="300" height="64" /></div>
       </div>`
     : isB2bSkin
@@ -1747,16 +1752,29 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   const headBrandName = cfg.pageHeadLogoAlt
     || (cfg.skin === 'arielle' ? 'Arielle' : cfg.skin === 'savane' ? 'Savane' : cfg.skin === 'pagleve' ? 'Pague Leve' : 'Formigres');
   const pageHeadBrandHtml = (isB2bSkin || isPagleveSkin) && headerLogo
-    ? `<a class="page-head-brand-lockup" href="${escTpl(cfg.brandSiteUrl || (cfg.skin === 'arielle' ? 'https://www.carmelofior.com.br/produtos?category=4' : cfg.skin === 'pagleve' ? 'https://www.instagram.com/paguelevepisoseporcelanatos/' : 'https://www.formigres.com.br/'))}" target="_blank" rel="noopener noreferrer" aria-label="${escTpl(cfg.brandSiteLabel || headBrandName)}">
-        <img class="page-head-logo" src="${headerLogo}" alt="${escTpl(headBrandName)}" width="${cfg.skin === 'pagleve' ? '120' : '180'}" height="${cfg.skin === 'pagleve' ? '120' : '31'}" />
+    ? (cfg.skin === 'savane' && girafaIconDataUri
+      ? `<a class="page-head-brand-lockup" href="${escTpl(cfg.brandSiteUrl || 'https://www.savane.com.br/')}" target="_blank" rel="noopener noreferrer" aria-label="${escTpl(cfg.brandSiteLabel || headBrandName)}">
+        <span class="page-head-brand-row">
+          <img class="page-head-girafa" src="${girafaIconDataUri}" alt="" width="44" height="44" />
+          <img class="page-head-logo" src="${headerLogo}" alt="${escTpl(headBrandName)}" width="180" height="48" />
+        </span>
       </a>`
+      : `<a class="page-head-brand-lockup" href="${escTpl(cfg.brandSiteUrl || (cfg.skin === 'arielle' ? 'https://www.carmelofior.com.br/produtos?category=4' : cfg.skin === 'pagleve' ? 'https://www.instagram.com/paguelevepisoseporcelanatos/' : 'https://www.formigres.com.br/'))}" target="_blank" rel="noopener noreferrer" aria-label="${escTpl(cfg.brandSiteLabel || headBrandName)}">
+        <img class="page-head-logo" src="${headerLogo}" alt="${escTpl(headBrandName)}" width="${cfg.skin === 'pagleve' ? '120' : '180'}" height="${cfg.skin === 'pagleve' ? '120' : '31'}" />
+      </a>`)
     : '';
   const siteHubHtml = cfg.carmeloHubUrl
     ? `<a class="site-hub-link" href="${escTpl(String(cfg.carmeloHubUrl).replace(/\/?$/, '/'))}">← Marcas</a><span class="site-divider" aria-hidden="true"></span>`
     : '';
   const siteBarLeadHtml = isB2bSkin
-    ? `${siteHubHtml}<span class="site-sub site-sub-lead">${escTpl(cfg.siteSub || 'Catálogo B2B')}</span>`
+    ? (cfg.skin === 'savane' && girafaIconDataUri
+      ? `${siteHubHtml}<span class="site-bar-lead-wrap"><img class="site-girafa-mark" src="${girafaIconDataUri}" alt="" width="38" height="38" /><span class="site-sub site-sub-lead">${escTpl(cfg.siteSub || 'Catálogo B2B')}</span></span>`
+      : `${siteHubHtml}<span class="site-sub site-sub-lead">${escTpl(cfg.siteSub || 'Catálogo B2B')}</span>`)
     : `${siteBrandHtml}<span class="site-divider" aria-hidden="true"></span><span class="site-sub">${escTpl(cfg.siteSub || 'Pedido B2B · Lojistas')}</span>`;
+  const faviconHtml = faviconDataUri
+    ? `<link rel="icon" type="image/png" sizes="32x32" href="${faviconDataUri}" />
+  <link rel="apple-touch-icon" href="${girafaIconDataUri || faviconDataUri}" />`
+    : '';
   const themeToggleHtml = cfg.hideThemeToggle ? '' : `<button type="button" class="theme-fab" id="theme-toggle" aria-label="Mudar para tema escuro" title="Tema">
     <svg id="theme-icon-sun" hidden xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
@@ -1874,6 +1892,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>${escTpl(cfg.title)}</title>
+  ${faviconHtml}
   <script>
     (function(){try{var t=localStorage.getItem('${cfg.themeKey}');document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');}catch(e){}})();
   </script>

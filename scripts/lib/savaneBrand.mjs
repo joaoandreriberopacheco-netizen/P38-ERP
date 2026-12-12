@@ -20,6 +20,8 @@ export const SAVANE_BRAND = {
   text: '#373435',
   logoFile: 'savane-logo-lockup.png',
   girafaFile: 'savane-girafa-terracota.jpg',
+  girafaIconFile: 'savane-girafa-icon.png',
+  faviconFile: 'savane-favicon.png',
 };
 
 const ASSETS = path.join(process.cwd(), 'scripts', 'catalogo', 'assets');
@@ -30,6 +32,14 @@ export function savaneLogoPath() {
 
 export function savaneGirafaPath() {
   return path.join(ASSETS, SAVANE_BRAND.girafaFile);
+}
+
+export function savaneGirafaIconPath() {
+  return path.join(ASSETS, SAVANE_BRAND.girafaIconFile);
+}
+
+export function savaneFaviconPath() {
+  return path.join(ASSETS, SAVANE_BRAND.faviconFile);
 }
 
 export function buildSavaneBrandAccentCss() {
@@ -74,6 +84,13 @@ export function buildSavaneSplashCss() {
       gap: 12px;
       margin: 0 auto 14px;
       max-width: min(280px, 78vw);
+    }
+    html[data-savane-splash="1"] .load-girafa-mark {
+      width: 80px;
+      height: 80px;
+      object-fit: cover;
+      border-radius: 14px 6px 14px 6px;
+      box-shadow: 0 10px 28px rgba(${b.terracottaRgb}, .35);
     }
     html[data-savane-splash="1"] .load-logo-savane img {
       height: auto;
@@ -121,6 +138,34 @@ export function buildSavaneB2bLayoutCss() {
       letter-spacing: .03em;
     }
     ${s} .page-head-logo { max-height: 48px; width: auto; height: auto; max-width: min(220px, 45vw); }
+    ${s} .site-bar-inner { align-items: center; }
+    ${s} .site-girafa-mark {
+      width: 38px;
+      height: 38px;
+      object-fit: cover;
+      border-radius: 8px 3px 8px 3px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0,0,0,.25);
+    }
+    ${s} .site-bar-lead-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    ${s} .page-head-brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    ${s} .page-head-girafa {
+      width: 44px;
+      height: 44px;
+      object-fit: cover;
+      border-radius: 10px 4px 10px 4px;
+      box-shadow: 0 4px 12px rgba(${b.terracottaRgb}, .25);
+    }
     ${s} .catalog-card.pedido-card {
       border-bottom: 1px solid var(--border-subtle);
       max-width: 100%;

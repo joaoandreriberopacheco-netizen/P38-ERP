@@ -31,24 +31,34 @@ async function main() {
     );
   }
   await sharp(lockupSrc).png({ compressionLevel: 9 }).toFile(lockupOut);
-  const girafaOut = path.join(ASSETS, SAVANE_BRAND.girafaFile);
-  let girafaBytes = 0;
-  try {
-    girafaBytes = await download(GIRAFA_URL, girafaOut);
-  } catch {
-    /* opcional */
+  const girafaSrc = path.join(ASSETS, SAVANE_BRAND.girafaFile);
+  if (!fs.existsSync(girafaSrc)) {
+    try {
+      await download(GIRAFA_URL, girafaSrc);
+    } catch {
+      /* brandbook JPG preferível */
+    }
+  }
+  const iconOut = path.join(ASSETS, SAVANE_BRAND.girafaIconFile);
+  const favOut = path.join(ASSETS, SAVANE_BRAND.faviconFile);
+  if (fs.existsSync(girafaSrc)) {
+    await sharp(girafaSrc).resize(192, 192, { fit: 'cover', position: 'centre' }).png().toFile(iconOut);
+    await sharp(iconOut).resize(32, 32).toFile(favOut);
   }
   if (fs.existsSync(path.dirname(DEPLOY_ASSETS))) {
     fs.mkdirSync(DEPLOY_ASSETS, { recursive: true });
     fs.copyFileSync(lockupOut, path.join(DEPLOY_ASSETS, SAVANE_BRAND.logoFile));
-    if (fs.existsSync(girafaOut)) fs.copyFileSync(girafaOut, path.join(DEPLOY_ASSETS, path.basename(girafaOut)));
+    for (const f of [SAVANE_BRAND.girafaFile, SAVANE_BRAND.girafaIconFile, SAVANE_BRAND.faviconFile]) {
+      const p = path.join(ASSETS, f);
+      if (fs.existsSync(p)) fs.copyFileSync(p, path.join(DEPLOY_ASSETS, f));
+    }
   }
   console.log(JSON.stringify({
     ok: true,
     lockupOut,
     lockupBytes: fs.statSync(lockupOut).size,
-    girafaOut: girafaBytes ? girafaOut : null,
-    girafaBytes,
+    iconOut: fs.existsSync(iconOut) ? iconOut : null,
+    favOut: fs.existsSync(favOut) ? favOut : null,
   }, null, 2));
 }
 
