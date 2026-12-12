@@ -1,6 +1,6 @@
 /**
- * Caminho secreto do catálogo Formigres (deploy Vercel estático).
- * O slug vive em vercel.json (rewrites) e access-slug.json (gerador HTML).
+ * Deploy Vercel do catálogo Formigres (estático).
+ * Catálogo público na raiz do domínio; slug antigo mantém rewrite de compatibilidade.
  */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -10,6 +10,9 @@ const ROOT = process.cwd();
 export const FORMIGRES_DEPLOY_DIR = path.join(ROOT, 'deploy', 'catalogo-formigres');
 const SLUG_FILE = path.join(FORMIGRES_DEPLOY_DIR, 'access-slug.json');
 const VERCEL_JSON = path.join(FORMIGRES_DEPLOY_DIR, 'vercel.json');
+const ROOT_INDEX_HTML = path.join(FORMIGRES_DEPLOY_DIR, 'index.html');
+const CATALOGO_HTML = path.join(FORMIGRES_DEPLOY_DIR, 'catalogo.html');
+
 /** @returns {string} */
 function formigresSiteOrigin() {
   const raw = process.env.CATALOGO_FORMIGRES_PUBLIC_URL || 'https://p38-fg-catalogo-2be33ba9.vercel.app/';
@@ -18,6 +21,37 @@ function formigresSiteOrigin() {
   } catch {
     return 'https://p38-fg-catalogo-2be33ba9.vercel.app';
   }
+}
+
+/** @param {string | null | undefined} slug */
+export function formigresVercelRewrites(slug) {
+  const rewrites = [
+    { source: '/', destination: '/catalogo.html' },
+  ];
+  const clean = String(slug || '').trim().replace(/^\/+|\/+$/g, '');
+  if (clean) {
+    rewrites.push(
+      { source: `/${clean}`, destination: '/catalogo.html' },
+      { source: `/${clean}/`, destination: '/catalogo.html' },
+    );
+  }
+  return rewrites;
+}
+
+/**
+ * Raiz do domínio abre o catálogo (remove landing restrita; actualiza rewrites).
+ */
+export function ensureFormigresPublicRootAccess() {
+  if (!fs.existsSync(CATALOGO_HTML)) {
+    throw new Error('catalogo.html em falta. Rode npm run catalogo:publicar-formigres');
+  }
+  if (fs.existsSync(ROOT_INDEX_HTML)) {
+    fs.unlinkSync(ROOT_INDEX_HTML);
+  }
+  const vercel = JSON.parse(fs.readFileSync(VERCEL_JSON, 'utf8'));
+  vercel.rewrites = formigresVercelRewrites(readAccessSlug());
+  fs.writeFileSync(VERCEL_JSON, `${JSON.stringify(vercel, null, 2)}\n`);
+  return { vercelJson: VERCEL_JSON, publicUrl: buildPublicUrl() };
 }
 
 /** @returns {string} */
@@ -43,15 +77,15 @@ export function readAccessSlug() {
   return readAccessSlugFile()?.slug ?? null;
 }
 
-/** @param {string} slug */
+/** URL canónica de partilha (raiz do domínio). @param {string} [slug] legado */
 export function buildPublicUrl(slug) {
   const origin = formigresSiteOrigin();
   if (!slug) return `${origin}/`;
-  return `${origin}/${slug}/`;
+  return `${origin}/${String(slug).replace(/^\/+|\/+$/g, '')}/`;
 }
 
 /**
- * Grava slug + rewrites Vercel. Devolve URL completa para partilhar.
+ * Grava slug + rewrites Vercel (slug opcional — link antigo continua a funcionar).
  * @param {string} slug
  */
 export function applyAccessSlug(slug) {
@@ -61,14 +95,12 @@ export function applyAccessSlug(slug) {
   }
 
   const vercel = JSON.parse(fs.readFileSync(VERCEL_JSON, 'utf8'));
-  vercel.rewrites = [
-    { source: `/${clean}`, destination: '/catalogo.html' },
-    { source: `/${clean}/`, destination: '/catalogo.html' },
-  ];
+  vercel.rewrites = formigresVercelRewrites(clean);
   fs.writeFileSync(VERCEL_JSON, `${JSON.stringify(vercel, null, 2)}\n`);
 
   const rotatedAt = new Date().toISOString();
   fs.writeFileSync(SLUG_FILE, `${JSON.stringify({ slug: clean, rotatedAt }, null, 2)}\n`);
 
-  return buildPublicUrl(clean);
+  ensureFormigresPublicRootAccess();
+  return buildPublicUrl();
 }

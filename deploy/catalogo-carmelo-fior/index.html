@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Catálogos B2B do grupo Carmelo Fior — escolha a marca." />
+  <title>Carmelo Fior — Catálogos B2B</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Montserrat:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, system-ui, sans-serif;
+      background: linear-gradient(165deg, #f4f6f5 0%, #e8ecea 100%);
+      color: #1a1a1a;
+    }
+    .hub-wrap { max-width: 720px; margin: 0 auto; padding: 28px 20px 48px; }
+    .hub-hero { text-align: center; margin-bottom: 24px; }
+    .hub-hero h1 {
+      font-family: Montserrat, Inter, sans-serif;
+      font-size: clamp(1.35rem, 4vw, 1.75rem);
+      font-weight: 700;
+      margin: 0 0 8px;
+      letter-spacing: -0.02em;
+    }
+    .hub-hero p { margin: 0; color: #52525b; font-size: .95rem; line-height: 1.45; max-width: 36rem; margin-inline: auto; }
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (min-width: 520px) {
+      .hub-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    }
+    @media (min-width: 640px) {
+      .hub-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .hub-tile {
+      aspect-ratio: 1;
+      border-radius: 16px;
+      background: linear-gradient(165deg, #fcfdfe 0%, #f0f4f7 55%, #e8eef2 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16%;
+      text-decoration: none;
+      box-shadow: 0 2px 14px rgba(15, 23, 42, .07);
+      border: 1px solid rgba(148, 163, 184, .22);
+      transition: transform .15s ease, box-shadow .15s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .hub-tile:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 10px 26px rgba(15, 23, 42, .11);
+    }
+    .hub-tile:focus-visible {
+      outline: 3px solid #23674c;
+      outline-offset: 3px;
+    }
+    .hub-tile-logo {
+      width: 100%;
+      max-height: 46%;
+      height: auto;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+    }
+    .hub-tile-fallback {
+      font-family: Montserrat, sans-serif;
+      font-size: clamp(1.25rem, 5vw, 1.65rem);
+      font-weight: 800;
+      color: #1a1a1a;
+      letter-spacing: .04em;
+      line-height: 1;
+    }
+    .hub-tile-sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .hub-foot { margin-top: 28px; text-align: center; font-size: .78rem; color: #71717a; }
+    .hub-foot a { color: #23674c; }
+  </style>
+</head>
+<body>
+  <div class="hub-wrap">
+    <header class="hub-hero">
+      <h1>Grupo Carmelo Fior</h1>
+      <p>Toque na marca para abrir o catálogo B2B.</p>
+    </header>
+    <nav class="hub-grid" aria-label="Marcas do grupo"><a class="hub-tile" href="./marcas/arielle/" aria-label="Arielle — catálogo B2B"><img class="hub-tile-logo" src="./assets/arielle-logo.webp" alt="" width="160" height="80" loading="lazy" /><span class="hub-tile-sr">Arielle</span></a>
+<a class="hub-tile" href="./marcas/cecafi/" aria-label="Cecafi — catálogo B2B"><img class="hub-tile-logo" src="./assets/cecafi-logo.webp" alt="" width="160" height="80" loading="lazy" /><span class="hub-tile-sr">Cecafi</span></a>
+<a class="hub-tile" href="./marcas/fiorano/" aria-label="Fiorano — catálogo B2B"><img class="hub-tile-logo" src="./assets/fiorano-logo.webp" alt="" width="160" height="80" loading="lazy" /><span class="hub-tile-sr">Fiorano</span></a>
+<a class="hub-tile" href="./marcas/idealle/" aria-label="Idealle — catálogo B2B"><img class="hub-tile-logo" src="./assets/idealle-logo.webp" alt="" width="160" height="80" loading="lazy" /><span class="hub-tile-sr">Idealle</span></a>
+<a class="hub-tile" href="./marcas/pisoforte/" aria-label="Pisoforte — catálogo B2B"><img class="hub-tile-logo" src="./assets/pisoforte-logo.webp" alt="" width="160" height="80" loading="lazy" /><span class="hub-tile-sr">Pisoforte</span></a>
+<a class="hub-tile" href="./marcas/realle/" aria-label="Realle — catálogo B2B"><img class="hub-tile-logo" src="./assets/realle-logo.webp" alt="" width="160" height="80" loading="lazy" /><span class="hub-tile-sr">Realle</span></a>
+<a class="hub-tile" href="./marcas/carmelofior-porcelanato/" aria-label="Carmelo Fior Porcelanato — catálogo B2B"><img class="hub-tile-logo" src="./assets/carmelofior-porcelanato-logo.webp" alt="" width="160" height="80" loading="lazy" /><span class="hub-tile-sr">Carmelo Fior Porcelanato</span></a></nav>
+    <p class="hub-foot">Portal oficial: <a href="https://www.carmelofior.com.br/produtos" target="_blank" rel="noopener noreferrer">carmelofior.com.br</a></p>
+  </div>
+</body>
+</html>

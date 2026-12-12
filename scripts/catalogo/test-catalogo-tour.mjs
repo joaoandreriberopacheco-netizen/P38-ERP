@@ -7,12 +7,16 @@ function checkSkin(skin) {
   const welcomeOk = skin === 'arielle'
     ? steps[0].title.includes('Arielle')
     : steps[0].title.includes('Formigres');
+  const catalogoStep = steps.find((s) => s.id === 'catalogo');
+  const groupStep = steps.find((s) => s.id === 'group');
   const linhaOk = skin === 'arielle'
-    ? steps.find((s) => s.id === 'catalogo')?.text.includes('Bold e Retificada')
-    : steps.find((s) => s.id === 'catalogo')?.text.includes('Bold, Retificada e Polida');
+    ? catalogoStep?.text.includes('Bold e Retificada')
+      && catalogoStep?.text.includes('dentro de Retificada')
+    : catalogoStep?.text.includes('Bold e Retificada')
+      && catalogoStep?.text.includes('Polida dentro de Retificada');
   const groupOk = skin === 'formigres'
-    ? steps.find((s) => s.id === 'group')?.text.includes('Polida')
-    : steps.find((s) => s.id === 'group')?.text.includes('Bold/Retificada');
+    ? groupStep?.text.includes('Polida aparece como acabamento dentro de Retificada')
+    : groupStep?.text.includes('dentro de Retificada');
   const hasRegimeEdit = steps.some((s) => s.id === 'regime-edit' && s.prepare === 'regimeDialog');
   const hasPdf = steps.some((s) => s.id === 'pdf' && s.selector === '#pdf-pedido-panel');
   const hasEnviar = steps.some((s) => s.id === 'enviar' && /representante/i.test(s.text || ''));
