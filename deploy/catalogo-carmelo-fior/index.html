@@ -16,8 +16,8 @@
       background: linear-gradient(165deg, #f4f6f5 0%, #e8ecea 100%);
       color: #1a1a1a;
     }
-    .hub-wrap { max-width: 920px; margin: 0 auto; padding: 28px 20px 48px; }
-    .hub-hero { text-align: center; margin-bottom: 28px; }
+    .hub-wrap { max-width: 720px; margin: 0 auto; padding: 28px 20px 48px; }
+    .hub-hero { text-align: center; margin-bottom: 24px; }
     .hub-hero h1 {
       font-family: Montserrat, Inter, sans-serif;
       font-size: clamp(1.35rem, 4vw, 1.75rem);
@@ -28,68 +28,67 @@
     .hub-hero p { margin: 0; color: #52525b; font-size: .95rem; line-height: 1.45; max-width: 36rem; margin-inline: auto; }
     .hub-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
     }
-  @media (min-width: 520px) {
-    .hub-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 18px; }
-  }
-    .hub-card {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-decoration: none;
-      color: inherit;
-      padding: 14px 12px 16px;
-      border-radius: 14px;
-      background: #fff;
-      border: 1px solid rgba(0,0,0,.06);
-      box-shadow: 0 2px 12px rgba(0,0,0,.06);
-      transition: transform .15s ease, box-shadow .15s ease, border-color .15s;
+    @media (min-width: 520px) {
+      .hub-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
     }
-    .hub-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 24px rgba(0,0,0,.1);
-      border-color: var(--hub-accent, #23674c);
+    @media (min-width: 640px) {
+      .hub-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
-    .hub-card-square {
-      width: 100%;
+    .hub-tile {
       aspect-ratio: 1;
-      max-width: 148px;
-      border-radius: 12px;
-      background: var(--hub-bg, #f0f0f0);
+      border-radius: 16px;
+      background: var(--tile-bg, #23674c);
       display: flex;
       align-items: center;
       justify-content: center;
+      padding: 14%;
+      text-decoration: none;
+      box-shadow: 0 4px 14px rgba(0,0,0,.12);
+      transition: transform .15s ease, box-shadow .15s ease, filter .15s;
+      position: relative;
       overflow: hidden;
-      margin-bottom: 12px;
-      border: 2px solid color-mix(in srgb, var(--hub-accent) 25%, transparent);
     }
-    .hub-card-logo { width: 72%; height: auto; object-fit: contain; display: block; }
-    .hub-card-initial {
+    .hub-tile:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 10px 28px rgba(0,0,0,.18);
+      filter: brightness(1.06);
+    }
+    .hub-tile:focus-visible {
+      outline: 3px solid #fff;
+      outline-offset: 3px;
+    }
+    .hub-tile-logo {
+      width: 100%;
+      max-height: 42%;
+      height: auto;
+      object-fit: contain;
+      display: block;
+      filter: brightness(0) invert(1);
+      pointer-events: none;
+    }
+    .hub-tile-fallback {
       font-family: Montserrat, sans-serif;
-      font-size: 2rem;
-      font-weight: 700;
-      color: var(--hub-accent, #23674c);
+      font-size: clamp(1.25rem, 5vw, 1.65rem);
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: .04em;
       line-height: 1;
     }
-    .hub-card-title {
-      font-family: Montserrat, sans-serif;
-      font-size: .82rem;
-      font-weight: 700;
-      text-align: center;
-      margin: 0 0 4px;
-      line-height: 1.2;
+    .hub-tile-sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
     }
-    .hub-card-polo {
-      margin: 0 0 4px;
-      font-size: .66rem;
-      line-height: 1.25;
-      color: #52525b;
-      text-align: center;
-    }
-    .hub-card-count { margin: 0; font-size: .72rem; color: #71717a; font-variant-numeric: tabular-nums; }
-    .hub-foot { margin-top: 32px; text-align: center; font-size: .78rem; color: #71717a; }
+    .hub-foot { margin-top: 28px; text-align: center; font-size: .78rem; color: #71717a; }
     .hub-foot a { color: #23674c; }
   </style>
 </head>
@@ -97,50 +96,15 @@
   <div class="hub-wrap">
     <header class="hub-hero">
       <h1>Grupo Carmelo Fior</h1>
-      <p>Escolha a marca para abrir o catálogo B2B (paletes, preços, regime Suframa e PDF do pedido).</p>
+      <p>Toque na marca para abrir o catálogo B2B.</p>
     </header>
-    <nav class="hub-grid" aria-label="Marcas do grupo"><a class="hub-card" href="./marcas/arielle/" style="--hub-accent:#23674c;--hub-bg:#e8f3ee">
-      <div class="hub-card-square"><img class="hub-card-logo" src="./assets/arielle-logo.webp" alt="" width="120" height="120" loading="lazy" /></div>
-      <h2 class="hub-card-title">Arielle</h2>
-      <p class="hub-card-polo">Polo SE · Nossa Senhora do Socorro · SE</p>
-      <p class="hub-card-count">147 modelos</p>
-    </a>
-<a class="hub-card" href="./marcas/cecafi/" style="--hub-accent:#1d4f7c;--hub-bg:#e8eef5">
-      <div class="hub-card-square"><img class="hub-card-logo" src="./assets/cecafi-logo.webp" alt="" width="120" height="120" loading="lazy" /></div>
-      <h2 class="hub-card-title">Cecafi</h2>
-      <p class="hub-card-polo">Polo SP · Cordeirópolis · SP</p>
-      <p class="hub-card-count">99 modelos</p>
-    </a>
-<a class="hub-card" href="./marcas/fiorano/" style="--hub-accent:#5c3d2e;--hub-bg:#f3ebe6">
-      <div class="hub-card-square"><img class="hub-card-logo" src="./assets/fiorano-logo.webp" alt="" width="120" height="120" loading="lazy" /></div>
-      <h2 class="hub-card-title">Fiorano</h2>
-      <p class="hub-card-polo">Polo SP · Cordeirópolis · SP</p>
-      <p class="hub-card-count">92 modelos</p>
-    </a>
-<a class="hub-card" href="./marcas/idealle/" style="--hub-accent:#6b2d5c;--hub-bg:#f5eaf2">
-      <div class="hub-card-square"><img class="hub-card-logo" src="./assets/idealle-logo.webp" alt="" width="120" height="120" loading="lazy" /></div>
-      <h2 class="hub-card-title">Idealle</h2>
-      <p class="hub-card-polo">Polo SP · Cordeirópolis · SP</p>
-      <p class="hub-card-count">74 modelos</p>
-    </a>
-<a class="hub-card" href="./marcas/pisoforte/" style="--hub-accent:#8b4513;--hub-bg:#f8efe6">
-      <div class="hub-card-square"><img class="hub-card-logo" src="./assets/pisoforte-logo.webp" alt="" width="120" height="120" loading="lazy" /></div>
-      <h2 class="hub-card-title">Pisoforte</h2>
-      <p class="hub-card-polo">Polo SC · Criciúma · SC</p>
-      <p class="hub-card-count">87 modelos</p>
-    </a>
-<a class="hub-card" href="./marcas/realle/" style="--hub-accent:#2f5f8f;--hub-bg:#e9f0f7">
-      <div class="hub-card-square"><img class="hub-card-logo" src="./assets/realle-logo.webp" alt="" width="120" height="120" loading="lazy" /></div>
-      <h2 class="hub-card-title">Realle</h2>
-      <p class="hub-card-polo">Polo RN · Goianinha · RN</p>
-      <p class="hub-card-count">74 modelos</p>
-    </a>
-<a class="hub-card" href="./marcas/carmelofior-porcelanato/" style="--hub-accent:#3a3a3a;--hub-bg:#ececec">
-      <div class="hub-card-square"><img class="hub-card-logo" src="./assets/carmelofior-porcelanato-logo.webp" alt="" width="120" height="120" loading="lazy" /></div>
-      <h2 class="hub-card-title">Carmelo Fior Porcelanato</h2>
-      <p class="hub-card-polo">Polo SP · Cordeirópolis · SP</p>
-      <p class="hub-card-count">45 modelos</p>
-    </a></nav>
+    <nav class="hub-grid" aria-label="Marcas do grupo"><a class="hub-tile" href="./marcas/arielle/" style="--tile-bg:#1a5239" aria-label="Arielle — catálogo B2B"><img class="hub-tile-logo" src="./assets/arielle-logo.webp" alt="" width="160" height="80" loading="lazy" /><span class="hub-tile-sr">Arielle</span></a>
+<a class="hub-tile" href="./marcas/cecafi/" style="--tile-bg:#4b5563" aria-label="Cecafi — catálogo B2B"><img class="hub-tile-logo" src="./assets/cecafi-logo.webp" alt="" width="160" height="80" loading="lazy" /><span class="hub-tile-sr">Cecafi</span></a>
+<a class="hub-tile" href="./marcas/fiorano/" style="--tile-bg:#1d4ed8" aria-label="Fiorano — catálogo B2B"><img class="hub-tile-logo" src="./assets/fiorano-logo.webp" alt="" width="160" height="80" loading="lazy" /><span class="hub-tile-sr">Fiorano</span></a>
+<a class="hub-tile" href="./marcas/idealle/" style="--tile-bg:#55244a" aria-label="Idealle — catálogo B2B"><img class="hub-tile-logo" src="./assets/idealle-logo.webp" alt="" width="160" height="80" loading="lazy" /><span class="hub-tile-sr">Idealle</span></a>
+<a class="hub-tile" href="./marcas/pisoforte/" style="--tile-bg:#6d3610" aria-label="Pisoforte — catálogo B2B"><img class="hub-tile-logo" src="./assets/pisoforte-logo.webp" alt="" width="160" height="80" loading="lazy" /><span class="hub-tile-sr">Pisoforte</span></a>
+<a class="hub-tile" href="./marcas/realle/" style="--tile-bg:#254d73" aria-label="Realle — catálogo B2B"><img class="hub-tile-logo" src="./assets/realle-logo.webp" alt="" width="160" height="80" loading="lazy" /><span class="hub-tile-sr">Realle</span></a>
+<a class="hub-tile" href="./marcas/carmelofior-porcelanato/" style="--tile-bg:#262626" aria-label="Carmelo Fior Porcelanato — catálogo B2B"><img class="hub-tile-logo" src="./assets/carmelofior-porcelanato-logo.webp" alt="" width="160" height="80" loading="lazy" /><span class="hub-tile-sr">Carmelo Fior Porcelanato</span></a></nav>
     <p class="hub-foot">Portal oficial: <a href="https://www.carmelofior.com.br/produtos" target="_blank" rel="noopener noreferrer">carmelofior.com.br</a></p>
   </div>
 </body>

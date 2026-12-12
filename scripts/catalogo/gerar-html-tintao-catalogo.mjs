@@ -1663,6 +1663,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   const pdfThumbsJson = JSON.stringify(pdfThumbs).replace(/</g, '\\u003c');
   const pdfFontCssSafe = String(pdfFontCss).replace(/<\/style/gi, '<\\/style');
 
+  const carmeloMarcaSplash = Boolean(cfg.carmeloMarcaSplash && cfg.marcaSlug);
   const headerLogo = brandLogoDataUri || antLogoDataUri;
   const loaderHtml = isPagleveSkin
     ? `<div class="load-logo-pagleve" aria-hidden="true"><img src="${headerLogo}" alt="" width="220" height="220" /></div>`
@@ -1785,8 +1786,26 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     </div>`
     : '';
 
+  const carmeloSplashCss = carmeloMarcaSplash
+    ? `
+    html[data-carmelo-marca]:not([data-carmelo-marca=""]) body.is-loading .load-overlay {
+      background: var(--accent-bright);
+    }
+    html[data-carmelo-marca]:not([data-carmelo-marca=""]) .load-logo-arielle img {
+      filter: brightness(0) invert(1);
+      max-width: min(240px, 72vw);
+      height: auto;
+    }
+    html[data-carmelo-marca]:not([data-carmelo-marca=""]) #load-squares { display: none !important; }
+    html[data-carmelo-marca]:not([data-carmelo-marca=""]) .load-hint {
+      color: rgba(255,255,255,.92);
+      font-weight: 500;
+      letter-spacing: .02em;
+    }`
+    : '';
+
   return `<!DOCTYPE html>
-<html lang="pt-BR" data-theme="light" data-skin="${escTpl(cfg.skin || 'default')}">
+<html lang="pt-BR" data-theme="light" data-skin="${escTpl(cfg.skin || 'default')}" data-carmelo-marca="${escTpl(cfg.marcaSlug || '')}">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -1863,6 +1882,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     html[data-theme="light"] .load-overlay { background: rgba(242,242,240,.97); }
     ${isB2bSkin ? buildBrandSkinCss(cfg.skin) : ''}
     ${cfg.brandAccentCss ? `<style id="carmelo-marca-accent">\n${cfg.brandAccentCss}\n</style>` : ''}
+    ${carmeloSplashCss ? `<style id="carmelo-marca-splash">\n${carmeloSplashCss}\n</style>` : ''}
     ${isPagleveSkin ? PAGLEVE_SKIN_CSS : ''}
     ${catalogTourEnabled ? buildCatalogTourCss(cfg.skin) : ''}
     .load-logo-ant {
@@ -3437,14 +3457,14 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         }
       }
       window.__tintaoForceReveal = forceReveal;
-      setTimeout(forceReveal, 2800);
+      setTimeout(forceReveal, ${carmeloMarcaSplash ? 9000 : 2800});
     })();
   </script>
   <div class="load-overlay" id="load-overlay" role="status" aria-live="polite" aria-busy="true">
     <div class="load-panel">
       ${loaderHtml}
-      <div class="load-squares" id="load-squares" aria-hidden="true">${loadSquaresHtml}</div>
-      <p class="load-hint" id="load-msg" aria-live="polite">${isB2bSkin ? 'A carregar catálogo…' : 'A abrir catálogo…'}</p>
+      ${carmeloMarcaSplash ? '' : `<div class="load-squares" id="load-squares" aria-hidden="true">${loadSquaresHtml}</div>`}
+      <p class="load-hint" id="load-msg" aria-live="polite">${carmeloMarcaSplash ? 'A preparar catálogo…' : isB2bSkin ? 'A carregar catálogo…' : 'A abrir catálogo…'}</p>
     </div>
   </div>
 
@@ -3653,6 +3673,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     const DESCONTO_KEY = '${cfg.descontoKey}';
     const REGIME_KEY = '${cfg.regimeKey || ''}';
     const IS_B2B_CATALOG = ${isB2bSkin};
+    const CARMELO_MARCA_SPLASH = ${carmeloMarcaSplash ? 'true' : 'false'};
     ${suframaClientJs ? `${suframaClientJs}\n    ` : ''}const GROUP_KEY = '${cfg.groupKey}';
     const PEDIDO_TABLE_COLGROUP_HTML = ${JSON.stringify(pedidoTableColgroup)};
     const PEDIDO_TABLE_HEAD_HTML = ${JSON.stringify(pedidoTableHead)};
@@ -5811,9 +5832,13 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       squares.forEach((sq, i) => sq.classList.toggle('filled', i < filled));
       const msg = document.getElementById('load-msg');
       if (msg && total > 0) {
-        msg.textContent = prefersFastBoot()
-          ? 'A abrir catálogo — ' + pct + '%'
-          : 'A aquecer fotos — ' + pct + '% (' + done + ' de ' + total + ')';
+        if (typeof CARMELO_MARCA_SPLASH !== 'undefined' && CARMELO_MARCA_SPLASH) {
+          msg.textContent = 'A preparar catálogo — ' + pct + '%';
+        } else {
+          msg.textContent = prefersFastBoot()
+            ? 'A abrir catálogo — ' + pct + '%'
+            : 'A aquecer fotos — ' + pct + '% (' + done + ' de ' + total + ')';
+        }
       }
     }
     function preloadImages(urls, maxMs) {
@@ -5869,7 +5894,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       }
     }
     async function bootApp() {
-      const fast = prefersFastBoot() || IS_B2B_CATALOG;
+      const fast = (prefersFastBoot() || IS_B2B_CATALOG) && !CARMELO_MARCA_SPLASH;
       if (fast) {
         setLoadProgress(1, 1);
         revealApp();
@@ -5877,13 +5902,17 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         try { ensureAppRendered(); } catch (err) { console.error(err); }
         return;
       }
-      const minSplashMs = 900;
+      const minSplashMs = CARMELO_MARCA_SPLASH ? 700 : 900;
       const splashStart = Date.now();
       const msg = document.getElementById('load-msg');
-      if (msg) msg.textContent = 'A preparar pedido Formigres…';
+      if (msg) {
+        msg.textContent = CARMELO_MARCA_SPLASH
+          ? 'A preparar catálogo…'
+          : 'A preparar pedido Formigres…';
+      }
       try {
         ensureAppRendered();
-        const urls = collectImageUrls().slice(0, 28);
+        const urls = collectImageUrls().slice(0, CARMELO_MARCA_SPLASH ? 40 : 28);
         await Promise.race([
           preloadImages(urls, 5000),
           new Promise((resolve) => setTimeout(resolve, 5000)),

@@ -20,6 +20,7 @@ if (!fs.existsSync(hubPath) || !fs.existsSync(ariellePath)) {
 
 const hubHtml = fs.readFileSync(hubPath, 'utf8');
 const hasHubGrid = hubHtml.includes('hub-grid') && hubHtml.includes('Grupo Carmelo Fior');
+const hasHubTiles = hubHtml.includes('hub-tile') && !hubHtml.includes('hub-card-polo');
 const hubMarcaLinks = CARMELO_FIOR_MARCAS.every((m) =>
   hubHtml.includes(`./marcas/${m.slug}/`),
 );
@@ -40,6 +41,9 @@ const hasTexturaBadgeCss = html.includes('pedido-meta-textura');
 const hasTexturaLabelJson = html.includes('"textura_label"');
 const hasB2bMobileCards = html.includes('catalog-card-b2b') && html.includes('catalog-card-preco');
 const hasArielleMobileTableHide = html.includes('html[data-skin="arielle"] .catalog-table-wrap');
+const hasCarmeloSplash = html.includes('data-carmelo-marca="arielle"')
+  && html.includes('CARMELO_MARCA_SPLASH = true')
+  && html.includes('A preparar catálogo');
 
 let classifSummary = null;
 if (fs.existsSync(classifDir)) {
@@ -61,6 +65,7 @@ if (fs.existsSync(classifDir)) {
 }
 
 const ok = hasHubGrid
+  && hasHubTiles
   && hubMarcaLinks
   && hasSkin
   && itemCount >= 50
@@ -76,13 +81,15 @@ const ok = hasHubGrid
   && hasTexturaBadgeCss
   && hasTexturaLabelJson
   && hasB2bMobileCards
-  && hasArielleMobileTableHide;
+  && hasArielleMobileTableHide
+  && hasCarmeloSplash;
 
 console.log(JSON.stringify({
   ok,
   hubPath,
   ariellePath,
   hasHubGrid,
+  hasHubTiles,
   hubMarcaLinks,
   hasSkin,
   itemCount,
@@ -99,6 +106,7 @@ console.log(JSON.stringify({
   hasTexturaLabelJson,
   hasB2bMobileCards,
   hasArielleMobileTableHide,
+  hasCarmeloSplash,
   arielleHtmlKb: Math.round(fs.statSync(ariellePath).size / 1024),
   hubKb: Math.round(fs.statSync(hubPath).size / 1024),
   classifSummary,
