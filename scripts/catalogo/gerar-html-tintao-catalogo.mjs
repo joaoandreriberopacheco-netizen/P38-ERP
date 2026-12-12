@@ -32,6 +32,10 @@ import {
   getCarmeloMarcaBySlug,
   itemMatchesCarmeloMarca,
 } from '../lib/carmeloFiorMarcas.mjs';
+import {
+  CARMELO_FIOR_DEPLOY_DIR,
+  carmeloFiorPublicUrlBase,
+} from '../lib/catalogoCarmeloFiorDeploy.mjs';
 
 const ROOT = process.cwd();
 const args = process.argv.slice(2);
@@ -107,9 +111,9 @@ const CONFIGS = {
     classifDir: path.join(ROOT, 'docs', 'imports-local', 'arielle', 'classificacao'),
     classifPattern: /^arielle-completo-\d{4}-\d{2}-\d{2}\.json$/,
     outHtml: path.join(ROOT, 'docs', 'imports-local', 'arielle', 'Catálogo Arielle — Carmelo Fior.html'),
-    outDeploy: path.join(ROOT, 'deploy', 'catalogo-arielle', 'marcas', 'arielle', 'index.html'),
+    outDeploy: path.join(CARMELO_FIOR_DEPLOY_DIR, 'marcas', 'arielle', 'index.html'),
     outPdfThumbs: path.join(ROOT, 'docs', 'imports-local', 'arielle', 'catalogo-arielle-pdf-thumbs.json'),
-    publicUrl: (process.env.CATALOGO_ARIELLE_PUBLIC_URL || 'https://catalogo-arielle-p38.vercel.app/').replace(/\/?$/, '/'),
+    publicUrl: carmeloFiorPublicUrlBase(),
     snapshotSlug: 'arielle',
     skipApiEnrich: true,
     skipPdfThumbs: false,

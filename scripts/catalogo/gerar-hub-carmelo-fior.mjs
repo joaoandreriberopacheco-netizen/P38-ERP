@@ -11,10 +11,11 @@ import {
   countItensForMarca,
   copyCarmeloLogosToDeploy,
 } from '../lib/carmeloFiorMarcas.mjs';
+import { CARMELO_FIOR_DEPLOY_DIR } from '../lib/catalogoCarmeloFiorDeploy.mjs';
 
 const ROOT = process.cwd();
-const OUT = path.join(ROOT, 'deploy', 'catalogo-arielle', 'index.html');
-const ASSETS_DEPLOY = path.join(ROOT, 'deploy', 'catalogo-arielle', 'assets');
+const OUT = path.join(CARMELO_FIOR_DEPLOY_DIR, 'index.html');
+const ASSETS_DEPLOY = path.join(CARMELO_FIOR_DEPLOY_DIR, 'assets');
 
 function findLatestClassifJson() {
   const dir = path.join(ROOT, 'docs', 'imports-local', 'arielle', 'classificacao');

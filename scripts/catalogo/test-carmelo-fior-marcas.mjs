@@ -9,9 +9,11 @@ import {
   buildCarmeloRegimeOrigemText,
 } from '../lib/carmeloFiorMarcas.mjs';
 import { calcRegimeIncentivoFromState } from '../lib/catalogoSuframa.mjs';
+import { CARMELO_FIOR_DEPLOY_DIR } from '../lib/catalogoCarmeloFiorDeploy.mjs';
 
 const ROOT = process.cwd();
-const deployRoot = path.join(ROOT, 'deploy', 'catalogo-arielle', 'marcas');
+
+const deployRoot = path.join(CARMELO_FIOR_DEPLOY_DIR, 'marcas');
 
 const expectedUf = {
   arielle: 'SE',

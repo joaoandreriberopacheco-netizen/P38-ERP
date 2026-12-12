@@ -9,6 +9,10 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import {
+  CARMELO_FIOR_DEPLOY_DIR,
+  carmeloFiorMarcaPublicUrl,
+} from './catalogoCarmeloFiorDeploy.mjs';
 
 const ASSETS = path.join(process.cwd(), 'scripts', 'catalogo', 'assets');
 
@@ -172,7 +176,7 @@ export function buildCarmeloMarcaAccentCss(marca) {
 }
 
 /** Copia logos webp para pasta de deploy do hub. */
-export function copyCarmeloLogosToDeploy(deployAssetsDir = path.join(process.cwd(), 'deploy', 'catalogo-arielle', 'assets')) {
+export function copyCarmeloLogosToDeploy(deployAssetsDir = path.join(CARMELO_FIOR_DEPLOY_DIR, 'assets')) {
   fs.mkdirSync(deployAssetsDir, { recursive: true });
   const copied = [];
   for (const marca of CARMELO_FIOR_MARCAS) {
@@ -190,7 +194,7 @@ export function copyCarmeloLogosToDeploy(deployAssetsDir = path.join(process.cwd
 
 /** @param {CarmeloMarca} marca @param {object} baseCfg */
 export function applyCarmeloMarcaToCfg(baseCfg, marca) {
-  const deployRoot = path.join(process.cwd(), 'deploy', 'catalogo-arielle');
+  const deployRoot = CARMELO_FIOR_DEPLOY_DIR;
   const outDeploy = path.join(deployRoot, 'marcas', marca.slug, 'index.html');
   const outHtml = path.join(
     process.cwd(),
@@ -215,7 +219,9 @@ export function applyCarmeloMarcaToCfg(baseCfg, marca) {
       'arielle',
       `catalogo-${marca.slug}-pdf-thumbs.json`,
     ),
-    publicUrl: `${(baseCfg.publicUrl || 'https://catalogo-arielle-p38.vercel.app/').replace(/\/?$/, '')}/marcas/${marca.slug}/`,
+    publicUrl: baseCfg.publicUrl
+      ? `${String(baseCfg.publicUrl).replace(/\/?$/, '')}/marcas/${marca.slug}/`
+      : carmeloFiorMarcaPublicUrl(marca.slug),
     title: `Catálogo ${marca.label} — Carmelo Fior`,
     h1: `${marca.label} · Pisos e Revestimentos`,
     hint,

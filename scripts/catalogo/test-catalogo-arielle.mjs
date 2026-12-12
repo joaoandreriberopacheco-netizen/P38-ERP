@@ -5,10 +5,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { CARMELO_FIOR_MARCAS } from '../lib/carmeloFiorMarcas.mjs';
+import { CARMELO_FIOR_DEPLOY_DIR } from '../lib/catalogoCarmeloFiorDeploy.mjs';
 
 const ROOT = process.cwd();
-const hubPath = path.join(ROOT, 'deploy', 'catalogo-arielle', 'index.html');
-const ariellePath = path.join(ROOT, 'deploy', 'catalogo-arielle', 'marcas', 'arielle', 'index.html');
+
+const hubPath = path.join(CARMELO_FIOR_DEPLOY_DIR, 'index.html');
+const ariellePath = path.join(CARMELO_FIOR_DEPLOY_DIR, 'marcas', 'arielle', 'index.html');
 const classifDir = path.join(ROOT, 'docs', 'imports-local', 'arielle', 'classificacao');
 
 if (!fs.existsSync(hubPath) || !fs.existsSync(ariellePath)) {
