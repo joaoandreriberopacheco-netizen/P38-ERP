@@ -121,21 +121,26 @@ function buildCatalogTourStepsPagLeve({ qtyLabelPl = 'caixas' } = {}) {
   ];
 }
 
-export function buildCatalogTourSteps({ skin = 'formigres', qtyLabelPl = 'paletes' } = {}) {
+export function buildCatalogTourSteps({
+  skin = 'formigres',
+  qtyLabelPl = 'paletes',
+  tourMarcaLabel = '',
+  tourRegimeOrigem = '',
+} = {}) {
   if (skin === 'pagleve') return buildCatalogTourStepsPagLeve({ qtyLabelPl });
   const isArielle = skin === 'arielle';
-  const marca = isArielle ? 'Arielle · Carmelo Fior' : 'Formigres';
+  const marca = tourMarcaLabel || (isArielle ? 'Arielle · Carmelo Fior' : 'Formigres');
+  const marcaCurta = marca.split(' ·')[0].trim();
   const linhas = isArielle
     ? 'Bold e Retificada (Polida e demais superfícies dentro de Retificada)'
     : 'Bold e Retificada (Polida dentro de Retificada, não como linha separada)';
-  const regimeOrigem = isArielle
-    ? 'Origem Sergipe (Polo SE).'
-    : 'Origem São Paulo (SP).';
+  const regimeOrigem = tourRegimeOrigem
+    || (isArielle ? 'Origem Sergipe (Polo SE — Nossa Senhora do Socorro).' : 'Origem São Paulo (SP).');
 
   return [
     {
       id: 'welcome',
-      title: isArielle ? 'Bem-vindo ao catálogo Arielle' : 'Bem-vindo ao catálogo Formigres',
+      title: isArielle ? `Bem-vindo ao catálogo ${marcaCurta}` : 'Bem-vindo ao catálogo Formigres',
       text: `Tour rápido (~2 min) do catálogo ${marca}: busca, ${qtyLabelPl}, regime Suframa, carrinho e PDF para o representante. Pode pular a qualquer momento.`,
       center: true,
       prepare: 'closePanels',
@@ -373,8 +378,19 @@ export function buildCatalogTourFabHtml() {
   return `<div class="help-fab-anchor"><button type="button" class="fab help-fab" id="help-tour-fab" aria-label="Ajuda — tour do catálogo" title="Ajuda — tour do catálogo">?</button></div>`;
 }
 
-export function buildCatalogTourClientJs({ tourKey, skin = 'formigres', qtyLabelPl = 'paletes' }) {
-  const stepsJson = JSON.stringify(buildCatalogTourSteps({ skin, qtyLabelPl }));
+export function buildCatalogTourClientJs({
+  tourKey,
+  skin = 'formigres',
+  qtyLabelPl = 'paletes',
+  tourMarcaLabel = '',
+  tourRegimeOrigem = '',
+}) {
+  const stepsJson = JSON.stringify(buildCatalogTourSteps({
+    skin,
+    qtyLabelPl,
+    tourMarcaLabel,
+    tourRegimeOrigem,
+  }));
   const key = JSON.stringify(tourKey || 'catalog-tour-v1');
   return `
     const TOUR_ENABLED = true;

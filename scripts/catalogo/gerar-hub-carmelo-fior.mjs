@@ -9,8 +9,8 @@ import { readJson } from '../lib/catalogoPaths.mjs';
 import {
   CARMELO_FIOR_MARCAS,
   countItensForMarca,
+  copyCarmeloLogosToDeploy,
 } from '../lib/carmeloFiorMarcas.mjs';
-import { globSync } from 'node:fs';
 
 const ROOT = process.cwd();
 const OUT = path.join(ROOT, 'deploy', 'catalogo-arielle', 'index.html');
@@ -32,31 +32,27 @@ function esc(s) {
     .replace(/"/g, '&quot;');
 }
 
-function copyArielleLogo() {
-  const src = path.join(ROOT, 'scripts', 'catalogo', 'assets', 'arielle-logo.webp');
-  if (!fs.existsSync(src)) return null;
-  fs.mkdirSync(ASSETS_DEPLOY, { recursive: true });
-  const dest = path.join(ASSETS_DEPLOY, 'arielle-logo.webp');
-  if (!fs.existsSync(dest)) fs.copyFileSync(src, dest);
-  return './assets/arielle-logo.webp';
-}
-
 function main() {
   const jsonPath = findLatestClassifJson();
   const itens = jsonPath ? (readJson(jsonPath).itens || []) : [];
-  const logoRel = copyArielleLogo();
+  copyCarmeloLogosToDeploy(ASSETS_DEPLOY);
 
   const cards = CARMELO_FIOR_MARCAS.map((marca) => {
     const n = countItensForMarca(itens, marca);
     const title = marca.shortLabel || marca.label;
     const initials = title.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
-    const logo =
-      marca.slug === 'arielle' && logoRel
-        ? `<img class="hub-card-logo" src="${esc(logoRel)}" alt="" width="120" height="120" loading="lazy" />`
-        : `<span class="hub-card-initial" aria-hidden="true">${esc(initials)}</span>`;
+    const logoRel = marca.logoFile && fs.existsSync(path.join(ASSETS_DEPLOY, marca.logoFile))
+      ? `./assets/${marca.logoFile}`
+      : marca.logoFile && fs.existsSync(path.join(ROOT, 'scripts', 'catalogo', 'assets', marca.logoFile))
+        ? `./assets/${marca.logoFile}`
+        : '';
+    const logo = logoRel
+      ? `<img class="hub-card-logo" src="${esc(logoRel)}" alt="" width="120" height="120" loading="lazy" />`
+      : `<span class="hub-card-initial" aria-hidden="true">${esc(initials)}</span>`;
     return `<a class="hub-card" href="./marcas/${esc(marca.slug)}/" style="--hub-accent:${marca.accent};--hub-bg:${marca.demoBg}">
       <div class="hub-card-square">${logo}</div>
       <h2 class="hub-card-title">${esc(marca.label)}</h2>
+      <p class="hub-card-polo">${esc(marca.poloLabel)} · ${esc(marca.fabricanteUf)}</p>
       <p class="hub-card-count">${n} modelo${n === 1 ? '' : 's'}</p>
     </a>`;
   }).join('\n');
@@ -143,6 +139,13 @@ function main() {
       text-align: center;
       margin: 0 0 4px;
       line-height: 1.2;
+    }
+    .hub-card-polo {
+      margin: 0 0 4px;
+      font-size: .66rem;
+      line-height: 1.25;
+      color: #52525b;
+      text-align: center;
     }
     .hub-card-count { margin: 0; font-size: .72rem; color: #71717a; font-variant-numeric: tabular-nums; }
     .hub-foot { margin-top: 32px; text-align: center; font-size: .78rem; color: #71717a; }

@@ -25,6 +25,11 @@ function runNode(relScript, extraArgs = []) {
 }
 
 async function main() {
+  try {
+    await runNode('scripts/catalogo/fetch-carmelo-fior-logos.mjs');
+  } catch {
+    console.error('Aviso: logos não atualizados (rede ou ficheiro em falta). A usar cache local.');
+  }
   await runNode('scripts/catalogo/snapshot-arielle.mjs');
   await runNode('scripts/catalogo/classificar-arielle-completo.mjs');
   for (const marca of CARMELO_FIOR_MARCAS) {

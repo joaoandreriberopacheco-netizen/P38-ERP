@@ -1676,9 +1676,11 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     : isPagleveSkin
       ? `<span class="site-brand">Pague Leve</span>`
       : `<span class="site-brand">Formigres</span>`;
+  const headBrandName = cfg.pageHeadLogoAlt
+    || (cfg.skin === 'arielle' ? 'Arielle' : cfg.skin === 'pagleve' ? 'Pague Leve' : 'Formigres');
   const pageHeadBrandHtml = (isB2bSkin || isPagleveSkin) && headerLogo
-    ? `<a class="page-head-brand-lockup" href="${escTpl(cfg.brandSiteUrl || (cfg.skin === 'arielle' ? 'https://www.carmelofior.com.br/produtos?category=4' : cfg.skin === 'pagleve' ? 'https://www.instagram.com/paguelevepisoseporcelanatos/' : 'https://www.formigres.com.br/'))}" target="_blank" rel="noopener noreferrer" aria-label="${escTpl(cfg.brandSiteLabel || (cfg.skin === 'arielle' ? 'Arielle' : cfg.skin === 'pagleve' ? 'Pague Leve' : 'Formigres'))}">
-        <img class="page-head-logo" src="${headerLogo}" alt="${escTpl(cfg.skin === 'arielle' ? 'Arielle' : cfg.skin === 'pagleve' ? 'Pague Leve' : 'Formigres')}" width="${cfg.skin === 'pagleve' ? '120' : '180'}" height="${cfg.skin === 'pagleve' ? '120' : '31'}" />
+    ? `<a class="page-head-brand-lockup" href="${escTpl(cfg.brandSiteUrl || (cfg.skin === 'arielle' ? 'https://www.carmelofior.com.br/produtos?category=4' : cfg.skin === 'pagleve' ? 'https://www.instagram.com/paguelevepisoseporcelanatos/' : 'https://www.formigres.com.br/'))}" target="_blank" rel="noopener noreferrer" aria-label="${escTpl(cfg.brandSiteLabel || headBrandName)}">
+        <img class="page-head-logo" src="${headerLogo}" alt="${escTpl(headBrandName)}" width="${cfg.skin === 'pagleve' ? '120' : '180'}" height="${cfg.skin === 'pagleve' ? '120' : '31'}" />
       </a>`
     : '';
   const siteHubHtml = cfg.carmeloHubUrl
@@ -1703,7 +1705,13 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     : '';
   const catalogTourEnabled = isB2bSkin || isPagleveSkin;
   const catalogTourJs = catalogTourEnabled
-    ? buildCatalogTourClientJs({ tourKey: cfg.tourKey, skin: cfg.skin, qtyLabelPl })
+    ? buildCatalogTourClientJs({
+      tourKey: cfg.tourKey,
+      skin: cfg.skin,
+      qtyLabelPl,
+      tourMarcaLabel: cfg.tourMarcaLabel || '',
+      tourRegimeOrigem: cfg.tourRegimeOrigem || '',
+    })
     : '';
   const regimePanelHtml = isB2bSkin
     ? `<section class="regime-panel" id="regime-panel" aria-label="Regime especial Suframa">

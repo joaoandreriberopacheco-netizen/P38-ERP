@@ -26,9 +26,20 @@ Uma marca:
 node scripts/catalogo/gerar-html-arielle-catalogo.mjs --marca-slug cecafi
 ```
 
-## Preços
+## Preços e Suframa
 
 Derivados da tabela Formigres com **~3% de desconto** (regra Arielle), aplicados ao snapshot completo do grupo antes do filtro por marca.
+
+Cada catálogo usa a **UF de origem do polo fabril** da marca (impacta ICMS interestadual e incentivo Suframa):
+
+| Marca | Polo | UF |
+|-------|------|-----|
+| Cecafi, Fiorano, Idealle, Porcelanato | Cordeirópolis | SP |
+| Arielle | Nossa Senhora do Socorro | SE |
+| Pisoforte | Criciúma | SC |
+| Realle | Goianinha | RN |
+
+Logos oficiais: `npm run catalogo:fetch-carmelo-fior-logos`
 
 ## Deploy Vercel
 

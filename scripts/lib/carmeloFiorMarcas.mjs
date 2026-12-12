@@ -1,11 +1,18 @@
 /**
  * Marcas do grupo Carmelo Fior — hub + catálogos B2B por marca.
+ *
+ * Polos (catálogo institucional Carmelo Fior / Expo Revestir):
+ * - Cecafi, Fiorano, Idealle, Porcelanato → Cordeirópolis/SP
+ * - Arielle → Nossa Senhora do Socorro/SE
+ * - Pisoforte → Criciúma/SC
+ * - Realle → Goianinha/RN
  */
+import fs from 'node:fs';
 import path from 'node:path';
 
 const ASSETS = path.join(process.cwd(), 'scripts', 'catalogo', 'assets');
 
-/** @typedef {{ slug: string, label: string, marcaMatch: string[], shortLabel?: string, accent: string, accentBright: string, accentRgb: string, demoBg: string, logoFile?: string, brandSiteUrl?: string, fabricanteUf?: string, fabricanteNome?: string, hint?: string }} CarmeloMarca */
+/** @typedef {{ slug: string, label: string, marcaMatch: string[], shortLabel?: string, accent: string, accentBright: string, accentRgb: string, demoBg: string, logoFile?: string, logoPng?: string, brandSiteUrl?: string, fabricanteUf: string, poloLabel: string, fabricanteNome?: string, hint?: string }} CarmeloMarca */
 
 /** @type {CarmeloMarca[]} */
 export const CARMELO_FIOR_MARCAS = [
@@ -18,10 +25,12 @@ export const CARMELO_FIOR_MARCAS = [
     accentRgb: '35,103,76',
     demoBg: '#e8f3ee',
     logoFile: 'arielle-logo.webp',
+    logoPng: 'Logo ARIELLE colorida.png',
     brandSiteUrl: 'https://www.carmelofior.com.br/produtos?category=4',
     fabricanteUf: 'SE',
+    poloLabel: 'Polo SE · Nossa Senhora do Socorro',
     fabricanteNome: 'Arielle · Polo SE (Carmelo Fior)',
-    hint: 'Marque paletes, regime Suframa (Polo SE) e exporte o pedido em PDF.',
+    hint: 'Fábrica em Sergipe (Polo SE). Marque paletes, regime Suframa e exporte o pedido em PDF.',
   },
   {
     slug: 'cecafi',
@@ -31,8 +40,12 @@ export const CARMELO_FIOR_MARCAS = [
     accentBright: '#163d61',
     accentRgb: '29,79,124',
     demoBg: '#e8eef5',
+    logoFile: 'cecafi-logo.webp',
+    logoPng: 'Logo CECAFI colorida.png',
     fabricanteUf: 'SP',
-    fabricanteNome: 'Cecafi · Carmelo Fior',
+    poloLabel: 'Polo SP · Cordeirópolis',
+    fabricanteNome: 'Cecafi · Polo SP (Carmelo Fior)',
+    hint: 'Fábrica em São Paulo (Polo SP). ICMS interestadual e incentivo Suframa usam origem SP.',
   },
   {
     slug: 'fiorano',
@@ -42,8 +55,12 @@ export const CARMELO_FIOR_MARCAS = [
     accentBright: '#4a3125',
     accentRgb: '92,61,46',
     demoBg: '#f3ebe6',
+    logoFile: 'fiorano-logo.webp',
+    logoPng: 'Logo FIORANNO colorida.png',
     fabricanteUf: 'SP',
-    fabricanteNome: 'Fiorano · Carmelo Fior',
+    poloLabel: 'Polo SP · Cordeirópolis',
+    fabricanteNome: 'Fiorano · Polo SP (Carmelo Fior)',
+    hint: 'Fábrica em São Paulo (Polo SP). Regime Suframa calculado com origem SP.',
   },
   {
     slug: 'idealle',
@@ -53,8 +70,12 @@ export const CARMELO_FIOR_MARCAS = [
     accentBright: '#55244a',
     accentRgb: '107,45,92',
     demoBg: '#f5eaf2',
+    logoFile: 'idealle-logo.webp',
+    logoPng: 'Logo IDEALLE colorida.png',
     fabricanteUf: 'SP',
-    fabricanteNome: 'Idealle · Carmelo Fior',
+    poloLabel: 'Polo SP · Cordeirópolis',
+    fabricanteNome: 'Idealle · Polo SP (Carmelo Fior)',
+    hint: 'Fábrica em São Paulo (Polo SP). Incentivo conforme origem SP → comprador na Amazônia.',
   },
   {
     slug: 'pisoforte',
@@ -64,8 +85,12 @@ export const CARMELO_FIOR_MARCAS = [
     accentBright: '#6d3610',
     accentRgb: '139,69,19',
     demoBg: '#f8efe6',
-    fabricanteUf: 'SP',
-    fabricanteNome: 'Pisoforte · Carmelo Fior',
+    logoFile: 'pisoforte-logo.webp',
+    logoPng: 'Logo PISOFORTE colorida.png',
+    fabricanteUf: 'SC',
+    poloLabel: 'Polo SC · Criciúma',
+    fabricanteNome: 'Pisoforte · Polo SC (Carmelo Fior)',
+    hint: 'Fábrica em Santa Catarina (Polo SC). Origem SC no cálculo de ICMS e Suframa.',
   },
   {
     slug: 'realle',
@@ -75,8 +100,12 @@ export const CARMELO_FIOR_MARCAS = [
     accentBright: '#254d73',
     accentRgb: '47,95,143',
     demoBg: '#e9f0f7',
-    fabricanteUf: 'SP',
-    fabricanteNome: 'Realle · Carmelo Fior',
+    logoFile: 'realle-logo.webp',
+    logoPng: 'Logo Preto.png',
+    fabricanteUf: 'RN',
+    poloLabel: 'Polo RN · Goianinha',
+    fabricanteNome: 'Realle · Polo RN (Carmelo Fior)',
+    hint: 'Fábrica no Rio Grande do Norte (Polo RN). Origem nordestina no incentivo Suframa.',
   },
   {
     slug: 'carmelofior-porcelanato',
@@ -87,10 +116,27 @@ export const CARMELO_FIOR_MARCAS = [
     accentBright: '#262626',
     accentRgb: '58,58,58',
     demoBg: '#ececec',
+    logoFile: 'carmelofior-porcelanato-logo.webp',
+    logoPng: 'Carmelo Fior Porcelanato PNG.png',
     fabricanteUf: 'SP',
-    fabricanteNome: 'Carmelo Fior Porcelanato',
+    poloLabel: 'Polo SP · Cordeirópolis',
+    fabricanteNome: 'Carmelo Fior Porcelanato · Polo SP',
+    hint: 'Produção no Polo SP (Cordeirópolis). Mesma lógica de origem SP no regime Suframa.',
   },
 ];
+
+const UF_NOME = {
+  SP: 'São Paulo',
+  SE: 'Sergipe',
+  SC: 'Santa Catarina',
+  RN: 'Rio Grande do Norte',
+};
+
+/** Texto curto para tour e painel Suframa. */
+export function buildCarmeloRegimeOrigemText(marca) {
+  const nome = UF_NOME[marca.fabricanteUf] || marca.fabricanteUf;
+  return `Origem ${nome} (${marca.poloLabel}).`;
+}
 
 export function getCarmeloMarcaBySlug(slug) {
   const s = String(slug || '').trim().toLowerCase();
@@ -112,12 +158,10 @@ export function itemMatchesCarmeloMarca(item, marca) {
   return (marca.marcaMatch || []).some((m) => normalizeMarcaKey(m) === key);
 }
 
-/** @param {CarmeloMarca} marca */
 export function countItensForMarca(itens, marca) {
   return (itens || []).filter((i) => itemMatchesCarmeloMarca(i, marca)).length;
 }
 
-/** @param {CarmeloMarca} marca */
 export function buildCarmeloMarcaAccentCss(marca) {
   return `html[data-skin="arielle"] {
   --accent: ${marca.accent};
@@ -127,7 +171,24 @@ export function buildCarmeloMarcaAccentCss(marca) {
 }`;
 }
 
-/** @param {import('./carmeloFiorMarcas.mjs').CarmeloMarca} marca @param {object} baseCfg */
+/** Copia logos webp para pasta de deploy do hub. */
+export function copyCarmeloLogosToDeploy(deployAssetsDir = path.join(process.cwd(), 'deploy', 'catalogo-arielle', 'assets')) {
+  fs.mkdirSync(deployAssetsDir, { recursive: true });
+  const copied = [];
+  for (const marca of CARMELO_FIOR_MARCAS) {
+    if (!marca.logoFile) continue;
+    const src = path.join(ASSETS, marca.logoFile);
+    if (!fs.existsSync(src)) continue;
+    const dest = path.join(deployAssetsDir, marca.logoFile);
+    if (!fs.existsSync(dest) || fs.statSync(src).mtimeMs > fs.statSync(dest).mtimeMs) {
+      fs.copyFileSync(src, dest);
+    }
+    copied.push(marca.logoFile);
+  }
+  return copied;
+}
+
+/** @param {CarmeloMarca} marca @param {object} baseCfg */
 export function applyCarmeloMarcaToCfg(baseCfg, marca) {
   const deployRoot = path.join(process.cwd(), 'deploy', 'catalogo-arielle');
   const outDeploy = path.join(deployRoot, 'marcas', marca.slug, 'index.html');
@@ -139,6 +200,7 @@ export function applyCarmeloMarcaToCfg(baseCfg, marca) {
     `Catálogo ${marca.label} — Carmelo Fior.html`,
   );
   const logoPath = marca.logoFile ? path.join(ASSETS, marca.logoFile) : baseCfg.logoPath;
+  const hint = marca.hint || `Marca ${marca.label} · ${marca.poloLabel}.`;
 
   return {
     ...baseCfg,
@@ -156,13 +218,17 @@ export function applyCarmeloMarcaToCfg(baseCfg, marca) {
     publicUrl: `${(baseCfg.publicUrl || 'https://catalogo-arielle-p38.vercel.app/').replace(/\/?$/, '')}/marcas/${marca.slug}/`,
     title: `Catálogo ${marca.label} — Carmelo Fior`,
     h1: `${marca.label} · Pisos e Revestimentos`,
-    hint: marca.hint || `Marca ${marca.label} · Grupo Carmelo Fior · paletes e carrinho B2B.`,
-    siteSub: `${marca.label} · Carmelo Fior · Catálogo B2B`,
+    hint,
+    siteSub: `${marca.label} · ${marca.poloLabel} · Catálogo B2B`,
     brandSiteUrl: marca.brandSiteUrl || 'https://www.carmelofior.com.br/produtos',
     brandSiteLabel: `${marca.label} — Carmelo Fior`,
+    pageHeadLogoAlt: marca.label,
     logoPath,
-    fabricanteUf: marca.fabricanteUf || 'SP',
-    fabricanteNome: marca.fabricanteNome || `${marca.label} · Carmelo Fior`,
+    fabricanteUf: marca.fabricanteUf,
+    fabricanteNome: marca.fabricanteNome || `${marca.label} · ${marca.poloLabel}`,
+    fabricantePoloLabel: marca.poloLabel,
+    tourMarcaLabel: `${marca.label} · Carmelo Fior`,
+    tourRegimeOrigem: buildCarmeloRegimeOrigemText(marca),
     carmeloHubUrl: '../..',
     brandAccentCss: buildCarmeloMarcaAccentCss(marca),
     qtyKey: `carmelo-${marca.slug}-catalog-qty-v1`,
