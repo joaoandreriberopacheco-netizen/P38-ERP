@@ -1,20 +1,28 @@
 #!/usr/bin/env node
 /**
- * Smoke test catálogo Arielle (HTML gerado + classificação Bold/Retificada + acabamento).
+ * Smoke test hub Carmelo Fior + catálogo Arielle (HTML gerado + classificação).
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { CARMELO_FIOR_MARCAS } from '../lib/carmeloFiorMarcas.mjs';
 
 const ROOT = process.cwd();
-const htmlPath = path.join(ROOT, 'deploy', 'catalogo-arielle', 'index.html');
+const hubPath = path.join(ROOT, 'deploy', 'catalogo-arielle', 'index.html');
+const ariellePath = path.join(ROOT, 'deploy', 'catalogo-arielle', 'marcas', 'arielle', 'index.html');
 const classifDir = path.join(ROOT, 'docs', 'imports-local', 'arielle', 'classificacao');
 
-if (!fs.existsSync(htmlPath)) {
-  console.error('HTML ausente. Rode: npm run catalogo:publicar-arielle');
+if (!fs.existsSync(hubPath) || !fs.existsSync(ariellePath)) {
+  console.error('HTML ausente. Rode: npm run catalogo:publicar-carmelo-fior');
   process.exit(1);
 }
 
-const html = fs.readFileSync(htmlPath, 'utf8');
+const hubHtml = fs.readFileSync(hubPath, 'utf8');
+const hasHubGrid = hubHtml.includes('hub-grid') && hubHtml.includes('Grupo Carmelo Fior');
+const hubMarcaLinks = CARMELO_FIOR_MARCAS.every((m) =>
+  hubHtml.includes(`./marcas/${m.slug}/`),
+);
+
+const html = fs.readFileSync(ariellePath, 'utf8');
 const hasSkin = html.includes('data-skin="arielle"');
 const itemCount = (html.match(/"codigo_tintao"/g) || []).length;
 const linhaPolida = (html.match(/"linha":"polida"/g) || []).length;
@@ -24,6 +32,7 @@ const hasAcabPolida = html.includes('"acabamento_label":"Polida"');
 const fabricanteUfSe = html.includes('const FABRICANTE_UF = "SE"');
 const fabricanteHintSe = html.includes('Polo SE') && html.includes('(SE)');
 const logoPageHeadRight = html.includes('page-head-brand-lockup') && html.includes('page-head-logo');
+const hasHubBack = html.includes('site-hub-link') && html.includes('Marcas');
 const hasTour = html.includes('catalog-tour-overlay') && html.includes('help-tour-fab');
 const hasTexturaBadgeCss = html.includes('pedido-meta-textura');
 const hasTexturaLabelJson = html.includes('"textura_label"');
@@ -49,7 +58,9 @@ if (fs.existsSync(classifDir)) {
   }
 }
 
-const ok = hasSkin
+const ok = hasHubGrid
+  && hubMarcaLinks
+  && hasSkin
   && itemCount >= 50
   && linhaPolida === 0
   && hasBold
@@ -58,6 +69,7 @@ const ok = hasSkin
   && fabricanteUfSe
   && fabricanteHintSe
   && logoPageHeadRight
+  && hasHubBack
   && hasTour
   && hasTexturaBadgeCss
   && hasTexturaLabelJson
@@ -66,7 +78,10 @@ const ok = hasSkin
 
 console.log(JSON.stringify({
   ok,
-  htmlPath,
+  hubPath,
+  ariellePath,
+  hasHubGrid,
+  hubMarcaLinks,
   hasSkin,
   itemCount,
   linhaPolida,
@@ -76,12 +91,14 @@ console.log(JSON.stringify({
   fabricanteUfSe,
   fabricanteHintSe,
   logoPageHeadRight,
+  hasHubBack,
   hasTour,
   hasTexturaBadgeCss,
   hasTexturaLabelJson,
   hasB2bMobileCards,
   hasArielleMobileTableHide,
-  htmlKb: Math.round(fs.statSync(htmlPath).size / 1024),
+  arielleHtmlKb: Math.round(fs.statSync(ariellePath).size / 1024),
+  hubKb: Math.round(fs.statSync(hubPath).size / 1024),
   classifSummary,
 }, null, 2));
 

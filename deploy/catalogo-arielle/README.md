@@ -1,19 +1,37 @@
-# Catálogo Arielle — Carmelo Fior (P38)
+# Catálogos B2B — Grupo Carmelo Fior (P38)
 
-Site estático B2B da marca **Arielle** (grupo Carmelo Fior), no mesmo template do catálogo Formigres.
+## Estrutura
 
-## Regenerar
+| URL (relativo) | Conteúdo |
+|----------------|----------|
+| `/` | **Hub** — banner quadrado por marca |
+| `/marcas/arielle/` | Catálogo Arielle (experiência B2B completa) |
+| `/marcas/{slug}/` | Demais marcas do grupo (Cecafi, Fiorano, Idealle, Pisoforte, Realle, Carmelo Fior Porcelanato) |
+
+## Regenerar tudo
 
 ```bash
-npm run catalogo:publicar-arielle
+npm run catalogo:publicar-carmelo-fior
+```
+
+Só o hub (com contagens da última classificação):
+
+```bash
+npm run catalogo:hub-carmelo-fior
+```
+
+Uma marca:
+
+```bash
+node scripts/catalogo/gerar-html-arielle-catalogo.mjs --marca-slug cecafi
 ```
 
 ## Preços
 
-Derivados da tabela Formigres com **~3% de desconto** (um pouquinho mais barato), por formato e linha.
+Derivados da tabela Formigres com **~3% de desconto** (regra Arielle), aplicados ao snapshot completo do grupo antes do filtro por marca.
 
 ## Deploy Vercel
 
 Projecto isolado `catalogo-arielle-p38`. Secret GitHub: `VERCEL_CATALOGO_ARIELLE_PROJECT_ID`.
 
-Fonte oficial: [carmelofior.com.br](https://www.carmelofior.com.br/produtos?category=4)
+Portal oficial: [carmelofior.com.br](https://www.carmelofior.com.br/produtos)

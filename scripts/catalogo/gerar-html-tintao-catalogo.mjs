@@ -27,6 +27,11 @@ import {
 } from '../lib/catalogoTour.mjs';
 import { ensureFormigresPublicRootAccess } from '../lib/catalogoFormigresAcesso.mjs';
 import { PEI_USO_CLASSES } from '../lib/paglevePeiResistencia.mjs';
+import {
+  applyCarmeloMarcaToCfg,
+  getCarmeloMarcaBySlug,
+  itemMatchesCarmeloMarca,
+} from '../lib/carmeloFiorMarcas.mjs';
 
 const ROOT = process.cwd();
 const args = process.argv.slice(2);
@@ -102,7 +107,7 @@ const CONFIGS = {
     classifDir: path.join(ROOT, 'docs', 'imports-local', 'arielle', 'classificacao'),
     classifPattern: /^arielle-completo-\d{4}-\d{2}-\d{2}\.json$/,
     outHtml: path.join(ROOT, 'docs', 'imports-local', 'arielle', 'Catálogo Arielle — Carmelo Fior.html'),
-    outDeploy: path.join(ROOT, 'deploy', 'catalogo-arielle', 'index.html'),
+    outDeploy: path.join(ROOT, 'deploy', 'catalogo-arielle', 'marcas', 'arielle', 'index.html'),
     outPdfThumbs: path.join(ROOT, 'docs', 'imports-local', 'arielle', 'catalogo-arielle-pdf-thumbs.json'),
     publicUrl: (process.env.CATALOGO_ARIELLE_PUBLIC_URL || 'https://catalogo-arielle-p38.vercel.app/').replace(/\/?$/, '/'),
     snapshotSlug: 'arielle',
@@ -170,12 +175,34 @@ const CONFIGS = {
   },
 };
 
-const CFG = CONFIGS[MODO] || CONFIGS.tintao;
+let CFG = { ...(CONFIGS[MODO] || CONFIGS.tintao) };
+
+if (MODO === 'arielle') {
+  const marcaSlug =
+    argValue('--marca-slug') || process.env.CATALOGO_CARMELO_MARCA_SLUG || 'arielle';
+  const marca = getCarmeloMarcaBySlug(marcaSlug);
+  if (!marca) {
+    console.error(`Marca Carmelo Fior desconhecida: ${marcaSlug}`);
+    process.exit(1);
+  }
+  CFG = applyCarmeloMarcaToCfg(CFG, marca);
+}
+
 const CLASSIF_DIR = CFG.classifDir;
 const OUT_HTML = CFG.outHtml;
 const OUT_DEPLOY_HTML = CFG.outDeploy;
 const PUBLIC_URL = CFG.publicUrl;
 const OUT_PDF_THUMBS = CFG.outPdfThumbs;
+
+function filterItensByCarmeloMarca(itens) {
+  if (!CFG.marcaFilter) return itens;
+  const filtered = (itens || []).filter((i) => itemMatchesCarmeloMarca(i, CFG.marcaFilter));
+  if (!filtered.length) {
+    console.error(`Sem itens para a marca ${CFG.marcaFilter.label}.`);
+    process.exit(1);
+  }
+  return filtered;
+}
 const ANT_LOGO_PATH = path.join(ROOT, 'scripts', 'catalogo', 'assets', 'formigres-ant.png');
 const PDF_FONT_WOFF2 = path.join(ROOT, 'scripts', 'catalogo', 'assets', 'fonts', 'libre-franklin-latin.woff2');
 // Silhueta vermelha Formigres (recorte do logo vertical da marca); fundo transparente.
@@ -1654,8 +1681,11 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         <img class="page-head-logo" src="${headerLogo}" alt="${escTpl(cfg.skin === 'arielle' ? 'Arielle' : cfg.skin === 'pagleve' ? 'Pague Leve' : 'Formigres')}" width="${cfg.skin === 'pagleve' ? '120' : '180'}" height="${cfg.skin === 'pagleve' ? '120' : '31'}" />
       </a>`
     : '';
+  const siteHubHtml = cfg.carmeloHubUrl
+    ? `<a class="site-hub-link" href="${escTpl(String(cfg.carmeloHubUrl).replace(/\/?$/, '/'))}">← Marcas</a><span class="site-divider" aria-hidden="true"></span>`
+    : '';
   const siteBarLeadHtml = isB2bSkin
-    ? `<span class="site-sub site-sub-lead">${escTpl(cfg.siteSub || 'Catálogo B2B')}</span>`
+    ? `${siteHubHtml}<span class="site-sub site-sub-lead">${escTpl(cfg.siteSub || 'Catálogo B2B')}</span>`
     : `${siteBrandHtml}<span class="site-divider" aria-hidden="true"></span><span class="site-sub">${escTpl(cfg.siteSub || 'Pedido B2B · Lojistas')}</span>`;
   const themeToggleHtml = cfg.hideThemeToggle ? '' : `<button type="button" class="theme-fab" id="theme-toggle" aria-label="Mudar para tema escuro" title="Tema">
     <svg id="theme-icon-sun" hidden xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1820,6 +1850,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     }
     html[data-theme="light"] .load-overlay { background: rgba(242,242,240,.97); }
     ${isB2bSkin ? buildBrandSkinCss(cfg.skin) : ''}
+    ${cfg.brandAccentCss ? `<style id="carmelo-marca-accent">\n${cfg.brandAccentCss}\n</style>` : ''}
     ${isPagleveSkin ? PAGLEVE_SKIN_CSS : ''}
     ${catalogTourEnabled ? buildCatalogTourCss(cfg.skin) : ''}
     .load-logo-ant {
@@ -1980,6 +2011,14 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       flex-wrap: wrap;
     }
     .site-bar-spacer { flex: 1 1 12px; min-width: 8px; }
+    .site-hub-link {
+      font-size: .78rem;
+      font-weight: 600;
+      color: var(--accent-bright);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .site-hub-link:hover { text-decoration: underline; }
     .site-desconto {
       display: flex;
       align-items: center;
@@ -6427,6 +6466,7 @@ async function mainAsync() {
         produto_url: item.produto_url || '',
       };
     });
+    itens = filterItensByCarmeloMarca(itens);
     let pdfThumbs = {};
     let pdfThumbsInline = {};
     if (!CFG.skipPdfThumbs) {
@@ -6502,6 +6542,7 @@ async function mainAsync() {
     gemeasStats = deduped.stats;
     console.error(`Gêmeas: ${gemeasStats.twinGroups} grupos · ${gemeasStats.hidden} linhas fundidas · ${gemeasStats.visible} visíveis`);
   }
+  itens = filterItensByCarmeloMarca(itens);
   let pdfThumbs = {};
   if (!CFG.skipPdfThumbs) {
     console.error('A gerar miniaturas leves para PDF…');
