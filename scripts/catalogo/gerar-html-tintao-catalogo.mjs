@@ -1789,7 +1789,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   const carmeloSplashCss = carmeloMarcaSplash
     ? `
     html[data-carmelo-marca]:not([data-carmelo-marca=""]) body.is-loading .load-overlay {
-      background: linear-gradient(165deg, #f4f6f5 0%, #e8ecea 100%);
+      background: linear-gradient(165deg, #fcfdfe 0%, #f0f4f7 55%, #e8eef2 100%);
     }
     html[data-carmelo-marca]:not([data-carmelo-marca=""]) .load-logo-arielle img {
       max-width: min(240px, 72vw);

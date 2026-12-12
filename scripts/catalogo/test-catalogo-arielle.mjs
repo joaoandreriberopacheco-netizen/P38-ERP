@@ -22,7 +22,7 @@ const hubHtml = fs.readFileSync(hubPath, 'utf8');
 const hasHubGrid = hubHtml.includes('hub-grid') && hubHtml.includes('Grupo Carmelo Fior');
 const hasHubTiles = hubHtml.includes('hub-tile') && !hubHtml.includes('hub-card-polo');
 const hubLogosOriginais = !hubHtml.includes('brightness(0) invert(1)')
-  && hubHtml.includes('background: #ffffff');
+  && hubHtml.includes('#f0f4f7');
 const hubMarcaLinks = CARMELO_FIOR_MARCAS.every((m) =>
   hubHtml.includes(`./marcas/${m.slug}/`),
 );

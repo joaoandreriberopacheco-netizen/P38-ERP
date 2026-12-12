@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Página inicial — tiles quadrados por marca (logo nas cores originais, fundo claro).
+ * Página inicial — quadrado branco gelo + logo da marca nas cores originais.
  * npm run catalogo:hub-carmelo-fior
  */
 import fs from 'node:fs';
@@ -85,21 +85,21 @@ function main() {
     .hub-tile {
       aspect-ratio: 1;
       border-radius: 16px;
-      background: #ffffff;
+      background: linear-gradient(165deg, #fcfdfe 0%, #f0f4f7 55%, #e8eef2 100%);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 14%;
+      padding: 16%;
       text-decoration: none;
-      box-shadow: 0 2px 12px rgba(0,0,0,.08);
-      border: 1px solid rgba(0,0,0,.06);
+      box-shadow: 0 2px 14px rgba(15, 23, 42, .07);
+      border: 1px solid rgba(148, 163, 184, .22);
       transition: transform .15s ease, box-shadow .15s ease;
       position: relative;
       overflow: hidden;
     }
     .hub-tile:hover {
       transform: translateY(-2px) scale(1.02);
-      box-shadow: 0 8px 22px rgba(0,0,0,.12);
+      box-shadow: 0 10px 26px rgba(15, 23, 42, .11);
     }
     .hub-tile:focus-visible {
       outline: 3px solid #23674c;
