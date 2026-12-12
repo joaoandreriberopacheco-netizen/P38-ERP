@@ -66,9 +66,12 @@ function firstAttr(attributes, titleRe) {
 
 /** "90X90 POLIDO" → { formato: "90x90", superficie: "POLIDO", retificada: false } */
 export function parsePackageFormato(raw = '') {
-  const s = String(raw || '').trim();
-  const m = s.match(/(\d+)\s*[xX×]\s*(\d+)/);
-  const fmt = m ? normFmt(`${m[1]}x${m[2]}`) || `${m[1]}x${m[2]}`.toLowerCase() : '';
+  const s = String(raw || '').trim().replace(/,/g, '.');
+  const m = s.match(/(\d+(?:\.\d+)?)\s*[xX×]\s*(\d+(?:\.\d+)?)/);
+  const fmt = m
+    ? normFmt(`${Math.round(parseFloat(m[1]))}x${Math.round(parseFloat(m[2]))}`)
+      || `${Math.round(parseFloat(m[1]))}x${Math.round(parseFloat(m[2]))}`.toLowerCase()
+    : '';
   const tail = s.replace(/^\d+\s*[xX×]\s*\d+\s*/i, '').trim();
   const superficie = tail.toUpperCase() || '';
   return { formato: fmt, superficie, retificada: /\bRT\b/i.test(s) };

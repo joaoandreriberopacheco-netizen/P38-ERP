@@ -197,7 +197,7 @@ const CONFIGS = {
     qtyLabel: 'Paletes',
     qtyLabelPl: 'paletes',
     demoBanner:
-      'Catálogo demonstrativo do portfolio P38. Preços ilustrativos — consulte a Savane para condições comerciais.',
+      'Portfolio P38 — preços estimados (paridade Arielle: cerâmica Bold/RT e porcelanato mate/polido). Embalagem: API Savane + packing list. Não vincula à fábrica.',
     themeKey: 'savane-catalog-theme-v1',
     qtyKey: 'savane-catalog-qty-v1',
     descontoKey: 'savane-catalog-desconto-v1',
