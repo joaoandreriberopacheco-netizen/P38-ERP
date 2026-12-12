@@ -16,7 +16,9 @@ import {
   formigresProdutoPageUrl,
 } from '../lib/formigresCatalog.mjs';
 import { extractImagensFromProduto } from '../lib/carmeloFiorCatalog.mjs';
+import { extractImagensFromSavane, savaneProdutoPageUrl } from '../lib/savaneCatalog.mjs';
 import { loadSnapshotFromFile } from '../lib/formigresSnapshot.mjs';
+import { loadSnapshotFromFile as loadSavaneSnapshotFromFile } from '../lib/savaneSnapshot.mjs';
 import { dedupeFormigresGemeas } from '../lib/formigresGemeas.mjs';
 import { REGIME_COMPRADOR_UF_LIST, buildSuframaClientJs, isRegimeCompradorUf } from '../lib/catalogoSuframa.mjs';
 import {
@@ -176,6 +178,42 @@ const CONFIGS = {
     logoPath: path.join(ROOT, 'scripts', 'catalogo', 'assets', 'pagleve-logo.png'),
     brandSiteUrl: 'https://www.instagram.com/paguelevepisoseporcelanatos/',
     brandSiteLabel: 'Pague Leve — Instagram',
+  },
+  savane: {
+    classifDir: path.join(ROOT, 'docs', 'imports-local', 'savane', 'classificacao'),
+    classifPattern: /^savane-completo-\d{4}-\d{2}-\d{2}\.json$/,
+    outHtml: path.join(ROOT, 'docs', 'imports-local', 'savane', 'Catálogo Savane — Portfolio.html'),
+    outDeploy: path.join(ROOT, 'deploy', 'catalogo-savane', 'index.html'),
+    outPdfThumbs: path.join(ROOT, 'docs', 'imports-local', 'savane', 'catalogo-savane-pdf-thumbs.json'),
+    publicUrl: (process.env.CATALOGO_SAVANE_PUBLIC_URL || 'https://catalogo-savane-p38.vercel.app/').replace(/\/?$/, '/'),
+    snapshotSlug: 'savane',
+    skipApiEnrich: true,
+    skipPdfThumbs: false,
+    skipGemeasDedup: true,
+    title: 'Catálogo Savane — Pisos e Porcelanatos',
+    h1: 'Pisos e Revestimentos Cerâmicos',
+    hint: 'Portfolio P38 · marque paletes · revise m² e total no carrinho',
+    qtyUnit: 'palete',
+    qtyLabel: 'Paletes',
+    qtyLabelPl: 'paletes',
+    demoBanner:
+      'Catálogo demonstrativo do portfolio P38. Preços ilustrativos — consulte a Savane para condições comerciais.',
+    themeKey: 'savane-catalog-theme-v1',
+    qtyKey: 'savane-catalog-qty-v1',
+    descontoKey: 'savane-catalog-desconto-v1',
+    regimeKey: 'savane-regime-especial-v1',
+    tourKey: 'savane-catalog-tour-v2',
+    groupKey: 'savane-catalog-group-v1',
+    classifError: 'JSON de classificação não encontrado. Rode: npm run catalogo:classificar-savane',
+    skin: 'savane',
+    siteSub: 'Savane · Portfolio P38 · Catálogo B2B',
+    hideThemeToggle: true,
+    fontsUrl: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600;700;800&display=swap',
+    logoPath: path.join(ROOT, 'scripts', 'catalogo', 'assets', 'savane-logo.png'),
+    brandSiteUrl: 'https://www.savane.com.br/',
+    brandSiteLabel: 'Savane — site oficial',
+    fabricanteUf: 'SP',
+    fabricanteNome: 'Savane',
   },
 };
 
@@ -442,25 +480,33 @@ async function buildPdfThumbMap(itens) {
 function enrichItens(itens, snapshot, cfg = CFG) {
   const byId = new Map((snapshot?.produtos || []).map((p) => [String(p.id), p]));
   const useCarmelo = cfg.skin === 'arielle';
+  const useSavane = cfg.skin === 'savane';
   return itens.map((item) => {
     const prod = byId.get(String(item.formigres_id));
     const imagem_url = fixImageUrl(prod?.imagem_url || '');
     const imagem_amb_url = fixImageUrl(prod?.imagem_amb_url || '');
     const imagens = useCarmelo
       ? extractImagensFromProduto(prod)
-      : extractImagensFromDetalhe({
-        imagem_url,
-        imagem_amb_url,
-        imagem_piso_url: fixImageUrl(prod?.imagem_piso_url || ''),
-        faces: prod?.faces || [],
-      });
+      : useSavane
+        ? extractImagensFromSavane(prod)
+        : extractImagensFromDetalhe({
+          imagem_url,
+          imagem_amb_url,
+          imagem_piso_url: fixImageUrl(prod?.imagem_piso_url || ''),
+          faces: prod?.faces || [],
+        });
+    const produto_url = prod
+      ? (cfg.skin === 'formigres'
+        ? formigresProdutoPageUrl(prod)
+        : cfg.skin === 'savane'
+          ? savaneProdutoPageUrl(prod)
+          : (prod.produto_url || ''))
+      : (item.produto_url || '');
     return {
       ...item,
       imagem_url,
       imagem_amb_url,
-      produto_url: cfg.skin === 'formigres' && prod
-        ? formigresProdutoPageUrl(prod)
-        : (prod?.produto_url || ''),
+      produto_url,
       marca_nome: prod?.marca_nome || item.marca_nome || '',
       referencia: prod?.referencia || item.referencia || '',
       imagens: imagens.length ? imagens : (imagem_url ? [{ url: imagem_url, tipo: 'principal' }] : []),
@@ -1026,12 +1072,13 @@ const FORMIGRES_SKIN_CSS = `
 `;
 
 function isB2bCatalogSkin(skin) {
-  return skin === 'formigres' || skin === 'arielle';
+  return skin === 'formigres' || skin === 'arielle' || skin === 'savane';
 }
 
 const BRAND_SKIN_TOKENS = {
   formigres: { accent: '#da1c24', accentBright: '#b01219', accentRgb: '218,28,36', demoBg: '#f9e5e6' },
   arielle: { accent: '#23674c', accentBright: '#1a5239', accentRgb: '35,103,76', demoBg: '#e8f3ee' },
+  savane: { accent: '#0a938b', accentBright: '#087a73', accentRgb: '10,147,139', demoBg: '#e6f5f4' },
 };
 
 const PAGLEVE_SKIN_CSS = `
@@ -6558,7 +6605,10 @@ async function mainAsync() {
   }
 
   const snapshotSlug = CFG.snapshotSlug || 'formigres';
-  const snapshot = loadSnapshotFromFile(readJson(snapshotPath(snapshotSlug)));
+  const snapshotRaw = readJson(snapshotPath(snapshotSlug));
+  const snapshot = snapshotSlug === 'savane'
+    ? loadSavaneSnapshotFromFile(snapshotRaw)
+    : loadSnapshotFromFile(snapshotRaw);
   if (!snapshot) {
     console.error(`Snapshot ${snapshotSlug} ausente. Rode: npm run catalogo:snapshot-${snapshotSlug}`);
     process.exit(1);
@@ -6572,6 +6622,8 @@ async function mainAsync() {
       concurrency: 16,
       onProgress: (done, total) => console.error(`  galerias ${done}/${total}`),
     });
+  } else if (CFG.skin === 'savane') {
+    console.error('Savane — galerias do snapshot (sem API individual).');
   } else {
     console.error('Modo snapshot — a saltar chamadas API individuais (só foto principal). Use CATALOGO_FORMIGRES_SKIP_API_ENRICH=1 para publicação rápida.');
   }
