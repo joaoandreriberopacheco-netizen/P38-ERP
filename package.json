@@ -50,6 +50,7 @@
     "financeiro:pv-05055-data-pre-corte:apply": "node scripts/ajustar-pv-05055-data-pre-corte.mjs --apply",
     "financeiro:corrigir-datas-pagbank-venda": "node scripts/corrigir-datas-lancamentos-pagbank-venda.mjs",
     "financeiro:corrigir-datas-pagbank-venda:apply": "node scripts/corrigir-datas-lancamentos-pagbank-venda.mjs --apply",
+    "financeiro:panorama-despesas-pdv": "node scripts/panorama-despesas-caixa-pdv-ano.mjs",
     "audit:pedido-sugestao": "node scripts/audit-pedido-sugestao-estoque.mjs",
     "audit:estoque-canonico": "node scripts/audit-estoque-canonico.mjs",
     "audit:valor-tela": "node scripts/audit-consistencia-valor-tela.mjs",
