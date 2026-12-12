@@ -219,6 +219,7 @@
     "catalogo:fetch-savane-logo": "node scripts/catalogo/fetch-savane-logo.mjs",
     "catalogo:test-savane-embalagem": "node scripts/catalogo/test-catalogo-savane-embalagem.mjs",
     "catalogo:test-savane-precos": "node scripts/catalogo/test-catalogo-savane-precos.mjs",
+    "catalogo:test-savane-brand": "node scripts/catalogo/test-catalogo-savane-brand.mjs",
     "catalogo:publicar-savane": "node scripts/catalogo/publicar-savane-catalogo.mjs",
     "cotacao:miguel:publish": "cp scripts/cotacao-miguel-alejandro-osorio.html public/cotacoes/miguel-alejandro-osorio.html",
     "produto:nome:restaurar": "node scripts/restaurar-nomes-produto-hierarquia.mjs",

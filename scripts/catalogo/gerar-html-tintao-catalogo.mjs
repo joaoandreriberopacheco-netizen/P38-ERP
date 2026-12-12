@@ -38,6 +38,12 @@ import {
   CARMELO_FIOR_DEPLOY_DIR,
   carmeloFiorPublicUrlBase,
 } from '../lib/catalogoCarmeloFiorDeploy.mjs';
+import {
+  buildSavaneB2bLayoutCss,
+  buildSavaneBrandAccentCss,
+  buildSavaneSplashCss,
+  savaneGirafaPath,
+} from '../lib/savaneBrand.mjs';
 
 const ROOT = process.cwd();
 const args = process.argv.slice(2);
@@ -208,12 +214,15 @@ const CONFIGS = {
     skin: 'savane',
     siteSub: 'Savane · Portfolio P38 · Catálogo B2B',
     hideThemeToggle: true,
-    fontsUrl: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600;700;800&display=swap',
+    fontsUrl: 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap',
     logoPath: path.join(ROOT, 'scripts', 'catalogo', 'assets', 'savane-logo.png'),
+    girafaPath: savaneGirafaPath(),
     brandSiteUrl: 'https://www.savane.com.br/',
     brandSiteLabel: 'Savane — site oficial',
     fabricanteUf: 'SP',
-    fabricanteNome: 'Savane',
+    fabricanteNome: 'Savane · Rio Claro / SP',
+    brandAccentCss: buildSavaneBrandAccentCss(),
+    savaneMarcaSplash: true,
   },
 };
 
@@ -1711,9 +1720,17 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   const pdfFontCssSafe = String(pdfFontCss).replace(/<\/style/gi, '<\\/style');
 
   const carmeloMarcaSplash = Boolean(cfg.carmeloMarcaSplash && cfg.marcaSlug);
+  const savaneMarcaSplash = Boolean(cfg.savaneMarcaSplash && cfg.skin === 'savane');
+  const brandMarcaSplash = carmeloMarcaSplash || savaneMarcaSplash;
+  const girafaDataUri = cfg.girafaPath ? loadImageDataUri(cfg.girafaPath) : '';
   const headerLogo = brandLogoDataUri || antLogoDataUri;
   const loaderHtml = isPagleveSkin
     ? `<div class="load-logo-pagleve" aria-hidden="true"><img src="${headerLogo}" alt="" width="220" height="220" /></div>`
+    : savaneMarcaSplash
+    ? `<div class="load-brand-lockup" aria-hidden="true">
+        ${girafaDataUri ? `<img class="load-girafa" src="${girafaDataUri}" alt="" width="88" height="88" />` : ''}
+        <div class="load-logo-savane"><img src="${headerLogo}" alt="" width="200" height="42" /></div>
+      </div>`
     : isB2bSkin
     ? `<div class="load-logo-${escTpl(cfg.skin)}" aria-hidden="true"><img src="${headerLogo}" alt="" width="240" height="41" /></div>`
     : `<div class="load-logo-ant" aria-hidden="true">
@@ -1729,7 +1746,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       ? `<span class="site-brand">Pague Leve</span>`
       : `<span class="site-brand">Formigres</span>`;
   const headBrandName = cfg.pageHeadLogoAlt
-    || (cfg.skin === 'arielle' ? 'Arielle' : cfg.skin === 'pagleve' ? 'Pague Leve' : 'Formigres');
+    || (cfg.skin === 'arielle' ? 'Arielle' : cfg.skin === 'savane' ? 'Savane' : cfg.skin === 'pagleve' ? 'Pague Leve' : 'Formigres');
   const pageHeadBrandHtml = (isB2bSkin || isPagleveSkin) && headerLogo
     ? `<a class="page-head-brand-lockup" href="${escTpl(cfg.brandSiteUrl || (cfg.skin === 'arielle' ? 'https://www.carmelofior.com.br/produtos?category=4' : cfg.skin === 'pagleve' ? 'https://www.instagram.com/paguelevepisoseporcelanatos/' : 'https://www.formigres.com.br/'))}" target="_blank" rel="noopener noreferrer" aria-label="${escTpl(cfg.brandSiteLabel || headBrandName)}">
         <img class="page-head-logo" src="${headerLogo}" alt="${escTpl(headBrandName)}" width="${cfg.skin === 'pagleve' ? '120' : '180'}" height="${cfg.skin === 'pagleve' ? '120' : '31'}" />
@@ -1849,9 +1866,11 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       letter-spacing: .02em;
     }`
     : '';
+  const savaneSplashCss = savaneMarcaSplash ? buildSavaneSplashCss() : '';
+  const savaneLayoutCss = cfg.skin === 'savane' ? buildSavaneB2bLayoutCss() : '';
 
   return `<!DOCTYPE html>
-<html lang="pt-BR" data-theme="light" data-skin="${escTpl(cfg.skin || 'default')}" data-carmelo-marca="${escTpl(cfg.marcaSlug || '')}">
+<html lang="pt-BR" data-theme="light" data-skin="${escTpl(cfg.skin || 'default')}" data-carmelo-marca="${escTpl(cfg.marcaSlug || '')}" data-savane-splash="${savaneMarcaSplash ? '1' : ''}">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -1927,8 +1946,10 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     }
     html[data-theme="light"] .load-overlay { background: rgba(242,242,240,.97); }
     ${isB2bSkin ? buildBrandSkinCss(cfg.skin) : ''}
-    ${cfg.brandAccentCss ? `\n/* carmelo-marca-accent */\n${cfg.brandAccentCss}` : ''}
+    ${cfg.brandAccentCss ? `\n/* brand-accent */\n${cfg.brandAccentCss}` : ''}
     ${carmeloSplashCss ? `\n/* carmelo-marca-splash */\n${carmeloSplashCss}` : ''}
+    ${savaneSplashCss ? `\n/* savane-splash */\n${savaneSplashCss}` : ''}
+    ${savaneLayoutCss ? `\n/* savane-b2b-layout */\n${savaneLayoutCss}` : ''}
     ${isPagleveSkin ? PAGLEVE_SKIN_CSS : ''}
     ${catalogTourEnabled ? buildCatalogTourCss(cfg.skin) : ''}
     .load-logo-ant {
@@ -3503,14 +3524,14 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         }
       }
       window.__tintaoForceReveal = forceReveal;
-      setTimeout(forceReveal, ${carmeloMarcaSplash ? 9000 : 2800});
+      setTimeout(forceReveal, ${brandMarcaSplash ? 9000 : 2800});
     })();
   </script>
   <div class="load-overlay" id="load-overlay" role="status" aria-live="polite" aria-busy="true">
     <div class="load-panel">
       ${loaderHtml}
-      ${carmeloMarcaSplash ? '' : `<div class="load-squares" id="load-squares" aria-hidden="true">${loadSquaresHtml}</div>`}
-      <p class="load-hint" id="load-msg" aria-live="polite">${carmeloMarcaSplash ? 'A preparar catálogo…' : isB2bSkin ? 'A carregar catálogo…' : 'A abrir catálogo…'}</p>
+      ${brandMarcaSplash ? '' : `<div class="load-squares" id="load-squares" aria-hidden="true">${loadSquaresHtml}</div>`}
+      <p class="load-hint" id="load-msg" aria-live="polite">${carmeloMarcaSplash ? 'A preparar catálogo…' : savaneMarcaSplash ? 'A preparar catálogo Savane…' : isB2bSkin ? 'A carregar catálogo…' : 'A abrir catálogo…'}</p>
     </div>
   </div>
 
