@@ -12,6 +12,10 @@ export const SAVANE_BRAND = {
   terracotta: '#b05b20',
   terracottaBright: '#7b3a00',
   terracottaRgb: '176,91,32',
+  /** Site savane.com.br — header */
+  siteHeaderBlack: '#1d1d1b',
+  siteHeaderOchre: '#8b5a2b',
+  siteHeaderOchreDark: '#7b4614',
   /** Site digital */
   digitalTeal: '#0a938b',
   gold: '#c49c5e',
@@ -94,16 +98,104 @@ export function buildSavaneSplashCss() {
 }
 
 /** Layout mobile + cards B2B — catálogo Savane Cerâmica. */
-export function buildSavaneB2bLayoutCss() {
+export function buildSavaneB2bLayoutCss(heroBgDataUri = '') {
   const s = 'html[data-skin="savane"]';
   const b = SAVANE_BRAND;
+  const heroBg = heroBgDataUri
+    ? `linear-gradient(115deg, rgba(29,29,27,.78) 0%, rgba(123,70,20,.52) 55%, rgba(29,29,27,.65) 100%), url(${heroBgDataUri})`
+    : `linear-gradient(125deg, ${b.siteHeaderBlack} 0%, ${b.siteHeaderOchreDark} 48%, ${b.siteHeaderBlack} 100%)`;
   return `
-    ${s} .site-bar {
-      background: ${b.black};
-      color: #fff;
-      border-bottom: 3px solid ${b.terracotta};
-      box-shadow: 0 4px 18px rgba(${b.blackRgb}, .2);
+    ${s} .savane-masthead {
+      display: flex;
+      align-items: stretch;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 4px 20px rgba(0,0,0,.22);
     }
+    ${s} .savane-masthead-logo {
+      flex: 1 1 52%;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      background: ${b.siteHeaderBlack};
+      padding: 12px 14px;
+    }
+    ${s} .savane-masthead-logo-link {
+      display: block;
+      line-height: 0;
+      max-width: 100%;
+    }
+    ${s} .savane-masthead-lockup {
+      display: block;
+      height: auto;
+      max-height: 42px;
+      width: auto;
+      max-width: min(220px, 100%);
+      object-fit: contain;
+      object-position: left center;
+    }
+    ${s} .savane-masthead-tools {
+      flex: 1 1 48%;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      padding: 10px 12px;
+      background: ${b.siteHeaderOchre};
+    }
+    ${s} .savane-masthead-tools .site-hub-link {
+      color: #fff;
+      font-size: .72rem;
+      font-weight: 600;
+      text-decoration: none;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+    ${s} .savane-masthead-tools .site-divider { display: none; }
+    ${s} .savane-masthead-tools .site-desconto label,
+    ${s} .savane-masthead-tools .site-stat,
+    ${s} .savane-masthead-tools .site-desconto .pct-suffix { color: rgba(255,255,255,.92); }
+    ${s} .savane-masthead-tools .site-stat strong { color: #fff; font-weight: 800; }
+    ${s} .savane-masthead-tools .site-desconto input {
+      background: rgba(255,255,255,.96);
+      border-color: rgba(0,0,0,.12);
+    }
+    ${s} .savane-explore-hero {
+      margin: 0 0 14px;
+      padding: clamp(28px, 8vw, 44px) clamp(16px, 5vw, 28px) clamp(32px, 9vw, 48px);
+      background: ${heroBg} center / cover no-repeat;
+      color: #fff;
+    }
+    ${s} .savane-explore-title {
+      margin: 0;
+      font-family: "Bebas Neue", "Montserrat", sans-serif;
+      font-weight: 400;
+      line-height: .92;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    ${s} .savane-explore-line {
+      display: block;
+    }
+    ${s} .savane-explore-line-sm {
+      font-size: clamp(1.85rem, 9vw, 2.75rem);
+      opacity: .95;
+    }
+    ${s} .savane-explore-line-lg {
+      font-size: clamp(2.35rem, 11vw, 3.6rem);
+    }
+    ${s} .savane-explore-hint {
+      margin: 14px 0 0;
+      max-width: 28rem;
+      font-size: .88rem;
+      line-height: 1.45;
+      color: rgba(255,255,255,.88);
+      font-weight: 500;
+    }
+    ${s} .wrap.savane-wrap { padding-top: 0; }
     ${s} .site-sub-lead,
     ${s} .site-stat,
     ${s} .site-desconto label { color: rgba(255,255,255,.88); }
@@ -114,14 +206,6 @@ export function buildSavaneB2bLayoutCss() {
       border: 1px solid rgba(${b.terracottaRgb}, .28);
       color: ${b.text};
     }
-    ${s} .page-head h1 {
-      font-family: "Bebas Neue", "Montserrat", sans-serif;
-      font-weight: 400;
-      font-size: clamp(1.75rem, 5vw, 2.35rem);
-      letter-spacing: .05em;
-      text-transform: uppercase;
-      line-height: 1.05;
-    }
     ${s} .site-brand-text,
     ${s} .acc-title {
       font-family: "Montserrat", sans-serif;
@@ -129,50 +213,13 @@ export function buildSavaneB2bLayoutCss() {
       text-transform: uppercase;
       letter-spacing: .03em;
     }
-    ${s} .savane-brand-hero {
-      background: linear-gradient(180deg, #faf7f3 0%, ${b.demoBg} 100%);
-      border-bottom: 4px solid ${b.terracotta};
-      padding: 22px 16px 26px;
-      text-align: center;
-    }
-    ${s} .savane-brand-hero-lockup {
-      display: inline-block;
-      line-height: 0;
-    }
-    ${s} .savane-brand-hero-logo {
-      height: auto;
-      width: min(300px, 88vw);
-      max-height: 64px;
-      object-fit: contain;
-      display: block;
-      margin: 0 auto;
-      filter: drop-shadow(0 6px 16px rgba(${b.terracottaRgb}, .12));
-    }
-    ${s} .savane-page-head {
-      margin-top: 4px;
-      margin-bottom: 6px;
-      padding-bottom: 4px;
-      border-bottom: 0;
-    }
-    ${s} .savane-page-head .page-head-hint {
-      margin-top: 6px;
-      font-size: .88rem;
-      color: rgba(${b.blackRgb}, .72);
-    }
-    ${s} .site-bar.savane-ops-bar {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      margin-bottom: 10px;
-      border-radius: 10px;
-      box-shadow: 0 4px 14px rgba(${b.blackRgb}, .18);
-    }
-    ${s} .site-bar.savane-ops-bar .site-bar-inner {
-      padding: 10px 12px;
-      flex-wrap: wrap;
-      gap: 8px 12px;
-    }
     ${s} .site-bar-inner { align-items: center; }
+    @media (max-width: 520px) {
+      ${s} .savane-masthead { flex-direction: column; }
+      ${s} .savane-masthead-logo,
+      ${s} .savane-masthead-tools { flex: 1 1 auto; width: 100%; }
+      ${s} .savane-masthead-tools { justify-content: space-between; }
+    }
     ${s} .catalog-card.pedido-card {
       border-bottom: 1px solid var(--border-subtle);
       max-width: 100%;
