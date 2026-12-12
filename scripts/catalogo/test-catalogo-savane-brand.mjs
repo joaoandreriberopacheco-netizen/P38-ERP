@@ -5,11 +5,22 @@ import path from 'node:path';
 const htmlPath = path.join(process.cwd(), 'deploy', 'catalogo-savane', 'index.html');
 const html = fs.readFileSync(htmlPath, 'utf8');
 
+const lockupImgs =
+  (html.match(/<img class="(savane-brand-hero-logo|site-bar-logo|page-head-logo)"/g) || []).length;
+
 const checks = {
   savaneSkin: /data-skin="savane"/.test(html),
   savaneSplash: /data-savane-splash="1"/.test(html),
-  lockupLogo: /savane-logo-lockup|load-logo-savane/.test(html),
-  lockupSiteBar: /<img class="site-bar-logo"/.test(html),
+  lockupLogo: /savane-brand-hero-logo/.test(html),
+  singleLockupOnly: lockupImgs === 1,
+  noSiteBarLogo: !/<img class="site-bar-logo"/.test(html),
+  noPageHeadLogo: !/class="page-head-brand-lockup"/.test(html),
+  brandBeforeExplore:
+    html.indexOf('savane-brand-hero') < html.indexOf('Explore produtos'),
+  opsBarAfterHead:
+    html.indexOf('savane-page-head') > -1 &&
+    html.indexOf('savane-ops-bar') > -1 &&
+    html.indexOf('savane-page-head') < html.indexOf('savane-ops-bar'),
   noLonelyGirafa: !/<img class="site-girafa-mark"/.test(html) && !/<img class="load-girafa-mark"/.test(html),
   girafaFavicon: /rel="icon"/.test(html) && /apple-touch-icon/.test(html),
   mobileCards: /html\[data-skin="savane"\] \.catalog-table-wrap[\s\S]*display: none/.test(html),
@@ -25,5 +36,5 @@ const checks = {
 };
 
 const ok = Object.values(checks).every(Boolean);
-console.log(JSON.stringify({ ok, checks }, null, 2));
+console.log(JSON.stringify({ ok, checks, lockupImgs }, null, 2));
 process.exit(ok ? 0 : 1);

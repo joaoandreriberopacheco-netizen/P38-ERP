@@ -129,27 +129,50 @@ export function buildSavaneB2bLayoutCss() {
       text-transform: uppercase;
       letter-spacing: .03em;
     }
-    ${s} .page-head-logo { max-height: 48px; width: auto; height: auto; max-width: min(220px, 45vw); }
-    ${s} .site-bar-inner { align-items: center; }
-    ${s} .site-bar-brand-lockup {
-      display: inline-flex;
-      align-items: center;
-      flex-shrink: 0;
+    ${s} .savane-brand-hero {
+      background: linear-gradient(180deg, #faf7f3 0%, ${b.demoBg} 100%);
+      border-bottom: 4px solid ${b.terracotta};
+      padding: 22px 16px 26px;
+      text-align: center;
+    }
+    ${s} .savane-brand-hero-lockup {
+      display: inline-block;
       line-height: 0;
     }
-    ${s} .site-bar-logo {
-      height: 34px;
-      width: auto;
-      max-width: min(150px, 36vw);
+    ${s} .savane-brand-hero-logo {
+      height: auto;
+      width: min(300px, 88vw);
+      max-height: 64px;
       object-fit: contain;
       display: block;
+      margin: 0 auto;
+      filter: drop-shadow(0 6px 16px rgba(${b.terracottaRgb}, .12));
     }
-    ${s} .site-bar-lead-wrap {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
+    ${s} .savane-page-head {
+      margin-top: 4px;
+      margin-bottom: 6px;
+      padding-bottom: 4px;
+      border-bottom: 0;
     }
+    ${s} .savane-page-head .page-head-hint {
+      margin-top: 6px;
+      font-size: .88rem;
+      color: rgba(${b.blackRgb}, .72);
+    }
+    ${s} .site-bar.savane-ops-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      box-shadow: 0 4px 14px rgba(${b.blackRgb}, .18);
+    }
+    ${s} .site-bar.savane-ops-bar .site-bar-inner {
+      padding: 10px 12px;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+    }
+    ${s} .site-bar-inner { align-items: center; }
     ${s} .catalog-card.pedido-card {
       border-bottom: 1px solid var(--border-subtle);
       max-width: 100%;

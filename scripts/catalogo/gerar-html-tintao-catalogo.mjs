@@ -1758,19 +1758,42 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       : `<span class="site-brand">Formigres</span>`;
   const headBrandName = cfg.pageHeadLogoAlt
     || (cfg.skin === 'arielle' ? 'Arielle' : cfg.skin === 'savane' ? 'Savane' : cfg.skin === 'pagleve' ? 'Pague Leve' : 'Formigres');
-  const pageHeadBrandHtml = (isB2bSkin || isPagleveSkin) && pageHeadLogo
-    ? `<a class="page-head-brand-lockup" href="${escTpl(cfg.brandSiteUrl || (cfg.skin === 'arielle' ? 'https://www.carmelofior.com.br/produtos?category=4' : cfg.skin === 'savane' ? 'https://www.savane.com.br/' : cfg.skin === 'pagleve' ? 'https://www.instagram.com/paguelevepisoseporcelanatos/' : 'https://www.formigres.com.br/'))}" target="_blank" rel="noopener noreferrer" aria-label="${escTpl(cfg.brandSiteLabel || headBrandName)}">
-        <img class="page-head-logo" src="${pageHeadLogo}" alt="${escTpl(headBrandName)}" width="${cfg.skin === 'pagleve' ? '120' : cfg.skin === 'savane' ? '200' : '180'}" height="${cfg.skin === 'pagleve' ? '120' : cfg.skin === 'savane' ? '42' : '31'}" />
+  const savaneHeaderLayout = cfg.skin === 'savane';
+  const pageHeadBrandHtml = !savaneHeaderLayout && (isB2bSkin || isPagleveSkin) && pageHeadLogo
+    ? `<a class="page-head-brand-lockup" href="${escTpl(cfg.brandSiteUrl || (cfg.skin === 'arielle' ? 'https://www.carmelofior.com.br/produtos?category=4' : cfg.skin === 'pagleve' ? 'https://www.instagram.com/paguelevepisoseporcelanatos/' : 'https://www.formigres.com.br/'))}" target="_blank" rel="noopener noreferrer" aria-label="${escTpl(cfg.brandSiteLabel || headBrandName)}">
+        <img class="page-head-logo" src="${pageHeadLogo}" alt="${escTpl(headBrandName)}" width="${cfg.skin === 'pagleve' ? '120' : '180'}" height="${cfg.skin === 'pagleve' ? '120' : '31'}" />
       </a>`
+    : '';
+  const savaneBrandHeroHtml = savaneHeaderLayout && headerLogo
+    ? `<div class="savane-brand-hero" role="banner">
+        <a class="savane-brand-hero-lockup" href="${escTpl(cfg.brandSiteUrl || 'https://www.savane.com.br/')}" target="_blank" rel="noopener noreferrer" aria-label="${escTpl(cfg.brandSiteLabel || headBrandName)}">
+          <img class="savane-brand-hero-logo" src="${headerLogo}" alt="${escTpl(headBrandName)}" width="280" height="60" />
+        </a>
+      </div>`
     : '';
   const siteHubHtml = cfg.carmeloHubUrl
     ? `<a class="site-hub-link" href="${escTpl(String(cfg.carmeloHubUrl).replace(/\/?$/, '/'))}">← Marcas</a><span class="site-divider" aria-hidden="true"></span>`
     : '';
   const siteBarLeadHtml = isB2bSkin
-    ? (cfg.skin === 'savane' && headerLogo
-      ? `${siteHubHtml}<span class="site-bar-lead-wrap"><a class="site-bar-brand-lockup" href="${escTpl(cfg.brandSiteUrl || 'https://www.savane.com.br/')}" target="_blank" rel="noopener noreferrer" aria-label="${escTpl(cfg.brandSiteLabel || headBrandName)}"><img class="site-bar-logo" src="${headerLogo}" alt="" width="150" height="36" /></a><span class="site-sub site-sub-lead">${escTpl(cfg.siteSub || 'Catálogo B2B')}</span></span>`
+    ? (savaneHeaderLayout
+      ? `${siteHubHtml}`
       : `${siteHubHtml}<span class="site-sub site-sub-lead">${escTpl(cfg.siteSub || 'Catálogo B2B')}</span>`)
     : `${siteBrandHtml}<span class="site-divider" aria-hidden="true"></span><span class="site-sub">${escTpl(cfg.siteSub || 'Pedido B2B · Lojistas')}</span>`;
+  const siteBarClass = savaneHeaderLayout ? 'site-bar savane-ops-bar' : 'site-bar';
+  const siteBarHtml = `<header class="${siteBarClass}">
+    <div class="site-bar-inner">
+      ${siteBarLeadHtml}
+      <span class="site-bar-spacer" aria-hidden="true"></span>
+      <div class="site-desconto">
+        <label for="desconto-pct">${isB2bSkin ? 'Desc. comercial' : 'Desconto'}</label>
+        <div class="desconto-row">
+          <input type="number" id="desconto-pct" min="0" max="100" step="0.1" inputmode="decimal" placeholder="0" aria-label="Desconto comercial em percentual" />
+          <span class="pct-suffix">%</span>
+        </div>
+      </div>
+      <span class="site-stat" id="stat-modelos"><strong id="stat-modelos-count">${total}</strong> <span id="stat-modelos-label">modelos</span></span>
+    </div>
+  </header>`;
   const faviconHtml = faviconDataUri
     ? `<link rel="icon" type="image/png" sizes="32x32" href="${faviconDataUri}" />
   <link rel="apple-touch-icon" href="${girafaIconDataUri || faviconDataUri}" />`
@@ -3303,6 +3326,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       .page-head { margin-bottom: 8px; padding-bottom: 8px; }
       .page-head h1 { font-size: 1rem; }
       .page-head-hint { display: none; }
+      html[data-skin="savane"] .savane-page-head .page-head-hint { display: block; }
+      html[data-skin="savane"] .savane-page-head h1 { font-size: clamp(1.35rem, 6vw, 1.75rem); }
       .site-bar-inner { padding: 8px 10px; gap: 8px; }
       .site-divider, .site-sub:not(.site-sub-lead) { display: none; }
       html[data-skin="arielle"] .site-sub-lead,
@@ -3554,28 +3579,17 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   </div>
 
   <div id="app-shell" class="app-shell" aria-hidden="true">
-  <header class="site-bar">
-    <div class="site-bar-inner">
-      ${siteBarLeadHtml}
-      <span class="site-bar-spacer" aria-hidden="true"></span>
-      <div class="site-desconto">
-        <label for="desconto-pct">${isB2bSkin ? 'Desc. comercial' : 'Desconto'}</label>
-        <div class="desconto-row">
-          <input type="number" id="desconto-pct" min="0" max="100" step="0.1" inputmode="decimal" placeholder="0" aria-label="Desconto comercial em percentual" />
-          <span class="pct-suffix">%</span>
-        </div>
-      </div>
-      <span class="site-stat" id="stat-modelos"><strong id="stat-modelos-count">${total}</strong> <span id="stat-modelos-label">modelos</span></span>
-    </div>
-  </header>
+  ${savaneBrandHeroHtml}
+  ${savaneHeaderLayout ? '' : siteBarHtml}
   <div class="wrap">
-    <div class="page-head${pageHeadBrandHtml ? ' page-head-with-brand' : ''}">
+    <div class="page-head${pageHeadBrandHtml ? ' page-head-with-brand' : ''}${savaneHeaderLayout ? ' savane-page-head' : ''}">
       <div class="page-head-copy">
         <h1>${escTpl(cfg.h1)}</h1>
         <p class="page-head-hint">${escTpl(cfg.hint)}</p>
       </div>
       ${pageHeadBrandHtml}
     </div>
+    ${savaneHeaderLayout ? siteBarHtml : ''}
     ${cfg.demoBanner ? `<p class="demo-banner" role="note">${escTpl(cfg.demoBanner)}</p>` : ''}
     ${regimePanelHtml}
 
