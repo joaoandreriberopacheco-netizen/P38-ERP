@@ -6,6 +6,11 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { requireP38SupabaseAdmin } from './p38-supabase-admin.mjs';
+import {
+  classificarDespesaGavetaPdv,
+  consolidarPorCategoria,
+  isMovimentoInternoPdv,
+} from './lib/classificarDespesaGavetaPdv.mjs';
 
 const ano = Number(process.argv.find((a) => a.startsWith('--ano='))?.slice(6) || '2026');
 const asJson = process.argv.includes('--json');
@@ -32,13 +37,6 @@ function isPdvConta(conta) {
 function isDespesaPdvCaixa(l) {
   const obs = String(l.observacoes || '');
   return obs.includes('Despesa registrada via PDV Caixa');
-}
-
-/** Movimentação interna PDV → Geral (não é despesa operacional). */
-function isMovimentoInternoPdv(l) {
-  if (l.categoria === 'Transferência entre Contas') return true;
-  const d = String(l.descricao || '');
-  return /transferência|recolhimento|fechamento de turno|ajuste manual de saldo/i.test(d);
 }
 
 async function fetchAll(supabase, table, select, build) {
@@ -129,6 +127,14 @@ async function main() {
     (l.descricao || '').trim().toLowerCase().slice(0, 80),
   ).slice(0, 20);
 
+  const totalOp = round2(operacionais.reduce((s, l) => s + (Number(l.valor) || 0), 0));
+  const porCategoriaNegocio = consolidarPorCategoria(operacionais).map((row) => ({
+    ...row,
+    percentual: totalOp > 0 ? round2((row.total / totalOp) * 100) : 0,
+  }));
+  const diversos = operacionais.filter((l) => classificarDespesaGavetaPdv(l) === 'Diversos (revisar)');
+  const diversosTop = agg(diversos, (l) => (l.descricao || '').trim().toLowerCase().slice(0, 80)).slice(0, 25);
+
   const report = {
     geradoEm: new Date().toISOString(),
     ano,
@@ -160,6 +166,8 @@ async function main() {
     porMesOperacional,
     porMesMovimentoInterno: porMesInterno,
     porCategoriaOperacional: porCategoria,
+    porCategoriaNegocio,
+    diversosRevisarTop: diversosTop,
     descricoesViaPdvCaixa: porDescricao,
     descricoesSemRotuloPdv: semRotuloDescricao,
     maioresLancamentosOperacionais: topLinhas,
@@ -194,6 +202,8 @@ async function main() {
   );
   console.log('\nOperacionais por mês:');
   console.table(porMesOperacional);
+  console.log('\nConsolidado por categoria de negócio:');
+  console.table(porCategoriaNegocio);
   console.log('\nGravado:', outPath);
 }
 
