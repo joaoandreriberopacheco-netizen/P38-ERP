@@ -2,6 +2,10 @@
 
 Catálogo B2B **white-label** no portfolio P38. Conteúdo espelhado do site público [savane.com.br](https://www.savane.com.br/).
 
+## Link público
+
+**https://catalogo-savane-p38.vercel.app/**
+
 ## Regenerar
 
 ```bash
@@ -16,4 +20,11 @@ Demonstrativos (portfolio) — ver `scripts/lib/savaneTabelaPrecos.mjs`. Não vi
 
 ## Deploy Vercel
 
-Projeto estático: root = `deploy/catalogo-savane`. Opcional: `CATALOGO_SAVANE_PUBLIC_URL` ao regenerar o HTML.
+Projeto **`catalogo-savane-p38`** — ID: `prj_5FnYYBxTOWRIHkF6QNux8A7v5Ykg`
+
+- GitHub Secret: **`VERCEL_CATALOGO_SAVANE_PROJECT_ID`** = esse ID
+- Root Directory (se ligar o repo): `deploy/catalogo-savane`
+- Framework: Other (sem build)
+- Deploy manual: `cd deploy/catalogo-savane && npx vercel deploy --prod --yes --project prj_5FnYYBxTOWRIHkF6QNux8A7v5Ykg`
+
+Opcional: `CATALOGO_SAVANE_PUBLIC_URL=https://catalogo-savane-p38.vercel.app/` ao regenerar o HTML.
