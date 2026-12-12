@@ -44,6 +44,8 @@ const hasArielleMobileTableHide = html.includes('html[data-skin="arielle"] .cata
 const hasCarmeloSplash = html.includes('data-carmelo-marca="arielle"')
   && html.includes('CARMELO_MARCA_SPLASH = true')
   && html.includes('A preparar catálogo');
+const noBrokenNestedStyle = !html.includes('<style id="carmelo-marca-accent">')
+  && html.includes('/* carmelo-marca-accent */');
 
 let classifSummary = null;
 if (fs.existsSync(classifDir)) {
@@ -82,7 +84,8 @@ const ok = hasHubGrid
   && hasTexturaLabelJson
   && hasB2bMobileCards
   && hasArielleMobileTableHide
-  && hasCarmeloSplash;
+  && hasCarmeloSplash
+  && noBrokenNestedStyle;
 
 console.log(JSON.stringify({
   ok,
@@ -107,6 +110,7 @@ console.log(JSON.stringify({
   hasB2bMobileCards,
   hasArielleMobileTableHide,
   hasCarmeloSplash,
+  noBrokenNestedStyle,
   arielleHtmlKb: Math.round(fs.statSync(ariellePath).size / 1024),
   hubKb: Math.round(fs.statSync(hubPath).size / 1024),
   classifSummary,

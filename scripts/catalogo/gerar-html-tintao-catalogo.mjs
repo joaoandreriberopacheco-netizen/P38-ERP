@@ -1881,8 +1881,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     }
     html[data-theme="light"] .load-overlay { background: rgba(242,242,240,.97); }
     ${isB2bSkin ? buildBrandSkinCss(cfg.skin) : ''}
-    ${cfg.brandAccentCss ? `<style id="carmelo-marca-accent">\n${cfg.brandAccentCss}\n</style>` : ''}
-    ${carmeloSplashCss ? `<style id="carmelo-marca-splash">\n${carmeloSplashCss}\n</style>` : ''}
+    ${cfg.brandAccentCss ? `\n/* carmelo-marca-accent */\n${cfg.brandAccentCss}` : ''}
+    ${carmeloSplashCss ? `\n/* carmelo-marca-splash */\n${carmeloSplashCss}` : ''}
     ${isPagleveSkin ? PAGLEVE_SKIN_CSS : ''}
     ${catalogTourEnabled ? buildCatalogTourCss(cfg.skin) : ''}
     .load-logo-ant {
