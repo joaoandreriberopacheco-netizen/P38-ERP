@@ -8,10 +8,12 @@ const html = fs.readFileSync(htmlPath, 'utf8');
 const checks = {
   savaneSkin: /data-skin="savane"/.test(html),
   savaneSplash: /data-savane-splash="1"/.test(html),
-  loadGirafa: /load-girafa/.test(html),
+  lockupLogo: /savane-logo-lockup|load-logo-savane/.test(html),
   mobileCards: /html\[data-skin="savane"\] \.catalog-table-wrap[\s\S]*display: none/.test(html),
-  primaryColor: html.includes('#0a938b') || html.includes('10,147,139'),
-  cormorantFont: html.includes('Cormorant+Garamond'),
+  brandBlack: html.includes('#373435') || html.includes('55,52,53'),
+  terracotta: html.includes('#b05b20') || html.includes('176,91,32'),
+  montserratFont: html.includes('Montserrat'),
+  noArielleCopy: !/paridade Arielle|especificação Arielle/i.test(html),
   catalogCardB2b: html.includes('catalog-card-b2b'),
 };
 

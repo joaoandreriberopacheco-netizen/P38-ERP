@@ -1,15 +1,16 @@
 #!/usr/bin/env node
 /**
- * Baixa logo Savane para scripts/catalogo/assets e deploy.
+ * Assets Savane (brandbook) — logotipo horizontal preferencial + ícone girafa.
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import sharp from 'sharp';
 import { SAVANE_BASE } from '../lib/savaneCatalog.mjs';
+import { SAVANE_BRAND } from '../lib/savaneBrand.mjs';
 
 const ROOT = process.cwd();
 const ASSETS = path.join(ROOT, 'scripts', 'catalogo', 'assets');
 const DEPLOY_ASSETS = path.join(ROOT, 'deploy', 'catalogo-savane', 'assets');
-const LOGO_URL = `${SAVANE_BASE}/public/images/logo-footer.png`;
 const GIRAFA_URL = `${SAVANE_BASE}/public/images/favicons/apple-icon-180x180.png`;
 
 async function download(url, out) {
@@ -22,16 +23,33 @@ async function download(url, out) {
 
 async function main() {
   fs.mkdirSync(ASSETS, { recursive: true });
-  const logoOut = path.join(ASSETS, 'savane-logo.png');
-  const girafaOut = path.join(ASSETS, 'savane-girafa.png');
-  const logoBytes = await download(LOGO_URL, logoOut);
-  const girafaBytes = await download(GIRAFA_URL, girafaOut);
+  const lockupSrc = path.join(ASSETS, 'savane-logo-horizontal.jpg');
+  const lockupOut = path.join(ASSETS, SAVANE_BRAND.logoFile);
+  if (!fs.existsSync(lockupSrc)) {
+    throw new Error(
+      'Coloque savane-logo-horizontal.jpg em scripts/catalogo/assets (versão preferencial do brandbook).',
+    );
+  }
+  await sharp(lockupSrc).png({ compressionLevel: 9 }).toFile(lockupOut);
+  const girafaOut = path.join(ASSETS, SAVANE_BRAND.girafaFile);
+  let girafaBytes = 0;
+  try {
+    girafaBytes = await download(GIRAFA_URL, girafaOut);
+  } catch {
+    /* opcional */
+  }
   if (fs.existsSync(path.dirname(DEPLOY_ASSETS))) {
     fs.mkdirSync(DEPLOY_ASSETS, { recursive: true });
-    fs.copyFileSync(logoOut, path.join(DEPLOY_ASSETS, 'savane-logo.png'));
-    fs.copyFileSync(girafaOut, path.join(DEPLOY_ASSETS, 'savane-girafa.png'));
+    fs.copyFileSync(lockupOut, path.join(DEPLOY_ASSETS, SAVANE_BRAND.logoFile));
+    if (fs.existsSync(girafaOut)) fs.copyFileSync(girafaOut, path.join(DEPLOY_ASSETS, path.basename(girafaOut)));
   }
-  console.log(JSON.stringify({ ok: true, logoOut, logoBytes, girafaOut, girafaBytes }, null, 2));
+  console.log(JSON.stringify({
+    ok: true,
+    lockupOut,
+    lockupBytes: fs.statSync(lockupOut).size,
+    girafaOut: girafaBytes ? girafaOut : null,
+    girafaBytes,
+  }, null, 2));
 }
 
 main().catch((e) => {

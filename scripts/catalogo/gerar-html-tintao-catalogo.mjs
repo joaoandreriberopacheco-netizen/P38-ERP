@@ -196,14 +196,14 @@ const CONFIGS = {
     skipApiEnrich: true,
     skipPdfThumbs: false,
     skipGemeasDedup: true,
-    title: 'Catálogo Savane — Pisos e Porcelanatos',
-    h1: 'Pisos e Revestimentos Cerâmicos',
-    hint: 'Portfolio P38 · marque paletes · revise m² e total no carrinho',
+    title: 'Savane Cerâmica — Catálogo B2B',
+    h1: 'Explore produtos',
+    hint: 'Marque paletes · revise m², peso e total no carrinho',
     qtyUnit: 'palete',
     qtyLabel: 'Paletes',
     qtyLabelPl: 'paletes',
     demoBanner:
-      'Portfolio P38 — preços estimados (paridade Arielle: cerâmica Bold/RT e porcelanato mate/polido). Embalagem: API Savane + packing list. Não vincula à fábrica.',
+      'Catálogo demonstrativo portfolio P38. Preços e condições são ilustrativos — confirme valores e estoque com a Savane Cerâmica.',
     themeKey: 'savane-catalog-theme-v1',
     qtyKey: 'savane-catalog-qty-v1',
     descontoKey: 'savane-catalog-desconto-v1',
@@ -212,9 +212,9 @@ const CONFIGS = {
     groupKey: 'savane-catalog-group-v1',
     classifError: 'JSON de classificação não encontrado. Rode: npm run catalogo:classificar-savane',
     skin: 'savane',
-    siteSub: 'Savane · Portfolio P38 · Catálogo B2B',
+    siteSub: 'Savane Cerâmica · Catálogo B2B',
     hideThemeToggle: true,
-    fontsUrl: 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap',
+    fontsUrl: 'https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;500;600;700;800&display=swap',
     logoPath: path.join(ROOT, 'scripts', 'catalogo', 'assets', 'savane-logo.png'),
     girafaPath: savaneGirafaPath(),
     brandSiteUrl: 'https://www.savane.com.br/',
@@ -1087,7 +1087,7 @@ function isB2bCatalogSkin(skin) {
 const BRAND_SKIN_TOKENS = {
   formigres: { accent: '#da1c24', accentBright: '#b01219', accentRgb: '218,28,36', demoBg: '#f9e5e6' },
   arielle: { accent: '#23674c', accentBright: '#1a5239', accentRgb: '35,103,76', demoBg: '#e8f3ee' },
-  savane: { accent: '#0a938b', accentBright: '#087a73', accentRgb: '10,147,139', demoBg: '#e6f5f4' },
+  savane: { accent: '#b05b20', accentBright: '#7b3a00', accentRgb: '176,91,32', demoBg: '#f5f2ef' },
 };
 
 const PAGLEVE_SKIN_CSS = `
@@ -1728,8 +1728,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     ? `<div class="load-logo-pagleve" aria-hidden="true"><img src="${headerLogo}" alt="" width="220" height="220" /></div>`
     : savaneMarcaSplash
     ? `<div class="load-brand-lockup" aria-hidden="true">
-        ${girafaDataUri ? `<img class="load-girafa" src="${girafaDataUri}" alt="" width="88" height="88" />` : ''}
-        <div class="load-logo-savane"><img src="${headerLogo}" alt="" width="200" height="42" /></div>
+        <div class="load-logo-savane"><img src="${headerLogo}" alt="" width="300" height="64" /></div>
       </div>`
     : isB2bSkin
     ? `<div class="load-logo-${escTpl(cfg.skin)}" aria-hidden="true"><img src="${headerLogo}" alt="" width="240" height="41" /></div>`
@@ -4777,7 +4776,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       if (!label) return '';
       const tip = item.textura_fabricante
         ? 'Textura / superfície — ' + item.textura_fabricante
-        : 'Textura / superfície (especificação Arielle)';
+        : 'Textura / superfície — especificação de fábrica';
       return '<span class="pedido-meta-textura" title="' + esc(tip) + '">' + esc(label) + '</span>';
     }
     function renderItemMetaHtml(item, cod) {

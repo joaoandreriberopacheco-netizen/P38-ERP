@@ -1,20 +1,25 @@
 /**
- * Identidade visual Savane (site savane.com.br) — catálogo portfolio P38.
+ * Identidade Savane — brandbook v0.1 (abr/2023) + site digital.
+ * Preto #373435, logotipo horizontal, Montserrat corpo, destaques em caixa alta.
  */
 import path from 'node:path';
 
 export const SAVANE_BRAND = {
-  primary: '#0a938b',
-  primaryBright: '#087a73',
-  primaryRgb: '10,147,139',
-  secondary: '#7b3a00',
-  tertiary: '#b37738',
+  /** Brandbook — cor primária atemporal */
+  black: '#373435',
+  blackRgb: '55,52,53',
+  /** Ícone girafa (logo) */
+  terracotta: '#b05b20',
+  terracottaBright: '#7b3a00',
+  terracottaRgb: '176,91,32',
+  /** Site digital */
+  digitalTeal: '#0a938b',
   gold: '#c49c5e',
-  demoBg: '#e6f5f4',
-  splashBg: 'linear-gradient(165deg, #f4faf9 0%, #e8f5f3 45%, #fef8f0 100%)',
-  text: '#1f1f1f',
-  logoFile: 'savane-logo.png',
-  girafaFile: 'savane-girafa.png',
+  demoBg: '#f5f2ef',
+  splashBg: 'linear-gradient(165deg, #faf9f7 0%, #f0ebe4 55%, #e8f5f3 100%)',
+  text: '#373435',
+  logoFile: 'savane-logo-lockup.png',
+  girafaFile: 'savane-girafa-terracota.jpg',
 };
 
 const ASSETS = path.join(process.cwd(), 'scripts', 'catalogo', 'assets');
@@ -30,19 +35,20 @@ export function savaneGirafaPath() {
 export function buildSavaneBrandAccentCss() {
   const b = SAVANE_BRAND;
   return `html[data-skin="savane"] {
-  font-family: "Source Sans 3", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --accent: ${b.primary};
-  --accent-bright: ${b.primaryBright};
-  --accent-dim: ${b.primary};
-  --accent-deep: ${b.primaryBright};
-  --accent-hover: ${b.secondary};
-  --accent-muted: rgba(${b.primaryRgb}, .08);
-  --accent-soft: rgba(${b.primaryRgb}, .14);
-  --accent-glow: rgba(${b.primaryRgb}, .22);
-  --accent-ring: rgba(${b.primaryRgb}, .2);
-  --accent-border: rgba(${b.primaryRgb}, .32);
+  font-family: "Montserrat", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --accent: ${b.terracotta};
+  --accent-bright: ${b.terracottaBright};
+  --accent-dim: ${b.terracotta};
+  --accent-deep: ${b.terracottaBright};
+  --accent-hover: ${b.terracottaBright};
+  --accent-muted: rgba(${b.terracottaRgb}, .1);
+  --accent-soft: rgba(${b.terracottaRgb}, .16);
+  --accent-glow: rgba(${b.terracottaRgb}, .24);
+  --accent-ring: rgba(${b.terracottaRgb}, .22);
+  --accent-border: rgba(${b.terracottaRgb}, .35);
   --savane-gold: ${b.gold};
-  --savane-secondary: ${b.secondary};
+  --savane-chumbo: ${b.black};
+  --savane-teal: ${b.digitalTeal};
   --text-strong: ${b.text};
 }`;
 }
@@ -55,9 +61,11 @@ export function buildSavaneSplashCss() {
     }
     html[data-savane-splash="1"] #load-squares { display: none !important; }
     html[data-savane-splash="1"] .load-hint {
-      color: ${b.secondary};
+      color: ${b.black};
       font-weight: 600;
-      letter-spacing: .04em;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      font-size: .72rem;
     }
     html[data-savane-splash="1"] .load-brand-lockup {
       display: flex;
@@ -67,38 +75,52 @@ export function buildSavaneSplashCss() {
       margin: 0 auto 14px;
       max-width: min(280px, 78vw);
     }
-    html[data-savane-splash="1"] .load-girafa {
-      width: 88px;
-      height: 88px;
-      object-fit: contain;
-      filter: drop-shadow(0 8px 20px rgba(${b.primaryRgb}, .15));
-    }
     html[data-savane-splash="1"] .load-logo-savane img {
-      height: 42px;
-      width: auto;
-      max-width: 200px;
+      height: auto;
+      width: min(300px, 78vw);
+      max-height: 72px;
+      object-fit: contain;
     }
   `;
 }
 
-/** Layout mobile + cards B2B (paridade Arielle / Carmelo). */
+/** Layout mobile + cards B2B — catálogo Savane Cerâmica. */
 export function buildSavaneB2bLayoutCss() {
   const s = 'html[data-skin="savane"]';
+  const b = SAVANE_BRAND;
   return `
     ${s} .site-bar {
-      border-bottom: 3px solid var(--savane-gold, #c49c5e);
+      background: ${b.black};
+      color: #fff;
+      border-bottom: 3px solid ${b.terracotta};
+      box-shadow: 0 4px 18px rgba(${b.blackRgb}, .2);
     }
+    ${s} .site-sub-lead,
+    ${s} .site-stat,
+    ${s} .site-desconto label { color: rgba(255,255,255,.88); }
+    ${s} .site-stat strong { color: ${b.gold}; }
+    ${s} .site-desconto input { background: rgba(255,255,255,.95); }
     ${s} .demo-banner {
-      background: rgba(10, 147, 139, .08);
-      border: 1px solid rgba(10, 147, 139, .22);
-      color: ${SAVANE_BRAND.text};
+      background: rgba(${b.blackRgb}, .04);
+      border: 1px solid rgba(${b.terracottaRgb}, .28);
+      color: ${b.text};
     }
-    ${s} .page-head h1,
+    ${s} .page-head h1 {
+      font-family: "Bebas Neue", "Montserrat", sans-serif;
+      font-weight: 400;
+      font-size: clamp(1.75rem, 5vw, 2.35rem);
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      line-height: 1.05;
+    }
     ${s} .site-brand-text,
     ${s} .acc-title {
-      font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
-      font-weight: 700;
+      font-family: "Montserrat", sans-serif;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .03em;
     }
+    ${s} .page-head-logo { max-height: 48px; width: auto; height: auto; max-width: min(220px, 45vw); }
     ${s} .catalog-card.pedido-card {
       border-bottom: 1px solid var(--border-subtle);
       max-width: 100%;

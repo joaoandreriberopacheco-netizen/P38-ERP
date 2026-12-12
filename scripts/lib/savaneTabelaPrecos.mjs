@@ -1,5 +1,5 @@
 /**
- * Preços Savane (portfolio) — estimativa pela tabela Arielle (−3% Formigres).
+ * Preços Savane (portfolio) — estimativa interna por faixa cerâmica/porcelanato.
  * Cerâmica (semi grês) → faixas cerâmica Bold/RT; porcelanato → premium mate/polido.
  */
 import {
@@ -10,11 +10,11 @@ import { normFmt } from './formigresCatalog.mjs';
 import { resolveEmbalagemSavane } from './savaneEmbalagem.mjs';
 
 export const TABELA_SAVANE_META = {
-  tipo: 'savane-arielle-derivado',
+  tipo: 'savane-estimativa-m2',
   base: TABELA_ARIELLE_META,
   moeda: 'BRL',
   unidadeCatalogo: 'm2',
-  nota: 'Estimativa portfolio P38 — paridade Arielle (bold/RT, cerâmica/porcelanato); não vincula à Savane',
+  nota: 'Estimativa portfolio P38 por linha (cerâmica bold/RT, porcelanato); não vincula à Savane',
   atualizadoEm: '2026-12-12',
 };
 
@@ -127,7 +127,7 @@ export function resolvePrecoSavane(prod, classif) {
     return {
       preco: null,
       faixa: null,
-      motivo: base.motivo || 'fora-tabela-arielle',
+      motivo: base.motivo || 'fora-tabela',
       preco_base: null,
       emb,
     };
@@ -140,7 +140,7 @@ export function resolvePrecoSavane(prod, classif) {
   return {
     preco: base.preco,
     faixa: `savane-${faixaMaterial}`,
-    motivo: `arielle-estimado;${material};${fmtOrig}->${prodPreco.formato};${base.motivo || ''}`,
+    motivo: `estimativa;${material};${fmtOrig}->${prodPreco.formato};${base.motivo || ''}`,
     preco_base: base.preco_base ?? null,
     emb,
   };

@@ -1,6 +1,6 @@
 # Catálogo Savane — portfolio P38
 
-Catálogo B2B **white-label** no portfolio P38. Conteúdo espelhado do site público [savane.com.br](https://www.savane.com.br/).
+Catálogo B2B **white-label** no portfolio P38. Identidade alinhada ao **brandbook Savane** (preto `#373435`, terracota, Montserrat) e conteúdo do site [savane.com.br](https://www.savane.com.br/).
 
 ## Link público
 
