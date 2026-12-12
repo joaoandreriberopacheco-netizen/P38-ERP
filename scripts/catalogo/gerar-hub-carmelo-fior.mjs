@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Página inicial — tiles quadrados por marca (logo branco sobre cor da marca).
+ * Página inicial — tiles quadrados por marca (logo nas cores originais, fundo claro).
  * npm run catalogo:hub-carmelo-fior
  */
 import fs from 'node:fs';
@@ -40,7 +40,7 @@ function main() {
     const inner = logoRel
       ? `<img class="hub-tile-logo" src="${esc(logoRel)}" alt="" width="160" height="80" loading="lazy" />`
       : `<span class="hub-tile-fallback">${esc(initials)}</span>`;
-    return `<a class="hub-tile" href="./marcas/${esc(marca.slug)}/" style="--tile-bg:${marca.accentBright}" aria-label="${esc(marca.label)} — catálogo B2B">${inner}<span class="hub-tile-sr">${esc(marca.label)}</span></a>`;
+    return `<a class="hub-tile" href="./marcas/${esc(marca.slug)}/" aria-label="${esc(marca.label)} — catálogo B2B">${inner}<span class="hub-tile-sr">${esc(marca.label)}</span></a>`;
   }).join('\n');
 
   const html = `<!DOCTYPE html>
@@ -85,40 +85,39 @@ function main() {
     .hub-tile {
       aspect-ratio: 1;
       border-radius: 16px;
-      background: var(--tile-bg, #23674c);
+      background: #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 14%;
       text-decoration: none;
-      box-shadow: 0 4px 14px rgba(0,0,0,.12);
-      transition: transform .15s ease, box-shadow .15s ease, filter .15s;
+      box-shadow: 0 2px 12px rgba(0,0,0,.08);
+      border: 1px solid rgba(0,0,0,.06);
+      transition: transform .15s ease, box-shadow .15s ease;
       position: relative;
       overflow: hidden;
     }
     .hub-tile:hover {
       transform: translateY(-2px) scale(1.02);
-      box-shadow: 0 10px 28px rgba(0,0,0,.18);
-      filter: brightness(1.06);
+      box-shadow: 0 8px 22px rgba(0,0,0,.12);
     }
     .hub-tile:focus-visible {
-      outline: 3px solid #fff;
+      outline: 3px solid #23674c;
       outline-offset: 3px;
     }
     .hub-tile-logo {
       width: 100%;
-      max-height: 42%;
+      max-height: 46%;
       height: auto;
       object-fit: contain;
       display: block;
-      filter: brightness(0) invert(1);
       pointer-events: none;
     }
     .hub-tile-fallback {
       font-family: Montserrat, sans-serif;
       font-size: clamp(1.25rem, 5vw, 1.65rem);
       font-weight: 800;
-      color: #fff;
+      color: #1a1a1a;
       letter-spacing: .04em;
       line-height: 1;
     }

@@ -21,6 +21,8 @@ if (!fs.existsSync(hubPath) || !fs.existsSync(ariellePath)) {
 const hubHtml = fs.readFileSync(hubPath, 'utf8');
 const hasHubGrid = hubHtml.includes('hub-grid') && hubHtml.includes('Grupo Carmelo Fior');
 const hasHubTiles = hubHtml.includes('hub-tile') && !hubHtml.includes('hub-card-polo');
+const hubLogosOriginais = !hubHtml.includes('brightness(0) invert(1)')
+  && hubHtml.includes('background: #ffffff');
 const hubMarcaLinks = CARMELO_FIOR_MARCAS.every((m) =>
   hubHtml.includes(`./marcas/${m.slug}/`),
 );
@@ -46,6 +48,10 @@ const hasCarmeloSplash = html.includes('data-carmelo-marca="arielle"')
   && html.includes('A preparar catálogo');
 const noBrokenNestedStyle = !html.includes('<style id="carmelo-marca-accent">')
   && html.includes('/* carmelo-marca-accent */');
+const splashChunk = html.includes('/* carmelo-marca-splash */')
+  ? html.slice(html.indexOf('/* carmelo-marca-splash */'), html.indexOf('/* carmelo-marca-splash */') + 900)
+  : '';
+const splashLogosOriginais = splashChunk.length > 0 && !splashChunk.includes('invert(1)');
 
 let classifSummary = null;
 if (fs.existsSync(classifDir)) {
@@ -85,7 +91,9 @@ const ok = hasHubGrid
   && hasB2bMobileCards
   && hasArielleMobileTableHide
   && hasCarmeloSplash
-  && noBrokenNestedStyle;
+  && noBrokenNestedStyle
+  && hubLogosOriginais
+  && splashLogosOriginais;
 
 console.log(JSON.stringify({
   ok,
@@ -111,6 +119,8 @@ console.log(JSON.stringify({
   hasArielleMobileTableHide,
   hasCarmeloSplash,
   noBrokenNestedStyle,
+  hubLogosOriginais,
+  splashLogosOriginais,
   arielleHtmlKb: Math.round(fs.statSync(ariellePath).size / 1024),
   hubKb: Math.round(fs.statSync(hubPath).size / 1024),
   classifSummary,

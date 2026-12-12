@@ -1789,16 +1789,15 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   const carmeloSplashCss = carmeloMarcaSplash
     ? `
     html[data-carmelo-marca]:not([data-carmelo-marca=""]) body.is-loading .load-overlay {
-      background: var(--accent-bright);
+      background: linear-gradient(165deg, #f4f6f5 0%, #e8ecea 100%);
     }
     html[data-carmelo-marca]:not([data-carmelo-marca=""]) .load-logo-arielle img {
-      filter: brightness(0) invert(1);
       max-width: min(240px, 72vw);
       height: auto;
     }
     html[data-carmelo-marca]:not([data-carmelo-marca=""]) #load-squares { display: none !important; }
     html[data-carmelo-marca]:not([data-carmelo-marca=""]) .load-hint {
-      color: rgba(255,255,255,.92);
+      color: #52525b;
       font-weight: 500;
       letter-spacing: .02em;
     }`

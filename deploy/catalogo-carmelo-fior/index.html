@@ -40,40 +40,39 @@
     .hub-tile {
       aspect-ratio: 1;
       border-radius: 16px;
-      background: var(--tile-bg, #23674c);
+      background: #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 14%;
       text-decoration: none;
-      box-shadow: 0 4px 14px rgba(0,0,0,.12);
-      transition: transform .15s ease, box-shadow .15s ease, filter .15s;
+      box-shadow: 0 2px 12px rgba(0,0,0,.08);
+      border: 1px solid rgba(0,0,0,.06);
+      transition: transform .15s ease, box-shadow .15s ease;
       position: relative;
       overflow: hidden;
     }
     .hub-tile:hover {
       transform: translateY(-2px) scale(1.02);
-      box-shadow: 0 10px 28px rgba(0,0,0,.18);
-      filter: brightness(1.06);
+      box-shadow: 0 8px 22px rgba(0,0,0,.12);
     }
     .hub-tile:focus-visible {
-      outline: 3px solid #fff;
+      outline: 3px solid #23674c;
       outline-offset: 3px;
     }
     .hub-tile-logo {
       width: 100%;
-      max-height: 42%;
+      max-height: 46%;
       height: auto;
       object-fit: contain;
       display: block;
-      filter: brightness(0) invert(1);
       pointer-events: none;
     }
     .hub-tile-fallback {
       font-family: Montserrat, sans-serif;
       font-size: clamp(1.25rem, 5vw, 1.65rem);
       font-weight: 800;
-      color: #fff;
+      color: #1a1a1a;
       letter-spacing: .04em;
       line-height: 1;
     }
@@ -98,13 +97,13 @@
       <h1>Grupo Carmelo Fior</h1>
       <p>Toque na marca para abrir o catálogo B2B.</p>
     </header>
-    <nav class="hub-grid" aria-label="Marcas do grupo"><a class="hub-tile" href="./marcas/arielle/" style="--tile-bg:#1a5239" aria-label="Arielle — catálogo B2B"><img class="hub-tile-logo" src="./assets/arielle-logo.webp" alt="" width="160" height="80" loading="lazy" /><span class="hub-tile-sr">Arielle</span></a>
-<a class="hub-tile" href="./marcas/cecafi/" style="--tile-bg:#4b5563" aria-label="Cecafi — catálogo B2B"><img class="hub-tile-logo" src="./assets/cecafi-logo.webp" alt="" width="160" height="80" loading="lazy" /><span class="hub-tile-sr">Cecafi</span></a>
-<a class="hub-tile" href="./marcas/fiorano/" style="--tile-bg:#1d4ed8" aria-label="Fiorano — catálogo B2B"><img class="hub-tile-logo" src="./assets/fiorano-logo.webp" alt="" width="160" height="80" loading="lazy" /><span class="hub-tile-sr">Fiorano</span></a>
-<a class="hub-tile" href="./marcas/idealle/" style="--tile-bg:#55244a" aria-label="Idealle — catálogo B2B"><img class="hub-tile-logo" src="./assets/idealle-logo.webp" alt="" width="160" height="80" loading="lazy" /><span class="hub-tile-sr">Idealle</span></a>
-<a class="hub-tile" href="./marcas/pisoforte/" style="--tile-bg:#6d3610" aria-label="Pisoforte — catálogo B2B"><img class="hub-tile-logo" src="./assets/pisoforte-logo.webp" alt="" width="160" height="80" loading="lazy" /><span class="hub-tile-sr">Pisoforte</span></a>
-<a class="hub-tile" href="./marcas/realle/" style="--tile-bg:#254d73" aria-label="Realle — catálogo B2B"><img class="hub-tile-logo" src="./assets/realle-logo.webp" alt="" width="160" height="80" loading="lazy" /><span class="hub-tile-sr">Realle</span></a>
-<a class="hub-tile" href="./marcas/carmelofior-porcelanato/" style="--tile-bg:#262626" aria-label="Carmelo Fior Porcelanato — catálogo B2B"><img class="hub-tile-logo" src="./assets/carmelofior-porcelanato-logo.webp" alt="" width="160" height="80" loading="lazy" /><span class="hub-tile-sr">Carmelo Fior Porcelanato</span></a></nav>
+    <nav class="hub-grid" aria-label="Marcas do grupo"><a class="hub-tile" href="./marcas/arielle/" aria-label="Arielle — catálogo B2B"><img class="hub-tile-logo" src="./assets/arielle-logo.webp" alt="" width="160" height="80" loading="lazy" /><span class="hub-tile-sr">Arielle</span></a>
+<a class="hub-tile" href="./marcas/cecafi/" aria-label="Cecafi — catálogo B2B"><img class="hub-tile-logo" src="./assets/cecafi-logo.webp" alt="" width="160" height="80" loading="lazy" /><span class="hub-tile-sr">Cecafi</span></a>
+<a class="hub-tile" href="./marcas/fiorano/" aria-label="Fiorano — catálogo B2B"><img class="hub-tile-logo" src="./assets/fiorano-logo.webp" alt="" width="160" height="80" loading="lazy" /><span class="hub-tile-sr">Fiorano</span></a>
+<a class="hub-tile" href="./marcas/idealle/" aria-label="Idealle — catálogo B2B"><img class="hub-tile-logo" src="./assets/idealle-logo.webp" alt="" width="160" height="80" loading="lazy" /><span class="hub-tile-sr">Idealle</span></a>
+<a class="hub-tile" href="./marcas/pisoforte/" aria-label="Pisoforte — catálogo B2B"><img class="hub-tile-logo" src="./assets/pisoforte-logo.webp" alt="" width="160" height="80" loading="lazy" /><span class="hub-tile-sr">Pisoforte</span></a>
+<a class="hub-tile" href="./marcas/realle/" aria-label="Realle — catálogo B2B"><img class="hub-tile-logo" src="./assets/realle-logo.webp" alt="" width="160" height="80" loading="lazy" /><span class="hub-tile-sr">Realle</span></a>
+<a class="hub-tile" href="./marcas/carmelofior-porcelanato/" aria-label="Carmelo Fior Porcelanato — catálogo B2B"><img class="hub-tile-logo" src="./assets/carmelofior-porcelanato-logo.webp" alt="" width="160" height="80" loading="lazy" /><span class="hub-tile-sr">Carmelo Fior Porcelanato</span></a></nav>
     <p class="hub-foot">Portal oficial: <a href="https://www.carmelofior.com.br/produtos" target="_blank" rel="noopener noreferrer">carmelofior.com.br</a></p>
   </div>
 </body>
