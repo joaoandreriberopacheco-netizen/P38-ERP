@@ -1,35 +1,39 @@
 /**
- * HTML + JS cliente — filtros Savane (rail desktop / bottom mobile).
+ * HTML + JS cliente — filtros Savane (sidebar hover desktop / bottom mobile).
  */
+
+const RAIL_ITEMS = [
+  { group: 'clear', icon: '↺', label: 'Limpar filtros' },
+  { group: 'formato', icon: '▦', label: 'Formato' },
+  { group: 'linha', icon: '◆', label: 'Acabamento' },
+  { group: 'textura', icon: '◇', label: 'Textura' },
+  { group: 'uso', icon: '◉', label: 'Local de uso' },
+];
+
+function railButtonsHtml() {
+  return RAIL_ITEMS.map(
+    (it) =>
+      `<button type="button" class="savane-filter-rail-btn" data-savane-filter-group="${it.group}" title="${it.label}" aria-label="${it.label}">` +
+      `<span class="savane-filter-rail-ico" aria-hidden="true">${it.icon}</span>` +
+      `<span class="savane-filter-rail-label">${it.label}</span></button>`,
+  ).join('');
+}
 
 export function buildSavaneFilterRailHtml() {
   return `
-  <nav class="savane-filter-rail" id="savane-filter-rail" aria-label="Filtros do catálogo">
-    <button type="button" class="savane-filter-rail-btn" data-savane-filter-group="clear" title="Limpar filtros" aria-label="Limpar filtros">
-      <span class="savane-filter-rail-ico" aria-hidden="true">◎</span>
-    </button>
-    <button type="button" class="savane-filter-rail-btn" data-savane-filter-group="formato" title="Formato" aria-label="Filtrar por formato">
-      <span class="savane-filter-rail-ico" aria-hidden="true">▦</span>
-    </button>
-    <button type="button" class="savane-filter-rail-btn" data-savane-filter-group="linha" title="Acabamento Bold / Retificada" aria-label="Filtrar acabamento">
-      <span class="savane-filter-rail-ico" aria-hidden="true">◆</span>
-    </button>
-    <button type="button" class="savane-filter-rail-btn" data-savane-filter-group="textura" title="Textura" aria-label="Filtrar textura">
-      <span class="savane-filter-rail-ico" aria-hidden="true">◇</span>
-    </button>
-    <button type="button" class="savane-filter-rail-btn" data-savane-filter-group="uso" title="Local de uso (NBR)" aria-label="Filtrar local de uso">
-      <span class="savane-filter-rail-ico" aria-hidden="true">◉</span>
-    </button>
-  </nav>
-  <aside class="savane-filter-panel" id="savane-filter-panel" aria-labelledby="savane-filter-panel-title" hidden>
-    <header class="savane-filter-panel-head">
-      <h2 class="savane-filter-panel-title" id="savane-filter-panel-title">Filtros</h2>
-      <button type="button" class="savane-filter-panel-close" id="savane-filter-panel-close" aria-label="Fechar painel">×</button>
-    </header>
-    <p class="savane-filter-panel-hint" id="savane-filter-panel-hint"></p>
-    <div class="savane-filter-tags" id="savane-filter-tags" role="group"></div>
-    <div class="savane-filter-panel-actions">
-      <button type="button" class="btn savane-filter-clear-group" id="savane-filter-clear-group">Limpar grupo</button>
+  <aside class="savane-filter-sidebar" id="savane-filter-sidebar" aria-label="Menu de filtros">
+    <nav class="savane-filter-rail" id="savane-filter-rail">
+      ${railButtonsHtml()}
+    </nav>
+    <div class="savane-filter-panel" id="savane-filter-panel" aria-labelledby="savane-filter-panel-title">
+      <header class="savane-filter-panel-head">
+        <h2 class="savane-filter-panel-title" id="savane-filter-panel-title">Filtros</h2>
+      </header>
+      <p class="savane-filter-panel-hint" id="savane-filter-panel-hint"></p>
+      <div class="savane-filter-tags" id="savane-filter-tags" role="group"></div>
+      <div class="savane-filter-panel-actions">
+        <button type="button" class="btn savane-filter-clear-group" id="savane-filter-clear-group">Limpar grupo</button>
+      </div>
     </div>
   </aside>`;
 }
@@ -160,16 +164,7 @@ export function buildSavaneFilterClientJs(meta, copy) {
     }
     function savaneFilterOpenDesktop(group) {
       savaneFilterOpenGroup = group;
-      const panel = document.getElementById('savane-filter-panel');
-      if (panel) {
-        panel.hidden = false;
-        savaneFilterSyncPanelUi(group);
-      }
-      savaneFilterUpdateRailState();
-    }
-    function savaneFilterCloseDesktop() {
-      const panel = document.getElementById('savane-filter-panel');
-      if (panel) panel.hidden = true;
+      savaneFilterSyncPanelUi(group);
       savaneFilterUpdateRailState();
     }
     function savaneFilterOpenSheet(group) {
@@ -226,6 +221,7 @@ export function buildSavaneFilterClientJs(meta, copy) {
     }
     function initSavaneFilters() {
       if (CATALOG_SKIN !== 'savane' || !SAVANE_FILTER_META) return;
+      savaneFilterSyncPanelUi('formato');
       savaneFilterUpdateRailState();
       document.getElementById('savane-filter-rail')?.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-savane-filter-group]');
@@ -237,7 +233,6 @@ export function buildSavaneFilterClientJs(meta, copy) {
         if (!btn) return;
         savaneFilterOpenGroupUi(btn.getAttribute('data-savane-filter-group'));
       });
-      document.getElementById('savane-filter-panel-close')?.addEventListener('click', savaneFilterCloseDesktop);
       document.getElementById('savane-filter-clear-group')?.addEventListener('click', savaneFilterClearGroup);
       document.getElementById('savane-filter-tags')?.addEventListener('click', (e) => {
         const tag = e.target.closest('[data-savane-tag]');

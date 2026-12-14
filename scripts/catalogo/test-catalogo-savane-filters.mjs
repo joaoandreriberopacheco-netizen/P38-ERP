@@ -6,11 +6,13 @@ const htmlPath = path.join(process.cwd(), 'deploy', 'catalogo-savane', 'index.ht
 const html = fs.readFileSync(htmlPath, 'utf8');
 
 const checks = {
+  filterSidebar: html.includes('id="savane-filter-sidebar"'),
   filterRail: html.includes('id="savane-filter-rail"'),
+  filterRailLabels: html.includes('savane-filter-rail-label'),
   filterPanel: html.includes('id="savane-filter-panel"'),
   filterBottom: html.includes('id="savane-filter-bottom"'),
   filterSheet: html.includes('id="savane-filter-sheet"'),
-  bodyRow: html.includes('savane-body-row'),
+  appShellInset: html.includes('app-shell-savane'),
   filterMeta: /const SAVANE_FILTER_META = \{/.test(html),
   filterFmtInJson: html.includes('"filter_fmt"'),
   filterUsoInJson: html.includes('"filter_uso"'),

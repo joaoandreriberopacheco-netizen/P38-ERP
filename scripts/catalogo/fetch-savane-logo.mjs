@@ -49,8 +49,10 @@ async function main() {
   }
   const iconOut = path.join(ASSETS, SAVANE_BRAND.girafaIconFile);
   const favOut = path.join(ASSETS, SAVANE_BRAND.faviconFile);
+  const favLgOut = path.join(ASSETS, SAVANE_BRAND.faviconLgFile);
   try {
     await download(FAVICON_32_URL, favOut);
+    await sharp(favOut).resize(64, 64, { fit: 'contain', background: { r: 255, g: 255, b: 255, alpha: 0 } }).png().toFile(favLgOut);
   } catch {
     if (fs.existsSync(girafaSrc)) {
       await sharp(girafaSrc).resize(192, 192, { fit: 'cover', position: 'centre' }).png().toFile(iconOut);
@@ -69,7 +71,7 @@ async function main() {
     fs.copyFileSync(lockupOut, path.join(DEPLOY_ASSETS, SAVANE_BRAND.logoFile));
     if (fs.existsSync(textLogoOut)) fs.copyFileSync(textLogoOut, path.join(DEPLOY_ASSETS, 'savane-logo.png'));
     if (fs.existsSync(logoBrancoOut)) fs.copyFileSync(logoBrancoOut, path.join(DEPLOY_ASSETS, SAVANE_BRAND.logoWhiteFile));
-    for (const f of [SAVANE_BRAND.girafaFile, SAVANE_BRAND.girafaIconFile, SAVANE_BRAND.faviconFile]) {
+    for (const f of [SAVANE_BRAND.girafaFile, SAVANE_BRAND.girafaIconFile, SAVANE_BRAND.faviconFile, SAVANE_BRAND.faviconLgFile]) {
       const p = path.join(ASSETS, f);
       if (fs.existsSync(p)) fs.copyFileSync(p, path.join(DEPLOY_ASSETS, f));
     }

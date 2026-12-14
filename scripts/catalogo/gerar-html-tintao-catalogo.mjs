@@ -41,9 +41,11 @@ import {
 import {
   buildSavaneB2bLayoutCss,
   buildSavaneBrandAccentCss,
+  buildSavaneFaviconLinksHtml,
   buildSavaneFilterNavCss,
   buildSavaneSplashCss,
   savaneFaviconPath,
+  savaneFaviconLgPath,
   savaneGirafaIconPath,
   savaneGirafaPath,
   savaneLogoPath,
@@ -1750,6 +1752,9 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   const brandMarcaSplash = carmeloMarcaSplash || savaneMarcaSplash;
   const girafaIconDataUri = cfg.girafaIconPath ? loadImageDataUri(cfg.girafaIconPath) : '';
   const faviconDataUri = cfg.faviconPath ? loadImageDataUri(cfg.faviconPath) : girafaIconDataUri;
+  const savaneFaviconLgDataUri = cfg.skin === 'savane'
+    ? (loadImageDataUri(savaneFaviconLgPath()) || faviconDataUri)
+    : '';
   const headerLogo = brandLogoDataUri || antLogoDataUri;
   const savaneMastheadLogoDataUri = cfg.skin === 'savane'
     ? (loadImageDataUri(savaneLogoWhitePath()) || headerLogo)
@@ -1833,10 +1838,12 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       ${siteStatHtml}
     </div>
   </header>`;
-  const faviconHtml = faviconDataUri
-    ? `<link rel="icon" type="image/png" sizes="32x32" href="${faviconDataUri}" />
+  const faviconHtml = cfg.skin === 'savane' && (faviconDataUri || savaneFaviconLgDataUri)
+    ? buildSavaneFaviconLinksHtml(faviconDataUri, savaneFaviconLgDataUri)
+    : faviconDataUri
+      ? `<link rel="icon" type="image/png" sizes="32x32" href="${faviconDataUri}" />
   <link rel="apple-touch-icon" href="${girafaIconDataUri || faviconDataUri}" />`
-    : '';
+      : '';
   const themeToggleHtml = cfg.hideThemeToggle ? '' : `<button type="button" class="theme-fab" id="theme-toggle" aria-label="Mudar para tema escuro" title="Tema">
     <svg id="theme-icon-sun" hidden xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
@@ -1851,7 +1858,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       fabricanteNome: cfg.fabricanteNome || 'Formigres',
     })
     : '';
-  const catalogTourEnabled = isB2bSkin || isPagleveSkin;
+  const catalogTourEnabled = (isB2bSkin && cfg.skin !== 'savane') || isPagleveSkin;
   const catalogTourJs = catalogTourEnabled
     ? buildCatalogTourClientJs({
       tourKey: cfg.tourKey,
@@ -3624,11 +3631,11 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     </div>
   </div>
 
-  <div id="app-shell" class="app-shell" aria-hidden="true">
+  <div id="app-shell" class="app-shell${savaneHeaderLayout ? ' app-shell-savane' : ''}" aria-hidden="true">
+  ${savaneFilterRailHtml}
   ${savaneMastheadHtml}
   ${savaneExploreHeroHtml}
   ${savaneHeaderLayout ? '' : siteBarHtml}
-  ${savaneHeaderLayout ? `<div class="savane-body-row">${savaneFilterRailHtml}` : ''}
   <div class="wrap${savaneHeaderLayout ? ' savane-wrap savane-wrap-with-filters' : ''}">
     ${savaneHeaderLayout ? '' : `<div class="page-head${pageHeadBrandHtml ? ' page-head-with-brand' : ''}">
       <div class="page-head-copy">
@@ -3682,7 +3689,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       Powered by <strong>P38 sistemas</strong>
     </footer>
   </div>
-  ${savaneHeaderLayout ? `</div>${savaneFilterMobileHtml}` : ''}
+  ${savaneHeaderLayout ? savaneFilterMobileHtml : ''}
 
   ${themeToggleHtml}
 
