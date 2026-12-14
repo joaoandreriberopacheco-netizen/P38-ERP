@@ -60,8 +60,9 @@ import {
 } from '../lib/savaneFilterFacets.mjs';
 import {
   buildSavaneFilterClientJs,
-  buildSavaneFilterMobileHtml,
   buildSavaneFilterRailHtml,
+  buildSavaneFilterSheetHtml,
+  buildSavaneFilterToolbarMobileHtml,
   savaneFilterGroupCopy,
 } from '../lib/savaneFilterUi.mjs';
 
@@ -1955,7 +1956,14 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   const savaneSplashCss = savaneMarcaSplash ? buildSavaneSplashCss() : '';
   const savaneHeroBgDataUri = cfg.skin === 'savane' ? loadImageDataUri(savaneGirafaPath()) : '';
   const savaneFilterRailHtml = savaneHeaderLayout ? buildSavaneFilterRailHtml() : '';
-  const savaneFilterMobileHtml = savaneHeaderLayout ? buildSavaneFilterMobileHtml() : '';
+  const savaneToolbarFiltersHtml = savaneHeaderLayout ? buildSavaneFilterToolbarMobileHtml() : '';
+  const savaneFilterSheetHtml = savaneHeaderLayout ? buildSavaneFilterSheetHtml() : '';
+  const savaneMobileQtyBarHtml = savaneHeaderLayout
+    ? `<div class="savane-mobile-qty-bar toolbar-mobile-only" aria-label="Ações de paletes">
+        <button type="button" class="btn btn-primary savane-mobile-fill-qty" id="start-qty-savane-m">Preencher ${escTpl(qtyLabelPl)}</button>
+        <button type="button" class="btn savane-mobile-filter-sel" id="filter-qty-savane-m">Só na seleção</button>
+      </div>`
+    : '';
   const savaneFilterMeta = savaneHeaderLayout ? buildSavaneFilterMeta(itens) : null;
   const savaneFilterClientJs = savaneHeaderLayout
     ? buildSavaneFilterClientJs(savaneFilterMeta, savaneFilterGroupCopy())
@@ -3651,6 +3659,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       <div class="toolbar-main">
         <input id="search" class="search" type="search" placeholder="${isPagleveSkin ? 'Código, modelo, formato ou marca…' : 'Código, modelo ou formato (ex.: 45x45)…'}" />
         ${pagleveCatalogFiltersHtml}
+        ${savaneToolbarFiltersHtml}
         <button type="button" class="btn btn-icon btn-clear-qty" id="clear-qty-main" aria-label="Limpar seleção" title="Limpar seleção">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/>
@@ -3683,13 +3692,14 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         <button type="button" class="btn" id="collapse-all-d">Fechar tudo</button>
       </div>
     </div>
+    ${savaneMobileQtyBarHtml}
 
     <section class="catalogo" id="catalogo"></section>
     <footer class="catalog-powered" aria-label="Créditos">
       Powered by <strong>P38 sistemas</strong>
     </footer>
   </div>
-  ${savaneHeaderLayout ? savaneFilterMobileHtml : ''}
+  ${savaneFilterSheetHtml}
 
   ${themeToggleHtml}
 
@@ -6403,7 +6413,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     }
     function toggleFilterQty(btn) {
       filterQtyOnly = !filterQtyOnly;
-      document.querySelectorAll('#filter-qty, #filter-qty-d').forEach((b) => b?.classList.toggle('active', filterQtyOnly));
+      document.querySelectorAll('#filter-qty, #filter-qty-d, #filter-qty-savane-m').forEach((b) => b?.classList.toggle('active', filterQtyOnly));
       applySearch(q?.value || '');
     }
     function bindClick(id, fn) {
@@ -6454,6 +6464,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     bindClick('clear-qty-main', clearAllQty);
     bindClick('start-qty', startQtyEntry);
     bindClick('start-qty-d', startQtyEntry);
+    bindClick('start-qty-savane-m', startQtyEntry);
+    bindClick('filter-qty-savane-m', () => toggleFilterQty(document.getElementById('filter-qty-savane-m')));
     bindClick('cart-fab', () => (pedidoOpen ? closePedidoPanel() : openPedidoPanel()));
     bindClick('pedido-close', closePedidoPanel);
     bindClick('pdf-pedido-panel', exportPedidoPdf);

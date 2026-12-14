@@ -548,7 +548,11 @@ export function buildSavaneFilterNavCss() {
     }
     ${s} .help-fab-anchor,
     ${s} #help-tour-fab { display: none !important; }
-    ${s} .savane-filter-bottom,
+    ${s} .savane-toolbar-filter-open,
+    ${s} .savane-toolbar-filter-clear,
+    ${s} .savane-mobile-qty-bar {
+      display: none;
+    }
     ${s} .savane-filter-sheet {
       display: none;
     }
@@ -559,74 +563,79 @@ export function buildSavaneFilterNavCss() {
       ${s} #app-shell.app-shell-savane { padding-left: 0; }
       ${s} .savane-filter-sidebar { display: none !important; }
       ${s} .wrap.savane-wrap-with-filters {
-        padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+        padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
       }
-      ${s} .fab-stack {
-        right: 12px;
-        bottom: calc(78px + env(safe-area-inset-bottom, 0px));
-        z-index: 58;
+      ${s} .toolbar-main {
+        flex-wrap: wrap;
+        align-items: stretch;
       }
-      ${s} .savane-filter-bottom {
-        display: flex;
+      ${s} .toolbar-main .search {
+        flex: 1 1 100%;
+        min-width: 0;
+      }
+      ${s} .savane-toolbar-filter-open {
+        display: inline-flex;
         align-items: center;
-        gap: 10px;
-        position: fixed;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        z-index: 80;
-        background: ${b.siteHeaderBlack};
-        border-top: 2px solid ${b.siteHeaderOchre};
-        padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
-        box-shadow: 0 -8px 28px rgba(0,0,0,.22);
-      }
-      ${s} .savane-filter-bottom-open {
+        gap: 6px;
         flex: 1 1 auto;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-        min-height: 46px;
-        border: 0;
-        border-radius: 8px;
-        background: ${b.siteHeaderOchre};
-        color: #fff;
         font-family: "Montserrat", sans-serif;
-        font-size: .78rem;
-        font-weight: 800;
-        letter-spacing: .06em;
+        font-size: .72rem;
+        font-weight: 700;
         text-transform: uppercase;
-        cursor: pointer;
+        letter-spacing: .04em;
+        background: ${b.siteHeaderBlack};
+        color: #fff;
+        border-color: ${b.siteHeaderBlack};
       }
-      ${s} .savane-filter-bottom-open-ico { font-size: 1.1rem; line-height: 1; }
-      ${s} .savane-filter-bottom-badge {
-        min-width: 1.35rem;
-        height: 1.35rem;
-        padding: 0 5px;
+      ${s} .savane-toolbar-filter-clear {
+        display: inline-flex;
+        flex: 0 0 auto;
+        font-size: .68rem;
+      }
+      ${s} .savane-toolbar-filter-clear.is-active {
+        border-color: ${b.terracotta};
+        color: ${b.terracotta};
+      }
+      ${s} .savane-toolbar-filter-badge {
+        min-width: 1.25rem;
+        height: 1.25rem;
+        padding: 0 4px;
         border-radius: 999px;
         background: ${b.terracotta};
-        font-size: .65rem;
+        color: #fff;
+        font-size: .62rem;
         font-weight: 800;
-        line-height: 1.35rem;
+        line-height: 1.25rem;
       }
-      ${s} .savane-filter-bottom-badge[hidden] { display: none !important; }
-      ${s} .savane-filter-bottom-clear {
-        flex: 0 0 auto;
-        border: 1px solid rgba(255,255,255,.28);
-        background: transparent;
-        color: rgba(255,255,255,.9);
+      ${s} .savane-toolbar-filter-badge[hidden] { display: none !important; }
+      ${s} .savane-mobile-qty-bar {
+        display: flex;
+        gap: 8px;
+        margin: 0 0 10px;
+        padding: 0 2px;
+      }
+      ${s} .savane-mobile-fill-qty {
+        flex: 1 1 auto;
         font-family: "Montserrat", sans-serif;
-        font-size: .68rem;
-        font-weight: 700;
-        letter-spacing: .04em;
+        font-weight: 800;
+        letter-spacing: .03em;
         text-transform: uppercase;
-        padding: 12px 14px;
-        border-radius: 8px;
-        cursor: pointer;
+        font-size: .78rem;
+        min-height: 46px;
       }
-      ${s} .savane-filter-bottom-clear.is-active {
-        border-color: ${b.gold};
-        color: ${b.gold};
+      ${s} .savane-mobile-filter-sel {
+        flex: 0 0 auto;
+        min-height: 46px;
+        font-size: .72rem;
+      }
+      ${s} .savane-mobile-filter-sel.active {
+        border-color: ${b.terracotta};
+        color: ${b.terracotta};
+      }
+      ${s} .catalog-card-qty-edit .qty-input,
+      ${s} .catalog-card.catalog-card-b2b .qty-input {
+        min-height: 44px;
+        min-width: 56px;
       }
       ${s} .savane-filter-sheet {
         display: block;

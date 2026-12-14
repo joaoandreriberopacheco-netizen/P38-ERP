@@ -12,8 +12,9 @@ const checks = {
   mastheadBeforeSidebar: html.indexOf('savane-masthead') < html.indexOf('savane-filter-sidebar'),
   sidebarBelowMasthead: html.includes('--savane-masthead-h') && html.includes('top: var(--savane-masthead-h)'),
   filterPanel: html.includes('id="savane-filter-panel"'),
-  filterBottom: html.includes('id="savane-filter-bottom"'),
-  mobileFilterOpen: html.includes('id="savane-filter-bottom-open"'),
+  noMobileBottomMenu: !html.includes('id="savane-filter-bottom"'),
+  mobileFilterInToolbar: html.includes('id="savane-filter-toolbar-open"'),
+  mobilePaleteBar: html.includes('savane-mobile-qty-bar') && html.includes('start-qty-savane-m'),
   mobileFilterTabs: html.includes('savane-filter-sheet-tabs'),
   sidebarAboveToolbar: /savane-filter-sidebar[\s\S]*z-index:\s*90/.test(html) && /data-skin="savane"\][\s\S]*\.toolbar[\s\S]*z-index:\s*30/.test(html),
   filterSheet: html.includes('id="savane-filter-sheet"'),
@@ -23,7 +24,7 @@ const checks = {
   filterUsoInJson: html.includes('"filter_uso"'),
   dataSavaneAttr: html.includes('data-savane-formato'),
   applySavaneFilter: html.includes('savaneRowPassesFacetFilters'),
-  filterCss: html.includes('savane-filter-rail') && html.includes('savane-filter-bottom'),
+  filterCss: html.includes('savane-filter-rail') && html.includes('savane-toolbar-filter-open'),
   montserratTags: /savane-filter-tag[\s\S]*Montserrat/.test(html),
 };
 

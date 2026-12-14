@@ -39,16 +39,18 @@ export function buildSavaneFilterRailHtml() {
   </aside>`;
 }
 
-export function buildSavaneFilterMobileHtml() {
+/** Botões de filtro na toolbar (mobile) — não fixos no rodapé. */
+export function buildSavaneFilterToolbarMobileHtml() {
   return `
-  <nav class="savane-filter-bottom" id="savane-filter-bottom" aria-label="Filtros do catálogo">
-    <button type="button" class="savane-filter-bottom-open" id="savane-filter-bottom-open" aria-haspopup="dialog">
-      <span class="savane-filter-bottom-open-ico" aria-hidden="true">▦</span>
-      <span class="savane-filter-bottom-open-text">Filtros</span>
-      <span class="savane-filter-bottom-badge" id="savane-filter-bottom-badge" hidden aria-label="Filtros ativos">0</span>
+    <button type="button" class="btn savane-toolbar-filter-open toolbar-mobile-only" id="savane-filter-toolbar-open" aria-haspopup="dialog">
+      <span aria-hidden="true">▦</span> Filtros
+      <span class="savane-toolbar-filter-badge" id="savane-filter-toolbar-badge" hidden aria-label="Filtros ativos">0</span>
     </button>
-    <button type="button" class="savane-filter-bottom-clear" id="savane-filter-bottom-clear" data-savane-filter-group="clear">Limpar</button>
-  </nav>
+    <button type="button" class="btn savane-toolbar-filter-clear toolbar-mobile-only" id="savane-filter-toolbar-clear" data-savane-filter-group="clear">Limpar filtros</button>`;
+}
+
+export function buildSavaneFilterSheetHtml() {
+  return `
   <div class="savane-filter-sheet" id="savane-filter-sheet" aria-hidden="true" hidden>
     <div class="savane-filter-sheet-backdrop" id="savane-filter-sheet-backdrop"></div>
     <div class="savane-filter-sheet-panel" role="dialog" aria-labelledby="savane-filter-sheet-title">
@@ -170,8 +172,8 @@ export function buildSavaneFilterClientJs(meta, copy) {
         btn.classList.toggle('is-active', set.size > 0);
         btn.classList.toggle('is-open', g === savaneFilterOpenGroup);
       });
-      const badge = document.getElementById('savane-filter-bottom-badge');
-      const clearBtn = document.getElementById('savane-filter-bottom-clear');
+      const badge = document.getElementById('savane-filter-toolbar-badge');
+      const clearBtn = document.getElementById('savane-filter-toolbar-clear');
       const n = savaneFilterActiveCount();
       if (badge) {
         if (n > 0) {
@@ -260,10 +262,10 @@ export function buildSavaneFilterClientJs(meta, copy) {
         if (!btn) return;
         savaneFilterOpenGroupUi(btn.getAttribute('data-savane-filter-group'));
       });
-      document.getElementById('savane-filter-bottom-open')?.addEventListener('click', () => {
+      document.getElementById('savane-filter-toolbar-open')?.addEventListener('click', () => {
         savaneFilterOpenSheet(savaneFilterOpenGroup);
       });
-      document.getElementById('savane-filter-bottom-clear')?.addEventListener('click', () => {
+      document.getElementById('savane-filter-toolbar-clear')?.addEventListener('click', () => {
         savaneFilterClearAll();
       });
       document.getElementById('savane-filter-sheet-tabs')?.addEventListener('click', (e) => {
