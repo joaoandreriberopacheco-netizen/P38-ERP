@@ -1,0 +1,25 @@
+#!/usr/bin/env node
+import fs from 'node:fs';
+import path from 'node:path';
+
+const htmlPath = path.join(process.cwd(), 'deploy', 'catalogo-savane', 'index.html');
+const html = fs.readFileSync(htmlPath, 'utf8');
+
+const checks = {
+  filterRail: html.includes('id="savane-filter-rail"'),
+  filterPanel: html.includes('id="savane-filter-panel"'),
+  filterBottom: html.includes('id="savane-filter-bottom"'),
+  filterSheet: html.includes('id="savane-filter-sheet"'),
+  bodyRow: html.includes('savane-body-row'),
+  filterMeta: /const SAVANE_FILTER_META = \{/.test(html),
+  filterFmtInJson: html.includes('"filter_fmt"'),
+  filterUsoInJson: html.includes('"filter_uso"'),
+  dataSavaneAttr: html.includes('data-savane-formato'),
+  applySavaneFilter: html.includes('savaneRowPassesFacetFilters'),
+  filterCss: html.includes('savane-filter-rail') && html.includes('savane-filter-bottom'),
+  montserratTags: /savane-filter-tag[\s\S]*Montserrat/.test(html),
+};
+
+const ok = Object.values(checks).every(Boolean);
+console.log(JSON.stringify({ ok, checks }, null, 2));
+process.exit(ok ? 0 : 1);

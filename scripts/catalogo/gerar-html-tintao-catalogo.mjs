@@ -41,6 +41,7 @@ import {
 import {
   buildSavaneB2bLayoutCss,
   buildSavaneBrandAccentCss,
+  buildSavaneFilterNavCss,
   buildSavaneSplashCss,
   savaneFaviconPath,
   savaneGirafaIconPath,
@@ -48,6 +49,19 @@ import {
   savaneLogoPath,
   savaneLogoWhitePath,
 } from '../lib/savaneBrand.mjs';
+import {
+  buildSavaneFilterMeta,
+  savaneFormatoKey,
+  savaneLinhaKey,
+  savaneTexturaKey,
+  savaneUsoCode,
+} from '../lib/savaneFilterFacets.mjs';
+import {
+  buildSavaneFilterClientJs,
+  buildSavaneFilterMobileHtml,
+  buildSavaneFilterRailHtml,
+  savaneFilterGroupCopy,
+} from '../lib/savaneFilterUi.mjs';
 
 const ROOT = process.cwd();
 const args = process.argv.slice(2);
@@ -566,6 +580,11 @@ function slimItem(item) {
     produto_url: item.produto_url || '',
     imagem_url: item.imagem_url || '',
     imagens: (item.imagens || []).map((img) => ({ url: img.url, tipo: img.tipo || 'principal' })),
+    local_uso: item.local_uso || '',
+    filter_fmt: savaneFormatoKey(item.formato),
+    filter_linha: savaneLinhaKey(item),
+    filter_textura: savaneTexturaKey(item),
+    filter_uso: savaneUsoCode(item.local_uso),
   };
 }
 
@@ -1928,7 +1947,15 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     : '';
   const savaneSplashCss = savaneMarcaSplash ? buildSavaneSplashCss() : '';
   const savaneHeroBgDataUri = cfg.skin === 'savane' ? loadImageDataUri(savaneGirafaPath()) : '';
-  const savaneLayoutCss = cfg.skin === 'savane' ? buildSavaneB2bLayoutCss(savaneHeroBgDataUri) : '';
+  const savaneFilterRailHtml = savaneHeaderLayout ? buildSavaneFilterRailHtml() : '';
+  const savaneFilterMobileHtml = savaneHeaderLayout ? buildSavaneFilterMobileHtml() : '';
+  const savaneFilterMeta = savaneHeaderLayout ? buildSavaneFilterMeta(itens) : null;
+  const savaneFilterClientJs = savaneHeaderLayout
+    ? buildSavaneFilterClientJs(savaneFilterMeta, savaneFilterGroupCopy())
+  : '';
+  const savaneLayoutCss = cfg.skin === 'savane'
+    ? buildSavaneB2bLayoutCss(savaneHeroBgDataUri) + buildSavaneFilterNavCss()
+    : '';
 
   return `<!DOCTYPE html>
 <html lang="pt-BR" data-theme="light" data-skin="${escTpl(cfg.skin || 'default')}" data-carmelo-marca="${escTpl(cfg.marcaSlug || '')}" data-savane-splash="${savaneMarcaSplash ? '1' : ''}">
@@ -3601,7 +3628,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   ${savaneMastheadHtml}
   ${savaneExploreHeroHtml}
   ${savaneHeaderLayout ? '' : siteBarHtml}
-  <div class="wrap${savaneHeaderLayout ? ' savane-wrap' : ''}">
+  ${savaneHeaderLayout ? `<div class="savane-body-row">${savaneFilterRailHtml}` : ''}
+  <div class="wrap${savaneHeaderLayout ? ' savane-wrap savane-wrap-with-filters' : ''}">
     ${savaneHeaderLayout ? '' : `<div class="page-head${pageHeadBrandHtml ? ' page-head-with-brand' : ''}">
       <div class="page-head-copy">
         <h1>${escTpl(cfg.h1)}</h1>
@@ -3654,6 +3682,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       Powered by <strong>P38 sistemas</strong>
     </footer>
   </div>
+  ${savaneHeaderLayout ? `</div>${savaneFilterMobileHtml}` : ''}
 
   ${themeToggleHtml}
 
@@ -4042,6 +4071,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     let filterQtyOnly = false;
     let filterSuperficiesSelected = new Set();
     let filterPeiUsoSelected = new Set();
+    ${savaneFilterClientJs}
     let precoCatalogBounds = { min: 0, max: 0, step: 1 };
     let filterPrecoMin = 0;
     let filterPrecoMax = 0;
@@ -4950,7 +4980,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
           ? '<span class="pedido-row-title-line"><span class="pedido-row-title">' + esc(titulo) + '</span>' + gemeasTrigger + '</span>'
           : '<span class="pedido-row-title">' + esc(titulo) + '</span>';
         const texturaSearch = CATALOG_SKIN === 'arielle' ? (' ' + catalogTexturaBadgeLabel(item)) : '';
-        return '<tr class="model-row' + (qty > 0 ? ' has-qty' : '') + '" data-cod="' + esc(cod) + '" data-search="' + esc(normalize((titulo + texturaSearch + ' ' + pagLeveBuscaExtra(item) + ' ' + item.formigres_acabamento + ' ' + item.formato + ' ' + formatSearchBlob(item.formato) + ' ' + cod + ' ' + pack + ' ' + resistSearch + ' ' + searchExtra))) + '" data-qty="' + qty + '">' +
+        return '<tr class="model-row' + (qty > 0 ? ' has-qty' : '') + '" data-cod="' + esc(cod) + '" data-search="' + esc(normalize((titulo + texturaSearch + ' ' + pagLeveBuscaExtra(item) + ' ' + item.formigres_acabamento + ' ' + item.formato + ' ' + formatSearchBlob(item.formato) + ' ' + cod + ' ' + pack + ' ' + resistSearch + ' ' + searchExtra))) + '" data-qty="' + qty + '"' + (typeof savaneDataAttrs === 'function' ? savaneDataAttrs(item) : '') + '>' +
           '<td class="pedido-col-foto col-foto">' + foto + '</td>' +
           '<td class="pedido-col-modelo col-modelo">' + titleHtml + warn + gemeasMarcasHtml + '<div class="pedido-row-meta">' + rowMeta + '</div></td>' +
           '<td class="pedido-col-qty col-qty">' +
@@ -5106,7 +5136,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
           '</div>' +
         '</div>' +
       '</div>';
-      return '<article class="catalog-card catalog-card-b2b pedido-card model-row' + (qty > 0 ? ' has-qty' : '') + '" data-cod="' + esc(cod) + '" data-search="' + esc(formigresItemSearchKey(item, cod, pack, titulo, searchExtra)) + '" data-qty="' + qty + '">' +
+      return '<article class="catalog-card catalog-card-b2b pedido-card model-row' + (qty > 0 ? ' has-qty' : '') + '" data-cod="' + esc(cod) + '" data-search="' + esc(formigresItemSearchKey(item, cod, pack, titulo, searchExtra)) + '" data-qty="' + qty + '"' + (typeof savaneDataAttrs === 'function' ? savaneDataAttrs(item) : '') + '>' +
         '<div class="pedido-card-layout">' + row1 + '</div></article>';
     }
     function renderItemsTable(items) {
@@ -5243,13 +5273,14 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         const showTerm = rowMatchesSearch(row, terms);
         const showSuperficie = !filterSuperficiesSelected.size || filterSuperficiesSelected.has(row.dataset.textura || '');
         const showPei = !filterPeiUsoSelected.size || filterPeiUsoSelected.has(row.dataset.peiUso || '');
+        const showSavane = typeof savaneRowPassesFacetFilters === 'function' ? savaneRowPassesFacetFilters(row) : true;
         let showPreco = true;
         if (CATALOG_SKIN === 'pagleve' && filterPrecoActive) {
           const item = itemsByCode.get(String(row.dataset.cod || ''));
           const eff = item ? precoEfetivo(item.preco_m2) : null;
           showPreco = eff != null && eff >= filterPrecoMin && eff <= filterPrecoMax;
         }
-        const show = showQty && showTerm && showSuperficie && showPei && showPreco;
+        const show = showQty && showTerm && showSuperficie && showPei && showPreco && showSavane;
         row.classList.toggle('hidden', !show);
         if (cod && !show) {
           document.querySelectorAll('.model-gemeas-detail[data-gemeas-for="' + cod + '"]').forEach((el) => el.classList.add('hidden'));
@@ -6354,6 +6385,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       initSuperficieFilter();
       initPeiUsoFilter();
       initPrecoRangeFilter();
+      if (typeof initSavaneFilters === 'function') initSavaneFilters();
       if (CATALOG_SKIN === 'pagleve') {
         document.addEventListener('click', (e) => {
           if (e.target.closest('.pagleve-marca-filter')) return;
