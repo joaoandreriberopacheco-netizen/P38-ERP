@@ -14,18 +14,19 @@ function railButtonsHtml() {
   return RAIL_ITEMS.map(
     (it) =>
       `<button type="button" class="savane-filter-rail-btn" data-savane-filter-group="${it.group}" title="${it.label}" aria-label="${it.label}">` +
-      `<span class="savane-filter-rail-ico" aria-hidden="true">${it.icon}</span>` +
-      `<span class="savane-filter-rail-label">${it.label}</span></button>`,
+      `<span class="savane-filter-rail-ico" aria-hidden="true">${it.icon}</span></button>`,
   ).join('');
 }
 
 export function buildSavaneFilterRailHtml() {
   return `
   <aside class="savane-filter-sidebar" id="savane-filter-sidebar" aria-label="Menu de filtros">
-    <nav class="savane-filter-rail" id="savane-filter-rail">
-      ${railButtonsHtml()}
-    </nav>
-    <div class="savane-filter-panel" id="savane-filter-panel" aria-labelledby="savane-filter-panel-title">
+    <div class="savane-filter-layer savane-filter-layer-1" id="savane-filter-layer-1" aria-label="Menu principal">
+      <nav class="savane-filter-rail" id="savane-filter-rail">
+        ${railButtonsHtml()}
+      </nav>
+    </div>
+    <div class="savane-filter-layer savane-filter-layer-2 savane-filter-panel" id="savane-filter-panel" aria-labelledby="savane-filter-panel-title" aria-label="Segundo nível — opções do filtro">
       <header class="savane-filter-panel-head">
         <h2 class="savane-filter-panel-title" id="savane-filter-panel-title">Filtros</h2>
       </header>
@@ -182,10 +183,18 @@ export function buildSavaneFilterClientJs(meta, copy) {
       }
       if (clearBtn) clearBtn.classList.toggle('is-active', n > 0);
     }
+    function savaneSyncSidebarTop() {
+      const head = document.querySelector('.savane-masthead');
+      if (!head) return;
+      const h = Math.round(head.getBoundingClientRect().height);
+      document.documentElement.style.setProperty('--savane-masthead-h', h + 'px');
+    }
     function savaneFilterOpenDesktop(group) {
       savaneFilterOpenGroup = group;
       savaneFilterSyncPanelUi(group);
       savaneFilterUpdateRailState();
+      const side = document.getElementById('savane-filter-sidebar');
+      if (side) side.classList.toggle('is-level2-open', group !== 'clear');
     }
     function savaneFilterOpenSheet(group) {
       savaneFilterOpenGroup = group;
@@ -241,8 +250,11 @@ export function buildSavaneFilterClientJs(meta, copy) {
     }
     function initSavaneFilters() {
       if (CATALOG_SKIN !== 'savane' || !SAVANE_FILTER_META) return;
+      savaneSyncSidebarTop();
+      window.addEventListener('resize', savaneSyncSidebarTop);
       savaneFilterSyncPanelUi('formato');
       savaneFilterUpdateRailState();
+      document.getElementById('savane-filter-sidebar')?.classList.add('is-level2-open');
       document.getElementById('savane-filter-rail')?.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-savane-filter-group]');
         if (!btn) return;

@@ -3632,8 +3632,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   </div>
 
   <div id="app-shell" class="app-shell${savaneHeaderLayout ? ' app-shell-savane' : ''}" aria-hidden="true">
-  ${savaneFilterRailHtml}
   ${savaneMastheadHtml}
+  ${savaneFilterRailHtml}
   ${savaneExploreHeroHtml}
   ${savaneHeaderLayout ? '' : siteBarHtml}
   <div class="wrap${savaneHeaderLayout ? ' savane-wrap savane-wrap-with-filters' : ''}">
