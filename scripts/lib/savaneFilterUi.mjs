@@ -40,12 +40,13 @@ export function buildSavaneFilterRailHtml() {
 
 export function buildSavaneFilterMobileHtml() {
   return `
-  <nav class="savane-filter-bottom" id="savane-filter-bottom" aria-label="Filtros">
-    <button type="button" class="savane-filter-bottom-btn" data-savane-filter-group="formato"><span>Formato</span></button>
-    <button type="button" class="savane-filter-bottom-btn" data-savane-filter-group="linha"><span>Acab.</span></button>
-    <button type="button" class="savane-filter-bottom-btn" data-savane-filter-group="textura"><span>Textura</span></button>
-    <button type="button" class="savane-filter-bottom-btn" data-savane-filter-group="uso"><span>Uso</span></button>
-    <button type="button" class="savane-filter-bottom-btn" data-savane-filter-group="clear"><span>Limpar</span></button>
+  <nav class="savane-filter-bottom" id="savane-filter-bottom" aria-label="Filtros do catálogo">
+    <button type="button" class="savane-filter-bottom-open" id="savane-filter-bottom-open" aria-haspopup="dialog">
+      <span class="savane-filter-bottom-open-ico" aria-hidden="true">▦</span>
+      <span class="savane-filter-bottom-open-text">Filtros</span>
+      <span class="savane-filter-bottom-badge" id="savane-filter-bottom-badge" hidden aria-label="Filtros ativos">0</span>
+    </button>
+    <button type="button" class="savane-filter-bottom-clear" id="savane-filter-bottom-clear" data-savane-filter-group="clear">Limpar</button>
   </nav>
   <div class="savane-filter-sheet" id="savane-filter-sheet" aria-hidden="true" hidden>
     <div class="savane-filter-sheet-backdrop" id="savane-filter-sheet-backdrop"></div>
@@ -54,6 +55,12 @@ export function buildSavaneFilterMobileHtml() {
         <h2 id="savane-filter-sheet-title">Filtros</h2>
         <button type="button" class="savane-filter-sheet-close" id="savane-filter-sheet-close" aria-label="Fechar">×</button>
       </header>
+      <div class="savane-filter-sheet-tabs" id="savane-filter-sheet-tabs" role="tablist" aria-label="Grupos de filtro">
+        <button type="button" class="savane-filter-sheet-tab" role="tab" data-savane-filter-group="formato">Formato</button>
+        <button type="button" class="savane-filter-sheet-tab" role="tab" data-savane-filter-group="linha">Acabamento</button>
+        <button type="button" class="savane-filter-sheet-tab" role="tab" data-savane-filter-group="textura">Textura</button>
+        <button type="button" class="savane-filter-sheet-tab" role="tab" data-savane-filter-group="uso">Uso</button>
+      </div>
       <p class="savane-filter-panel-hint" id="savane-filter-sheet-hint"></p>
       <div class="savane-filter-tags" id="savane-filter-sheet-tags"></div>
       <footer class="savane-filter-sheet-foot">
@@ -88,8 +95,11 @@ export function buildSavaneFilterClientJs(meta, copy) {
     function savaneFilterActiveSet(group) {
       return savaneFilterSets[group] || savaneFilterFormato;
     }
+    function savaneFilterActiveCount() {
+      return savaneFilterFormato.size + savaneFilterLinha.size + savaneFilterTextura.size + savaneFilterUso.size;
+    }
     function savaneFilterAnyActive() {
-      return savaneFilterFormato.size + savaneFilterLinha.size + savaneFilterTextura.size + savaneFilterUso.size > 0;
+      return savaneFilterActiveCount() > 0;
     }
     function savaneRowPassesFacetFilters(row) {
       if (CATALOG_SKIN !== 'savane') return true;
@@ -141,6 +151,12 @@ export function buildSavaneFilterClientJs(meta, copy) {
       savaneFilterRenderTags(document.getElementById('savane-filter-sheet-tags'), group);
       if (panel) panel.dataset.group = group;
       if (sheet) sheet.dataset.group = group;
+      document.querySelectorAll('.savane-filter-sheet-tab[data-savane-filter-group]').forEach((tab) => {
+        const g = tab.getAttribute('data-savane-filter-group');
+        tab.classList.toggle('is-active', g === group);
+        tab.classList.toggle('is-on', savaneFilterActiveSet(g).size > 0);
+        tab.setAttribute('aria-selected', g === group ? 'true' : 'false');
+      });
     }
     function savaneFilterUpdateRailState() {
       document.querySelectorAll('.savane-filter-rail-btn[data-savane-filter-group]').forEach((btn) => {
@@ -153,14 +169,18 @@ export function buildSavaneFilterClientJs(meta, copy) {
         btn.classList.toggle('is-active', set.size > 0);
         btn.classList.toggle('is-open', g === savaneFilterOpenGroup);
       });
-      document.querySelectorAll('.savane-filter-bottom-btn[data-savane-filter-group]').forEach((btn) => {
-        const g = btn.getAttribute('data-savane-filter-group');
-        if (g === 'clear') {
-          btn.classList.toggle('is-active', savaneFilterAnyActive());
-          return;
+      const badge = document.getElementById('savane-filter-bottom-badge');
+      const clearBtn = document.getElementById('savane-filter-bottom-clear');
+      const n = savaneFilterActiveCount();
+      if (badge) {
+        if (n > 0) {
+          badge.hidden = false;
+          badge.textContent = String(n);
+        } else {
+          badge.hidden = true;
         }
-        btn.classList.toggle('is-active', savaneFilterActiveSet(g).size > 0);
-      });
+      }
+      if (clearBtn) clearBtn.classList.toggle('is-active', n > 0);
     }
     function savaneFilterOpenDesktop(group) {
       savaneFilterOpenGroup = group;
@@ -228,10 +248,16 @@ export function buildSavaneFilterClientJs(meta, copy) {
         if (!btn) return;
         savaneFilterOpenGroupUi(btn.getAttribute('data-savane-filter-group'));
       });
-      document.getElementById('savane-filter-bottom')?.addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-savane-filter-group]');
-        if (!btn) return;
-        savaneFilterOpenGroupUi(btn.getAttribute('data-savane-filter-group'));
+      document.getElementById('savane-filter-bottom-open')?.addEventListener('click', () => {
+        savaneFilterOpenSheet(savaneFilterOpenGroup);
+      });
+      document.getElementById('savane-filter-bottom-clear')?.addEventListener('click', () => {
+        savaneFilterClearAll();
+      });
+      document.getElementById('savane-filter-sheet-tabs')?.addEventListener('click', (e) => {
+        const tab = e.target.closest('[data-savane-filter-group]');
+        if (!tab) return;
+        savaneFilterOpenDesktop(tab.getAttribute('data-savane-filter-group'));
       });
       document.getElementById('savane-filter-clear-group')?.addEventListener('click', savaneFilterClearGroup);
       document.getElementById('savane-filter-tags')?.addEventListener('click', (e) => {
