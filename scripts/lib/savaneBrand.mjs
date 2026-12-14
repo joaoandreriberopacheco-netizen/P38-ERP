@@ -141,9 +141,51 @@ export function buildSavaneB2bLayoutCss(heroBgDataUri = '') {
       flex: 1 1 52%;
       min-width: 0;
       display: flex;
-      align-items: center;
+      align-items: stretch;
       background: ${b.siteHeaderBlack};
+      padding: 0;
+    }
+    ${s} .savane-masthead-menu-btn {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 52px;
+      min-width: 52px;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      background: ${b.siteHeaderOchre};
+      color: #fff;
+      transition: background .15s ease, filter .15s ease;
+    }
+    ${s} .savane-masthead-menu-btn:hover,
+    ${s} .savane-masthead-menu-btn.is-open {
+      background: ${b.siteHeaderOchreDark};
+    }
+    ${s} .savane-masthead-menu-icon {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 5px;
+      width: 22px;
+    }
+    ${s} .savane-masthead-menu-icon span {
+      display: block;
+      height: 2px;
+      border-radius: 1px;
+      background: currentColor;
+    }
+    ${s} .savane-masthead-menu-icon span:nth-child(1) { width: 22px; }
+    ${s} .savane-masthead-menu-icon span:nth-child(2) { width: 16px; }
+    ${s} .savane-masthead-menu-icon span:nth-child(3) { width: 20px; }
+    ${s} .savane-masthead-logo .savane-masthead-logo-link {
+      flex: 1 1 auto;
+      display: flex;
+      align-items: center;
       padding: 12px 14px;
+      min-width: 0;
     }
     ${s} .savane-masthead-logo-link {
       display: block;
@@ -381,46 +423,61 @@ export function buildSavaneFilterNavCss() {
   const railW = 56;
   return `
     ${s} #app-shell.app-shell-savane {
-      padding-left: ${railW}px;
+      padding-left: 0;
       box-sizing: border-box;
     }
     ${s} {
       --savane-masthead-h: 58px;
-      --savane-filter-layer2-w: 252px;
-      --savane-filter-layer1-open-w: 156px;
+      --savane-filter-layer2-w: 268px;
+      --savane-filter-layer1-w: 172px;
+      --savane-graphite-menu: ${b.siteHeaderBlack};
+      --savane-graphite-panel: #2e2d2b;
+    }
+    ${s} .savane-filter-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 88;
+      background: rgba(29,29,27,.45);
+      border: 0;
+      padding: 0;
+    }
+    ${s} .savane-filter-backdrop:not([hidden]) {
+      display: block;
     }
     ${s} .savane-filter-sidebar {
       position: fixed;
       left: 0;
       top: var(--savane-masthead-h);
       bottom: 0;
-      z-index: 90;
+      z-index: 92;
       display: flex;
       flex-direction: row;
       align-items: stretch;
       background: transparent;
-      overflow: visible;
+      overflow: hidden;
+      pointer-events: none;
+      transform: translateX(-104%);
+      opacity: 0;
+      transition: transform .32s cubic-bezier(.4, 0, .2, 1), opacity .22s ease;
+      box-shadow: none;
+    }
+    ${s} .savane-filter-sidebar.is-menu-open {
       pointer-events: auto;
+      transform: translateX(0);
+      opacity: 1;
+      box-shadow: 12px 0 40px rgba(0,0,0,.28);
     }
     ${s} .savane-filter-layer {
       height: 100%;
       min-height: 0;
     }
     ${s} .savane-filter-layer-1 {
-      flex: 0 0 ${railW}px;
-      width: ${railW}px;
+      flex: 0 0 var(--savane-filter-layer1-w);
+      width: var(--savane-filter-layer1-w);
       display: flex;
       flex-direction: column;
-      background: ${b.siteHeaderBlack};
-      border-right: 1px solid rgba(255,255,255,.08);
-      box-shadow: 4px 0 20px rgba(0,0,0,.16);
-      transition: width .26s cubic-bezier(.4, 0, .2, 1), flex-basis .26s cubic-bezier(.4, 0, .2, 1);
-    }
-    ${s} .savane-filter-sidebar:hover .savane-filter-layer-1,
-    ${s} .savane-filter-sidebar.is-level2-open .savane-filter-layer-1 {
-      flex-basis: var(--savane-filter-layer1-open-w);
-      width: var(--savane-filter-layer1-open-w);
-      border-right-color: ${b.siteHeaderOchre};
+      background: var(--savane-graphite-menu);
     }
     ${s} .savane-filter-layer-2 {
       flex: 0 0 0;
@@ -428,78 +485,54 @@ export function buildSavaneFilterNavCss() {
       display: flex;
       flex-direction: column;
       padding: 0;
-      background: ${b.siteHeaderBlack};
-      border-right: 2px solid ${b.siteHeaderOchre};
-      box-shadow: 8px 0 28px rgba(0,0,0,.22);
+      background: var(--savane-graphite-panel);
       opacity: 0;
       overflow: hidden;
       transition: width .26s cubic-bezier(.4, 0, .2, 1), opacity .18s ease, flex-basis .26s cubic-bezier(.4, 0, .2, 1);
     }
     ${s} .savane-filter-sidebar.is-level2-open .savane-filter-layer-2 {
-      flex-basis: min(var(--savane-filter-layer2-w), calc(92vw - var(--savane-filter-layer1-open-w)));
-      width: min(var(--savane-filter-layer2-w), calc(92vw - var(--savane-filter-layer1-open-w)));
+      flex-basis: min(var(--savane-filter-layer2-w), calc(96vw - var(--savane-filter-layer1-w)));
+      width: min(var(--savane-filter-layer2-w), calc(96vw - var(--savane-filter-layer1-w)));
       opacity: 1;
-      padding: 0 14px 16px;
+      padding: 0 18px 18px;
     }
     ${s} .savane-filter-rail {
       flex: 1 1 auto;
       display: flex;
       flex-direction: column;
-      gap: 2px;
-      padding: 8px 0 12px;
+      gap: 4px;
+      padding: 18px 0 20px;
       overflow: auto;
     }
     ${s} .savane-filter-rail-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0;
+      display: block;
       width: 100%;
-      min-height: 48px;
-      padding: 0;
+      min-height: 0;
+      padding: 14px 20px;
       border: 0;
       background: transparent;
-      color: rgba(255,255,255,.75);
+      color: rgba(255,255,255,.88);
       cursor: pointer;
-      transition: background .15s, color .15s, padding .2s, gap .2s;
-    }
-    ${s} .savane-filter-sidebar:hover .savane-filter-rail-btn,
-    ${s} .savane-filter-sidebar.is-level2-open .savane-filter-rail-btn {
-      justify-content: flex-start;
-      padding: 0 12px;
-      gap: 10px;
+      text-align: left;
+      transition: background .15s, color .15s;
     }
     ${s} .savane-filter-rail-label {
-      flex: 1 1 auto;
+      display: block;
       font-family: "Montserrat", sans-serif;
-      font-size: .66rem;
+      font-size: .72rem;
       font-weight: 700;
-      letter-spacing: .05em;
+      letter-spacing: .06em;
       text-transform: uppercase;
-      white-space: nowrap;
-      max-width: 0;
-      opacity: 0;
-      overflow: hidden;
-      transition: opacity .2s ease, max-width .26s ease;
-    }
-    ${s} .savane-filter-sidebar:hover .savane-filter-rail-label,
-    ${s} .savane-filter-sidebar.is-level2-open .savane-filter-rail-label {
-      max-width: 120px;
-      opacity: 1;
+      line-height: 1.35;
+      text-align: left;
     }
     ${s} .savane-filter-rail-btn:hover,
     ${s} .savane-filter-rail-btn.is-open {
-      background: rgba(255,255,255,.09);
+      background: rgba(255,255,255,.07);
       color: #fff;
     }
     ${s} .savane-filter-rail-btn.is-active {
       color: ${b.gold};
-    }
-    ${s} .savane-filter-rail-ico {
-      width: 22px;
-      text-align: center;
-      font-size: 1.08rem;
-      line-height: 1;
     }
     ${s} .savane-filter-panel {
       min-height: 0;
@@ -590,7 +623,10 @@ export function buildSavaneFilterNavCss() {
     }
     @media (max-width: 720px) {
       ${s} #app-shell.app-shell-savane { padding-left: 0; }
-      ${s} .savane-filter-sidebar { display: none !important; }
+      ${s} .savane-masthead-menu-btn { display: none; }
+      ${s} .savane-masthead-logo .savane-masthead-logo-link { padding: 12px 14px; }
+      ${s} .savane-filter-sidebar,
+      ${s} .savane-filter-backdrop { display: none !important; }
       ${s} .wrap.savane-wrap-with-filters {
         padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
       }

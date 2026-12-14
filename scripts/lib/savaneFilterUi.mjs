@@ -3,25 +3,31 @@
  */
 
 const RAIL_ITEMS = [
-  { group: 'formato', icon: '▦', label: 'Formato' },
-  { group: 'linha', icon: '◆', label: 'Acabamento' },
-  { group: 'textura', icon: '◇', label: 'Textura' },
-  { group: 'uso', icon: '◉', label: 'Local de uso' },
-  { group: 'clear', icon: '↺', label: 'Limpar filtros' },
+  { group: 'formato', label: 'Formato' },
+  { group: 'linha', label: 'Acabamento' },
+  { group: 'textura', label: 'Textura' },
+  { group: 'uso', label: 'Local de uso' },
+  { group: 'clear', label: 'Limpar filtros' },
 ];
 
 function railButtonsHtml() {
   return RAIL_ITEMS.map(
     (it) =>
       `<button type="button" class="savane-filter-rail-btn" data-savane-filter-group="${it.group}" title="${it.label}" aria-label="${it.label}">` +
-      `<span class="savane-filter-rail-ico" aria-hidden="true">${it.icon}</span>` +
       `<span class="savane-filter-rail-label">${it.label}</span></button>`,
   ).join('');
 }
 
+export function buildSavaneMastheadMenuBtnHtml() {
+  return `<button type="button" class="savane-masthead-menu-btn" id="savane-masthead-menu-btn" aria-expanded="false" aria-controls="savane-filter-sidebar" aria-label="Abrir menu de filtros">
+    <span class="savane-masthead-menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+  </button>`;
+}
+
 export function buildSavaneFilterRailHtml() {
   return `
-  <aside class="savane-filter-sidebar" id="savane-filter-sidebar" aria-label="Menu de filtros">
+  <div class="savane-filter-backdrop" id="savane-filter-backdrop" hidden aria-hidden="true"></div>
+  <aside class="savane-filter-sidebar" id="savane-filter-sidebar" aria-label="Menu de filtros" aria-hidden="true">
     <div class="savane-filter-layer savane-filter-layer-1" id="savane-filter-layer-1" aria-label="Menu principal">
       <nav class="savane-filter-rail" id="savane-filter-rail">
         ${railButtonsHtml()}
@@ -221,6 +227,27 @@ export function buildSavaneFilterClientJs(meta, copy) {
       if (savaneFilterMediaMobile()) return;
       document.getElementById('savane-filter-sidebar')?.classList.remove('is-level2-open');
     }
+    function savaneToggleFilterMenu(forceOpen) {
+      if (savaneFilterMediaMobile()) return;
+      const side = document.getElementById('savane-filter-sidebar');
+      const btn = document.getElementById('savane-masthead-menu-btn');
+      const backdrop = document.getElementById('savane-filter-backdrop');
+      if (!side) return;
+      const open = forceOpen != null ? forceOpen : !side.classList.contains('is-menu-open');
+      side.classList.toggle('is-menu-open', open);
+      side.setAttribute('aria-hidden', open ? 'false' : 'true');
+      btn?.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn?.classList.toggle('is-open', open);
+      if (backdrop) {
+        backdrop.hidden = !open;
+        backdrop.setAttribute('aria-hidden', open ? 'false' : 'true');
+      }
+      if (!open) side.classList.remove('is-level2-open');
+      else savaneSyncSidebarTop();
+    }
+    function savaneCloseFilterMenu() {
+      savaneToggleFilterMenu(false);
+    }
     function savaneFilterOpenSheet(group) {
       savaneFilterOpenGroup = group;
       const sheet = document.getElementById('savane-filter-sheet');
@@ -280,7 +307,14 @@ export function buildSavaneFilterClientJs(meta, copy) {
       savaneFilterUpdateRailState();
       const side = document.getElementById('savane-filter-sidebar');
       const rail = document.getElementById('savane-filter-rail');
-      side?.addEventListener('mouseleave', savaneFilterCollapseDesktopSidebar);
+      document.getElementById('savane-masthead-menu-btn')?.addEventListener('click', () => savaneToggleFilterMenu());
+      document.getElementById('savane-filter-backdrop')?.addEventListener('click', savaneCloseFilterMenu);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') savaneCloseFilterMenu();
+      });
+      side?.addEventListener('mouseleave', () => {
+        savaneFilterCollapseDesktopSidebar();
+      });
       rail?.addEventListener('mouseover', (e) => {
         const btn = e.target.closest('[data-savane-filter-group]');
         if (!btn || savaneFilterMediaMobile()) return;

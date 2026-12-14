@@ -63,6 +63,7 @@ import {
   buildSavaneFilterRailHtml,
   buildSavaneFilterSheetHtml,
   buildSavaneFilterToolbarMobileHtml,
+  buildSavaneMastheadMenuBtnHtml,
   savaneFilterGroupCopy,
 } from '../lib/savaneFilterUi.mjs';
 
@@ -1805,9 +1806,11 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         </div>
       </div>`;
   const siteStatHtml = `<span class="site-stat" id="stat-modelos"><strong id="stat-modelos-count">${total}</strong> <span id="stat-modelos-label">modelos</span></span>`;
+  const savaneMastheadMenuBtnHtml = savaneHeaderLayout ? buildSavaneMastheadMenuBtnHtml() : '';
   const savaneMastheadHtml = savaneHeaderLayout && savaneMastheadLogoDataUri
     ? `<header class="savane-masthead" role="banner">
         <div class="savane-masthead-logo">
+          ${savaneMastheadMenuBtnHtml}
           <a class="savane-masthead-logo-link" href="${escTpl(cfg.brandSiteUrl || 'https://www.savane.com.br/')}" target="_blank" rel="noopener noreferrer" aria-label="${escTpl(cfg.brandSiteLabel || headBrandName)}">
             <img class="savane-masthead-lockup savane-masthead-lockup-white" src="${savaneMastheadLogoDataUri}" alt="${escTpl(headBrandName)}" width="200" height="45" />
           </a>
