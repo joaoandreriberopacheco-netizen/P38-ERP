@@ -21,6 +21,7 @@ const checks = {
   mobileUsesSidebarNotBottomSheet: /max-width:\s*720px\)[\s\S]*savane-filter-sheet[\s\S]*display: none/.test(html),
   mobilePaleteBar: html.includes('savane-mobile-qty-bar') && html.includes('start-qty-savane-m'),
   mobileRailTapJs: html.includes('savaneFilterMediaMobile()') && html.includes('savaneFilterOpenDesktop(group)'),
+  clearRailResetsImmediately: html.includes('savaneFilterClearFromRail') && html.includes("group === 'clear'"),
   sidebarAboveToolbar: /savane-filter-sidebar[\s\S]*z-index:\s*9[02]/.test(html) && /data-skin="savane"\][\s\S]*\.toolbar[\s\S]*z-index:\s*30/.test(html),
   filterSheet: html.includes('id="savane-filter-sheet"'),
   appShellNoSidePadding: /app-shell-savane[\s\S]*padding-left:\s*0/.test(html),

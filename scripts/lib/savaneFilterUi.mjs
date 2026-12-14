@@ -211,8 +211,18 @@ export function buildSavaneFilterClientJs(meta, copy) {
       savaneFilterUpdateRailState();
       document.getElementById('savane-filter-sidebar')?.classList.add('is-level2-open');
     }
+    function savaneFilterClearFromRail() {
+      if (!savaneFilterAnyActive()) return;
+      savaneFilterClearAll();
+      savaneFilterOpenGroup = 'formato';
+      document.getElementById('savane-filter-sidebar')?.classList.remove('is-level2-open');
+    }
     function savaneFilterHoverDesktopGroup(group) {
       if (savaneFilterMediaMobile()) return;
+      if (group === 'clear') {
+        document.getElementById('savane-filter-sidebar')?.classList.remove('is-level2-open');
+        return;
+      }
       savaneFilterOpenGroup = group;
       savaneFilterSyncPanelUi(group);
       savaneFilterUpdateRailState();
@@ -321,12 +331,12 @@ export function buildSavaneFilterClientJs(meta, copy) {
         const groupBtn = e.target.closest('.savane-filter-rail-btn[data-savane-filter-group]');
         if (!groupBtn) return;
         const group = groupBtn.getAttribute('data-savane-filter-group');
-        if (savaneFilterMediaMobile()) {
-          if (group === 'clear') savaneFilterOpenDesktop('clear');
-          else savaneFilterOpenDesktop(group);
-        } else if (group === 'clear') {
+        if (group === 'clear') {
           e.preventDefault();
+          savaneFilterClearFromRail();
+          return;
         }
+        if (savaneFilterMediaMobile()) savaneFilterOpenDesktop(group);
       });
       document.getElementById('savane-filter-sheet-tabs')?.addEventListener('click', (e) => {
         const tab = e.target.closest('[data-savane-filter-group]');
