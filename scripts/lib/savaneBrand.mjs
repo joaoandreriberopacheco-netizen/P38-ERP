@@ -387,23 +387,22 @@ export function buildSavaneFilterNavCss() {
     ${s} {
       --savane-masthead-h: 58px;
       --savane-filter-layer2-w: 252px;
+      --savane-filter-layer1-open-w: 156px;
     }
     ${s} .savane-filter-sidebar {
       position: fixed;
       left: 0;
       top: var(--savane-masthead-h);
       bottom: 0;
-      width: ${railW}px;
       z-index: 90;
       display: flex;
       flex-direction: row;
       align-items: stretch;
       background: transparent;
       overflow: visible;
-      pointer-events: none;
-    }
-    ${s} .savane-filter-sidebar .savane-filter-layer {
       pointer-events: auto;
+    }
+    ${s} .savane-filter-layer {
       height: 100%;
       min-height: 0;
     }
@@ -413,8 +412,15 @@ export function buildSavaneFilterNavCss() {
       display: flex;
       flex-direction: column;
       background: ${b.siteHeaderBlack};
-      border-right: 2px solid ${b.siteHeaderOchre};
+      border-right: 1px solid rgba(255,255,255,.08);
       box-shadow: 4px 0 20px rgba(0,0,0,.16);
+      transition: width .26s cubic-bezier(.4, 0, .2, 1), flex-basis .26s cubic-bezier(.4, 0, .2, 1);
+    }
+    ${s} .savane-filter-sidebar:hover .savane-filter-layer-1,
+    ${s} .savane-filter-sidebar.is-level2-open .savane-filter-layer-1 {
+      flex-basis: var(--savane-filter-layer1-open-w);
+      width: var(--savane-filter-layer1-open-w);
+      border-right-color: ${b.siteHeaderOchre};
     }
     ${s} .savane-filter-layer-2 {
       flex: 0 0 0;
@@ -422,18 +428,16 @@ export function buildSavaneFilterNavCss() {
       display: flex;
       flex-direction: column;
       padding: 0;
-      background: ${b.siteHeaderOchreDark};
+      background: ${b.siteHeaderBlack};
       border-right: 2px solid ${b.siteHeaderOchre};
-      box-shadow: 8px 0 28px rgba(0,0,0,.2);
+      box-shadow: 8px 0 28px rgba(0,0,0,.22);
       opacity: 0;
       overflow: hidden;
-      transition: width .28s cubic-bezier(.4, 0, .2, 1), opacity .2s ease, flex-basis .28s cubic-bezier(.4, 0, .2, 1);
+      transition: width .26s cubic-bezier(.4, 0, .2, 1), opacity .18s ease, flex-basis .26s cubic-bezier(.4, 0, .2, 1);
     }
-    ${s} .savane-filter-sidebar:hover .savane-filter-layer-2,
-    ${s} .savane-filter-sidebar:focus-within .savane-filter-layer-2,
     ${s} .savane-filter-sidebar.is-level2-open .savane-filter-layer-2 {
-      flex-basis: min(var(--savane-filter-layer2-w), calc(92vw - ${railW}px));
-      width: min(var(--savane-filter-layer2-w), calc(92vw - ${railW}px));
+      flex-basis: min(var(--savane-filter-layer2-w), calc(92vw - var(--savane-filter-layer1-open-w)));
+      width: min(var(--savane-filter-layer2-w), calc(92vw - var(--savane-filter-layer1-open-w)));
       opacity: 1;
       padding: 0 14px 16px;
     }
@@ -449,6 +453,7 @@ export function buildSavaneFilterNavCss() {
       display: flex;
       align-items: center;
       justify-content: center;
+      gap: 0;
       width: 100%;
       min-height: 48px;
       padding: 0;
@@ -456,7 +461,31 @@ export function buildSavaneFilterNavCss() {
       background: transparent;
       color: rgba(255,255,255,.75);
       cursor: pointer;
-      transition: background .15s, color .15s;
+      transition: background .15s, color .15s, padding .2s, gap .2s;
+    }
+    ${s} .savane-filter-sidebar:hover .savane-filter-rail-btn,
+    ${s} .savane-filter-sidebar.is-level2-open .savane-filter-rail-btn {
+      justify-content: flex-start;
+      padding: 0 12px;
+      gap: 10px;
+    }
+    ${s} .savane-filter-rail-label {
+      flex: 1 1 auto;
+      font-family: "Montserrat", sans-serif;
+      font-size: .66rem;
+      font-weight: 700;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      max-width: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: opacity .2s ease, max-width .26s ease;
+    }
+    ${s} .savane-filter-sidebar:hover .savane-filter-rail-label,
+    ${s} .savane-filter-sidebar.is-level2-open .savane-filter-rail-label {
+      max-width: 120px;
+      opacity: 1;
     }
     ${s} .savane-filter-rail-btn:hover,
     ${s} .savane-filter-rail-btn.is-open {

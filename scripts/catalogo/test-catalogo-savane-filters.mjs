@@ -9,6 +9,8 @@ const checks = {
   filterSidebar: html.includes('id="savane-filter-sidebar"'),
   filterRail: html.includes('id="savane-filter-rail"'),
   filterTwoLayers: html.includes('savane-filter-layer-1') && html.includes('savane-filter-layer-2'),
+  hoverCascadeJs: html.includes('savaneFilterHoverDesktopGroup') && html.includes('savaneFilterCollapseDesktopSidebar'),
+  railLabels: html.includes('savane-filter-rail-label'),
   mastheadBeforeSidebar: html.indexOf('savane-masthead') < html.indexOf('savane-filter-sidebar'),
   sidebarBelowMasthead: html.includes('--savane-masthead-h') && html.includes('top: var(--savane-masthead-h)'),
   filterPanel: html.includes('id="savane-filter-panel"'),
