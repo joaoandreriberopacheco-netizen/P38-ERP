@@ -1,5 +1,5 @@
 /**
- * HTML + JS cliente — filtros Savane (sidebar hover desktop / bottom mobile).
+ * HTML + JS cliente — filtros Savane (menu hambúrguer + sidebar; desktop hover / mobile toque).
  */
 
 const RAIL_ITEMS = [
@@ -46,14 +46,9 @@ export function buildSavaneFilterRailHtml() {
   </aside>`;
 }
 
-/** Botões de filtro na toolbar (mobile) — não fixos no rodapé. */
+/** Filtros mobile: mesmo menu hambúrguer do masthead (sem botões na toolbar). */
 export function buildSavaneFilterToolbarMobileHtml() {
-  return `
-    <button type="button" class="btn savane-toolbar-filter-open toolbar-mobile-only" id="savane-filter-toolbar-open" aria-haspopup="dialog">
-      <span aria-hidden="true">▦</span> Filtros
-      <span class="savane-toolbar-filter-badge" id="savane-filter-toolbar-badge" hidden aria-label="Filtros ativos">0</span>
-    </button>
-    <button type="button" class="btn savane-toolbar-filter-clear toolbar-mobile-only" id="savane-filter-toolbar-clear" data-savane-filter-group="clear">Limpar filtros</button>`;
+  return '';
 }
 
 export function buildSavaneFilterSheetHtml() {
@@ -228,7 +223,6 @@ export function buildSavaneFilterClientJs(meta, copy) {
       document.getElementById('savane-filter-sidebar')?.classList.remove('is-level2-open');
     }
     function savaneToggleFilterMenu(forceOpen) {
-      if (savaneFilterMediaMobile()) return;
       const side = document.getElementById('savane-filter-sidebar');
       const btn = document.getElementById('savane-masthead-menu-btn');
       const backdrop = document.getElementById('savane-filter-backdrop');
@@ -242,8 +236,10 @@ export function buildSavaneFilterClientJs(meta, copy) {
         backdrop.hidden = !open;
         backdrop.setAttribute('aria-hidden', open ? 'false' : 'true');
       }
-      if (!open) side.classList.remove('is-level2-open');
-      else savaneSyncSidebarTop();
+      if (!open) {
+        side.classList.remove('is-level2-open');
+        if (savaneFilterMediaMobile()) savaneFilterCloseSheet();
+      } else savaneSyncSidebarTop();
     }
     function savaneCloseFilterMenu() {
       savaneToggleFilterMenu(false);
@@ -292,13 +288,6 @@ export function buildSavaneFilterClientJs(meta, copy) {
       savaneFilterUpdateRailState();
       applySearch(document.getElementById('search')?.value || '');
     }
-    function savaneFilterOpenGroupUi(group) {
-      if (savaneFilterMediaMobile()) {
-        if (group === 'clear') savaneFilterClearAll();
-        else savaneFilterOpenSheet(group);
-        return;
-      }
-    }
     function initSavaneFilters() {
       if (CATALOG_SKIN !== 'savane' || !SAVANE_FILTER_META) return;
       savaneSyncSidebarTop();
@@ -310,7 +299,10 @@ export function buildSavaneFilterClientJs(meta, copy) {
       document.getElementById('savane-masthead-menu-btn')?.addEventListener('click', () => savaneToggleFilterMenu());
       document.getElementById('savane-filter-backdrop')?.addEventListener('click', savaneCloseFilterMenu);
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') savaneCloseFilterMenu();
+        if (e.key !== 'Escape') return;
+        const sideOpen = document.getElementById('savane-filter-sidebar')?.classList.contains('is-menu-open');
+        if (sideOpen) savaneCloseFilterMenu();
+        else if (savaneFilterMediaMobile()) savaneFilterCloseSheet();
       });
       side?.addEventListener('mouseleave', () => {
         savaneFilterCollapseDesktopSidebar();
@@ -326,16 +318,15 @@ export function buildSavaneFilterClientJs(meta, copy) {
           savaneFilterClearAll();
           return;
         }
-        const clearBtn = e.target.closest('[data-savane-filter-group="clear"]');
-        if (clearBtn && !savaneFilterMediaMobile()) {
+        const groupBtn = e.target.closest('.savane-filter-rail-btn[data-savane-filter-group]');
+        if (!groupBtn) return;
+        const group = groupBtn.getAttribute('data-savane-filter-group');
+        if (savaneFilterMediaMobile()) {
+          if (group === 'clear') savaneFilterOpenDesktop('clear');
+          else savaneFilterOpenDesktop(group);
+        } else if (group === 'clear') {
           e.preventDefault();
         }
-      });
-      document.getElementById('savane-filter-toolbar-open')?.addEventListener('click', () => {
-        savaneFilterOpenSheet(savaneFilterOpenGroup);
-      });
-      document.getElementById('savane-filter-toolbar-clear')?.addEventListener('click', () => {
-        savaneFilterClearAll();
       });
       document.getElementById('savane-filter-sheet-tabs')?.addEventListener('click', (e) => {
         const tab = e.target.closest('[data-savane-filter-group]');
