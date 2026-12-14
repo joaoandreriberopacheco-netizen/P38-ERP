@@ -18,6 +18,10 @@ function checkHtml(name, html) {
     clearRail: html.includes('savaneFilterClearFromRail'),
     appShellClass: html.includes('app-shell-b2b-facet'),
     noOldSiteBarOnly: html.indexOf('savane-masthead') < html.indexOf('class="toolbar"'),
+    cssBackdropScoped: html.includes('html[data-skin="formigres"] .savane-filter-backdrop'),
+    cssNotHideHtmlRoot: !/html\[data-skin="formigres"\],\s*\n\s*html\[data-skin="arielle"\] \.savane-filter-backdrop/.test(
+      html,
+    ),
   };
 }
 
