@@ -416,12 +416,158 @@ export function buildSavaneB2bLayoutCss(heroBgDataUri = '') {
   `;
 }
 
+/** Catálogos B2B com menu hambúrguer + facetas (Savane, Formigres, Carmelo Fior). */
+export const B2B_FACET_FILTER_SKINS = ['savane', 'formigres', 'arielle'];
+
+export function b2bFacetFilterSkinSelector() {
+  return B2B_FACET_FILTER_SKINS.map((sk) => `html[data-skin="${sk}"]`).join(',\n    ');
+}
+
+const B2B_MASTHEAD_MENU_BTN_BASE = (fg) => `
+    ${fg} .savane-masthead-menu-btn {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 52px;
+      min-width: 52px;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      color: #fff;
+      transition: background .15s ease;
+    }
+    ${fg} .savane-masthead-menu-icon {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 5px;
+      width: 22px;
+    }
+    ${fg} .savane-masthead-menu-icon span {
+      display: block;
+      height: 2px;
+      border-radius: 1px;
+      background: currentColor;
+    }
+    ${fg} .savane-masthead-menu-icon span:nth-child(1) { width: 22px; }
+    ${fg} .savane-masthead-menu-icon span:nth-child(2) { width: 16px; }
+    ${fg} .savane-masthead-menu-icon span:nth-child(3) { width: 20px; }
+    ${fg} .savane-masthead-logo .savane-masthead-logo-link {
+      flex: 1 1 auto;
+      display: flex;
+      align-items: center;
+      padding: 12px 14px;
+      min-width: 0;
+    }
+    ${fg} .savane-masthead-tools {
+      flex: 1 1 48%;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      padding: 10px 12px;
+    }
+  `;
+
+/** Masthead + hambúrguer (Formigres / Arielle·Carmelo — Savane usa buildSavaneB2bLayoutCss). */
+export function buildB2bFacetMastheadCss(skin) {
+  const base = (sk) => `html[data-skin="${sk}"]`;
+  if (skin === 'formigres') {
+    const fg = base('formigres');
+    return `
+    ${B2B_MASTHEAD_MENU_BTN_BASE(fg)}
+    ${fg} .savane-masthead {
+      display: flex;
+      align-items: stretch;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 4px 20px rgba(0,0,0,.12);
+    }
+    ${fg} .savane-masthead-logo {
+      flex: 1 1 52%;
+      min-width: 0;
+      display: flex;
+      align-items: stretch;
+      background: #fff;
+      border-bottom: 1px solid rgba(0,0,0,.08);
+    }
+    ${fg} .savane-masthead-menu-btn {
+      background: #da1c24;
+    }
+    ${fg} .savane-masthead-menu-btn:hover,
+    ${fg} .savane-masthead-menu-btn.is-open {
+      background: #b01219;
+    }
+    ${fg} .savane-masthead-lockup { max-height: 36px; }
+    ${fg} .savane-masthead-tools {
+      background: #da1c24;
+    }
+    ${fg} .savane-masthead-tools .site-hub-link,
+    ${fg} .savane-masthead-tools .site-desconto label,
+    ${fg} .savane-masthead-tools .site-stat { color: #fff; }
+    ${fg} .savane-masthead-tools .site-desconto input {
+      border-color: rgba(255,255,255,.35);
+      background: rgba(255,255,255,.12);
+      color: #fff;
+    }
+    `;
+  }
+  if (skin === 'arielle') {
+    const ar = base('arielle');
+    return `
+    ${B2B_MASTHEAD_MENU_BTN_BASE(ar)}
+    ${ar} .savane-masthead {
+      display: flex;
+      align-items: stretch;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 4px 20px rgba(0,0,0,.12);
+    }
+    ${ar} .savane-masthead-logo {
+      flex: 1 1 52%;
+      min-width: 0;
+      display: flex;
+      align-items: stretch;
+      background: #fff;
+      border-bottom: 1px solid rgba(0,0,0,.08);
+    }
+    ${ar} .savane-masthead-menu-btn {
+      background: var(--accent);
+    }
+    ${ar} .savane-masthead-menu-btn:hover,
+    ${ar} .savane-masthead-menu-btn.is-open {
+      background: var(--accent-bright);
+    }
+    ${ar} .savane-masthead-lockup { max-height: 36px; }
+    ${ar} .savane-masthead-tools {
+      background: var(--accent);
+    }
+    ${ar} .savane-masthead-tools .site-hub-link,
+    ${ar} .savane-masthead-tools .site-desconto label,
+    ${ar} .savane-masthead-tools .site-stat { color: #fff; }
+    ${ar} .savane-masthead-tools .site-desconto input {
+      border-color: rgba(255,255,255,.35);
+      background: rgba(255,255,255,.12);
+      color: #fff;
+    }
+    `;
+  }
+  return '';
+}
+
 /** Filtros — menu hambúrguer (masthead) + sidebar duas camadas (desktop hover / mobile toque). */
 export function buildSavaneFilterNavCss() {
-  const s = 'html[data-skin="savane"]';
+  const s = b2bFacetFilterSkinSelector();
   const b = SAVANE_BRAND;
   const railW = 56;
   return `
+    ${s} #app-shell.app-shell-b2b-facet,
     ${s} #app-shell.app-shell-savane {
       padding-left: 0;
       box-sizing: border-box;
@@ -532,7 +678,7 @@ export function buildSavaneFilterNavCss() {
       color: #fff;
     }
     ${s} .savane-filter-rail-btn.is-active {
-      color: ${b.gold};
+      color: var(--accent-bright, ${b.gold});
     }
     ${s} .savane-filter-panel {
       min-height: 0;
@@ -582,8 +728,8 @@ export function buildSavaneFilterNavCss() {
       transition: background .12s, border-color .12s, color .12s;
     }
     ${s} .savane-filter-sidebar .savane-filter-tag.is-on {
-      background: ${b.terracotta};
-      border-color: ${b.terracotta};
+      background: var(--accent);
+      border-color: var(--accent);
       color: #fff;
     }
     ${s} .savane-filter-panel-actions {
@@ -626,6 +772,7 @@ export function buildSavaneFilterNavCss() {
         --savane-filter-layer1-w: min(44vw, 168px);
         --savane-filter-layer2-w: min(52vw, 220px);
       }
+      ${s} #app-shell.app-shell-b2b-facet,
       ${s} #app-shell.app-shell-savane { padding-left: 0; }
       ${s} .savane-masthead-menu-btn {
         width: 48px;
@@ -674,8 +821,8 @@ export function buildSavaneFilterNavCss() {
         font-size: .72rem;
       }
       ${s} .savane-mobile-filter-sel.active {
-        border-color: ${b.terracotta};
-        color: ${b.terracotta};
+        border-color: var(--accent);
+        color: var(--accent);
       }
       ${s} .catalog-card-qty-edit .qty-input,
       ${s} .catalog-card.catalog-card-b2b .qty-input {

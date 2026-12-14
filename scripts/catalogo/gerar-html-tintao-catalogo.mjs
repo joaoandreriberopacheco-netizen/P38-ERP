@@ -41,6 +41,7 @@ import {
 import {
   buildSavaneB2bLayoutCss,
   buildSavaneBrandAccentCss,
+  buildB2bFacetMastheadCss,
   buildSavaneFaviconLinksHtml,
   buildSavaneFilterNavCss,
   buildSavaneSplashCss,
@@ -59,6 +60,7 @@ import {
   savaneUsoCode,
 } from '../lib/savaneFilterFacets.mjs';
 import {
+  buildB2bFacetMastheadHtml,
   buildSavaneFilterClientJs,
   buildSavaneFilterRailHtml,
   buildSavaneFilterSheetHtml,
@@ -1790,7 +1792,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   const headBrandName = cfg.pageHeadLogoAlt
     || (cfg.skin === 'arielle' ? 'Arielle' : cfg.skin === 'savane' ? 'Savane' : cfg.skin === 'pagleve' ? 'Pague Leve' : 'Formigres');
   const savaneHeaderLayout = cfg.skin === 'savane';
-  const pageHeadBrandHtml = !savaneHeaderLayout && (isB2bSkin || isPagleveSkin) && pageHeadLogo
+  const b2bFacetFilterLayout = savaneHeaderLayout || cfg.skin === 'formigres' || cfg.skin === 'arielle';
+  const pageHeadBrandHtml = !b2bFacetFilterLayout && (isB2bSkin || isPagleveSkin) && pageHeadLogo
     ? `<a class="page-head-brand-lockup" href="${escTpl(cfg.brandSiteUrl || (cfg.skin === 'arielle' ? 'https://www.carmelofior.com.br/produtos?category=4' : cfg.skin === 'pagleve' ? 'https://www.instagram.com/paguelevepisoseporcelanatos/' : 'https://www.formigres.com.br/'))}" target="_blank" rel="noopener noreferrer" aria-label="${escTpl(cfg.brandSiteLabel || headBrandName)}">
         <img class="page-head-logo" src="${pageHeadLogo}" alt="${escTpl(headBrandName)}" width="${cfg.skin === 'pagleve' ? '120' : '180'}" height="${cfg.skin === 'pagleve' ? '120' : '31'}" />
       </a>`
@@ -1806,20 +1809,30 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         </div>
       </div>`;
   const siteStatHtml = `<span class="site-stat" id="stat-modelos"><strong id="stat-modelos-count">${total}</strong> <span id="stat-modelos-label">modelos</span></span>`;
-  const savaneMastheadMenuBtnHtml = savaneHeaderLayout ? buildSavaneMastheadMenuBtnHtml() : '';
-  const savaneMastheadHtml = savaneHeaderLayout && savaneMastheadLogoDataUri
-    ? `<header class="savane-masthead" role="banner">
-        <div class="savane-masthead-logo">
-          ${savaneMastheadMenuBtnHtml}
-          <a class="savane-masthead-logo-link" href="${escTpl(cfg.brandSiteUrl || 'https://www.savane.com.br/')}" target="_blank" rel="noopener noreferrer" aria-label="${escTpl(cfg.brandSiteLabel || headBrandName)}">
-            <img class="savane-masthead-lockup savane-masthead-lockup-white" src="${savaneMastheadLogoDataUri}" alt="${escTpl(headBrandName)}" width="200" height="45" />
-          </a>
-        </div>
-        <div class="savane-masthead-tools">
-          ${siteHubHtml}${siteDescontoHtml}${siteStatHtml}
-        </div>
-      </header>`
-    : '';
+  const b2bFacetMenuBtnHtml = b2bFacetFilterLayout ? buildSavaneMastheadMenuBtnHtml() : '';
+  const b2bFacetMastheadLogoSrc = savaneHeaderLayout
+    ? savaneMastheadLogoDataUri
+    : headerLogo;
+  const b2bFacetMastheadToolsHtml = `${siteHubHtml}${siteDescontoHtml}${siteStatHtml}`;
+  const b2bFacetMastheadHtml =
+    b2bFacetFilterLayout && b2bFacetMastheadLogoSrc
+      ? buildB2bFacetMastheadHtml({
+        menuBtnHtml: b2bFacetMenuBtnHtml,
+        logoSrc: b2bFacetMastheadLogoSrc,
+        logoAlt: escTpl(headBrandName),
+        brandUrl: escTpl(
+          cfg.brandSiteUrl
+            || (cfg.skin === 'arielle'
+              ? 'https://www.carmelofior.com.br/produtos?category=4'
+              : cfg.skin === 'formigres'
+                ? 'https://www.formigres.com.br/'
+                : 'https://www.savane.com.br/'),
+        ),
+        brandLabel: escTpl(cfg.brandSiteLabel || headBrandName),
+        toolsHtml: b2bFacetMastheadToolsHtml,
+        logoWhite: savaneHeaderLayout,
+      })
+      : '';
   const savaneExploreHeroHtml = savaneHeaderLayout
     ? `<section class="savane-explore-hero" aria-labelledby="savane-explore-title">
         <h1 class="savane-explore-title" id="savane-explore-title">
@@ -1862,7 +1875,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       fabricanteNome: cfg.fabricanteNome || 'Formigres',
     })
     : '';
-  const catalogTourEnabled = (isB2bSkin && cfg.skin !== 'savane') || isPagleveSkin;
+  const catalogTourEnabled = (isB2bSkin && !b2bFacetFilterLayout) || isPagleveSkin;
   const catalogTourJs = catalogTourEnabled
     ? buildCatalogTourClientJs({
       tourKey: cfg.tourKey,
@@ -1958,21 +1971,24 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     : '';
   const savaneSplashCss = savaneMarcaSplash ? buildSavaneSplashCss() : '';
   const savaneHeroBgDataUri = cfg.skin === 'savane' ? loadImageDataUri(savaneGirafaPath()) : '';
-  const savaneFilterRailHtml = savaneHeaderLayout ? buildSavaneFilterRailHtml() : '';
-  const savaneToolbarFiltersHtml = savaneHeaderLayout ? buildSavaneFilterToolbarMobileHtml() : '';
-  const savaneFilterSheetHtml = savaneHeaderLayout ? buildSavaneFilterSheetHtml() : '';
-  const savaneMobileQtyBarHtml = savaneHeaderLayout
+  const savaneFilterRailHtml = b2bFacetFilterLayout ? buildSavaneFilterRailHtml() : '';
+  const savaneToolbarFiltersHtml = b2bFacetFilterLayout ? buildSavaneFilterToolbarMobileHtml() : '';
+  const savaneFilterSheetHtml = b2bFacetFilterLayout ? buildSavaneFilterSheetHtml() : '';
+  const savaneMobileQtyBarHtml = b2bFacetFilterLayout
     ? `<div class="savane-mobile-qty-bar toolbar-mobile-only" aria-label="Ações de paletes">
         <button type="button" class="btn btn-primary savane-mobile-fill-qty" id="start-qty-savane-m">Preencher ${escTpl(qtyLabelPl)}</button>
         <button type="button" class="btn savane-mobile-filter-sel" id="filter-qty-savane-m">Só na seleção</button>
       </div>`
     : '';
-  const savaneFilterMeta = savaneHeaderLayout ? buildSavaneFilterMeta(itens) : null;
-  const savaneFilterClientJs = savaneHeaderLayout
+  const savaneFilterMeta = b2bFacetFilterLayout ? buildSavaneFilterMeta(itens) : null;
+  const savaneFilterClientJs = b2bFacetFilterLayout
     ? buildSavaneFilterClientJs(savaneFilterMeta, savaneFilterGroupCopy())
   : '';
-  const savaneLayoutCss = cfg.skin === 'savane'
-    ? buildSavaneB2bLayoutCss(savaneHeroBgDataUri) + buildSavaneFilterNavCss()
+  const b2bFacetLayoutCss = b2bFacetFilterLayout
+    ? (cfg.skin === 'savane'
+      ? buildSavaneB2bLayoutCss(savaneHeroBgDataUri)
+      : buildB2bFacetMastheadCss(cfg.skin))
+      + buildSavaneFilterNavCss()
     : '';
 
   return `<!DOCTYPE html>
@@ -2056,7 +2072,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     ${cfg.brandAccentCss ? `\n/* brand-accent */\n${cfg.brandAccentCss}` : ''}
     ${carmeloSplashCss ? `\n/* carmelo-marca-splash */\n${carmeloSplashCss}` : ''}
     ${savaneSplashCss ? `\n/* savane-splash */\n${savaneSplashCss}` : ''}
-    ${savaneLayoutCss ? `\n/* savane-b2b-layout */\n${savaneLayoutCss}` : ''}
+    ${b2bFacetLayoutCss ? `\n/* b2b-facet-layout */\n${b2bFacetLayoutCss}` : ''}
     ${isPagleveSkin ? PAGLEVE_SKIN_CSS : ''}
     ${catalogTourEnabled ? buildCatalogTourCss(cfg.skin) : ''}
     .load-logo-ant {
@@ -3642,12 +3658,12 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     </div>
   </div>
 
-  <div id="app-shell" class="app-shell${savaneHeaderLayout ? ' app-shell-savane' : ''}" aria-hidden="true">
-  ${savaneMastheadHtml}
+  <div id="app-shell" class="app-shell${b2bFacetFilterLayout ? ' app-shell-b2b-facet' : ''}${savaneHeaderLayout ? ' app-shell-savane' : ''}" aria-hidden="true">
+  ${b2bFacetMastheadHtml}
   ${savaneFilterRailHtml}
   ${savaneExploreHeroHtml}
-  ${savaneHeaderLayout ? '' : siteBarHtml}
-  <div class="wrap${savaneHeaderLayout ? ' savane-wrap savane-wrap-with-filters' : ''}">
+  ${b2bFacetFilterLayout ? '' : siteBarHtml}
+  <div class="wrap${b2bFacetFilterLayout ? ' savane-wrap savane-wrap-with-filters' : ''}">
     ${savaneHeaderLayout ? '' : `<div class="page-head${pageHeadBrandHtml ? ' page-head-with-brand' : ''}">
       <div class="page-head-copy">
         <h1>${escTpl(cfg.h1)}</h1>

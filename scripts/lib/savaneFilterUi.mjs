@@ -24,6 +24,25 @@ export function buildSavaneMastheadMenuBtnHtml() {
   </button>`;
 }
 
+export function buildB2bFacetMastheadHtml({ menuBtnHtml, logoSrc, logoAlt, brandUrl, brandLabel, toolsHtml = '', logoWhite = false }) {
+  const lockupCls = logoWhite
+    ? 'savane-masthead-lockup savane-masthead-lockup-white'
+    : 'savane-masthead-lockup';
+  return `<header class="savane-masthead" role="banner">
+        <div class="savane-masthead-logo">
+          ${menuBtnHtml}
+          <a class="savane-masthead-logo-link" href="${brandUrl}" target="_blank" rel="noopener noreferrer" aria-label="${brandLabel}">
+            <img class="${lockupCls}" src="${logoSrc}" alt="${logoAlt}" width="200" height="45" />
+          </a>
+        </div>
+        <div class="savane-masthead-tools">
+          ${toolsHtml}
+        </div>
+      </header>`;
+}
+
+export const B2B_FACET_FILTER_SKINS_JS = ['savane', 'formigres', 'arielle'];
+
 export function buildSavaneFilterRailHtml() {
   return `
   <div class="savane-filter-backdrop" id="savane-filter-backdrop" hidden aria-hidden="true"></div>
@@ -106,8 +125,12 @@ export function buildSavaneFilterClientJs(meta, copy) {
     function savaneFilterAnyActive() {
       return savaneFilterActiveCount() > 0;
     }
+    const B2B_FACET_FILTER_SKINS = ${JSON.stringify(B2B_FACET_FILTER_SKINS_JS)};
+    function b2bFacetFiltersEnabled() {
+      return B2B_FACET_FILTER_SKINS.indexOf(CATALOG_SKIN) >= 0;
+    }
     function savaneRowPassesFacetFilters(row) {
-      if (CATALOG_SKIN !== 'savane') return true;
+      if (!b2bFacetFiltersEnabled()) return true;
       const fmt = row.dataset.savaneFormato || '';
       const lin = row.dataset.savaneLinha || '';
       const tex = row.dataset.savaneTextura || '';
@@ -119,7 +142,7 @@ export function buildSavaneFilterClientJs(meta, copy) {
       return true;
     }
     function savaneDataAttrs(item) {
-      if (CATALOG_SKIN !== 'savane') return '';
+      if (!b2bFacetFiltersEnabled()) return '';
       return ' data-savane-formato="' + esc(item.filter_fmt || '') + '"' +
         ' data-savane-linha="' + esc(item.filter_linha || '') + '"' +
         ' data-savane-textura="' + esc(item.filter_textura || '') + '"' +
@@ -299,7 +322,7 @@ export function buildSavaneFilterClientJs(meta, copy) {
       applySearch(document.getElementById('search')?.value || '');
     }
     function initSavaneFilters() {
-      if (CATALOG_SKIN !== 'savane' || !SAVANE_FILTER_META) return;
+      if (!b2bFacetFiltersEnabled() || !SAVANE_FILTER_META) return;
       savaneSyncSidebarTop();
       window.addEventListener('resize', savaneSyncSidebarTop);
       savaneFilterSyncPanelUi('formato');
@@ -371,7 +394,7 @@ export function savaneFilterGroupCopy() {
   return {
     formato: { title: 'Formato', hint: 'Marque um ou vários formatos (ex.: 90×90, 45×45).' },
     linha: { title: 'Acabamento', hint: 'Bold ou Retificada — pode marcar os dois.' },
-    textura: { title: 'Textura', hint: 'Polida, mate, acetinado e demais superfícies Savane.' },
-    uso: { title: 'Local de uso', hint: 'Classificação NBR (LA, LB, LD…) do site Savane.' },
+    textura: { title: 'Textura', hint: 'Polida, mate, acetinado e demais acabamentos superficiais.' },
+    uso: { title: 'Local de uso', hint: 'Classificação NBR (LA, LB, LD…) quando disponível.' },
   };
 }

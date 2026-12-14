@@ -1,0 +1,33 @@
+#!/usr/bin/env node
+import fs from 'node:fs';
+import path from 'node:path';
+
+const ROOT = process.cwd();
+const targets = [
+  { name: 'formigres', file: path.join(ROOT, 'deploy', 'catalogo-formigres', 'catalogo.html') },
+  { name: 'arielle', file: path.join(ROOT, 'deploy', 'catalogo-carmelo-fior', 'marcas', 'arielle', 'index.html') },
+];
+
+function checkHtml(name, html) {
+  return {
+    name,
+    mastheadMenu: html.includes('id="savane-masthead-menu-btn"'),
+    filterSidebar: html.includes('id="savane-filter-sidebar"'),
+    facetJs: html.includes('b2bFacetFiltersEnabled'),
+    applyFacet: html.includes('savaneRowPassesFacetFilters'),
+    clearRail: html.includes('savaneFilterClearFromRail'),
+    appShellClass: html.includes('app-shell-b2b-facet'),
+    noOldSiteBarOnly: html.indexOf('savane-masthead') < html.indexOf('class="toolbar"'),
+  };
+}
+
+const results = targets.map(({ name, file }) => {
+  const html = fs.readFileSync(file, 'utf8');
+  const checks = checkHtml(name, html);
+  const ok = Object.values(checks).filter((v) => typeof v === 'boolean').every(Boolean);
+  return { ok, checks };
+});
+
+const ok = results.every((r) => r.ok);
+console.log(JSON.stringify({ ok, results }, null, 2));
+process.exit(ok ? 0 : 1);
