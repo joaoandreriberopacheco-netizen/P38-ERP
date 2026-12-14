@@ -46,6 +46,7 @@ import {
   savaneGirafaIconPath,
   savaneGirafaPath,
   savaneLogoPath,
+  savaneLogoWhitePath,
 } from '../lib/savaneBrand.mjs';
 
 const ROOT = process.cwd();
@@ -1731,6 +1732,9 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   const girafaIconDataUri = cfg.girafaIconPath ? loadImageDataUri(cfg.girafaIconPath) : '';
   const faviconDataUri = cfg.faviconPath ? loadImageDataUri(cfg.faviconPath) : girafaIconDataUri;
   const headerLogo = brandLogoDataUri || antLogoDataUri;
+  const savaneMastheadLogoDataUri = cfg.skin === 'savane'
+    ? (loadImageDataUri(savaneLogoWhitePath()) || headerLogo)
+    : headerLogo;
   const pageHeadLogoExtra = cfg.pageHeadLogoPath ? loadImageDataUri(cfg.pageHeadLogoPath) : '';
   const pageHeadLogo = pageHeadLogoExtra || headerLogo;
   const pdfSkinTokens = BRAND_SKIN_TOKENS[cfg.skin] || BRAND_SKIN_TOKENS.formigres;
@@ -1776,11 +1780,11 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         </div>
       </div>`;
   const siteStatHtml = `<span class="site-stat" id="stat-modelos"><strong id="stat-modelos-count">${total}</strong> <span id="stat-modelos-label">modelos</span></span>`;
-  const savaneMastheadHtml = savaneHeaderLayout && headerLogo
+  const savaneMastheadHtml = savaneHeaderLayout && savaneMastheadLogoDataUri
     ? `<header class="savane-masthead" role="banner">
         <div class="savane-masthead-logo">
           <a class="savane-masthead-logo-link" href="${escTpl(cfg.brandSiteUrl || 'https://www.savane.com.br/')}" target="_blank" rel="noopener noreferrer" aria-label="${escTpl(cfg.brandSiteLabel || headBrandName)}">
-            <img class="savane-masthead-lockup" src="${headerLogo}" alt="${escTpl(headBrandName)}" width="200" height="42" />
+            <img class="savane-masthead-lockup savane-masthead-lockup-white" src="${savaneMastheadLogoDataUri}" alt="${escTpl(headBrandName)}" width="200" height="45" />
           </a>
         </div>
         <div class="savane-masthead-tools">

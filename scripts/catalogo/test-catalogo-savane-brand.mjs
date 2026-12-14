@@ -5,8 +5,8 @@ import path from 'node:path';
 const htmlPath = path.join(process.cwd(), 'deploy', 'catalogo-savane', 'index.html');
 const html = fs.readFileSync(htmlPath, 'utf8');
 
-const lockupImgs =
-  (html.match(/<img class="(savane-masthead-lockup|site-bar-logo|page-head-logo|savane-brand-hero-logo)"/g) || []).length;
+const mastheadLogos =
+  (html.match(/<img class="savane-masthead-lockup/g) || []).length;
 
 const checks = {
   savaneSkin: /data-skin="savane"/.test(html),
@@ -14,8 +14,9 @@ const checks = {
   siteStyleMasthead: /class="savane-masthead"/.test(html),
   siteStyleExplore: /class="savane-explore-hero"/.test(html),
   exploreStacked: /savane-explore-line-sm">Explore/.test(html) && /savane-explore-line-lg">Produtos/.test(html),
-  lockupInMasthead: /<img class="savane-masthead-lockup"/.test(html),
-  singleLockupOnly: lockupImgs === 1,
+  lockupInMasthead: /<img class="savane-masthead-lockup savane-masthead-lockup-white"/.test(html),
+  singleMastheadLogo: mastheadLogos === 1,
+  whiteMastheadLogo: html.includes('savane-masthead-lockup-white'),
   mastheadBeforeExplore: html.indexOf('savane-masthead') < html.indexOf('savane-explore-hero'),
   noLonelyGirafa: !/<img class="site-girafa-mark"/.test(html) && !/<img class="load-girafa-mark"/.test(html),
   girafaFavicon: /rel="icon"/.test(html) && /apple-touch-icon/.test(html),
@@ -33,5 +34,5 @@ const checks = {
 };
 
 const ok = Object.values(checks).every(Boolean);
-console.log(JSON.stringify({ ok, checks, lockupImgs }, null, 2));
+console.log(JSON.stringify({ ok, checks, mastheadLogos }, null, 2));
 process.exit(ok ? 0 : 1);

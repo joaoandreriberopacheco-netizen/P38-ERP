@@ -23,6 +23,8 @@ export const SAVANE_BRAND = {
   splashBg: 'linear-gradient(165deg, #faf9f7 0%, #f0ebe4 55%, #e8f5f3 100%)',
   text: '#373435',
   logoFile: 'savane-logo-lockup.png',
+  /** Site — header em fundo escuro */
+  logoWhiteFile: 'savane-logo-branco.png',
   girafaFile: 'savane-girafa-terracota.jpg',
   girafaIconFile: 'savane-girafa-icon.png',
   faviconFile: 'savane-favicon.png',
@@ -32,6 +34,10 @@ const ASSETS = path.join(process.cwd(), 'scripts', 'catalogo', 'assets');
 
 export function savaneLogoPath() {
   return path.join(ASSETS, SAVANE_BRAND.logoFile);
+}
+
+export function savaneLogoWhitePath() {
+  return path.join(ASSETS, SAVANE_BRAND.logoWhiteFile);
 }
 
 export function savaneGirafaPath() {
@@ -129,11 +135,15 @@ export function buildSavaneB2bLayoutCss(heroBgDataUri = '') {
     ${s} .savane-masthead-lockup {
       display: block;
       height: auto;
-      max-height: 42px;
+      max-height: 40px;
       width: auto;
-      max-width: min(220px, 100%);
+      max-width: min(200px, 92%);
       object-fit: contain;
       object-position: left center;
+    }
+    ${s} .savane-masthead-lockup-white {
+      max-height: 38px;
+      filter: none;
     }
     ${s} .savane-masthead-tools {
       flex: 1 1 48%;
