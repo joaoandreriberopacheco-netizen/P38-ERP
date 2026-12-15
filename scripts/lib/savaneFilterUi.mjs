@@ -147,8 +147,11 @@ export function buildSavaneFilterRailHtml(extraFilterPanelHtml = '', options = {
     </div>
     <div class="savane-filter-layer savane-filter-layer-2 savane-filter-panel" id="savane-filter-panel" aria-labelledby="savane-filter-panel-title" aria-label="Segundo nível — opções do filtro">
       <header class="savane-filter-panel-head">
+        <button type="button" class="savane-filter-panel-back" id="savane-filter-panel-back" aria-label="Voltar ao menu principal">
+          <span class="savane-filter-panel-back-icon" aria-hidden="true">‹</span>
+          <span class="savane-filter-panel-back-label">Menu</span>
+        </button>
         <h2 class="savane-filter-panel-title" id="savane-filter-panel-title">Filtros</h2>
-        <button type="button" class="savane-filter-panel-close-mobile" id="savane-filter-panel-close-mobile" aria-label="Voltar ao menu principal">×</button>
       </header>
       <p class="savane-filter-panel-hint" id="savane-filter-panel-hint"></p>
       ${extraFilterPanelHtml}
@@ -251,7 +254,7 @@ export function buildSavaneFilterClientJs(meta, copy) {
       return (SAVANE_FILTER_META && SAVANE_FILTER_META[key]) || [];
     }
     function savaneFormatoSection(id) {
-      const m = String(id || '').match(/(\d+)x(\d+)/);
+      const m = String(id || '').match(/(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)/i);
       if (!m) return 'outro';
       return Number(m[1]) === Number(m[2]) ? 'quadrado' : 'retangular';
     }
@@ -446,6 +449,14 @@ export function buildSavaneFilterClientJs(meta, copy) {
       document.getElementById('savane-filter-sidebar')?.classList.remove('is-level2-open');
       savaneFilterUpdateRailState();
     }
+    function savaneFilterBackdropClick() {
+      const side = document.getElementById('savane-filter-sidebar');
+      if (savaneFilterMediaMobile() && side?.classList.contains('is-level2-open')) {
+        savaneFilterCloseLevel2Panel();
+        return;
+      }
+      savaneCloseFilterMenu();
+    }
     function savaneFilterOpenDesktop(group) {
       savaneFilterOpenGroup = group;
       savaneFilterSyncPanelUi(group);
@@ -566,20 +577,19 @@ export function buildSavaneFilterClientJs(meta, copy) {
       document.getElementById('savane-masthead-menu-btn')?.addEventListener('click', () => savaneToggleFilterMenu());
       document.getElementById('savane-filter-edge-open')?.addEventListener('click', () => savaneToggleFilterMenu());
       const backdropEl = document.getElementById('savane-filter-backdrop');
-      backdropEl?.addEventListener('click', savaneCloseFilterMenu);
+      backdropEl?.addEventListener('click', savaneFilterBackdropClick);
       backdropEl?.addEventListener('touchend', (e) => {
         if (!savaneFilterMediaMobile()) return;
         e.preventDefault();
-        savaneCloseFilterMenu();
+        savaneFilterBackdropClick();
       }, { passive: false });
       document.getElementById('savane-filter-mobile-close')?.addEventListener('click', (e) => {
         e.preventDefault();
         savaneCloseFilterMenu();
       });
-      document.getElementById('savane-filter-panel-close-mobile')?.addEventListener('click', (e) => {
+      document.getElementById('savane-filter-panel-back')?.addEventListener('click', (e) => {
         e.preventDefault();
-        if (savaneFilterMediaMobile()) savaneFilterCloseLevel2Panel();
-        else savaneCloseFilterMenu();
+        savaneFilterCloseLevel2Panel();
       });
       const menuBtn = document.getElementById('savane-masthead-menu-btn');
       document.addEventListener('pointerdown', (e) => {

@@ -81,19 +81,36 @@ export function savaneLinhaLabel(key = '') {
 }
 
 export function savaneFormatoKey(fmt = '') {
-  const m = String(fmt || '').match(/(\d+)\s*[x×X]\s*(\d+)/i);
-  return m ? `${m[1]}x${m[2]}`.toLowerCase() : String(fmt || '').toLowerCase();
+  const m = String(fmt || '').match(/(\d+(?:[.,]\d+)?)\s*[x×X]\s*(\d+(?:[.,]\d+)?)/i);
+  if (!m) return String(fmt || '').toLowerCase();
+  const w = m[1].replace(',', '.');
+  const h = m[2].replace(',', '.');
+  return `${w}x${h}`.toLowerCase();
+}
+
+function savaneFormatoLabelParts(key = '') {
+  const m = String(key || '').match(/^(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)$/i);
+  if (!m) return null;
+  const pt = (n) => String(n).replace('.', ',');
+  return { w: m[1], h: m[2], label: `${pt(m[1])}×${pt(m[2])}` };
 }
 
 export function savaneFormatoLabel(fmt = '') {
   const k = savaneFormatoKey(fmt);
-  const m = k.match(/(\d+)x(\d+)/);
-  return m ? `${m[1]}×${m[2]}` : (fmt || '—');
+  const parts = savaneFormatoLabelParts(k);
+  return parts ? parts.label : (fmt || '—');
+}
+
+/** Fulget / Folguete — tamanho real de face 38,5 cm (catálogo Savane). */
+export function savaneCatalogFormato(item = {}) {
+  const blob = `${item.descricao || ''} ${item.formigres_titulo || ''} ${item.formigres_id || ''}`;
+  if (/FULGET|FOLGUETE/i.test(blob)) return '38.5x38.5';
+  return String(item.formato || '').trim();
 }
 
 /** Quadrado vs retangular para agrupar filtros de formato. */
 export function savaneFormatoSection(key = '') {
-  const m = String(key || '').match(/(\d+)x(\d+)/);
+  const m = String(key || '').match(/^(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)$/i);
   if (!m) return 'outro';
   return Number(m[1]) === Number(m[2]) ? 'quadrado' : 'retangular';
 }
@@ -105,7 +122,7 @@ export function savaneFormatoSectionLabel(section = '') {
 }
 
 function formatoSortMeta(key = '') {
-  const m = String(key || '').match(/(\d+)x(\d+)/);
+  const m = String(key || '').match(/^(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)$/i);
   if (!m) {
     return { section: 'outro', area: 0, minSide: 0, maxSide: 0 };
   }
@@ -123,8 +140,9 @@ export function buildSavaneFilterMeta(itens = [], legendCtx = {}) {
   const usos = new Map();
 
   for (const item of itens) {
-    const fk = savaneFormatoKey(item.formato);
-    if (fk && fk !== '—') formatos.set(fk, savaneFormatoLabel(item.formato));
+    const fmtRaw = savaneCatalogFormato(item);
+    const fk = savaneFormatoKey(fmtRaw);
+    if (fk && fk !== '—') formatos.set(fk, savaneFormatoLabel(fmtRaw));
     const lk = savaneLinhaKey(item);
     if (lk) linhas.set(lk, savaneLinhaLabel(lk));
     const tk = savaneTexturaKey(item);

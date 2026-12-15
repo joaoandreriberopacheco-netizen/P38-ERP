@@ -35,6 +35,11 @@ const checks = {
   applySavaneFilter: html.includes('savaneRowPassesFacetFilters'),
   filterCss: html.includes('savane-filter-rail') && html.includes('savane-masthead-menu-btn'),
   montserratTags: /savane-filter-tag[\s\S]*Montserrat/.test(html),
+  panelBackNotDoubleX:
+    html.includes('id="savane-filter-panel-back"') && !html.includes('id="savane-filter-panel-close-mobile"'),
+  fulgetFormato:
+    html.includes('"descricao":"FULGET CINZA"') && html.includes('"formato":"38.5x38.5"'),
+  fulgetFilterMeta: html.includes('"id":"38.5x38.5","label":"38,5×38,5"'),
 };
 
 const ok = Object.values(checks).every(Boolean);

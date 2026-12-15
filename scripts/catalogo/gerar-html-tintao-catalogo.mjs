@@ -58,6 +58,7 @@ import {
 import {
   buildSavaneFilterMeta,
   savaneFormatoKey,
+  savaneCatalogFormato,
   savaneLinhaKey,
   savaneTexturaKey,
   savaneUsoKey,
@@ -564,12 +565,16 @@ function enrichItens(itens, snapshot, cfg = CFG) {
 }
 
 function slimItem(item) {
+  const formatoCatalogo =
+    CFG.skin === 'savane'
+      ? (savaneCatalogFormato(item) || item.formato || '—')
+      : (item.formato || '—');
   return {
     codigo_tintao: item.codigo_tintao,
     descricao: item.descricao,
     descricao_erp: item.descricao_erp || '',
     catalogo_nome_modelo: item.catalogo_nome_modelo || item.modelo || '',
-    formato: item.formato || '—',
+    formato: formatoCatalogo,
     linha: item.linha || 'desconhecida',
     subtipo: item.subtipo,
     variante_lisa: item.variante_lisa,
@@ -600,7 +605,7 @@ function slimItem(item) {
     imagem_url: item.imagem_url || '',
     imagens: (item.imagens || []).map((img) => ({ url: img.url, tipo: img.tipo || 'principal' })),
     local_uso: item.local_uso || '',
-    filter_fmt: savaneFormatoKey(item.formato),
+    filter_fmt: savaneFormatoKey(formatoCatalogo === '—' ? '' : formatoCatalogo),
     filter_linha: savaneLinhaKey(item),
     filter_textura: savaneTexturaKey(item),
     filter_uso: savaneUsoKey(item),
