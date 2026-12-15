@@ -9,7 +9,7 @@ const targets = [
 ];
 
 function checkHtml(name, html) {
-  return {
+  const checks = {
     name,
     mastheadMenu: html.includes('id="savane-masthead-menu-btn"'),
     filterSidebar: html.includes('id="savane-filter-sidebar"'),
@@ -23,6 +23,12 @@ function checkHtml(name, html) {
       html,
     ),
   };
+  if (name === 'formigres') {
+    checks.formatoGuide = html.includes('id="formigres-formato-guide"');
+    checks.formatoGuideZoom = html.includes('openFormigresFormatoGuideZoom');
+    checks.mastheadToolsWhite = html.includes('html[data-skin="formigres"] .savane-masthead-tools') && html.includes('background: #fff');
+  }
+  return checks;
 }
 
 const results = targets.map(({ name, file }) => {

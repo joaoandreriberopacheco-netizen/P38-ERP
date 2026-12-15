@@ -484,18 +484,22 @@ export function buildB2bFacetMastheadCss(skin) {
     ${fg} .savane-masthead {
       display: flex;
       align-items: stretch;
+      flex-wrap: nowrap;
       position: sticky;
       top: 0;
       z-index: 50;
-      box-shadow: 0 4px 20px rgba(0,0,0,.12);
+      background: #fff;
+      box-shadow: 0 1px 0 rgba(0,0,0,.08), 0 4px 16px rgba(0,0,0,.04);
     }
     ${fg} .savane-masthead-logo {
-      flex: 1 1 52%;
+      flex: 1 1 auto;
       min-width: 0;
       display: flex;
       align-items: stretch;
       background: #fff;
-      border-bottom: 1px solid rgba(0,0,0,.08);
+    }
+    ${fg} .savane-masthead-logo .savane-masthead-logo-link {
+      padding: 10px 16px 10px 6px;
     }
     ${fg} .savane-masthead-menu-btn {
       background: #da1c24;
@@ -504,17 +508,108 @@ export function buildB2bFacetMastheadCss(skin) {
     ${fg} .savane-masthead-menu-btn.is-open {
       background: #b01219;
     }
-    ${fg} .savane-masthead-lockup { max-height: 36px; }
+    ${fg} .savane-masthead-lockup { max-height: 40px; }
+  @media (min-width: 900px) {
+    ${fg} .savane-masthead-lockup { max-height: 48px; }
+    ${fg} .savane-masthead-logo .savane-masthead-logo-link { padding-right: 20px; }
+  }
     ${fg} .savane-masthead-tools {
-      background: #da1c24;
+      flex: 0 0 auto;
+      min-width: 0;
+      background: #fff;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: nowrap;
+      gap: 10px 14px;
+      padding: 8px 14px 8px 8px;
     }
     ${fg} .savane-masthead-tools .site-hub-link,
     ${fg} .savane-masthead-tools .site-desconto label,
-    ${fg} .savane-masthead-tools .site-stat { color: #fff; }
+    ${fg} .savane-masthead-tools .site-desconto .pct-suffix,
+    ${fg} .savane-masthead-tools .site-stat {
+      color: var(--text);
+    }
+    ${fg} .savane-masthead-tools .site-stat strong { color: var(--accent); }
     ${fg} .savane-masthead-tools .site-desconto input {
-      border-color: rgba(255,255,255,.35);
-      background: rgba(255,255,255,.12);
+      border-color: var(--border);
+      background: #fff;
+      color: var(--text);
+      width: 3.25rem;
+    }
+    ${fg} .site-desconto { flex: 0 0 auto; white-space: nowrap; }
+    ${fg} .site-stat {
+      flex: 0 1 auto;
+      font-size: .72rem;
+      line-height: 1.25;
+      text-align: right;
+      white-space: normal;
+      max-width: min(220px, 36vw);
+    }
+    @media (max-width: 980px) {
+      ${fg} .savane-masthead-tools .site-desconto label { display: none; }
+    }
+    ${fg} { --savane-filter-layer2-w: 300px; }
+    ${fg} .formigres-formato-guide {
+      margin: 0 0 10px;
+      flex: 0 0 auto;
+    }
+    ${fg} .formigres-formato-guide-kicker {
+      margin: 0 0 6px;
+      font-family: "Montserrat", sans-serif;
+      font-size: .62rem;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.75);
+    }
+    ${fg} .formigres-formato-guide-open {
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 6px;
+      background: rgba(255,255,255,.06);
+      cursor: pointer;
+      overflow: hidden;
+      position: relative;
+      line-height: 0;
+    }
+    ${fg} .formigres-formato-guide-open img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: min(36vh, 220px);
+      object-fit: contain;
+      background: #f7f4f1;
+    }
+    ${fg} .formigres-formato-guide-zoom {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      font-family: "Montserrat", sans-serif;
+      font-size: .6rem;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border-radius: 4px;
+      background: rgba(29,29,27,.82);
       color: #fff;
+      line-height: 1.2;
+    }
+    ${fg} .lightbox.formigres-guide-lb .lightbox-stage img {
+      max-height: min(88vh, 1200px);
+    }
+    @media (max-width: 720px) {
+      ${fg} .savane-masthead { flex-wrap: wrap; }
+      ${fg} .savane-masthead-tools {
+        flex: 1 1 100%;
+        justify-content: space-between;
+        padding: 8px 12px 10px;
+        border-top: 1px solid rgba(0,0,0,.06);
+        gap: 8px 10px;
+      }
+      ${fg} .site-stat { white-space: normal; text-align: left; max-width: none; }
     }
     `;
   }

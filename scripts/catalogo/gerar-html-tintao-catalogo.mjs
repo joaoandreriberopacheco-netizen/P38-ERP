@@ -62,6 +62,7 @@ import {
 import {
   buildB2bFacetMastheadHtml,
   buildSavaneFilterClientJs,
+  buildFormigresFormatoGuideHtml,
   buildSavaneFilterRailHtml,
   buildSavaneFilterSheetHtml,
   buildSavaneFilterToolbarMobileHtml,
@@ -282,6 +283,7 @@ function filterItensByCarmeloMarca(itens) {
   return filtered;
 }
 const ANT_LOGO_PATH = path.join(ROOT, 'scripts', 'catalogo', 'assets', 'formigres-ant.png');
+const FORMIGRES_FORMATO_GUIDE_PATH = path.join(ROOT, 'scripts', 'catalogo', 'assets', 'formigres-referencia-formatos.jpg');
 const PDF_FONT_WOFF2 = path.join(ROOT, 'scripts', 'catalogo', 'assets', 'fonts', 'libre-franklin-latin.woff2');
 // Silhueta vermelha Formigres (recorte do logo vertical da marca); fundo transparente.
 
@@ -1971,7 +1973,13 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     : '';
   const savaneSplashCss = savaneMarcaSplash ? buildSavaneSplashCss() : '';
   const savaneHeroBgDataUri = cfg.skin === 'savane' ? loadImageDataUri(savaneGirafaPath()) : '';
-  const savaneFilterRailHtml = b2bFacetFilterLayout ? buildSavaneFilterRailHtml() : '';
+  const formigresFormatoGuideDataUri =
+    cfg.skin === 'formigres' ? loadImageDataUri(FORMIGRES_FORMATO_GUIDE_PATH) : '';
+  const formigresFormatoGuideHtml =
+    cfg.skin === 'formigres' ? buildFormigresFormatoGuideHtml(formigresFormatoGuideDataUri) : '';
+  const savaneFilterRailHtml = b2bFacetFilterLayout
+    ? buildSavaneFilterRailHtml(formigresFormatoGuideHtml)
+    : '';
   const savaneToolbarFiltersHtml = b2bFacetFilterLayout ? buildSavaneFilterToolbarMobileHtml() : '';
   const savaneFilterSheetHtml = b2bFacetFilterLayout ? buildSavaneFilterSheetHtml() : '';
   const savaneMobileQtyBarHtml = b2bFacetFilterLayout
@@ -6622,12 +6630,32 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     }
 
     function closeLightbox() {
-      lb.classList.remove('open', 'has-multi');
+      lb.classList.remove('open', 'has-multi', 'formigres-guide-lb');
       lbImg.src = '';
       galeriaAtual = [];
       syncLightboxFabricanteLink('');
       syncBodyScrollLock();
     }
+
+    const FORMIGRES_FORMATO_GUIDE_SRC = ${JSON.stringify(formigresFormatoGuideDataUri)};
+    function openFormigresFormatoGuideZoom() {
+      if (!FORMIGRES_FORMATO_GUIDE_SRC || CATALOG_SKIN !== 'formigres') return;
+      openGaleria(
+        [{ url: FORMIGRES_FORMATO_GUIDE_SRC, tipo: 'principal' }],
+        'Referência de tamanhos — formatos',
+        false,
+        '',
+      );
+      lb.classList.remove('has-multi');
+      lbDots.hidden = true;
+      lb.classList.add('formigres-guide-lb');
+    }
+    document.getElementById('savane-filter-panel')?.addEventListener('click', (e) => {
+      if (e.target.closest('#formigres-formato-guide-open')) {
+        e.preventDefault();
+        openFormigresFormatoGuideZoom();
+      }
+    });
 
     const FORMIGRES_MARCA_SLUG = {
       formigres: 'formigres',

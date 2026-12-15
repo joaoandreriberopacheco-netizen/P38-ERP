@@ -43,7 +43,19 @@ export function buildB2bFacetMastheadHtml({ menuBtnHtml, logoSrc, logoAlt, brand
 
 export const B2B_FACET_FILTER_SKINS_JS = ['savane', 'formigres', 'arielle'];
 
-export function buildSavaneFilterRailHtml() {
+/** Guia visual de formatos (Formigres) — painel «Formato» do menu de filtros. */
+export function buildFormigresFormatoGuideHtml(imgDataUri = '') {
+  if (!imgDataUri) return '';
+  return `<div class="formigres-formato-guide" id="formigres-formato-guide" hidden>
+      <p class="formigres-formato-guide-kicker">Referência de tamanhos</p>
+      <button type="button" class="formigres-formato-guide-open" id="formigres-formato-guide-open" aria-label="Ampliar guia técnico de formatos">
+        <img src="${imgDataUri}" width="560" height="320" alt="Guia comparativo: formatos quadrados e retangulares em escala real com silhueta de 165 cm" loading="lazy" decoding="async" />
+        <span class="formigres-formato-guide-zoom" aria-hidden="true">Ampliar</span>
+      </button>
+    </div>`;
+}
+
+export function buildSavaneFilterRailHtml(extraFilterPanelHtml = '') {
   return `
   <div class="savane-filter-backdrop" id="savane-filter-backdrop" hidden aria-hidden="true"></div>
   <aside class="savane-filter-sidebar" id="savane-filter-sidebar" aria-label="Menu de filtros" aria-hidden="true">
@@ -57,6 +69,7 @@ export function buildSavaneFilterRailHtml() {
         <h2 class="savane-filter-panel-title" id="savane-filter-panel-title">Filtros</h2>
       </header>
       <p class="savane-filter-panel-hint" id="savane-filter-panel-hint"></p>
+      ${extraFilterPanelHtml}
       <div class="savane-filter-tags" id="savane-filter-tags" role="group"></div>
       <div class="savane-filter-panel-actions">
         <button type="button" class="btn savane-filter-clear-group" id="savane-filter-clear-group">Limpar grupo</button>
@@ -197,6 +210,10 @@ export function buildSavaneFilterClientJs(meta, copy) {
         tab.classList.toggle('is-on', savaneFilterActiveSet(g).size > 0);
         tab.setAttribute('aria-selected', g === group ? 'true' : 'false');
       });
+      const formatoGuide = document.getElementById('formigres-formato-guide');
+      if (formatoGuide) {
+        formatoGuide.hidden = !(CATALOG_SKIN === 'formigres' && group === 'formato');
+      }
     }
     function savaneFilterUpdateRailState() {
       document.querySelectorAll('.savane-filter-rail-btn[data-savane-filter-group]').forEach((btn) => {
