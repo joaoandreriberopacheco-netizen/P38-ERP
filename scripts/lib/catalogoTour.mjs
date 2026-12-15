@@ -121,10 +121,21 @@ function buildCatalogTourStepsPagLeve({ qtyLabelPl = 'caixas' } = {}) {
   ];
 }
 
-function buildCatalogTourStepsCarmeloFacet({ qtyLabelPl = 'paletes', tourMarcaLabel = '', tourRegimeOrigem = '' } = {}) {
-  const marca = tourMarcaLabel || 'Carmelo Fior';
+function buildCatalogTourStepsB2bFacet({
+  skin = 'formigres',
+  qtyLabelPl = 'paletes',
+  tourMarcaLabel = '',
+  tourRegimeOrigem = '',
+} = {}) {
+  const defaults = {
+    formigres: { marca: 'Formigres', regime: 'Origem São Paulo (SP).' },
+    savane: { marca: 'Savane Cerâmica', regime: 'Origem São Paulo (SP) — Savane Cerâmica.' },
+    arielle: { marca: 'Carmelo Fior', regime: 'Origem conforme a fábrica da marca.' },
+  };
+  const def = defaults[skin] || defaults.formigres;
+  const marca = tourMarcaLabel || def.marca;
   const marcaCurta = marca.split(' ·')[0].trim();
-  const regimeOrigem = tourRegimeOrigem || 'Origem conforme a fábrica da marca.';
+  const regimeOrigem = tourRegimeOrigem || def.regime;
   return [
     {
       id: 'welcome',
@@ -221,11 +232,13 @@ export function buildCatalogTourSteps({
   qtyLabelPl = 'paletes',
   tourMarcaLabel = '',
   tourRegimeOrigem = '',
+  b2bFacetLayout = false,
   carmeloFacetLayout = false,
 } = {}) {
   if (skin === 'pagleve') return buildCatalogTourStepsPagLeve({ qtyLabelPl });
-  if (carmeloFacetLayout && skin === 'arielle') {
-    return buildCatalogTourStepsCarmeloFacet({ qtyLabelPl, tourMarcaLabel, tourRegimeOrigem });
+  const facetTour = b2bFacetLayout || carmeloFacetLayout;
+  if (facetTour && (skin === 'arielle' || skin === 'formigres' || skin === 'savane')) {
+    return buildCatalogTourStepsB2bFacet({ skin, qtyLabelPl, tourMarcaLabel, tourRegimeOrigem });
   }
   const isArielle = skin === 'arielle';
   const marca = tourMarcaLabel || (isArielle ? 'Arielle · Carmelo Fior' : 'Formigres');
@@ -483,6 +496,7 @@ export function buildCatalogTourClientJs({
   qtyLabelPl = 'paletes',
   tourMarcaLabel = '',
   tourRegimeOrigem = '',
+  b2bFacetLayout = false,
   carmeloFacetLayout = false,
 }) {
   const stepsJson = JSON.stringify(buildCatalogTourSteps({
@@ -490,6 +504,7 @@ export function buildCatalogTourClientJs({
     qtyLabelPl,
     tourMarcaLabel,
     tourRegimeOrigem,
+    b2bFacetLayout: b2bFacetLayout || carmeloFacetLayout,
     carmeloFacetLayout,
   }));
   const key = JSON.stringify(tourKey || 'catalog-tour-v1');

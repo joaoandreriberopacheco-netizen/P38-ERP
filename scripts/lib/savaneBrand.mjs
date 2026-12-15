@@ -418,6 +418,7 @@ export function buildSavaneB2bLayoutCss(heroBgDataUri = '') {
       }
       ${s} .table-wrap { overflow-x: hidden; max-width: 100%; }
     }
+    ${buildB2bRichCatalogUiCss(s)}
   `;
 }
 
@@ -772,9 +773,17 @@ function carmeloMarcaLeanChromeCss(scope) {
     }`;
 }
 
+/** UI rica B2B — cards com foto, fundo neutro, toolbar lean (Formigres / Savane / Carmelo). */
+export function buildB2bRichCatalogUiCss(scope) {
+  return `
+    /* b2b-rich-catalog */
+    ${carmeloMarcaLeanChromeCss(scope)}
+    ${carmeloMarcaWatercolorCss(scope)}
+    ${b2bRichCatalogCardCss(scope)}`;
+}
+
 /** Interior do catálogo — mesmo espírito da splash: ar, poucas linhas, acento pontual. */
-function carmeloMarcaCatalogInteriorCss(scope, marcaMeta) {
-  const rgb = marcaMeta?.accentRgb || '0,0,0';
+function b2bRichCatalogCardCss(scope) {
   return `
     /* carmelo-catalog-clean */
     ${scope} {
@@ -1159,7 +1168,7 @@ function carmeloMarcaCatalogInteriorCss(scope, marcaMeta) {
     ${scope} body {
       background-color: #f6f5f3 !important;
       background-image:
-        linear-gradient(165deg, #fafaf9 0%, #f3f2ef 55%, rgba(${rgb}, .05) 100%) !important;
+        linear-gradient(165deg, #fafaf9 0%, #f3f2ef 55%, rgba(var(--accent-rgb), .05) 100%) !important;
     }
     ${scope} .catalog-mobile-sticky-head {
       background: rgba(250, 249, 247, .96);
@@ -1184,6 +1193,10 @@ function carmeloMarcaCatalogInteriorCss(scope, marcaMeta) {
     ${scope} .catalog-card-b2b .pedido-card-meta .catalog-meta-part {
       display: inline;
     }`;
+}
+
+function carmeloMarcaCatalogInteriorCss(scope) {
+  return buildB2bRichCatalogUiCss(scope);
 }
 
 /** Sem mancha colorida no fundo — só neutro (aquarela fica para guias/arte). */
@@ -1216,7 +1229,7 @@ export function buildCarmeloMarcaFacetCss(marcaSlug, marcaMeta) {
     ${guideCss}
     ${carmeloMarcaLeanChromeCss(scope)}
     ${carmeloMarcaWatercolorCss(scope)}
-    ${carmeloMarcaCatalogInteriorCss(scope, marcaMeta)}`;
+    ${carmeloMarcaCatalogInteriorCss(scope)}`;
 }
 
 /** Masthead + hambúrguer (Formigres / Arielle·Carmelo — Savane usa buildSavaneB2bLayoutCss). */
@@ -1236,6 +1249,7 @@ export function buildB2bFacetMastheadCss(skin) {
     ${B2B_CLEAN_MASTHEAD_TOOLS(fg)}
     ${fg} { --savane-filter-layer2-w: 300px; }
     ${b2bFormatoGuidePanelCss(fg)}
+    ${buildB2bRichCatalogUiCss(fg)}
     `;
   }
   if (skin === 'arielle') {

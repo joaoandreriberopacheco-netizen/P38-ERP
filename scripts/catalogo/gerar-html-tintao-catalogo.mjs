@@ -131,7 +131,12 @@ const CONFIGS = {
     qtyKey: 'formigres-catalog-qty-v1',
     descontoKey: 'formigres-catalog-desconto-v1',
     regimeKey: 'formigres-regime-especial-v1',
-    tourKey: 'formigres-catalog-tour-v2',
+    tourKey: 'formigres-catalog-tour-v3',
+    tourMarcaLabel: 'Formigres',
+    tourRegimeOrigem: 'Origem São Paulo (SP).',
+    pdfBrandLogo: true,
+    pdfFilenamePrefix: 'pedido-formigres',
+    pdfPrintTitle: 'Formigres — Pedido',
     groupKey: 'formigres-catalog-group-v1',
     classifError: 'JSON de classificação não encontrado. Rode: npm run catalogo:classificar-formigres',
     skin: 'formigres',
@@ -236,7 +241,9 @@ const CONFIGS = {
     qtyKey: 'savane-catalog-qty-v1',
     descontoKey: 'savane-catalog-desconto-v1',
     regimeKey: 'savane-regime-especial-v1',
-    tourKey: 'savane-catalog-tour-v2',
+    tourKey: 'savane-catalog-tour-v3',
+    tourMarcaLabel: 'Savane Cerâmica',
+    tourRegimeOrigem: 'Origem São Paulo (SP).',
     groupKey: 'savane-catalog-group-v1',
     classifError: 'JSON de classificação não encontrado. Rode: npm run catalogo:classificar-savane',
     skin: 'savane',
@@ -1784,7 +1791,10 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   const pdfFilenamePrefixJs = JSON.stringify(cfg.pdfFilenamePrefix || '');
   const pdfPrintTitleJs = JSON.stringify(cfg.pdfPrintTitle || cfg.h1 || '');
   const pdfBrandLogoJs =
-    (cfg.pdfBrandLogo === true || (cfg.marcaSlug && cfg.pdfBrandLogo !== false)) && headerLogo
+    (cfg.pdfBrandLogo === true ||
+      (cfg.marcaSlug && cfg.pdfBrandLogo !== false) ||
+      (isB2bSkin && cfg.pdfBrandLogo !== false && headerLogo)) &&
+    headerLogo
       ? JSON.stringify(headerLogo)
       : '""';
   const pdfPrintAccentJs = JSON.stringify(
@@ -1832,7 +1842,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         </div>
       </div>`;
   const siteStatHtml = `<span class="site-stat" id="stat-modelos"><strong id="stat-modelos-count">${total}</strong> <span id="stat-modelos-label">modelos</span></span>`;
-  const carmeloMarcaLeanChrome = Boolean(cfg.marcaSlug);
+  const b2bFacetLeanChrome = Boolean(b2bFacetFilterLayout && isB2bSkin);
+  const carmeloMarcaLeanChrome = b2bFacetLeanChrome;
   const b2bFacetMenuBtnHtml = b2bFacetFilterLayout ? buildSavaneMastheadMenuBtnHtml() : '';
   const b2bFacetMastheadLogoSrc = savaneHeaderLayout
     ? savaneMastheadLogoDataUri
@@ -1899,15 +1910,15 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       fabricanteNome: cfg.fabricanteNome || 'Formigres',
     })
     : '';
-  const catalogTourEnabled =
-    isPagleveSkin || (isB2bSkin && (!b2bFacetFilterLayout || Boolean(cfg.marcaSlug)));
+  const catalogTourEnabled = isB2bSkin || isPagleveSkin;
   const catalogTourJs = catalogTourEnabled
     ? buildCatalogTourClientJs({
       tourKey: cfg.tourKey,
-      skin: cfg.skin,
-      qtyLabelPl,
       tourMarcaLabel: cfg.tourMarcaLabel || '',
       tourRegimeOrigem: cfg.tourRegimeOrigem || '',
+      skin: cfg.skin,
+      qtyLabelPl,
+      b2bFacetLayout: Boolean(b2bFacetFilterLayout && isB2bSkin),
       carmeloFacetLayout: Boolean(cfg.marcaSlug),
     })
     : '';
@@ -3990,6 +4001,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     const IS_B2B_CATALOG = ${isB2bSkin};
     const CARMELO_MARCA_SPLASH = ${carmeloMarcaSplash ? 'true' : 'false'};
     const CARMELO_MARCA_CATALOG = ${cfg.marcaSlug ? 'true' : 'false'};
+    const B2B_RICH_CARD = ${b2bFacetFilterLayout && isB2bSkin ? 'true' : 'false'};
     const CARMELO_MARCA_SLUG = ${JSON.stringify(cfg.marcaSlug || '')};
     ${suframaClientJs ? `${suframaClientJs}\n    ` : ''}const GROUP_KEY = '${cfg.groupKey}';
     const PEDIDO_TABLE_COLGROUP_HTML = ${JSON.stringify(pedidoTableColgroup)};
@@ -5282,7 +5294,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const codStr = cod != null ? cod : item.codigo_tintao;
       const parts = ['#' + esc(codStr), esc(item.formato || '—')];
       if (item.acabamento_label) parts.push(esc(item.acabamento_label));
-      if (CATALOG_SKIN === 'arielle') {
+      if (CATALOG_SKIN === 'arielle' || CATALOG_SKIN === 'formigres' || CATALOG_SKIN === 'savane') {
         const tex = renderTexturaBadge(item);
         if (tex) parts.push(tex);
       }
@@ -5346,7 +5358,10 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     }
     /** Card mobile B2B — Formigres mantém layout compacto; Carmelo usa cart. */
     function renderCatalogCardFormigres(item) {
-      if (typeof CARMELO_MARCA_CATALOG !== 'undefined' && CARMELO_MARCA_CATALOG) {
+      if (
+        (typeof B2B_RICH_CARD !== 'undefined' && B2B_RICH_CARD) ||
+        (typeof CARMELO_MARCA_CATALOG !== 'undefined' && CARMELO_MARCA_CATALOG)
+      ) {
         return renderCatalogCardCarmelo(item);
       }
       const imgs = getGaleria(item);
