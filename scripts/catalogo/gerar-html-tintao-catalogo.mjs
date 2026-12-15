@@ -1850,7 +1850,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     ? (siteHubHtml || '')
     : `${siteHubHtml}${siteDescontoHtml}${siteStatHtml}`;
   const b2bFacetStatBelowHtml = b2bFacetLeanChrome
-    ? `<p class="b2b-facet-masthead-stat" aria-live="polite">${siteStatHtml}</p>`
+    ? `<div class="b2b-facet-masthead-stat" aria-live="polite">${siteStatHtml}</div>`
     : '';
   const b2bFacetMastheadHtml =
     b2bFacetFilterLayout && b2bFacetMastheadLogoSrc

@@ -81,16 +81,18 @@ export function buildB2bFacetMastheadHtml({
           ${toolsHtml}
         </div>`
       : '';
-  return `<div class="b2b-facet-masthead-wrap" id="b2b-facet-masthead-wrap">
-      <header class="${mastheadCls}" role="banner">
-        <div class="savane-masthead-logo">
-          ${menuBtnHtml}
-          <a class="savane-masthead-logo-link" href="${brandUrl}" target="_blank" rel="noopener noreferrer" aria-label="${brandLabel}">
-            <img class="${lockupCls}" src="${logoSrc}" alt="${logoAlt}" width="200" height="45" />
-          </a>
-        </div>
-        ${toolsBlock}
-      </header>
+  return `<div class="b2b-facet-masthead-block" id="b2b-facet-masthead-block">
+      <div class="b2b-facet-masthead-wrap" id="b2b-facet-masthead-wrap">
+        <header class="${mastheadCls}" role="banner">
+          <div class="savane-masthead-logo">
+            ${menuBtnHtml}
+            <a class="savane-masthead-logo-link" href="${brandUrl}" target="_blank" rel="noopener noreferrer" aria-label="${brandLabel}">
+              <img class="${lockupCls}" src="${logoSrc}" alt="${logoAlt}" width="200" height="45" />
+            </a>
+          </div>
+          ${toolsBlock}
+        </header>
+      </div>
       ${statBelowHtml}
     </div>`;
 }
@@ -132,7 +134,7 @@ export function buildSavaneFilterRailHtml(extraFilterPanelHtml = '', options = {
   <div class="savane-filter-backdrop" id="savane-filter-backdrop" hidden aria-hidden="true"></div>
   <aside class="savane-filter-sidebar" id="savane-filter-sidebar" aria-label="Menu de filtros" aria-hidden="true">
     <div class="savane-filter-layer savane-filter-layer-1" id="savane-filter-layer-1" aria-label="Menu principal">
-      <button type="button" class="savane-filter-mobile-close" id="savane-filter-mobile-close" aria-label="Fechar menu">Fechar</button>
+      <button type="button" class="savane-filter-mobile-close" id="savane-filter-mobile-close" aria-label="Fechar menu">×</button>
       <nav class="savane-filter-rail" id="savane-filter-rail">
         ${railButtonsHtml({ regimeInSidebar, tourInSidebar, discountInSidebar })}
       </nav>
@@ -413,7 +415,8 @@ export function buildSavaneFilterClientJs(meta, copy) {
       if (clearBtn) clearBtn.classList.toggle('is-active', n > 0);
     }
     function savaneSyncSidebarTop() {
-      const wrap = document.getElementById('b2b-facet-masthead-wrap') || document.querySelector('.savane-masthead');
+      const block = document.getElementById('b2b-facet-masthead-block');
+      const wrap = block || document.getElementById('b2b-facet-masthead-wrap') || document.querySelector('.savane-masthead');
       if (!wrap) return;
       const h = Math.round(wrap.getBoundingClientRect().height);
       document.documentElement.style.setProperty('--savane-masthead-h', h + 'px');
@@ -550,6 +553,15 @@ export function buildSavaneFilterClientJs(meta, copy) {
       });
       document.getElementById('savane-filter-panel-close-mobile')?.addEventListener('click', (e) => {
         e.preventDefault();
+        savaneCloseFilterMenu();
+      });
+      const menuBtn = document.getElementById('savane-masthead-menu-btn');
+      document.addEventListener('pointerdown', (e) => {
+        if (!side?.classList.contains('is-menu-open')) return;
+        if (!savaneFilterMediaMobile()) return;
+        const t = e.target;
+        if (side.contains(t)) return;
+        if (menuBtn?.contains(t)) return;
         savaneCloseFilterMenu();
       });
       document.addEventListener('keydown', (e) => {
