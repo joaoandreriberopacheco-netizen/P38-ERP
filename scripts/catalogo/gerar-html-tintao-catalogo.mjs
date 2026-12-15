@@ -3595,17 +3595,19 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       html[data-skin="arielle"]:not([data-carmelo-marca]) .catalogo {
         overflow-x: hidden;
       }
-      html[data-skin="formigres"] .catalog-card.catalog-card-b2b .pedido-card-thumb,
-      html[data-skin="arielle"] .catalog-card.catalog-card-b2b .pedido-card-thumb,
-      html[data-skin="formigres"] .catalog-card.catalog-card-b2b .catalog-card-thumb-btn,
-      html[data-skin="arielle"] .catalog-card.catalog-card-b2b .catalog-card-thumb-btn,
-      html[data-skin="formigres"] .catalog-card.catalog-card-b2b .pedido-card-thumb-empty,
-      html[data-skin="arielle"] .catalog-card.catalog-card-b2b .pedido-card-thumb-empty {
+      html[data-skin="formigres"] .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .pedido-card-thumb,
+      html[data-skin="arielle"] .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .pedido-card-thumb,
+      html[data-skin="formigres"] .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .catalog-card-thumb-btn,
+      html[data-skin="arielle"] .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .catalog-card-thumb-btn,
+      html[data-skin="formigres"] .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .pedido-card-thumb-empty,
+      html[data-skin="arielle"] .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .pedido-card-thumb-empty {
         width: 72px;
         height: 72px;
       }
-      html[data-skin="formigres"] .catalog-card.catalog-card-b2b .pedido-card-head,
-      html[data-skin="arielle"] .catalog-card.catalog-card-b2b .pedido-card-head {
+      html[data-skin="formigres"] .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .pedido-card-head,
+      html[data-skin="arielle"] .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .pedido-card-head,
+      html[data-skin="formigres"] .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .catalog-card-head-carmelo,
+      html[data-skin="arielle"] .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .catalog-card-head-carmelo {
         grid-template-columns: 72px minmax(0, 1fr);
         column-gap: 10px;
       }

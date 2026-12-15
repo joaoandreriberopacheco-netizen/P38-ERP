@@ -47,6 +47,7 @@ function checkHtml(name, html) {
     checks.formatoSectionJs =
       html.includes('savaneFormatoSection') && html.includes('savane-filter-section-label');
     checks.carmeloSpecBold = html.includes('.catalog-card-carmelo .pedido-card-spec-l');
+    checks.carmeloDesktopThumb = html.includes('--carmelo-card-thumb') && html.includes('min-width: 1024px');
   }
   if (name === 'fiorano') {
     checks.fioranoMutedAccent = !html.includes('--accent: #2563eb');

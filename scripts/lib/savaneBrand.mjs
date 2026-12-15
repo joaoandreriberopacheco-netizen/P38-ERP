@@ -772,6 +772,10 @@ function carmeloMarcaCatalogInteriorCss(scope, marcaMeta) {
   const rgb = marcaMeta?.accentRgb || '0,0,0';
   return `
     /* carmelo-catalog-clean */
+    ${scope} {
+      --carmelo-card-thumb: 112px;
+      --carmelo-card-thumb-r: 12px;
+    }
     ${scope} .wrap.savane-wrap-with-filters {
       padding-top: 8px;
     }
@@ -886,17 +890,32 @@ function carmeloMarcaCatalogInteriorCss(scope, marcaMeta) {
     }
     ${scope} .catalog-card-carmelo .catalog-card-head-carmelo {
       display: grid;
-      grid-template-columns: 112px minmax(0, 1fr);
+      grid-template-columns: var(--carmelo-card-thumb) minmax(0, 1fr);
       column-gap: 16px;
       align-items: start;
       margin-bottom: 4px;
     }
-    ${scope} .catalog-card-carmelo .catalog-card-thumb-btn,
-    ${scope} .catalog-card-carmelo .pedido-card-thumb,
+    ${scope} .catalog-card-carmelo .catalog-card-thumb-btn {
+      width: var(--carmelo-card-thumb);
+      height: var(--carmelo-card-thumb);
+      padding: 0;
+      overflow: hidden;
+      border-radius: var(--carmelo-card-thumb-r);
+      border: 1px solid rgba(0, 0, 0, .06);
+      background: #f8f7f5;
+      flex-shrink: 0;
+    }
+    ${scope} .catalog-card-carmelo .catalog-card-thumb-btn .pedido-card-thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      border-radius: inherit;
+    }
     ${scope} .catalog-card-carmelo .pedido-card-thumb-empty {
-      width: 112px;
-      height: 112px;
-      border-radius: 12px;
+      width: var(--carmelo-card-thumb);
+      height: var(--carmelo-card-thumb);
+      border-radius: var(--carmelo-card-thumb-r);
     }
     ${scope} .catalog-card-desc-carmelo {
       padding: 4px 0 0;
@@ -967,6 +986,75 @@ function carmeloMarcaCatalogInteriorCss(scope, marcaMeta) {
     }
     ${scope} .catalog-card-carmelo.pedido-card:last-child {
       margin-bottom: 6px;
+    }
+    @media (min-width: 721px) {
+      ${scope} {
+        --carmelo-card-thumb: 152px;
+        --carmelo-card-thumb-r: 14px;
+      }
+      ${scope} .catalog-card.catalog-card-carmelo.pedido-card {
+        padding: 18px 20px 16px;
+      }
+      ${scope} .catalog-card-carmelo .catalog-card-head-carmelo {
+        column-gap: 20px;
+      }
+      ${scope} .catalog-card-carmelo .pedido-card-title {
+        font-size: 1.08rem;
+        line-height: 1.32;
+      }
+      ${scope} .catalog-card-carmelo .pedido-card-meta {
+        font-size: .84rem;
+      }
+      ${scope} .catalog-card-emb-hint {
+        font-size: .76rem;
+      }
+      ${scope} .catalog-card-carmelo .pedido-card-spec-l {
+        font-size: .74rem;
+      }
+      ${scope} .catalog-card-carmelo .pedido-card-spec-v {
+        font-size: .78rem;
+      }
+      ${scope} .catalog-card-carmelo .pedido-card-spec-v.pedido-card-spec-preco {
+        font-size: .76rem;
+      }
+      ${scope} .catalog-card-carmelo .pedido-card-spec-v.pedido-card-spec-preco .preco-desc {
+        font-size: .82rem;
+      }
+    }
+    @media (min-width: 1024px) {
+      ${scope} {
+        --carmelo-card-thumb: 192px;
+        --carmelo-card-thumb-r: 16px;
+      }
+      ${scope} .catalog-card.catalog-card-carmelo.pedido-card {
+        padding: 20px 22px 18px;
+        margin-bottom: 16px;
+      }
+      ${scope} .catalog-card-carmelo .catalog-card-head-carmelo {
+        column-gap: 24px;
+      }
+      ${scope} .catalog-card-carmelo .pedido-card-title {
+        font-size: 1.16rem;
+        line-height: 1.34;
+      }
+      ${scope} .catalog-card-carmelo .pedido-card-meta {
+        font-size: .88rem;
+        line-height: 1.45;
+      }
+      ${scope} .catalog-card-emb-hint {
+        font-size: .8rem;
+      }
+      ${scope} .catalog-card-carmelo .pedido-card-spec-l {
+        font-size: .78rem;
+      }
+      ${scope} .catalog-card-carmelo .pedido-card-spec-v {
+        font-size: .84rem;
+      }
+      ${scope} .catalog-card-carmelo .pedido-card-spec .qty-input {
+        min-height: 44px;
+        font-size: 1.02rem;
+        max-width: 4.6rem;
+      }
     }
     ${scope} details.acc > summary {
       background: rgba(255, 255, 255, .42);
