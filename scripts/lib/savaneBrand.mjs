@@ -778,8 +778,8 @@ function carmeloMarcaCatalogInteriorCss(scope, marcaMeta) {
   return `
     /* carmelo-catalog-clean */
     ${scope} {
-      --carmelo-card-thumb: min(36vw, 148px);
-      --carmelo-card-thumb-r: 14px;
+      --carmelo-card-thumb: min(32vw, 124px);
+      --carmelo-card-thumb-r: 12px;
     }
     ${scope} .catalog-table-wrap {
       display: none !important;
@@ -1012,8 +1012,8 @@ function carmeloMarcaCatalogInteriorCss(scope, marcaMeta) {
     }
     @media ${B2B_MQ_DESKTOP_TABLET} {
       ${scope} {
-        --carmelo-card-thumb: 240px;
-        --carmelo-card-thumb-r: 16px;
+        --carmelo-card-thumb: 196px;
+        --carmelo-card-thumb-r: 14px;
       }
       ${scope} .catalog-card.catalog-card-carmelo.pedido-card {
         padding: 18px 20px 16px;
@@ -1046,8 +1046,8 @@ function carmeloMarcaCatalogInteriorCss(scope, marcaMeta) {
     }
     @media ${B2B_MQ_DESKTOP_LARGE} {
       ${scope} {
-        --carmelo-card-thumb: 300px;
-        --carmelo-card-thumb-r: 18px;
+        --carmelo-card-thumb: 252px;
+        --carmelo-card-thumb-r: 16px;
       }
       ${scope} .catalog-card.catalog-card-carmelo.pedido-card {
         padding: 20px 22px 18px;
@@ -1081,14 +1081,14 @@ function carmeloMarcaCatalogInteriorCss(scope, marcaMeta) {
     }
     @media (orientation: landscape) and (min-width: 1400px) {
       ${scope} {
-        --carmelo-card-thumb: 340px;
-        --carmelo-card-thumb-r: 20px;
+        --carmelo-card-thumb: 276px;
+        --carmelo-card-thumb-r: 18px;
       }
     }
     @media (orientation: portrait) {
       ${scope} {
-        --carmelo-card-thumb: min(42vw, 200px);
-        --carmelo-card-thumb-r: 16px;
+        --carmelo-card-thumb: min(36vw, 164px);
+        --carmelo-card-thumb-r: 14px;
       }
       ${scope} .catalog-card.catalog-card-carmelo.pedido-card {
         padding: 18px 18px 16px;
@@ -1112,8 +1112,8 @@ function carmeloMarcaCatalogInteriorCss(scope, marcaMeta) {
     }
     @media (orientation: portrait) and (min-width: 600px) {
       ${scope} {
-        --carmelo-card-thumb: min(50vw, 320px);
-        --carmelo-card-thumb-r: 18px;
+        --carmelo-card-thumb: min(38vw, 220px);
+        --carmelo-card-thumb-r: 16px;
       }
       ${scope} .wrap.savane-wrap-with-filters,
       ${scope} .catalogo {
