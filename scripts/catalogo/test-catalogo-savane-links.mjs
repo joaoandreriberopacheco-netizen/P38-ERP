@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   extractImagensFromSavane,
+  savaneAmbientImageUrl,
   savaneProdutoPageUrl,
 } from '../lib/savaneCatalog.mjs';
 
@@ -12,18 +13,24 @@ assert.equal(
   'https://www.savane.com.br/produto/loft-cream-91114291',
 );
 
+assert.equal(
+  savaneAmbientImageUrl('wood-taupe-e-essence-capuccino-compresses-a6fec423b6.jpg'),
+  'https://www.savane.com.br/public/images/products/ambients/wood-taupe-e-essence-capuccino-compresses-a6fec423b6.jpg',
+);
+
 const gal = extractImagensFromSavane({
-  imagem_url: 'https://example.com/a.jpg',
+  imagem_url: 'https://example.com/face1.jpg',
   images: [
-    { url: 'https://example.com/a.jpg' },
-    { url: 'https://example.com/b.jpg' },
-    { url: 'https://example.com/c.jpg' },
+    { url: 'https://example.com/face1.jpg' },
+    { url: 'https://example.com/face2.jpg' },
   ],
+  ambients: [{ url: 'https://example.com/ambiente.jpg' }],
 });
 assert.deepEqual(
   gal.map((g) => g.tipo),
   ['principal', 'ambiente', 'detalhe'],
 );
+assert.equal(gal[1].url, 'https://example.com/ambiente.jpg');
 
 const html = fs.readFileSync(
   path.join(process.cwd(), 'deploy', 'catalogo-savane', 'index.html'),

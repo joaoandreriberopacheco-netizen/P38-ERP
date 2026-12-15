@@ -6,6 +6,8 @@ import { normFmt, stripAccents } from './formigresCatalog.mjs';
 
 export const SAVANE_BASE = 'https://www.savane.com.br';
 export const SAVANE_IMAGE_BASE = `${SAVANE_BASE}/public/images/products`;
+/** Fotos de ambiente (botão AMBIENTE no site) — pasta separada das faces f1…fN. */
+export const SAVANE_AMBIENT_IMAGE_BASE = `${SAVANE_IMAGE_BASE}/ambients`;
 export const UA = 'P38-ERP-catalogo/1.0';
 
 function parseSetCookie(headers) {
@@ -46,6 +48,12 @@ export function savaneImageUrl(file) {
   if (!file) return '';
   if (String(file).startsWith('http')) return file;
   return `${SAVANE_IMAGE_BASE}/${file}`;
+}
+
+export function savaneAmbientImageUrl(file) {
+  if (!file) return '';
+  if (String(file).startsWith('http')) return file;
+  return `${SAVANE_AMBIENT_IMAGE_BASE}/${file}`;
 }
 
 export function savaneProdutoPageUrl(prod) {
@@ -118,11 +126,19 @@ export function normalizeProduto(raw) {
     kg_caixa: pkg.kg_caixa != null ? Number(pkg.kg_caixa) : null,
     kg_pallet: pkg.kg_pallet != null ? Number(pkg.kg_pallet) : null,
     imagem_url,
+    imagem_amb_url: savaneAmbientImageUrl(
+      raw.ambients?.[0]?.image || raw.ambients?.[0]?.image_thumb || '',
+    ),
     produto_url: savaneProdutoPageUrl(raw),
     images: (raw.images || []).map((i) => ({
       image: i.image,
       thumb: i.image_thumb,
       url: savaneImageUrl(i.image || i.image_thumb),
+    })),
+    ambients: (raw.ambients || []).map((a) => ({
+      image: a.image,
+      image_thumb: a.image_thumb,
+      url: savaneAmbientImageUrl(a.image || a.image_thumb),
     })),
     marca_nome: 'Savane',
     referencia: String(raw.sku || raw.id),
@@ -130,20 +146,33 @@ export function normalizeProduto(raw) {
 }
 
 export function extractImagensFromSavane(prod) {
-  const urls = [];
-  const seen = new Set();
-  for (const img of prod?.images || []) {
-    const url = img.url || savaneImageUrl(img.image || img.thumb);
-    if (!url || seen.has(url)) continue;
-    seen.add(url);
-    urls.push(url);
-  }
-  if (!urls.length && prod?.imagem_url) urls.push(prod.imagem_url);
-
   const out = [];
-  if (urls[0]) out.push({ url: urls[0], tipo: 'principal' });
-  if (urls[1]) out.push({ url: urls[1], tipo: 'ambiente' });
-  for (let i = 2; i < urls.length; i += 1) out.push({ url: urls[i], tipo: 'detalhe' });
+  const seen = new Set();
+  const push = (url, tipo) => {
+    const u = String(url || '').trim();
+    if (!u || seen.has(u)) return;
+    seen.add(u);
+    out.push({ url: u, tipo });
+  };
+
+  const faceUrls = [];
+  for (const img of prod?.images || []) {
+    faceUrls.push(img.url || savaneImageUrl(img.image || img.thumb || img.image_thumb));
+  }
+  if (!faceUrls.length && prod?.imagem_url) faceUrls.push(prod.imagem_url);
+
+  if (faceUrls[0]) push(faceUrls[0], 'principal');
+
+  for (const a of prod?.ambients || []) {
+    push(a.url || savaneAmbientImageUrl(a.image || a.image_thumb), 'ambiente');
+  }
+  if (!out.some((i) => i.tipo === 'ambiente') && prod?.imagem_amb_url) {
+    push(prod.imagem_amb_url, 'ambiente');
+  }
+
+  for (let i = 1; i < faceUrls.length; i += 1) {
+    push(faceUrls[i], 'detalhe');
+  }
   return out;
 }
 
