@@ -1776,8 +1776,6 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   const savaneMastheadLogoDataUri = cfg.skin === 'savane'
     ? (loadImageDataUri(savaneLogoWhitePath()) || headerLogo)
     : headerLogo;
-  const savaneMastheadLogoColorDataUri =
-    cfg.skin === 'savane' ? (loadImageDataUri(savaneLogoPath()) || headerLogo) : headerLogo;
   const pageHeadLogoExtra = cfg.pageHeadLogoPath ? loadImageDataUri(cfg.pageHeadLogoPath) : '';
   const pageHeadLogo = pageHeadLogoExtra || headerLogo;
   const carmeloMarcaMeta = cfg.marcaSlug ? getCarmeloMarcaBySlug(cfg.marcaSlug) : null;
@@ -1809,7 +1807,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   const loaderHtml = isPagleveSkin
     ? `<div class="load-logo-pagleve" aria-hidden="true"><img src="${headerLogo}" alt="" width="220" height="220" /></div>`
     : savaneMarcaSplash
-    ? `<div class="load-logo-savane load-brand-lockup" aria-hidden="true"><img src="${headerLogo}" alt="" width="300" height="64" /></div>`
+    ? `<div class="load-logo-savane load-brand-lockup" aria-hidden="true"><img src="${savaneMastheadLogoDataUri}" alt="" width="300" height="64" /></div>`
     : isB2bSkin
     ? `<div class="load-logo-${escTpl(cfg.skin)}" aria-hidden="true"><img src="${headerLogo}" alt="" width="240" height="41" /></div>`
     : `<div class="load-logo-ant" aria-hidden="true">
@@ -1847,9 +1845,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   const b2bFacetLeanChrome = Boolean(b2bFacetFilterLayout && isB2bSkin);
   const carmeloMarcaLeanChrome = b2bFacetLeanChrome;
   const b2bFacetMenuBtnHtml = b2bFacetFilterLayout ? buildSavaneMastheadMenuBtnHtml() : '';
-  const b2bFacetMastheadLogoSrc = savaneHeaderLayout
-    ? (b2bFacetLeanChrome ? savaneMastheadLogoColorDataUri : savaneMastheadLogoDataUri)
-    : headerLogo;
+  const b2bFacetMastheadLogoSrc = savaneHeaderLayout ? savaneMastheadLogoDataUri : headerLogo;
   const b2bFacetMastheadToolsHtml = b2bFacetLeanChrome
     ? (siteHubHtml || '')
     : `${siteHubHtml}${siteDescontoHtml}${siteStatHtml}`;
@@ -1872,8 +1868,9 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         ),
         brandLabel: escTpl(cfg.brandSiteLabel || headBrandName),
         toolsHtml: b2bFacetMastheadToolsHtml,
-        logoWhite: savaneHeaderLayout && !b2bFacetLeanChrome,
+        logoWhite: savaneHeaderLayout,
         leanChrome: b2bFacetLeanChrome,
+        brandDarkBar: savaneHeaderLayout && b2bFacetLeanChrome,
         statBelowHtml: b2bFacetStatBelowHtml,
       })
       : '';

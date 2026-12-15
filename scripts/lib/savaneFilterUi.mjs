@@ -66,12 +66,15 @@ export function buildB2bFacetMastheadHtml({
   toolsHtml = '',
   logoWhite = false,
   leanChrome = false,
+  brandDarkBar = false,
   statBelowHtml = '',
 }) {
   const lockupCls = logoWhite
     ? 'savane-masthead-lockup savane-masthead-lockup-white'
     : 'savane-masthead-lockup';
-  const mastheadCls = leanChrome ? 'savane-masthead savane-masthead--lean' : 'savane-masthead';
+  const mastheadCls = leanChrome
+    ? `savane-masthead savane-masthead--lean${brandDarkBar ? ' savane-masthead--brand-dark' : ''}`
+    : 'savane-masthead';
   const toolsBlock =
     toolsHtml && !leanChrome
       ? `<div class="savane-masthead-tools">

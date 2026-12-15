@@ -100,11 +100,11 @@ export function buildSavaneSplashCss() {
   const b = SAVANE_BRAND;
   return `
     html[data-savane-splash="1"] body.is-loading .load-overlay {
-      background: ${b.splashBg};
+      background: ${b.siteHeaderBlack};
     }
     html[data-savane-splash="1"] #load-squares { display: none !important; }
     html[data-savane-splash="1"] .load-hint {
-      color: ${b.black};
+      color: rgba(255,255,255,.88);
       font-weight: 600;
       letter-spacing: .06em;
       text-transform: uppercase;
@@ -150,19 +150,33 @@ export function buildSavaneB2bLayoutCss(heroBgDataUri = '') {
       background: ${b.siteHeaderBlack};
       padding: 0;
     }
-    ${s} .savane-masthead--lean .savane-masthead-logo {
+    ${s} .savane-masthead--lean:not(.savane-masthead--brand-dark) .savane-masthead-logo {
       flex: 1 1 auto;
       width: 100%;
       background: #fff;
     }
     ${s} .savane-masthead--lean {
-      box-shadow: 0 1px 0 rgba(0,0,0,.08);
       flex-direction: row;
+    }
+    ${s} .savane-masthead--lean:not(.savane-masthead--brand-dark) {
+      box-shadow: 0 1px 0 rgba(0,0,0,.08);
+    }
+    ${s} .savane-masthead--lean.savane-masthead--brand-dark {
+      background: ${b.siteHeaderBlack};
+      box-shadow: 0 4px 20px rgba(0,0,0,.22);
+    }
+    ${s} .savane-masthead--lean.savane-masthead--brand-dark .savane-masthead-logo {
+      flex: 1 1 auto;
+      width: 100%;
+      background: ${b.siteHeaderBlack};
     }
     ${s} .savane-masthead--lean .savane-masthead-lockup,
     ${s} .savane-masthead--lean .savane-masthead-lockup-white {
       max-height: 42px;
       filter: none;
+    }
+    ${s} .b2b-facet-masthead-wrap:has(.savane-masthead--brand-dark) {
+      background: #fff;
     }
     ${s} .savane-masthead-menu-btn {
       flex: 0 0 auto;
@@ -1543,7 +1557,7 @@ export function buildSavaneFilterNavCss() {
       flex-wrap: nowrap;
       align-items: stretch;
     }
-    ${f(' .savane-masthead--lean .savane-masthead-logo')} {
+    ${f(' .savane-masthead--lean:not(.savane-masthead--brand-dark) .savane-masthead-logo')} {
       flex: 1 1 auto;
       width: 100%;
       background: #fff;
@@ -1553,6 +1567,15 @@ export function buildSavaneFilterNavCss() {
       top: 0;
       z-index: 100;
       background: #fff;
+    }
+    ${f(' html[data-skin="savane"] .b2b-facet-masthead-wrap:has(.savane-masthead--brand-dark)')} {
+      background: #fff;
+    }
+    ${f(' html[data-skin="savane"] .savane-masthead--lean.savane-masthead--brand-dark')} {
+      background: ${b.siteHeaderBlack};
+    }
+    ${f(' html[data-skin="savane"] .savane-masthead--lean.savane-masthead--brand-dark .savane-masthead-logo')} {
+      background: ${b.siteHeaderBlack};
     }
     ${f(' .b2b-facet-masthead-stat')} {
       margin: 0;
