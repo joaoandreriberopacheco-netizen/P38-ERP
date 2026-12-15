@@ -143,6 +143,30 @@ export function buildCarmeloRegimeOrigemText(marca) {
   return `Origem ${nome} (${marca.poloLabel}).`;
 }
 
+/** Tokens do botão Ajuda (?) do tour — cor da marca. */
+export function buildCarmeloMarcaTourHelpFab(marca) {
+  const bg = marca.demoBg || '#f6f5f3';
+  const fg = marca.accentBright || marca.accent || '#2f2f2f';
+  return {
+    bg,
+    bgHover: softenDemoBg(marca.demoBg || marca.accent, 0.08),
+    border: softenCarmeloAccent(marca.accent, 0.15),
+    fg,
+    glow: `rgba(${marca.accentRgb || '58,58,58'}, 0.18)`,
+  };
+}
+
+/** Metadados do PDF do pedido por marca (A4 atual — sem opção mobile). */
+export function buildCarmeloMarcaPdfMeta(marca) {
+  return {
+    pdfBrandLogo: true,
+    pdfFilenamePrefix: `pedido-${marca.slug}-carmelo-fior`,
+    pdfPrintTitle: `${marca.label} — Pedido`,
+    pdfPrintAccent: marca.accentBright || marca.accent,
+    pdfPrintHead: '#2f2f2f',
+  };
+}
+
 export function carmeloMarcaFormatoGuidePath(marca) {
   if (!marca?.formatoGuideFile) return '';
   return path.join(ASSETS, marca.formatoGuideFile);
@@ -278,7 +302,8 @@ export function applyCarmeloMarcaToCfg(baseCfg, marca) {
     descontoKey: `carmelo-${marca.slug}-catalog-desconto-v1`,
     regimeKey: `carmelo-${marca.slug}-regime-especial-v1`,
     groupKey: `carmelo-${marca.slug}-catalog-group-v1`,
-    tourKey: `carmelo-${marca.slug}-catalog-tour-v1`,
+    tourKey: `carmelo-${marca.slug}-catalog-tour-v2`,
+    ...buildCarmeloMarcaPdfMeta(marca),
     themeKey: `carmelo-${marca.slug}-catalog-theme-v1`,
     carmeloMarcaSplash: true,
   };

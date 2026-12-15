@@ -19,7 +19,7 @@ function checkHtml(name, html) {
     applyFacet: html.includes('savaneRowPassesFacetFilters'),
     clearRail: html.includes('savaneFilterClearFromRail'),
     appShellClass: html.includes('app-shell-b2b-facet'),
-    noOldSiteBarOnly: isCarmeloMarcaDeploy
+    noOldSiteBarOnly: isCarmeloMarcaDeploy || name === 'formigres'
       ? html.indexOf('<header class="savane-masthead"') <
         html.indexOf('<div class="toolbar toolbar-carmelo-lean"')
       : html.indexOf('savane-masthead') < html.indexOf('class="toolbar"'),
@@ -32,6 +32,17 @@ function checkHtml(name, html) {
     checks.formatoGuide = html.includes('id="b2b-formato-guide"');
     checks.formatoGuideZoom = html.includes('openB2bFormatoGuideZoom');
     checks.mastheadToolsWhite = html.includes('html[data-skin="formigres"] .savane-masthead-tools') && html.includes('background: #fff');
+    checks.formigresRichCard =
+      html.includes('B2B_RICH_CARD = true') && html.includes('catalog-card-carmelo');
+    checks.formigresLeanToolbar =
+      html.includes('toolbar-carmelo-lean') && !html.includes('id="clear-qty-main"');
+    checks.formigresPdfLogo = html.includes('const PDF_BRAND_LOGO = "data:');
+    checks.formigresPdfAccent = html.includes('const PDF_PRINT_ACCENT = "#b01219"');
+    checks.formigresOnboarding =
+      html.includes('id="catalog-tour-overlay"') && html.includes('formigres-catalog-tour-v3');
+    checks.tourInSidebar = html.includes('id="savane-filter-rail-tour"');
+    checks.noHelpTourFab = !html.includes('id="help-tour-fab"');
+    checks.b2bRichCatalogCss = html.includes('/* b2b-rich-catalog */');
   }
   if (name === 'arielle' || name === 'fiorano') {
     checks.carmeloCleanMasthead =
@@ -53,6 +64,19 @@ function checkHtml(name, html) {
     checks.carmeloDesktopThumb =
       html.includes('--carmelo-card-thumb') && html.includes('orientation: landscape');
     checks.b2bViewportPortraitMobile = html.includes('b2bCatalogViewportMobile');
+    checks.carmeloPdfLogo =
+      html.includes('const PDF_BRAND_LOGO = "data:') && html.includes('print-brand-logo');
+    checks.carmeloPdfAccentMarca =
+      name === 'arielle'
+        ? html.includes('const PDF_PRINT_ACCENT = "#1a5239"')
+        : html.includes('const PDF_PRINT_ACCENT = "#1d4ed8"');
+    checks.carmeloOnboardingTour =
+      html.includes('id="catalog-tour-overlay"') &&
+      html.includes('Menu lateral') &&
+      html.includes('PDF do pedido (A4)');
+    checks.tourInSidebar = html.includes('id="savane-filter-rail-tour"');
+    checks.noHelpTourFab = !html.includes('id="help-tour-fab"');
+    checks.carmeloTourKeyV2 = html.includes(`carmelo-${name}-catalog-tour-v2`);
   }
   if (name === 'fiorano') {
     checks.fioranoMutedAccent = !html.includes('--accent: #2563eb');
