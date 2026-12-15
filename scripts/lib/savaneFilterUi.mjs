@@ -10,12 +10,23 @@ const RAIL_ITEMS = [
   { group: 'clear', label: 'Limpar filtros' },
 ];
 
-function railButtonsHtml() {
-  return RAIL_ITEMS.map(
+const FILTER_LIST_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></svg>`;
+
+function railButtonsHtml({ regimeInSidebar = false } = {}) {
+  const regimeBtn = regimeInSidebar
+    ? `<button type="button" class="savane-filter-rail-btn savane-filter-rail-regime" data-savane-filter-group="regime" id="savane-filter-rail-regime" title="Regime especial Suframa" aria-label="Regime especial Suframa">
+        <span class="savane-filter-rail-label">Regime especial</span>
+      </button>`
+  : '';
+  const head = regimeInSidebar
+    ? `${regimeBtn}<div class="savane-filter-rail-divider" role="separator" aria-hidden="true"></div>`
+    : '';
+  const body = RAIL_ITEMS.map(
     (it) =>
       `<button type="button" class="savane-filter-rail-btn" data-savane-filter-group="${it.group}" title="${it.label}" aria-label="${it.label}">` +
       `<span class="savane-filter-rail-label">${it.label}</span></button>`,
   ).join('');
+  return head + body;
 }
 
 export function buildSavaneMastheadMenuBtnHtml() {
@@ -60,13 +71,21 @@ export function buildFormigresFormatoGuideHtml(imgDataUri = '') {
   return buildB2bFormatoGuideHtml(imgDataUri);
 }
 
-export function buildSavaneFilterRailHtml(extraFilterPanelHtml = '') {
+export function buildSavaneFilterEdgeTabHtml() {
+  return `<button type="button" class="savane-filter-edge-tab" id="savane-filter-edge-open" aria-expanded="false" aria-controls="savane-filter-sidebar" aria-label="Abrir menu de filtros">
+    <span class="savane-filter-edge-tab-icon">${FILTER_LIST_SVG}</span>
+    <span class="savane-filter-edge-tab-label">Filtros</span>
+  </button>`;
+}
+
+export function buildSavaneFilterRailHtml(extraFilterPanelHtml = '', options = {}) {
+  const { regimeInSidebar = false } = options;
   return `
   <div class="savane-filter-backdrop" id="savane-filter-backdrop" hidden aria-hidden="true"></div>
   <aside class="savane-filter-sidebar" id="savane-filter-sidebar" aria-label="Menu de filtros" aria-hidden="true">
     <div class="savane-filter-layer savane-filter-layer-1" id="savane-filter-layer-1" aria-label="Menu principal">
       <nav class="savane-filter-rail" id="savane-filter-rail">
-        ${railButtonsHtml()}
+        ${railButtonsHtml({ regimeInSidebar })}
       </nav>
     </div>
     <div class="savane-filter-layer savane-filter-layer-2 savane-filter-panel" id="savane-filter-panel" aria-labelledby="savane-filter-panel-title" aria-label="Segundo nível — opções do filtro">
@@ -227,6 +246,11 @@ export function buildSavaneFilterClientJs(meta, copy) {
           btn.classList.toggle('is-active', savaneFilterAnyActive());
           return;
         }
+        if (g === 'regime') {
+          const on = typeof regimeState !== 'undefined' && regimeState && regimeState.enabled;
+          btn.classList.toggle('is-active', !!on);
+          return;
+        }
         const set = savaneFilterActiveSet(g);
         btn.classList.toggle('is-active', set.size > 0);
         btn.classList.toggle('is-open', g === savaneFilterOpenGroup);
@@ -264,7 +288,7 @@ export function buildSavaneFilterClientJs(meta, copy) {
     }
     function savaneFilterHoverDesktopGroup(group) {
       if (savaneFilterMediaMobile()) return;
-      if (group === 'clear') {
+      if (group === 'clear' || group === 'regime') {
         document.getElementById('savane-filter-sidebar')?.classList.remove('is-level2-open');
         return;
       }
@@ -277,16 +301,22 @@ export function buildSavaneFilterClientJs(meta, copy) {
       if (savaneFilterMediaMobile()) return;
       document.getElementById('savane-filter-sidebar')?.classList.remove('is-level2-open');
     }
+    function savaneFilterSyncMenuTriggers(open) {
+      const btn = document.getElementById('savane-masthead-menu-btn');
+      const edge = document.getElementById('savane-filter-edge-open');
+      btn?.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn?.classList.toggle('is-open', open);
+      edge?.setAttribute('aria-expanded', open ? 'true' : 'false');
+      edge?.classList.toggle('is-sidebar-open', open);
+    }
     function savaneToggleFilterMenu(forceOpen) {
       const side = document.getElementById('savane-filter-sidebar');
-      const btn = document.getElementById('savane-masthead-menu-btn');
       const backdrop = document.getElementById('savane-filter-backdrop');
       if (!side) return;
       const open = forceOpen != null ? forceOpen : !side.classList.contains('is-menu-open');
       side.classList.toggle('is-menu-open', open);
       side.setAttribute('aria-hidden', open ? 'false' : 'true');
-      btn?.setAttribute('aria-expanded', open ? 'true' : 'false');
-      btn?.classList.toggle('is-open', open);
+      savaneFilterSyncMenuTriggers(open);
       if (backdrop) {
         backdrop.hidden = !open;
         backdrop.setAttribute('aria-hidden', open ? 'false' : 'true');
@@ -352,6 +382,7 @@ export function buildSavaneFilterClientJs(meta, copy) {
       const side = document.getElementById('savane-filter-sidebar');
       const rail = document.getElementById('savane-filter-rail');
       document.getElementById('savane-masthead-menu-btn')?.addEventListener('click', () => savaneToggleFilterMenu());
+      document.getElementById('savane-filter-edge-open')?.addEventListener('click', () => savaneToggleFilterMenu());
       document.getElementById('savane-filter-backdrop')?.addEventListener('click', savaneCloseFilterMenu);
       document.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape') return;
@@ -379,6 +410,15 @@ export function buildSavaneFilterClientJs(meta, copy) {
         if (group === 'clear') {
           e.preventDefault();
           savaneFilterClearFromRail();
+          return;
+        }
+        if (group === 'regime') {
+          e.preventDefault();
+          if (typeof openRegimeDialog === 'function') {
+            const on = typeof regimeState !== 'undefined' && regimeState && regimeState.enabled;
+            openRegimeDialog(on ? 'edit' : 'enable');
+          }
+          if (savaneFilterMediaMobile()) savaneCloseFilterMenu();
           return;
         }
         if (savaneFilterMediaMobile()) savaneFilterOpenDesktop(group);

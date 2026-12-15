@@ -66,6 +66,7 @@ import {
   buildSavaneFilterClientJs,
   buildB2bFormatoGuideHtml,
   buildSavaneFilterRailHtml,
+  buildSavaneFilterEdgeTabHtml,
   buildSavaneFilterSheetHtml,
   buildSavaneFilterToolbarMobileHtml,
   buildSavaneMastheadMenuBtnHtml,
@@ -1813,7 +1814,9 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         </div>
       </div>`;
   const siteStatHtml = `<span class="site-stat" id="stat-modelos"><strong id="stat-modelos-count">${total}</strong> <span id="stat-modelos-label">modelos</span></span>`;
-  const b2bFacetMenuBtnHtml = b2bFacetFilterLayout ? buildSavaneMastheadMenuBtnHtml() : '';
+  const carmeloMarcaLeanChrome = Boolean(cfg.marcaSlug);
+  const b2bFacetMenuBtnHtml =
+    b2bFacetFilterLayout && !carmeloMarcaLeanChrome ? buildSavaneMastheadMenuBtnHtml() : '';
   const b2bFacetMastheadLogoSrc = savaneHeaderLayout
     ? savaneMastheadLogoDataUri
     : headerLogo;
@@ -1890,7 +1893,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     })
     : '';
   const regimePanelHtml = isB2bSkin
-    ? `<section class="regime-panel" id="regime-panel" aria-label="Regime especial Suframa">
+    ? `<section class="regime-panel${carmeloMarcaLeanChrome ? ' regime-panel-offscreen' : ''}" id="regime-panel" aria-label="Regime especial Suframa"${carmeloMarcaLeanChrome ? ' hidden' : ''}>
       <div class="regime-panel-head">
         <label class="regime-switch">
           <input type="checkbox" id="regime-especial-enabled" />
@@ -1984,12 +1987,13 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         ? loadImageDataUri(carmeloFormatoGuidePath)
         : '';
   const b2bFormatoGuideHtml = b2bFormatoGuideDataUri ? buildB2bFormatoGuideHtml(b2bFormatoGuideDataUri) : '';
+  const savaneFilterEdgeTabHtml = carmeloMarcaLeanChrome ? buildSavaneFilterEdgeTabHtml() : '';
   const savaneFilterRailHtml = b2bFacetFilterLayout
-    ? buildSavaneFilterRailHtml(b2bFormatoGuideHtml)
+    ? buildSavaneFilterRailHtml(b2bFormatoGuideHtml, { regimeInSidebar: carmeloMarcaLeanChrome })
     : '';
   const savaneToolbarFiltersHtml = b2bFacetFilterLayout ? buildSavaneFilterToolbarMobileHtml() : '';
   const savaneFilterSheetHtml = b2bFacetFilterLayout ? buildSavaneFilterSheetHtml() : '';
-  const savaneMobileQtyBarHtml = b2bFacetFilterLayout
+  const savaneMobileQtyBarHtml = b2bFacetFilterLayout && !carmeloMarcaLeanChrome
     ? `<div class="savane-mobile-qty-bar toolbar-mobile-only" aria-label="Ações de paletes">
         <button type="button" class="btn btn-primary savane-mobile-fill-qty" id="start-qty-savane-m">Preencher ${escTpl(qtyLabelPl)}</button>
         <button type="button" class="btn savane-mobile-filter-sel" id="filter-qty-savane-m">Só na seleção</button>
@@ -3747,6 +3751,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
 
   <div id="app-shell" class="app-shell${b2bFacetFilterLayout ? ' app-shell-b2b-facet' : ''}${savaneHeaderLayout ? ' app-shell-savane' : ''}" aria-hidden="true">
   ${b2bFacetMastheadHtml}
+  ${savaneFilterEdgeTabHtml}
   ${savaneFilterRailHtml}
   ${savaneExploreHeroHtml}
   ${b2bFacetFilterLayout ? '' : siteBarHtml}
@@ -3761,21 +3766,21 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     ${cfg.demoBanner ? `<p class="demo-banner" role="note">${escTpl(cfg.demoBanner)}</p>` : ''}
     ${regimePanelHtml}
 
-    <div class="toolbar">
+    <div class="toolbar${carmeloMarcaLeanChrome ? ' toolbar-carmelo-lean' : ''}">
       <div class="toolbar-main">
         <input id="search" class="search" type="search" placeholder="${isPagleveSkin ? 'Código, modelo, formato ou marca…' : 'Código, modelo ou formato (ex.: 45x45)…'}" />
         ${pagleveCatalogFiltersHtml}
         ${savaneToolbarFiltersHtml}
-        <button type="button" class="btn btn-icon btn-clear-qty" id="clear-qty-main" aria-label="Limpar seleção" title="Limpar seleção">
+        ${carmeloMarcaLeanChrome ? '' : `<button type="button" class="btn btn-icon btn-clear-qty" id="clear-qty-main" aria-label="Limpar seleção" title="Limpar seleção">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/>
             <path d="M22 21H7"/>
             <path d="m5 11 9 9"/>
           </svg>
         </button>
-        <button type="button" class="btn btn-icon toolbar-mobile-only" id="toolbar-more" aria-label="Mais opções">⋯</button>
+        <button type="button" class="btn btn-icon toolbar-mobile-only" id="toolbar-more" aria-label="Mais opções">⋯</button>`}
       </div>
-      <div class="toolbar-extra toolbar-mobile-only" id="toolbar-extra" hidden>
+      ${carmeloMarcaLeanChrome ? '' : `<div class="toolbar-extra toolbar-mobile-only" id="toolbar-extra" hidden>
         <select id="group-by" class="select-group" title="Agrupar">
           <option value="formato-acabamento"${pagleveGroupFmtSel}>Formato › acabamento</option>
           <option value="acabamento-formato"${pagleveGroupAcabSel}>Acabamento › formato</option>
@@ -3796,7 +3801,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         <button type="button" class="btn btn-primary" id="start-qty-d">Preencher ${escTpl(qtyLabelPl)}</button>
         <button type="button" class="btn" id="expand-all-d">Abrir tudo</button>
         <button type="button" class="btn" id="collapse-all-d">Fechar tudo</button>
-      </div>
+      </div>`}
     </div>
     ${savaneMobileQtyBarHtml}
 
@@ -4144,6 +4149,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         summaryEl.hidden = !regimeState.enabled;
         if (regimeState.enabled) summaryEl.textContent = regimeSummaryText();
       }
+      if (typeof savaneFilterUpdateRailState === 'function') savaneFilterUpdateRailState();
     }
     function refreshDescontoUi() {
       syncDescontoInputUi();

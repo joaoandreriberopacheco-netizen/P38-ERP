@@ -610,6 +610,211 @@ const B2B_CLEAN_MASTHEAD_TOOLS = (scope) => `
       ${scope} .site-stat { white-space: normal; text-align: left; max-width: none; }
     }`;
 
+/** Toolbar só com busca; filtros na aba lateral; regime no sidebar + diálogo clean. */
+function carmeloMarcaLeanChromeCss(scope) {
+  return `
+    ${scope} .savane-masthead-menu-btn { display: none !important; }
+    ${scope} .savane-masthead-logo .savane-masthead-logo-link {
+      padding-left: 16px;
+    }
+    ${scope} .toolbar-carmelo-lean {
+      margin-bottom: 6px;
+      padding-bottom: 4px;
+    }
+    ${scope} .toolbar-carmelo-lean .toolbar-main {
+      flex: 1 1 100%;
+    }
+    ${scope} .toolbar-carmelo-lean .search {
+      flex: 1 1 100%;
+      width: 100%;
+      min-height: 44px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .72);
+    }
+    ${scope} .regime-panel-offscreen {
+      position: absolute !important;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    ${scope} .savane-filter-edge-tab {
+      position: fixed;
+      left: 0;
+      top: calc(var(--savane-masthead-h, 56px) + 12px);
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      width: 48px;
+      padding: 10px 6px;
+      border: 1px solid rgba(0, 0, 0, .08);
+      border-left: none;
+      border-radius: 0 12px 12px 0;
+      background: rgba(255, 255, 255, .94);
+      color: var(--text-strong);
+      box-shadow: 2px 4px 14px rgba(0, 0, 0, .08);
+      cursor: pointer;
+      transition: opacity .2s ease, transform .2s ease, box-shadow .2s ease;
+    }
+    ${scope} .savane-filter-edge-tab:hover {
+      box-shadow: 4px 6px 18px rgba(0, 0, 0, .1);
+    }
+    ${scope} .savane-filter-edge-tab.is-sidebar-open {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-8px);
+    }
+    ${scope} .savane-filter-edge-tab-icon svg {
+      width: 22px;
+      height: 22px;
+      display: block;
+    }
+    ${scope} .savane-filter-edge-tab-label {
+      font-family: "Montserrat", sans-serif;
+      font-size: .52rem;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      line-height: 1.1;
+      color: var(--muted);
+    }
+    ${scope} .savane-filter-rail-divider {
+      height: 1px;
+      margin: 8px 14px 10px;
+      background: rgba(255, 255, 255, .14);
+    }
+    ${scope} .savane-filter-rail-regime.is-active {
+      background: rgba(255, 255, 255, .14);
+    }
+    ${scope} .regime-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 110;
+      background: rgba(18, 18, 20, .42);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+    }
+    ${scope} .regime-overlay.open { display: flex; }
+    ${scope} .regime-dialog {
+      width: min(420px, 100%);
+      max-height: min(90vh, 620px);
+      overflow-y: auto;
+      background: #fff;
+      border: 1px solid rgba(0, 0, 0, .06);
+      border-radius: 16px;
+      padding: 20px 18px calc(18px + env(safe-area-inset-bottom));
+      box-shadow: 0 24px 64px rgba(0, 0, 0, .14);
+    }
+    ${scope} .regime-dialog-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    ${scope} .regime-dialog-head h2 {
+      margin: 0;
+      font-family: "Montserrat", sans-serif;
+      font-size: .92rem;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--text-strong);
+    }
+    ${scope} .regime-dialog-close {
+      background: rgba(0, 0, 0, .04);
+      border: none;
+      color: var(--muted);
+      border-radius: 10px;
+      width: 36px;
+      height: 36px;
+      cursor: pointer;
+      font-size: 1.2rem;
+      line-height: 1;
+    }
+    ${scope} .regime-dialog-close:hover { color: var(--text-strong); }
+    ${scope} .regime-dialog-fabricante {
+      margin: 0 0 14px;
+      font-size: .78rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    ${scope} .regime-dialog-fields {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    ${scope} .regime-field label {
+      display: block;
+      margin-bottom: 5px;
+      font-size: .68rem;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    ${scope} .regime-field select {
+      width: 100%;
+      background: #fafaf9;
+      border: 1px solid rgba(0, 0, 0, .08);
+      border-radius: 10px;
+      color: var(--text-strong);
+      padding: 10px 11px;
+      font-size: .84rem;
+    }
+    ${scope} .regime-field select:focus {
+      border-color: rgba(0, 0, 0, .18);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(0, 0, 0, .05);
+    }
+    ${scope} .regime-hint {
+      margin: 10px 0 0;
+      font-size: .76rem;
+      line-height: 1.45;
+      color: var(--muted);
+      padding: 10px 12px;
+      background: #f6f5f3;
+      border-radius: 10px;
+    }
+    ${scope} .regime-hint[hidden] { display: none !important; }
+    ${scope} .regime-dialog-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    ${scope} .regime-dialog-actions .btn { flex: 1; min-height: 44px; border-radius: 10px; }
+    ${scope} .regime-acumulado {
+      margin: 10px 0 0;
+      font-size: .76rem;
+      line-height: 1.45;
+      color: var(--muted);
+      padding: 10px 12px;
+      background: rgba(0, 0, 0, .03);
+      border-radius: 10px;
+    }
+    ${scope} .regime-acumulado .regime-acumulado-total { color: var(--accent); font-weight: 700; }
+    @media (max-width: 720px) {
+      ${scope} .regime-overlay { align-items: flex-end; padding: 0; background: rgba(18, 18, 20, .48); }
+      ${scope} .regime-dialog {
+        width: 100%;
+        max-height: 88vh;
+        border-radius: 18px 18px 0 0;
+      }
+      ${scope} .savane-filter-edge-tab { top: calc(var(--savane-masthead-h, 56px) + 8px); }
+    }`;
+}
+
 /** Interior do catálogo — mesmo espírito da splash: ar, poucas linhas, acento pontual. */
 function carmeloMarcaCatalogInteriorCss(scope, marcaMeta) {
   const rgb = marcaMeta?.accentRgb || '0,0,0';
@@ -870,6 +1075,7 @@ export function buildCarmeloMarcaFacetCss(marcaSlug, marcaMeta) {
     ${B2B_CLEAN_MASTHEAD_TOOLS(scope)}
     ${scope} { --savane-filter-layer2-w: 300px; }
     ${guideCss}
+    ${carmeloMarcaLeanChromeCss(scope)}
     ${carmeloMarcaWatercolorCss(scope)}
     ${carmeloMarcaCatalogInteriorCss(scope, marcaMeta)}`;
 }

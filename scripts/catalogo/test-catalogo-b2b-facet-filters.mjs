@@ -10,15 +10,21 @@ const targets = [
 ];
 
 function checkHtml(name, html) {
+  const isCarmeloMarcaDeploy = name === 'arielle' || name === 'fiorano';
   const checks = {
     name,
-    mastheadMenu: html.includes('id="savane-masthead-menu-btn"'),
+    mastheadMenu: isCarmeloMarcaDeploy
+      ? !html.includes('id="savane-masthead-menu-btn"')
+      : html.includes('id="savane-masthead-menu-btn"'),
     filterSidebar: html.includes('id="savane-filter-sidebar"'),
     facetJs: html.includes('b2bFacetFiltersEnabled'),
     applyFacet: html.includes('savaneRowPassesFacetFilters'),
     clearRail: html.includes('savaneFilterClearFromRail'),
     appShellClass: html.includes('app-shell-b2b-facet'),
-    noOldSiteBarOnly: html.indexOf('savane-masthead') < html.indexOf('class="toolbar"'),
+    noOldSiteBarOnly: isCarmeloMarcaDeploy
+      ? html.indexOf('<header class="savane-masthead"') <
+        html.indexOf('<div class="toolbar toolbar-carmelo-lean"')
+      : html.indexOf('savane-masthead') < html.indexOf('class="toolbar"'),
     cssBackdropScoped: html.includes('html[data-skin="formigres"] .savane-filter-backdrop'),
     cssNotHideHtmlRoot: !/html\[data-skin="formigres"\],\s*\n\s*html\[data-skin="arielle"\] \.savane-filter-backdrop/.test(
       html,
@@ -36,6 +42,10 @@ function checkHtml(name, html) {
     checks.catalogCardsHead = !html.includes('id="catalog-mobile-sticky-head"');
     checks.carmeloCartCard = html.includes('catalog-card-carmelo') && html.includes('CARMELO_MARCA_CATALOG = true');
     checks.carmeloCatalogClean = html.includes('/* carmelo-catalog-clean */');
+    checks.carmeloLeanToolbar =
+      html.includes('toolbar-carmelo-lean') && !html.includes('id="clear-qty-main"');
+    checks.carmeloFilterEdge = html.includes('id="savane-filter-edge-open"');
+    checks.carmeloRegimeRail = html.includes('id="savane-filter-rail-regime"');
   }
   if (name === 'fiorano') {
     checks.formatoGuide = html.includes('id="b2b-formato-guide"');
