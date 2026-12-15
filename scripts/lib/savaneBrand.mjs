@@ -1106,6 +1106,9 @@ function b2bRichCatalogCardCss(scope) {
       object-fit: contain;
       object-position: center;
     }
+    ${scope} .pedido-card-thumb.pedido-card-thumb-high-key {
+      filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.34)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.16));
+    }
     ${scope} .catalog-card-carmelo .catalog-card-thumb-btn.catalog-card-thumb-formato .pedido-card-thumb {
       aspect-ratio: var(--thumb-aspect, 1);
     }

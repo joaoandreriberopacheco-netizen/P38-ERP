@@ -47,7 +47,8 @@ const checks = {
     html.includes('catalogThumbAspectForItem') &&
     html.includes("catalogFormatoAspectRatio(item?.formato)") &&
     html.includes('html[data-skin="savane"] .catalog-card-carmelo .catalog-card-thumb-btn .pedido-card-thumb') &&
-    html.includes('object-fit: contain'),
+    html.includes('object-fit: contain') &&
+    html.includes('pedido-card-thumb-high-key'),
 };
 
 const ok = Object.values(checks).every(Boolean);

@@ -22,6 +22,7 @@ import { loadSnapshotFromFile as loadSavaneSnapshotFromFile } from '../lib/savan
 import { dedupeFormigresGemeas } from '../lib/formigresGemeas.mjs';
 import { REGIME_COMPRADOR_UF_LIST, buildSuframaClientJs, isRegimeCompradorUf } from '../lib/catalogoSuframa.mjs';
 import { CARMELO_LOCAL_USO_LABELS } from '../lib/carmeloLocalUso.mjs';
+import { applyThumbHighKeyFromLumaMap, buildThumbLumaMap } from '../lib/catalogThumbLuma.mjs';
 import {
   buildCatalogTourClientJs,
   buildCatalogTourCss,
@@ -506,6 +507,26 @@ async function fetchPdfThumbDataUri(url) {
   }
 }
 
+function b2bThumbHighKeyEnabled(cfg = CFG) {
+  return cfg.skin === 'savane' || cfg.skin === 'formigres' || cfg.skin === 'arielle';
+}
+
+async function enrichItensThumbHighKey(itens, cfg = CFG) {
+  if (!b2bThumbHighKeyEnabled(cfg)) return itens;
+  console.error('A analisar miniaturas muito claras (sombra na foto)…');
+  const lumaMap = await buildThumbLumaMap(itens, {
+    onProgress: (done, total) => {
+      if (total > 0 && (done === total || done % 80 === 0)) {
+        console.error(`  luminância ${done}/${total}`);
+      }
+    },
+  });
+  const out = applyThumbHighKeyFromLumaMap(itens, lumaMap);
+  const marked = out.filter((i) => i.thumb_high_key).length;
+  console.error(`Sombra automática: ${marked} miniatura(s) muito clara(s).`);
+  return out;
+}
+
 async function buildPdfThumbMap(itens) {
   const urls = new Set();
   for (const item of itens) {
@@ -607,6 +628,7 @@ function slimItem(item) {
     imagem_url: item.imagem_url || '',
     imagens: (item.imagens || []).map((img) => ({ url: img.url, tipo: img.tipo || 'principal' })),
     local_uso: item.local_uso || '',
+    thumb_high_key: item.thumb_high_key ? 1 : undefined,
     filter_fmt: savaneFormatoKey(formatoCatalogo === '—' ? '' : formatoCatalogo),
     filter_linha: savaneLinhaKey(item),
     filter_textura: savaneTexturaKey(item),
@@ -3624,6 +3646,10 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       position: relative; background: #111;
       display: grid; place-items: center; min-height: 280px;
     }
+    .pedido-card-thumb.pedido-card-thumb-high-key,
+    .lightbox-stage img.pedido-card-thumb-high-key {
+      filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.34)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.16));
+    }
     .lightbox-stage img {
       max-width: 100%; max-height: 72vh; object-fit: contain; display: block;
     }
@@ -5693,7 +5719,9 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       if (!img) {
         return '<span class="pedido-card-thumb pedido-card-thumb-empty' + fmtCls + '"' + fmtStyle + ' aria-hidden="true">—</span>';
       }
-      return '<button type="button" class="thumb-btn catalog-card-thumb-btn' + fmtCls + (imgs.length > 1 ? ' has-gallery' : '') + '"' + fmtStyle + ' tabindex="-1" data-cod="' + esc(cod) + '" data-title="' + esc(titulo) + '" title="Ver fotos"><img class="pedido-card-thumb" src="' + esc(img) + '" alt="" loading="lazy" />' + (imgs.length > 1 ? '<span class="thumb-more" aria-hidden="true">▦</span>' : '') + '</button>';
+      const hk = item && item.thumb_high_key;
+      const thumbCls = 'pedido-card-thumb' + (hk ? ' pedido-card-thumb-high-key' : '');
+      return '<button type="button" class="thumb-btn catalog-card-thumb-btn' + fmtCls + (imgs.length > 1 ? ' has-gallery' : '') + '"' + fmtStyle + ' tabindex="-1" data-cod="' + esc(cod) + '" data-title="' + esc(titulo) + '" title="Ver fotos"><img class="' + thumbCls + '" src="' + esc(img) + '" alt="" loading="lazy" />' + (imgs.length > 1 ? '<span class="thumb-more" aria-hidden="true">▦</span>' : '') + '</button>';
     }
     function renderCatalogCardQtyEdit(cod, qty, m2tot) {
       return '<div class="pedido-card-qty catalog-card-qty-edit">' +
@@ -7301,7 +7329,13 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     const btnNext = document.getElementById('gallery-next');
     let galeriaAtual = [];
     let galeriaIdx = 0;
+    let lightboxThumbHighKey = false;
     const lbFabricanteLink = document.getElementById('lightbox-fabricante-link');
+
+    function syncLightboxThumbHighKey() {
+      if (!lbImg) return;
+      lbImg.classList.toggle('pedido-card-thumb-high-key', !!lightboxThumbHighKey);
+    }
 
     function syncLightboxFabricanteLink(url) {
       if (!lbFabricanteLink) return;
@@ -7330,9 +7364,10 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       ).join('');
     }
 
-    function openGaleria(imagens, title, loadingMore, produtoUrl) {
+    function openGaleria(imagens, title, loadingMore, produtoUrl, thumbHighKey) {
       galeriaAtual = imagens.length ? imagens : [];
       galeriaIdx = 0;
+      lightboxThumbHighKey = !!thumbHighKey;
       lbTitle.textContent = title || 'Modelo';
       if (loadingMore) {
         lbMeta.textContent = 'A carregar mais fotos…';
@@ -7340,6 +7375,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       }
       syncLightboxFabricanteLink(produtoUrl);
       renderGaleriaIdx(0);
+      syncLightboxThumbHighKey();
       lb.classList.add('open');
       syncBodyScrollLock();
     }
@@ -7347,6 +7383,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     function closeLightbox() {
       lb.classList.remove('open', 'has-multi', 'b2b-formato-guide-lb');
       lbImg.src = '';
+      lightboxThumbHighKey = false;
+      syncLightboxThumbHighKey();
       galeriaAtual = [];
       syncLightboxFabricanteLink('');
       syncBodyScrollLock();
@@ -7417,7 +7455,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const title = btn.dataset.title || 'Modelo';
       const item = itemsByCode.get(String(btn.dataset.cod || ''));
       const imagens = item ? getGaleria(item) : [];
-      openGaleria(imagens, title, false, resolveFabricanteProdutoUrl(item));
+      openGaleria(imagens, title, false, resolveFabricanteProdutoUrl(item), !!(item && item.thumb_high_key));
     }
 
     btnPrev.addEventListener('click', () => renderGaleriaIdx(galeriaIdx - 1));
@@ -7464,7 +7502,7 @@ async function mainAsync() {
   const classif = readJson(jsonPath);
 
   if (CFG.skipSnapshot) {
-    const itens = (classif.itens || []).map((item) => {
+    let itens = (classif.itens || []).map((item) => {
       const imagem_url = fixImageUrl(item.imagem_url || '');
       const imagens = (item.imagens || []).length
         ? item.imagens.map((img) => ({ url: fixImageUrl(img.url), tipo: img.tipo || 'principal' }))
@@ -7477,6 +7515,7 @@ async function mainAsync() {
       };
     });
     itens = filterItensByCarmeloMarca(itens);
+    itens = await enrichItensThumbHighKey(itens, CFG);
     let pdfThumbs = {};
     let pdfThumbsInline = {};
     if (!CFG.skipPdfThumbs) {
@@ -7558,6 +7597,7 @@ async function mainAsync() {
     console.error(`Gêmeas: ${gemeasStats.twinGroups} grupos · ${gemeasStats.hidden} linhas fundidas · ${gemeasStats.visible} visíveis`);
   }
   itens = filterItensByCarmeloMarca(itens);
+  itens = await enrichItensThumbHighKey(itens, CFG);
   let pdfThumbs = {};
   if (!CFG.skipPdfThumbs) {
     console.error('A gerar miniaturas leves para PDF…');
