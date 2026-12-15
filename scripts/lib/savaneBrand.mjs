@@ -1083,10 +1083,33 @@ function b2bRichCatalogCardCss(scope) {
     ${scope} .catalog-card-carmelo .pedido-card-spec {
       table-layout: fixed;
     }
-    ${scope} .catalog-card-carmelo .pedido-card-spec td {
+    ${scope} .catalog-card-carmelo .pedido-card-spec td,
+    ${scope} .catalog-card-carmelo .pedido-card-spec th {
       text-align: center;
       vertical-align: middle;
       padding: 8px 6px;
+    }
+    ${scope} .catalog-card-carmelo .pedido-card-spec-stacked thead th.pedido-card-spec-l {
+      display: table-cell;
+      font-size: .68rem;
+      font-weight: 700;
+      color: var(--text-strong);
+      opacity: .85;
+      text-align: center;
+      vertical-align: bottom;
+      padding: 0 4px 8px;
+      line-height: 1.2;
+      white-space: nowrap;
+      margin: 0;
+      border: 0;
+    }
+    ${scope} .catalog-card-carmelo .pedido-card-spec-stacked tbody td.pedido-card-spec-td {
+      vertical-align: top;
+      padding: 10px 4px 0;
+      border-top: 1px solid var(--border-subtle);
+    }
+    ${scope} .catalog-card-carmelo .pedido-card-spec-stacked tbody td + td {
+      border-left: 1px solid var(--border-subtle);
     }
     ${scope} .catalog-card-carmelo .pedido-card-spec-l {
       font-size: .7rem;
@@ -1100,8 +1123,14 @@ function b2bRichCatalogCardCss(scope) {
       font-size: .72rem;
       font-weight: 600;
       text-align: center;
+      margin-top: 0;
+      padding-top: 0;
+      border-top: 0;
+    }
+    ${scope} .catalog-card-carmelo .pedido-card-spec:not(.pedido-card-spec-stacked) .pedido-card-spec-v {
       margin-top: 8px;
       padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
     }
     ${scope} .catalog-card-carmelo .pedido-card-spec-v.pedido-card-spec-preco {
       font-size: .7rem;
@@ -1342,11 +1371,29 @@ function b2bRichCatalogCardCss(scope) {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
+      justify-content: space-between;
+      gap: 8px 10px;
+      width: 100%;
       margin: 6px 0 2px;
+    }
+    ${scope} .catalog-card-badge-cluster {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    ${scope} .catalog-card-badge-cluster-end {
+      margin-left: auto;
+      justify-content: flex-end;
     }
     ${scope} .catalog-card-badge-row .pedido-meta-textura {
       margin-left: 0;
+    }
+    ${scope} .catalog-meta-ref {
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
     }`;
 }
 

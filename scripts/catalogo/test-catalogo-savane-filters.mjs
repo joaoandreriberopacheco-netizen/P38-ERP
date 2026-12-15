@@ -48,6 +48,10 @@ const checks = {
   tipologiaBadgeTitle:
     html.includes('function catalogFacetTextureBadgeTitle')
     && html.includes("CATALOG_SKIN === 'savane' ? 'Tipologia'"),
+  cardSpecStackedHead:
+    html.includes('pedido-card-spec-stacked') && html.includes('<thead><tr>'),
+  savaneMetaRefOnly:
+    html.includes('function renderSavaneCatalogMeta') && html.includes('catalog-meta-ref'),
 };
 
 const ok = Object.values(checks).every(Boolean);
