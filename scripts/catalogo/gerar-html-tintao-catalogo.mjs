@@ -231,7 +231,7 @@ const CONFIGS = {
     skipPdfThumbs: false,
     skipGemeasDedup: true,
     title: 'Savane Cerâmica — Catálogo B2B',
-    h1: 'Explore produtos',
+    h1: 'Savane Cerâmica · Pisos e Revestimentos',
     hint: 'Marque paletes · revise m², peso e total no carrinho',
     qtyUnit: 'palete',
     qtyLabel: 'Paletes',
@@ -1868,15 +1868,17 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         logoWhite: savaneHeaderLayout,
       })
       : '';
-  const savaneExploreHeroHtml = savaneHeaderLayout
-    ? `<section class="savane-explore-hero" aria-labelledby="savane-explore-title">
-        <h1 class="savane-explore-title" id="savane-explore-title">
-          <span class="savane-explore-line savane-explore-line-sm">Explore</span>
-          <span class="savane-explore-line savane-explore-line-lg">Produtos</span>
-        </h1>
-        <p class="savane-explore-hint">${escTpl(cfg.hint)}</p>
-      </section>`
-    : '';
+  const savaneExploreHeroHtml = '';
+  const savanePageHeadHtml =
+    !savaneHeaderLayout || !savaneExploreHeroHtml
+      ? `<div class="page-head${pageHeadBrandHtml ? ' page-head-with-brand' : ''}">
+      <div class="page-head-copy">
+        <h1>${escTpl(cfg.h1)}</h1>
+        <p class="page-head-hint">${escTpl(cfg.hint)}</p>
+      </div>
+      ${pageHeadBrandHtml}
+    </div>`
+      : '';
   const siteBarLeadHtml = isB2bSkin
     ? (savaneHeaderLayout
       ? `${siteHubHtml}`
@@ -3801,13 +3803,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   ${savaneExploreHeroHtml}
   ${b2bFacetFilterLayout ? '' : siteBarHtml}
   <div class="wrap${b2bFacetFilterLayout ? ' savane-wrap savane-wrap-with-filters' : ''}">
-    ${savaneHeaderLayout ? '' : `<div class="page-head${pageHeadBrandHtml ? ' page-head-with-brand' : ''}">
-      <div class="page-head-copy">
-        <h1>${escTpl(cfg.h1)}</h1>
-        <p class="page-head-hint">${escTpl(cfg.hint)}</p>
-      </div>
-      ${pageHeadBrandHtml}
-    </div>`}
+    ${savanePageHeadHtml}
     ${cfg.demoBanner ? `<p class="demo-banner" role="note">${escTpl(cfg.demoBanner)}</p>` : ''}
     ${regimePanelHtml}
 
