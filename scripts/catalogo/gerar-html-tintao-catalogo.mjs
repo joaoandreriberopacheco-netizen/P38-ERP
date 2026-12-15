@@ -31,6 +31,7 @@ import { ensureFormigresPublicRootAccess } from '../lib/catalogoFormigresAcesso.
 import { PEI_USO_CLASSES } from '../lib/paglevePeiResistencia.mjs';
 import {
   applyCarmeloMarcaToCfg,
+  carmeloMarcaFormatoGuidePath,
   getCarmeloMarcaBySlug,
   itemMatchesCarmeloMarca,
 } from '../lib/carmeloFiorMarcas.mjs';
@@ -285,7 +286,6 @@ function filterItensByCarmeloMarca(itens) {
 }
 const ANT_LOGO_PATH = path.join(ROOT, 'scripts', 'catalogo', 'assets', 'formigres-ant.png');
 const FORMIGRES_FORMATO_GUIDE_PATH = path.join(ROOT, 'scripts', 'catalogo', 'assets', 'formigres-referencia-formatos.jpg');
-const FIORANO_FORMATO_GUIDE_PATH = path.join(ROOT, 'scripts', 'catalogo', 'assets', 'fiorano-referencia-formatos.jpg');
 const PDF_FONT_WOFF2 = path.join(ROOT, 'scripts', 'catalogo', 'assets', 'fonts', 'libre-franklin-latin.woff2');
 // Silhueta vermelha Formigres (recorte do logo vertical da marca); fundo transparente.
 
@@ -1975,11 +1975,13 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     : '';
   const savaneSplashCss = savaneMarcaSplash ? buildSavaneSplashCss() : '';
   const savaneHeroBgDataUri = cfg.skin === 'savane' ? loadImageDataUri(savaneGirafaPath()) : '';
+  const carmeloMarcaMeta = cfg.marcaSlug ? getCarmeloMarcaBySlug(cfg.marcaSlug) : null;
+  const carmeloFormatoGuidePath = carmeloMarcaMeta ? carmeloMarcaFormatoGuidePath(carmeloMarcaMeta) : '';
   const b2bFormatoGuideDataUri =
     cfg.skin === 'formigres'
       ? loadImageDataUri(FORMIGRES_FORMATO_GUIDE_PATH)
-      : cfg.marcaSlug === 'fiorano'
-        ? loadImageDataUri(FIORANO_FORMATO_GUIDE_PATH)
+      : carmeloFormatoGuidePath
+        ? loadImageDataUri(carmeloFormatoGuidePath)
         : '';
   const b2bFormatoGuideHtml = b2bFormatoGuideDataUri ? buildB2bFormatoGuideHtml(b2bFormatoGuideDataUri) : '';
   const savaneFilterRailHtml = b2bFacetFilterLayout
@@ -2000,7 +2002,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   const b2bFacetLayoutCss = b2bFacetFilterLayout
     ? (cfg.skin === 'savane'
       ? buildSavaneB2bLayoutCss(savaneHeroBgDataUri)
-      : buildB2bFacetMastheadCss(cfg.skin) + buildCarmeloMarcaFacetCss(cfg.marcaSlug || ''))
+      : buildB2bFacetMastheadCss(cfg.skin) + buildCarmeloMarcaFacetCss(cfg.marcaSlug || '', carmeloMarcaMeta))
       + buildSavaneFilterNavCss()
     : '';
 
@@ -6644,9 +6646,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
 
     const B2B_FORMATO_GUIDE_SRC = ${JSON.stringify(b2bFormatoGuideDataUri)};
     function b2bFormatoGuideEnabled() {
-      if (!B2B_FORMATO_GUIDE_SRC) return false;
-      if (CATALOG_SKIN === 'formigres') return true;
-      return document.documentElement.getAttribute('data-carmelo-marca') === 'fiorano';
+      return !!B2B_FORMATO_GUIDE_SRC;
     }
     function openB2bFormatoGuideZoom() {
       if (!b2bFormatoGuideEnabled()) return;

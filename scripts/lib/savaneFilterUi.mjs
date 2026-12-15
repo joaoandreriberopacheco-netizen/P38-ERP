@@ -217,10 +217,7 @@ export function buildSavaneFilterClientJs(meta, copy) {
       });
       const formatoGuide = document.getElementById('b2b-formato-guide');
       if (formatoGuide) {
-        const marca = document.documentElement.getAttribute('data-carmelo-marca') || '';
-        const showGuide =
-          group === 'formato' && (CATALOG_SKIN === 'formigres' || marca === 'fiorano');
-        formatoGuide.hidden = !showGuide;
+        formatoGuide.hidden = group !== 'formato';
       }
     }
     function savaneFilterUpdateRailState() {

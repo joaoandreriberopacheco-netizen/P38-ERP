@@ -16,7 +16,7 @@ import {
 
 const ASSETS = path.join(process.cwd(), 'scripts', 'catalogo', 'assets');
 
-/** @typedef {{ slug: string, label: string, marcaMatch: string[], shortLabel?: string, accent: string, accentBright: string, accentRgb: string, demoBg: string, logoFile?: string, logoPng?: string, brandSiteUrl?: string, fabricanteUf: string, poloLabel: string, fabricanteNome?: string, hint?: string }} CarmeloMarca */
+/** @typedef {{ slug: string, label: string, marcaMatch: string[], shortLabel?: string, accent: string, accentBright: string, accentRgb: string, demoBg: string, logoFile?: string, logoPng?: string, formatoGuideFile?: string, brandSiteUrl?: string, fabricanteUf: string, poloLabel: string, fabricanteNome?: string, hint?: string }} CarmeloMarca */
 
 /** @type {CarmeloMarca[]} */
 export const CARMELO_FIOR_MARCAS = [
@@ -65,6 +65,7 @@ export const CARMELO_FIOR_MARCAS = [
     poloLabel: 'Polo SP · Cordeirópolis',
     fabricanteNome: 'Fiorano · Polo SP (Carmelo Fior)',
     hint: 'Fábrica em São Paulo (Polo SP). Regime Suframa calculado com origem SP.',
+    formatoGuideFile: 'fiorano-referencia-formatos.jpg',
   },
   {
     slug: 'idealle',
@@ -140,6 +141,11 @@ const UF_NOME = {
 export function buildCarmeloRegimeOrigemText(marca) {
   const nome = UF_NOME[marca.fabricanteUf] || marca.fabricanteUf;
   return `Origem ${nome} (${marca.poloLabel}).`;
+}
+
+export function carmeloMarcaFormatoGuidePath(marca) {
+  if (!marca?.formatoGuideFile) return '';
+  return path.join(ASSETS, marca.formatoGuideFile);
 }
 
 export function getCarmeloMarcaBySlug(slug) {

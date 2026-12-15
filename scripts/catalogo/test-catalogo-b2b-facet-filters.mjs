@@ -29,12 +29,17 @@ function checkHtml(name, html) {
     checks.formatoGuideZoom = html.includes('openB2bFormatoGuideZoom');
     checks.mastheadToolsWhite = html.includes('html[data-skin="formigres"] .savane-masthead-tools') && html.includes('background: #fff');
   }
+  if (name === 'arielle' || name === 'fiorano') {
+    checks.carmeloCleanMasthead =
+      html.includes(`html[data-carmelo-marca="${name}"] .savane-masthead-tools`) && html.includes('background: #fff');
+    checks.carmeloWatercolor = html.includes(`html[data-carmelo-marca="${name}"] body`);
+  }
   if (name === 'fiorano') {
     checks.formatoGuide = html.includes('id="b2b-formato-guide"');
     checks.formatoGuideZoom = html.includes('openB2bFormatoGuideZoom');
-    checks.fioranoCleanMasthead =
-      html.includes('html[data-carmelo-marca="fiorano"] .savane-masthead-tools') && html.includes('background: #fff');
-    checks.fioranoWatercolor = html.includes('html[data-carmelo-marca="fiorano"] body');
+  }
+  if (name === 'arielle') {
+    checks.noFormatoGuidePanel = !html.includes('id="b2b-formato-guide"');
   }
   return checks;
 }
