@@ -778,8 +778,8 @@ function carmeloMarcaCatalogInteriorCss(scope, marcaMeta) {
   return `
     /* carmelo-catalog-clean */
     ${scope} {
-      --carmelo-card-thumb: 112px;
-      --carmelo-card-thumb-r: 12px;
+      --carmelo-card-thumb: min(36vw, 148px);
+      --carmelo-card-thumb-r: 14px;
     }
     ${scope} .wrap.savane-wrap-with-filters {
       padding-top: 8px;
@@ -994,8 +994,8 @@ function carmeloMarcaCatalogInteriorCss(scope, marcaMeta) {
     }
     @media ${B2B_MQ_DESKTOP_TABLET} {
       ${scope} {
-        --carmelo-card-thumb: 152px;
-        --carmelo-card-thumb-r: 14px;
+        --carmelo-card-thumb: 240px;
+        --carmelo-card-thumb-r: 16px;
       }
       ${scope} .catalog-card.catalog-card-carmelo.pedido-card {
         padding: 18px 20px 16px;
@@ -1026,16 +1026,10 @@ function carmeloMarcaCatalogInteriorCss(scope, marcaMeta) {
         font-size: .82rem;
       }
     }
-    @media (orientation: portrait) {
-      ${scope} {
-        --carmelo-card-thumb: 112px;
-        --carmelo-card-thumb-r: 12px;
-      }
-    }
     @media ${B2B_MQ_DESKTOP_LARGE} {
       ${scope} {
-        --carmelo-card-thumb: 192px;
-        --carmelo-card-thumb-r: 16px;
+        --carmelo-card-thumb: 300px;
+        --carmelo-card-thumb-r: 18px;
       }
       ${scope} .catalog-card.catalog-card-carmelo.pedido-card {
         padding: 20px 22px 18px;
@@ -1065,6 +1059,23 @@ function carmeloMarcaCatalogInteriorCss(scope, marcaMeta) {
         min-height: 44px;
         font-size: 1.02rem;
         max-width: 4.6rem;
+      }
+    }
+    @media (orientation: landscape) and (min-width: 1400px) {
+      ${scope} {
+        --carmelo-card-thumb: 340px;
+        --carmelo-card-thumb-r: 20px;
+      }
+    }
+    @media (orientation: portrait) {
+      ${scope} {
+        --carmelo-card-thumb: min(38vw, 168px);
+        --carmelo-card-thumb-r: 14px;
+      }
+    }
+    @media (orientation: portrait) and (min-width: 700px) {
+      ${scope} {
+        --carmelo-card-thumb: min(44vw, 252px);
       }
     }
     ${scope} details.acc > summary {
