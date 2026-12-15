@@ -2163,3 +2163,70 @@ export function buildSavaneFilterNavCss() {
     }
   `;
 }
+
+/** Tema escuro — catálogos B2B (facet layout, cards, masthead, filtros). */
+export function buildB2bCatalogDarkCss() {
+  return `
+    html[data-theme="dark"] .load-overlay {
+      background: rgba(14, 14, 16, 0.97);
+    }
+    html[data-theme="dark"][data-skin="formigres"] .toolbar,
+    html[data-theme="dark"][data-skin="arielle"] .toolbar,
+    html[data-theme="dark"][data-skin="savane"] .toolbar {
+      background: rgba(24, 24, 28, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+    html[data-theme="dark"] .catalog-card.catalog-card-b2b {
+      background: var(--surface);
+      border-color: var(--border);
+      box-shadow: var(--shadow-soft);
+    }
+    html[data-theme="dark"] .catalog-card-thumb-btn,
+    html[data-theme="dark"] .catalog-card-carmelo .catalog-card-thumb-btn {
+      background: var(--surface-2) !important;
+    }
+    html[data-theme="dark"] .savane-masthead,
+    html[data-theme="dark"] .savane-masthead--lean {
+      background: var(--bg-elevated);
+      border-color: var(--border);
+      color: var(--text-strong);
+    }
+    html[data-theme="dark"] .savane-masthead--brand-dark {
+      background: var(--bg-elevated);
+    }
+    html[data-theme="dark"] .savane-filter-sidebar {
+      background: var(--bg-elevated);
+      border-color: var(--border);
+    }
+    html[data-theme="dark"] .savane-filter-layer-2 {
+      background: var(--surface);
+      border-color: var(--border);
+    }
+    html[data-theme="dark"] .catalog-accordion {
+      border-color: var(--border);
+      background: var(--surface);
+    }
+    html[data-theme="dark"] .catalog-accordion summary {
+      background: var(--surface-2);
+      color: var(--text-strong);
+    }
+    html[data-theme="dark"] .pedido-card-spec-stacked th,
+    html[data-theme="dark"] .pedido-card-spec-stacked td {
+      border-color: var(--border-subtle);
+    }
+    html[data-theme="dark"] .site-bar {
+      background: var(--bg-elevated);
+      border-color: var(--border);
+    }
+    html[data-theme="dark"][data-skin="arielle"] {
+      --demo-bg: rgba(255, 255, 255, 0.04);
+    }
+    html[data-theme="dark"] .theme-fab {
+      background: var(--surface-2);
+      border-color: var(--border);
+      color: var(--text-strong);
+    }
+  `;
+}

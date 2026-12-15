@@ -51,6 +51,7 @@ import {
   buildSavaneBrandAccentCss,
   buildB2bFacetMastheadCss,
   buildCarmeloMarcaFacetCss,
+  buildB2bCatalogDarkCss,
   buildSavaneFaviconLinksHtml,
   buildSavaneFilterNavCss,
   buildSavaneSplashCss,
@@ -148,7 +149,7 @@ const CONFIGS = {
     classifError: 'JSON de classificação não encontrado. Rode: npm run catalogo:classificar-formigres',
     skin: 'formigres',
     siteSub: 'Catálogo B2B · Demonstração',
-    hideThemeToggle: true,
+    hideThemeToggle: false,
     fontsUrl: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@400;500;600;700;800&display=swap',
     logoPath: path.join(ROOT, 'scripts', 'catalogo', 'assets', 'formigres-logo.png'),
     brandSiteUrl: 'https://www.formigres.com.br/',
@@ -183,7 +184,7 @@ const CONFIGS = {
     classifError: 'JSON de classificação não encontrado. Rode: npm run catalogo:classificar-arielle',
     skin: 'arielle',
     siteSub: 'Arielle · Carmelo Fior · Catálogo B2B',
-    hideThemeToggle: true,
+    hideThemeToggle: false,
     fontsUrl: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@400;500;600;700;800&display=swap',
     logoPath: path.join(ROOT, 'scripts', 'catalogo', 'assets', 'arielle-logo.webp'),
     brandSiteUrl: 'https://www.carmelofior.com.br/produtos?category=4',
@@ -255,7 +256,7 @@ const CONFIGS = {
     classifError: 'JSON de classificação não encontrado. Rode: npm run catalogo:classificar-savane',
     skin: 'savane',
     siteSub: 'Savane Cerâmica · Catálogo B2B',
-    hideThemeToggle: true,
+    hideThemeToggle: false,
     fontsUrl: 'https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;500;600;700;800&display=swap',
     logoPath: savaneLogoPath(),
     girafaIconPath: savaneGirafaIconPath(),
@@ -586,8 +587,20 @@ function enrichItens(itens, snapshot, cfg = CFG) {
       produto_url,
       marca_nome: prod?.marca_nome || item.marca_nome || '',
       referencia: prod?.referencia || item.referencia || '',
+      local_uso: String(item.local_uso || prod?.local_uso || '').trim(),
       imagens: imagens.length ? imagens : (imagem_url ? [{ url: imagem_url, tipo: 'principal' }] : []),
     };
+  });
+}
+
+function mergeCarmeloLocalUsoFromSnapshot(itens, snapshotSlug = 'arielle') {
+  const snap = readJson(snapshotPath(snapshotSlug));
+  const byId = new Map((snap?.produtos || []).map((p) => [String(p.id), p]));
+  if (!byId.size) return itens;
+  return (itens || []).map((item) => {
+    const prod = byId.get(String(item.formigres_id));
+    const local_uso = String(item.local_uso || prod?.local_uso || '').trim();
+    return local_uso && local_uso !== item.local_uso ? { ...item, local_uso } : item;
   });
 }
 
@@ -2268,6 +2281,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     ${carmeloSplashCss ? `\n/* carmelo-marca-splash */\n${carmeloSplashCss}` : ''}
     ${savaneSplashCss ? `\n/* savane-splash */\n${savaneSplashCss}` : ''}
     ${b2bFacetLayoutCss ? `\n/* b2b-facet-layout */\n${b2bFacetLayoutCss}` : ''}
+    ${isB2bSkin ? `\n/* b2b-dark */\n${buildB2bCatalogDarkCss()}` : ''}
     ${isPagleveSkin ? PAGLEVE_SKIN_CSS : ''}
     ${catalogTourEnabled ? buildCatalogTourCss(cfg.skin, catalogTourHelpFab) : ''}
     .load-logo-ant {
@@ -7521,6 +7535,9 @@ async function mainAsync() {
         produto_url: item.produto_url || '',
       };
     });
+    if (CFG.skin === 'arielle') {
+      itens = mergeCarmeloLocalUsoFromSnapshot(itens, CFG.snapshotSlug || 'arielle');
+    }
     itens = filterItensByCarmeloMarca(itens);
     itens = await enrichItensThumbTrim(itens, path.dirname(OUT_DEPLOY_HTML), CFG);
     let pdfThumbs = {};

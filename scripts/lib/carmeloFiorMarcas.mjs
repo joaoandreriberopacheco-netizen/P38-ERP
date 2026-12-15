@@ -72,10 +72,10 @@ export const CARMELO_FIOR_MARCAS = [
     slug: 'idealle',
     label: 'Idealle',
     marcaMatch: ['Idealle'],
-    accent: '#6b2d5c',
-    accentBright: '#55244a',
-    accentRgb: '107,45,92',
-    demoBg: '#f5eaf2',
+    accent: '#2d8f4e',
+    accentBright: '#247a42',
+    accentRgb: '45,143,78',
+    demoBg: '#e8f5ec',
     logoFile: 'idealle-logo.webp',
     logoPng: 'Logo IDEALLE colorida.png',
     fabricanteUf: 'SP',
@@ -87,10 +87,10 @@ export const CARMELO_FIOR_MARCAS = [
     slug: 'pisoforte',
     label: 'Pisoforte',
     marcaMatch: ['Pisoforte'],
-    accent: '#8b4513',
-    accentBright: '#6d3610',
-    accentRgb: '139,69,19',
-    demoBg: '#f8efe6',
+    accent: '#1a6fa8',
+    accentBright: '#155a89',
+    accentRgb: '26,111,168',
+    demoBg: '#e8f2f9',
     logoFile: 'pisoforte-logo.webp',
     logoPng: 'Logo PISOFORTE colorida.png',
     fabricanteUf: 'SC',
@@ -230,6 +230,9 @@ export function buildCarmeloMarcaAccentCss(marca) {
   --accent-bright: ${accentBright};
   --accent-rgb: ${r},${g},${b};
   --demo-bg: ${demoBg};
+}
+html[data-theme="dark"][data-skin="arielle"] {
+  --demo-bg: rgba(${r},${g},${b}, 0.12);
 }`;
 }
 
@@ -307,5 +310,6 @@ export function applyCarmeloMarcaToCfg(baseCfg, marca) {
     ...buildCarmeloMarcaPdfMeta(marca),
     themeKey: `carmelo-${marca.slug}-catalog-theme-v1`,
     carmeloMarcaSplash: true,
+    hideThemeToggle: false,
   };
 }
