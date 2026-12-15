@@ -203,7 +203,11 @@ export function applyCarmeloMarcaToCfg(baseCfg, marca) {
     'arielle',
     `Catálogo ${marca.label} — Carmelo Fior.html`,
   );
-  const logoPath = marca.logoFile ? path.join(ASSETS, marca.logoFile) : baseCfg.logoPath;
+  let logoPath = marca.logoFile ? path.join(ASSETS, marca.logoFile) : baseCfg.logoPath;
+  if (marca.slug === 'fiorano') {
+    const headerWebp = path.join(ASSETS, 'fiorano-logo-header.webp');
+    if (fs.existsSync(headerWebp)) logoPath = headerWebp;
+  }
   const hint = marca.hint || `Marca ${marca.label} · ${marca.poloLabel}.`;
 
   return {

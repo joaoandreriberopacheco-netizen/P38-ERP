@@ -6,6 +6,7 @@ const ROOT = process.cwd();
 const targets = [
   { name: 'formigres', file: path.join(ROOT, 'deploy', 'catalogo-formigres', 'catalogo.html') },
   { name: 'arielle', file: path.join(ROOT, 'deploy', 'catalogo-carmelo-fior', 'marcas', 'arielle', 'index.html') },
+  { name: 'fiorano', file: path.join(ROOT, 'deploy', 'catalogo-carmelo-fior', 'marcas', 'fiorano', 'index.html') },
 ];
 
 function checkHtml(name, html) {
@@ -24,9 +25,16 @@ function checkHtml(name, html) {
     ),
   };
   if (name === 'formigres') {
-    checks.formatoGuide = html.includes('id="formigres-formato-guide"');
-    checks.formatoGuideZoom = html.includes('openFormigresFormatoGuideZoom');
+    checks.formatoGuide = html.includes('id="b2b-formato-guide"');
+    checks.formatoGuideZoom = html.includes('openB2bFormatoGuideZoom');
     checks.mastheadToolsWhite = html.includes('html[data-skin="formigres"] .savane-masthead-tools') && html.includes('background: #fff');
+  }
+  if (name === 'fiorano') {
+    checks.formatoGuide = html.includes('id="b2b-formato-guide"');
+    checks.formatoGuideZoom = html.includes('openB2bFormatoGuideZoom');
+    checks.fioranoCleanMasthead =
+      html.includes('html[data-carmelo-marca="fiorano"] .savane-masthead-tools') && html.includes('background: #fff');
+    checks.fioranoWatercolor = html.includes('html[data-carmelo-marca="fiorano"] body');
   }
   return checks;
 }

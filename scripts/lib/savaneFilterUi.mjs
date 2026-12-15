@@ -43,16 +43,21 @@ export function buildB2bFacetMastheadHtml({ menuBtnHtml, logoSrc, logoAlt, brand
 
 export const B2B_FACET_FILTER_SKINS_JS = ['savane', 'formigres', 'arielle'];
 
-/** Guia visual de formatos (Formigres) — painel «Formato» do menu de filtros. */
-export function buildFormigresFormatoGuideHtml(imgDataUri = '') {
+/** Guia visual de formatos (Formigres / Fiorano) — painel «Formato» do menu de filtros. */
+export function buildB2bFormatoGuideHtml(imgDataUri = '') {
   if (!imgDataUri) return '';
-  return `<div class="formigres-formato-guide" id="formigres-formato-guide" hidden>
-      <p class="formigres-formato-guide-kicker">Referência de tamanhos</p>
-      <button type="button" class="formigres-formato-guide-open" id="formigres-formato-guide-open" aria-label="Ampliar guia técnico de formatos">
+  return `<div class="b2b-formato-guide" id="b2b-formato-guide" hidden>
+      <p class="b2b-formato-guide-kicker">Referência de tamanhos</p>
+      <button type="button" class="b2b-formato-guide-open" id="b2b-formato-guide-open" aria-label="Ampliar guia técnico de formatos">
         <img src="${imgDataUri}" width="560" height="320" alt="Guia comparativo: formatos quadrados e retangulares em escala real com silhueta de 165 cm" loading="lazy" decoding="async" />
-        <span class="formigres-formato-guide-zoom" aria-hidden="true">Ampliar</span>
+        <span class="b2b-formato-guide-zoom" aria-hidden="true">Ampliar</span>
       </button>
     </div>`;
+}
+
+/** @deprecated use buildB2bFormatoGuideHtml */
+export function buildFormigresFormatoGuideHtml(imgDataUri = '') {
+  return buildB2bFormatoGuideHtml(imgDataUri);
 }
 
 export function buildSavaneFilterRailHtml(extraFilterPanelHtml = '') {
@@ -210,9 +215,12 @@ export function buildSavaneFilterClientJs(meta, copy) {
         tab.classList.toggle('is-on', savaneFilterActiveSet(g).size > 0);
         tab.setAttribute('aria-selected', g === group ? 'true' : 'false');
       });
-      const formatoGuide = document.getElementById('formigres-formato-guide');
+      const formatoGuide = document.getElementById('b2b-formato-guide');
       if (formatoGuide) {
-        formatoGuide.hidden = !(CATALOG_SKIN === 'formigres' && group === 'formato');
+        const marca = document.documentElement.getAttribute('data-carmelo-marca') || '';
+        const showGuide =
+          group === 'formato' && (CATALOG_SKIN === 'formigres' || marca === 'fiorano');
+        formatoGuide.hidden = !showGuide;
       }
     }
     function savaneFilterUpdateRailState() {
