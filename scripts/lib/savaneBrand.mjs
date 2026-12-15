@@ -652,6 +652,12 @@ function carmeloMarcaLeanChromeCss(scope) {
     ${scope} .savane-filter-rail-regime.is-active {
       background: rgba(255, 255, 255, .14);
     }
+    ${scope} .savane-filter-rail-tour {
+      margin-top: auto;
+    }
+    ${scope} .savane-filter-rail-tour .savane-filter-rail-label {
+      font-weight: 600;
+    }
     ${scope} .regime-overlay {
       position: fixed;
       inset: 0;

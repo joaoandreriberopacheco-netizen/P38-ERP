@@ -12,12 +12,16 @@ const checks = {
   savaneSkin: /data-skin="savane"/.test(html),
   savaneSplash: /data-savane-splash="1"/.test(html),
   siteStyleMasthead: /class="savane-masthead"/.test(html),
-  siteStyleExplore: /class="savane-explore-hero"/.test(html),
-  exploreStacked: /savane-explore-line-sm">Explore/.test(html) && /savane-explore-line-lg">Produtos/.test(html),
+  noExploreHero: !/class="savane-explore-hero"/.test(html),
+  savanePageHeadTitle: html.includes('Savane Cerâmica · Pisos e Revestimentos'),
   lockupInMasthead: /<img class="savane-masthead-lockup savane-masthead-lockup-white"/.test(html),
   singleMastheadLogo: mastheadLogos === 1,
   whiteMastheadLogo: html.includes('savane-masthead-lockup-white'),
-  mastheadBeforeExplore: html.indexOf('savane-masthead') < html.indexOf('savane-explore-hero'),
+  mastheadBeforePageHead:
+    html.indexOf('savane-masthead') > -1 &&
+    html.indexOf('class="page-head"') > -1 &&
+    html.indexOf('savane-masthead') < html.indexOf('class="page-head"'),
+  tourInSidebar: html.includes('id="savane-filter-rail-tour"'),
   noLonelyGirafa: !/<img class="site-girafa-mark"/.test(html) && !/<img class="load-girafa-mark"/.test(html),
   faviconSavaneCeramica: /sizes="64x64"/.test(html) && /sizes="32x32"/.test(html),
   noRoundAppleGirafa: !/rel="apple-touch-icon"/.test(html),

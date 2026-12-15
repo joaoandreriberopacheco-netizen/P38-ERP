@@ -40,6 +40,8 @@ function checkHtml(name, html) {
     checks.formigresPdfAccent = html.includes('const PDF_PRINT_ACCENT = "#b01219"');
     checks.formigresOnboarding =
       html.includes('id="catalog-tour-overlay"') && html.includes('formigres-catalog-tour-v3');
+    checks.tourInSidebar = html.includes('id="savane-filter-rail-tour"');
+    checks.noHelpTourFab = !html.includes('id="help-tour-fab"');
     checks.b2bRichCatalogCss = html.includes('/* b2b-rich-catalog */');
   }
   if (name === 'arielle' || name === 'fiorano') {
@@ -70,8 +72,10 @@ function checkHtml(name, html) {
         : html.includes('const PDF_PRINT_ACCENT = "#1d4ed8"');
     checks.carmeloOnboardingTour =
       html.includes('id="catalog-tour-overlay"') &&
-      html.includes('Menu de filtros') &&
+      html.includes('Menu lateral') &&
       html.includes('PDF do pedido (A4)');
+    checks.tourInSidebar = html.includes('id="savane-filter-rail-tour"');
+    checks.noHelpTourFab = !html.includes('id="help-tour-fab"');
     checks.carmeloTourKeyV2 = html.includes(`carmelo-${name}-catalog-tour-v2`);
   }
   if (name === 'fiorano') {

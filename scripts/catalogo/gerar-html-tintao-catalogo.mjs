@@ -2019,7 +2019,10 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         : '';
   const b2bFormatoGuideHtml = b2bFormatoGuideDataUri ? buildB2bFormatoGuideHtml(b2bFormatoGuideDataUri) : '';
   const savaneFilterRailHtml = b2bFacetFilterLayout
-    ? buildSavaneFilterRailHtml(b2bFormatoGuideHtml, { regimeInSidebar: carmeloMarcaLeanChrome })
+    ? buildSavaneFilterRailHtml(b2bFormatoGuideHtml, {
+      regimeInSidebar: b2bFacetLeanChrome,
+      tourInSidebar: catalogTourEnabled && b2bFacetFilterLayout,
+    })
     : '';
   const savaneToolbarFiltersHtml = b2bFacetFilterLayout ? buildSavaneFilterToolbarMobileHtml() : '';
   const savaneFilterSheetHtml = b2bFacetFilterLayout ? buildSavaneFilterSheetHtml() : '';
@@ -3856,7 +3859,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
 
   ${themeToggleHtml}
 
-  ${catalogTourEnabled ? buildCatalogTourFabHtml() : ''}
+  ${catalogTourEnabled && !b2bFacetFilterLayout ? buildCatalogTourFabHtml() : ''}
 
   <div class="fab-stack" id="fab-stack">
     <button type="button" class="fab cart-fab" id="cart-fab" aria-label="Minha seleção">

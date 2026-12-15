@@ -38,7 +38,10 @@ const fabricanteUfSe = html.includes('const FABRICANTE_UF = "SE"');
 const fabricanteHintSe = html.includes('Polo SE') && html.includes('(SE)');
 const logoPageHeadRight = html.includes('page-head-brand-lockup') && html.includes('page-head-logo');
 const hasHubBack = html.includes('site-hub-link') && html.includes('Marcas');
-const hasTour = html.includes('catalog-tour-overlay') && html.includes('help-tour-fab');
+const hasTour =
+  html.includes('catalog-tour-overlay') &&
+  html.includes('savane-filter-rail-tour') &&
+  !html.includes('id="help-tour-fab"');
 const hasTexturaBadgeCss = html.includes('pedido-meta-textura');
 const hasTexturaLabelJson = html.includes('"textura_label"');
 const hasB2bMobileCards = html.includes('catalog-card-b2b') && html.includes('catalog-card-preco');

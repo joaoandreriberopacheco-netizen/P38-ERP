@@ -163,8 +163,8 @@ function buildCatalogTourStepsB2bFacet({
     {
       id: 'filters',
       selector: '#savane-masthead-menu-btn',
-      title: 'Menu de filtros',
-      text: 'Toque em ≡ ao lado da marca para formato, textura, linha e agrupamento do catálogo.',
+      title: 'Menu lateral',
+      text: 'Abra ≡ para filtros (formato, textura, regime) e o item Tour guiado no fim do menu — o onboarding fica aqui, não no canto da tela.',
       placement: 'bottom',
       prepare: 'closePanels',
     },
@@ -216,6 +216,14 @@ function buildCatalogTourStepsB2bFacet({
       text: 'Com itens na seleção, toque em PDF do pedido. O arquivo sai no layout A4 atual, com logomarca e cores da marca — pronto para enviar.',
       placement: 'top',
       prepare: 'pedidoOpen',
+    },
+    {
+      id: 'tour-entry',
+      selector: '#savane-filter-rail-tour',
+      title: 'Tour de novo',
+      text: 'Sempre que precisar, abra ≡ e toque em Tour guiado neste menu.',
+      placement: 'right',
+      prepare: 'filterMenuOpen',
     },
     {
       id: 'enviar',
@@ -662,6 +670,10 @@ export function buildCatalogTourClientJs({
       bindClick('catalog-tour-prev', tourPrev);
       bindClick('catalog-tour-skip', function () { endTour(true); });
       bindClick('help-tour-fab', function () { tourIndex = 0; startTour(true); });
+      window.startCatalogTourFromMenu = function () {
+        tourIndex = 0;
+        startTour(true);
+      };
       document.getElementById('catalog-tour-overlay')?.addEventListener('click', function (e) {
         if (e.target.id === 'catalog-tour-overlay' || e.target.id === 'catalog-tour-dim') endTour(true);
       });
