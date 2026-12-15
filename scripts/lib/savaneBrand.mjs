@@ -708,16 +708,71 @@ function carmeloMarcaCatalogInteriorCss(scope, marcaMeta) {
       font-size: .7rem;
       color: var(--muted);
     }
+    ${scope} .wrap.savane-wrap-with-filters {
+      overflow: visible;
+    }
+    ${scope} .catalogo {
+      overflow-x: clip;
+    }
+    ${scope} .catalog-mobile-sticky-head {
+      position: sticky;
+      top: var(--savane-masthead-h, 56px);
+      z-index: 24;
+    }
     ${scope} .catalog-card.catalog-card-b2b.pedido-card {
-      background: rgba(255, 255, 255, .78);
-      border: none;
+      background: rgba(255, 255, 255, .85);
+      border: 1px solid rgba(0, 0, 0, .05);
+      border-radius: 12px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, .03);
+      margin: 0 0 10px;
+      padding: 12px 14px;
+    }
+    ${scope} .catalog-card.catalog-card-b2b .pedido-card-head {
+      column-gap: 14px;
+    }
+    ${scope} .catalog-card.catalog-card-b2b .pedido-card-head-main {
+      border: 1px solid rgba(0, 0, 0, .07);
       border-radius: 10px;
-      box-shadow: 0 1px 0 rgba(0, 0, 0, .04);
-      margin: 0 0 6px;
-      padding: 6px 4px;
+      background: rgba(255, 255, 255, .92);
+      overflow: hidden;
+      align-items: stretch;
+    }
+    ${scope} .catalog-card.catalog-card-b2b .pedido-card-desc {
+      padding: 12px 12px 10px;
+      min-width: 0;
+    }
+    ${scope} .catalog-card.catalog-card-b2b .pedido-card-meta {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    ${scope} .catalog-card.catalog-card-b2b .catalog-card-qty-edit {
+      padding: 12px 10px;
+      border-left: 1px solid var(--border-subtle);
+      align-self: stretch;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    ${scope} .catalog-card.catalog-card-b2b .pedido-card-preco.catalog-card-preco {
+      padding: 12px 10px;
+      border-left: 1px solid var(--border-subtle);
+      align-self: stretch;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    ${scope} .catalog-card.catalog-card-b2b .pedido-card-qty-sub.catalog-card-qty-m2 {
+      margin-top: 0;
+      padding-top: 6px;
+      border-top: 1px solid var(--border-subtle);
+      width: 100%;
+      text-align: center;
     }
     ${scope} .catalog-card.catalog-card-b2b.pedido-card:last-child {
-      margin-bottom: 0;
+      margin-bottom: 4px;
     }
     ${scope} details.acc > summary {
       background: rgba(255, 255, 255, .42);

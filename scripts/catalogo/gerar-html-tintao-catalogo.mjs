@@ -3575,15 +3575,21 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       html[data-skin="arielle"] .catalog-cards {
         display: flex;
         flex-direction: column;
-        overflow-x: hidden;
         max-width: 100%;
+        padding: 0 2px 8px;
+        gap: 0;
       }
       html[data-skin="formigres"] .wrap,
       html[data-skin="formigres"] .catalogo,
       html[data-skin="arielle"] .wrap,
       html[data-skin="arielle"] .catalogo {
-        overflow-x: hidden;
         max-width: 100%;
+      }
+      html[data-skin="formigres"]:not([data-carmelo-marca]) .wrap,
+      html[data-skin="formigres"]:not([data-carmelo-marca]) .catalogo,
+      html[data-skin="arielle"]:not([data-carmelo-marca]) .wrap,
+      html[data-skin="arielle"]:not([data-carmelo-marca]) .catalogo {
+        overflow-x: hidden;
       }
       html[data-skin="formigres"] .catalog-card.catalog-card-b2b .pedido-card-thumb,
       html[data-skin="arielle"] .catalog-card.catalog-card-b2b .pedido-card-thumb,
