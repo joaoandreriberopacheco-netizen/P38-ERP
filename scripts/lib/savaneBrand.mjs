@@ -1575,6 +1575,61 @@ export function buildSavaneFilterNavCss() {
       align-content: flex-start;
       padding-bottom: 8px;
     }
+    ${f(' .savane-filter-tags--uso-legend')} {
+      flex-direction: column;
+      flex-wrap: nowrap;
+      gap: 10px;
+      align-items: stretch;
+    }
+    ${f(' .savane-filter-tag--legend')} {
+      display: flex;
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 10px;
+      width: 100%;
+      max-width: 100%;
+      padding: 10px 10px 10px 8px;
+      border-radius: 6px;
+      text-align: left;
+    }
+    ${f(' .savane-filter-tag-badge')} {
+      flex: 0 0 42px;
+      width: 42px;
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent, ${b.gold});
+      color: #fff;
+      font-family: "Montserrat", sans-serif;
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .02em;
+      line-height: 1;
+      border-radius: 2px;
+    }
+    ${f(' .savane-filter-tag-copy')} {
+      flex: 1 1 auto;
+      min-width: 0;
+      font-family: "Montserrat", sans-serif;
+      font-size: .7rem;
+      font-weight: 400;
+      line-height: 1.45;
+      color: rgba(255,255,255,.9);
+    }
+    ${f(' .savane-filter-sidebar .savane-filter-tag--legend.is-on')} {
+      background: rgba(255,255,255,.14);
+      border-color: rgba(255,255,255,.45);
+      color: #fff;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.25);
+    }
+    ${f(' .savane-filter-sidebar .savane-filter-tag--legend.is-on .savane-filter-tag-badge')} {
+      box-shadow: 0 0 0 2px #fff;
+    }
+    ${f(' .savane-filter-sidebar .savane-filter-tag--legend.is-on .savane-filter-tag-copy')} {
+      font-weight: 500;
+      color: #fff;
+    }
     ${f(' .savane-filter-sidebar .savane-filter-tag')} {
       border: 1px solid rgba(255,255,255,.22);
       background: rgba(255,255,255,.06);

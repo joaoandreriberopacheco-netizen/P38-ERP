@@ -1,6 +1,11 @@
 /**
- * Facetas de filtro — catálogo Savane (sidebar / bottom menu).
+ * Facetas de filtro — catálogos B2B facet (sidebar).
  */
+
+import {
+  b2bUsoLegendBadge,
+  resolveB2bUsoLegendDetail,
+} from './b2bUsoLegend.mjs';
 
 const USO_NBR_LABEL = {
   LA: 'LA — áreas secas (alto tráfego residencial)',
@@ -111,7 +116,7 @@ function formatoSortMeta(key = '') {
 }
 
 /** Metadados para UI (tags disponíveis). */
-export function buildSavaneFilterMeta(itens = []) {
+export function buildSavaneFilterMeta(itens = [], legendCtx = {}) {
   const formatos = new Map();
   const linhas = new Map();
   const texturas = new Map();
@@ -144,6 +149,18 @@ export function buildSavaneFilterMeta(itens = []) {
     formatos: [...formatos.entries()].sort(sortFmt).map(([id, label]) => ({ id, label })),
     linhas: [...linhas.entries()].map(([id, label]) => ({ id, label })),
     texturas: [...texturas.entries()].sort((a, b) => a[1].localeCompare(b[1], 'pt-BR')).map(([id, label]) => ({ id, label })),
-    usos: [...usos.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([id, label]) => ({ id, label })),
+    usos: [...usos.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([id, label]) => {
+      const badge = b2bUsoLegendBadge(id);
+      const detail = resolveB2bUsoLegendDetail(id, label, legendCtx);
+      const code = /^[A-Z]{2,3}$/.test(String(id).trim().toUpperCase()) ? String(id).trim().toUpperCase() : '';
+      const short = code || badge;
+      return {
+        id,
+        label: code ? `${short} — ${detail.split(/[.!]/)[0]}` : label,
+        badge,
+        detail,
+        code,
+      };
+    }),
   };
 }

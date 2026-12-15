@@ -254,8 +254,17 @@ export function buildSavaneFilterClientJs(meta, copy) {
       if (sec === 'retangular') return 'Retangular';
       return 'Outros formatos';
     }
+    function savaneFilterUsoLegendTagHtml(entry, on) {
+      const badge = entry.badge || entry.code || entry.id;
+      const detail = entry.detail || entry.label || '';
+      return '<button type="button" class="savane-filter-tag savane-filter-tag--legend' + (on ? ' is-on' : '') + '" data-savane-tag="' + esc(entry.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+        '<span class="savane-filter-tag-badge" aria-hidden="true">' + esc(badge) + '</span>' +
+        '<span class="savane-filter-tag-copy">' + esc(detail) + '</span>' +
+        '</button>';
+    }
     function savaneFilterRenderTags(container, group) {
       if (!container) return;
+      container.classList.toggle('savane-filter-tags--uso-legend', group === 'uso');
       const selected = savaneFilterActiveSet(group);
       const list = savaneFilterMetaList(group);
       let lastSec = null;
@@ -269,6 +278,9 @@ export function buildSavaneFilterClientJs(meta, copy) {
           }
         }
         const on = selected.has(entry.id);
+        if (group === 'uso') {
+          return head + savaneFilterUsoLegendTagHtml(entry, on);
+        }
         return head + '<button type="button" class="savane-filter-tag' + (on ? ' is-on' : '') + '" data-savane-tag="' + esc(entry.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(entry.label) + '</button>';
       }).join('');
     }
@@ -285,7 +297,9 @@ export function buildSavaneFilterClientJs(meta, copy) {
         const list = (SAVANE_FILTER_META && SAVANE_FILTER_META[metaKey]) || [];
         const labels = [...set].map((id) => {
           const hit = list.find((e) => e.id === id);
-          return hit ? hit.label : id;
+          if (!hit) return id;
+          if (metaKey === 'usos') return hit.code || hit.badge || hit.label;
+          return hit.label;
         });
         if (labels.length) out.push(labels.join(', '));
       }

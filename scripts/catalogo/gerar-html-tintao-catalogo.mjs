@@ -2120,7 +2120,12 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         </div>
       </div>`
       : '';
-  const savaneFilterMeta = b2bFacetFilterLayout ? buildSavaneFilterMeta(itens) : null;
+  const savaneFilterMeta = b2bFacetFilterLayout
+    ? buildSavaneFilterMeta(itens, {
+        skin: cfg.skin || 'arielle',
+        marcaSlug: cfg.marcaSlug || '',
+      })
+    : null;
   const b2bViewportClientJs = b2bFacetFilterLayout ? buildB2bCatalogViewportClientJs() : '';
   const savaneFilterClientJs = b2bFacetFilterLayout
     ? buildSavaneFilterClientJs(savaneFilterMeta, savaneFilterGroupCopy())

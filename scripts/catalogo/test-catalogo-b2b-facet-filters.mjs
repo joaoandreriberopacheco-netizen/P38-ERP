@@ -54,6 +54,8 @@ function checkHtml(name, html) {
       html.includes(':not(.catalog-card-carmelo) .pedido-card-spec');
     checks.catalogoSoFormatoFacet =
       html.includes('b2bFacetCatalogoSoFormato') && html.includes('b2bFacetFiltersEnabled');
+    checks.usoLegendLayout =
+      html.includes('savane-filter-tag--legend') && html.includes('savaneFilterUsoLegendTagHtml');
   }
   if (name === 'arielle' || name === 'fiorano') {
     checks.carmeloCleanMasthead =
@@ -78,6 +80,8 @@ function checkHtml(name, html) {
     checks.b2bViewportPortraitMobile = html.includes('b2bCatalogViewportMobile');
     checks.carmeloPdfLogo =
       html.includes('const PDF_BRAND_LOGO = "data:') && html.includes('print-brand-logo');
+    checks.usoLegendLayout =
+      html.includes('savane-filter-tag--legend') && html.includes('savaneFilterUsoLegendTagHtml');
     checks.carmeloPdfAccentMarca =
       name === 'arielle'
         ? html.includes('const PDF_PRINT_ACCENT = "#1a5239"')
