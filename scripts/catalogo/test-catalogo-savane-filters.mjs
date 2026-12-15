@@ -50,8 +50,10 @@ const checks = {
     && html.includes("CATALOG_SKIN === 'savane' ? 'Tipologia'"),
   cardSpecStackedHead:
     html.includes('pedido-card-spec-stacked') && html.includes('<thead><tr>'),
-  savaneMetaRefOnly:
-    html.includes('function renderSavaneCatalogMeta') && html.includes('catalog-meta-ref'),
+  fabricanteCodigoOnly:
+    html.includes('function catalogCodigoFabricante')
+    && html.includes('catalog-meta-fabricante')
+    && !html.includes('function renderSavaneCatalogMeta'),
 };
 
 const ok = Object.values(checks).every(Boolean);

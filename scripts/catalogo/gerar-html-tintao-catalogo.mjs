@@ -5336,17 +5336,33 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         '</div>'
       );
     }
-    function renderSavaneCatalogMeta(item, cod) {
-      const ref = String(item.referencia || '').trim();
-      if (ref) {
-        return '<span class="catalog-meta-ref" title="Referência no catálogo Savane (site/API)">Ref. ' + esc(ref) + '</span>';
+    /** Código que o representante usa no lançamento — por marca (nunca id interno P38 / «tintão»). */
+    function catalogCodigoFabricante(item) {
+      if (!item) return '';
+      if (CATALOG_SKIN === 'savane') {
+        return String(item.referencia || '').trim();
       }
-      return '<span class="catalog-meta-cod" title="ID interno no catálogo P38">#' + esc(cod != null ? cod : item.codigo_tintao) + '</span>';
+      if (CATALOG_SKIN === 'formigres') {
+        return String(item.formigres_id || '').trim();
+      }
+      if (CATALOG_SKIN === 'arielle') {
+        return String(item.referencia || item.formigres_id || '').trim();
+      }
+      if (b2bFacetCardSkins()) {
+        return String(item.referencia || item.formigres_id || '').trim();
+      }
+      return String(item.codigo_tintao || '').trim();
+    }
+    function renderFabricanteCatalogMeta(item) {
+      const code = catalogCodigoFabricante(item);
+      if (!code) return '';
+      return '<span class="catalog-meta-fabricante" title="Código do fabricante para o pedido / PDF">' + esc(code) + '</span>';
     }
     function renderB2bCardMetaParts(item, cod) {
       const codStr = cod != null ? cod : item.codigo_tintao;
       if (b2bFacetCardSkins()) {
-        return ['<span class="catalog-meta-cod">#' + esc(codStr) + '</span>'];
+        const fab = renderFabricanteCatalogMeta(item);
+        return fab ? [fab] : [];
       }
       return [
         '<span class="catalog-meta-cod">#' + esc(codStr) + '</span>',
@@ -5356,7 +5372,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     function renderItemMetaHtml(item, cod) {
       const codStr = cod != null ? cod : item.codigo_tintao;
       if (b2bFacetCardSkins()) {
-        return renderResistenciaBold(item) + '#<span class="catalog-meta-cod">' + esc(codStr) + '</span>';
+        return renderFabricanteCatalogMeta(item);
       }
       const parts = ['#' + esc(codStr)];
       if (!item.gemeas || item.gemeas.length < 2) {
@@ -5466,7 +5482,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
           ? '<span class="pedido-row-title-line"><span class="pedido-row-title">' + esc(titulo) + '</span>' + gemeasTrigger + '</span>'
           : '<span class="pedido-row-title">' + esc(titulo) + '</span>';
         const texturaSearch = CATALOG_SKIN === 'arielle' ? (' ' + catalogTexturaBadgeLabel(item)) : '';
-        return '<tr class="model-row' + (qty > 0 ? ' has-qty' : '') + '" data-cod="' + esc(cod) + '" data-search="' + esc(normalize((titulo + texturaSearch + ' ' + pagLeveBuscaExtra(item) + ' ' + item.formigres_acabamento + ' ' + item.formato + ' ' + formatSearchBlob(item.formato) + ' ' + cod + ' ' + pack + ' ' + resistSearch + ' ' + searchExtra))) + '" data-qty="' + qty + '"' + (typeof savaneDataAttrs === 'function' ? savaneDataAttrs(item) : '') + '>' +
+        const searchCod = b2bFacetCardSkins() ? (catalogCodigoFabricante(item) || cod) : cod;
+        return '<tr class="model-row' + (qty > 0 ? ' has-qty' : '') + '" data-cod="' + esc(cod) + '" data-search="' + esc(normalize((titulo + texturaSearch + ' ' + pagLeveBuscaExtra(item) + ' ' + item.formigres_acabamento + ' ' + item.formato + ' ' + formatSearchBlob(item.formato) + ' ' + searchCod + ' ' + pack + ' ' + resistSearch + ' ' + searchExtra))) + '" data-qty="' + qty + '"' + (typeof savaneDataAttrs === 'function' ? savaneDataAttrs(item) : '') + '>' +
           '<td class="pedido-col-foto col-foto">' + foto + '</td>' +
           '<td class="pedido-col-modelo col-modelo">' + titleHtml + warn + gemeasMarcasHtml + '<div class="pedido-row-meta">' + rowMeta + '</div></td>' +
           '<td class="pedido-col-qty col-qty">' +
@@ -5508,9 +5525,11 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         '</td></tr>';
     }
     function formigresItemSearchKey(item, cod, pack, titulo, extra) {
-      const resistSearch = modelResistencia(item);
+      const fabCod = b2bFacetCardSkins() ? catalogCodigoFabricante(item) : '';
+      const resistSearch = b2bFacetCardSkins() ? '' : modelResistencia(item);
       const fmtBlob = formatSearchBlob(item.formato);
-      return normalize(titulo + ' ' + pagLeveBuscaExtra(item) + ' ' + item.formigres_acabamento + ' ' + item.formato + ' ' + fmtBlob + ' ' + cod + ' ' + pack + ' ' + resistSearch + ' ' + (extra || ''));
+      const codeSearch = fabCod || cod;
+      return normalize(titulo + ' ' + pagLeveBuscaExtra(item) + ' ' + item.formigres_acabamento + ' ' + item.formato + ' ' + fmtBlob + ' ' + codeSearch + ' ' + pack + ' ' + resistSearch + ' ' + (extra || ''));
     }
     function formatSearchBlob(fmt) {
       const raw = String(fmt || '').trim();
@@ -5589,7 +5608,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         .join('<span class="meta-sep" aria-hidden="true">·</span>');
     }
     function renderCarmeloCatalogMeta(item, cod) {
-      if (CATALOG_SKIN === 'savane') return renderSavaneCatalogMeta(item, cod);
+      if (b2bFacetCardSkins()) return renderFabricanteCatalogMeta(item);
       const parts = renderB2bCardMetaParts(item, cod);
       if (item.acabamento_label && !catalogTexturaBadgeLabel(item)) {
         parts.push('<span class="catalog-meta-part">' + esc(item.acabamento_label) + '</span>');

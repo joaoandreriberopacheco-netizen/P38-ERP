@@ -1390,10 +1390,12 @@ function b2bRichCatalogCardCss(scope) {
     ${scope} .catalog-card-badge-row .pedido-meta-textura {
       margin-left: 0;
     }
+    ${scope} .catalog-meta-fabricante,
     ${scope} .catalog-meta-ref {
       font-weight: 600;
       font-variant-numeric: tabular-nums;
       color: var(--muted);
+      letter-spacing: .02em;
     }`;
 }
 
