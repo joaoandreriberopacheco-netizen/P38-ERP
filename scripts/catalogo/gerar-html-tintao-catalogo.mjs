@@ -948,6 +948,77 @@ const FORMIGRES_SKIN_CSS = `
       font-size: .74rem;
       color: var(--muted);
     }
+    html[data-skin="formigres"] .regime-dialog-switch {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      cursor: pointer;
+      user-select: none;
+    }
+    html[data-skin="formigres"] .regime-dialog-switch input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+    }
+    html[data-skin="formigres"] .regime-dialog-switch-ui {
+      flex: 0 0 auto;
+      width: 44px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--border);
+      position: relative;
+      transition: background .15s ease;
+    }
+    html[data-skin="formigres"] .regime-dialog-switch-ui::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(0,0,0,.2);
+      transition: transform .15s ease;
+    }
+    html[data-skin="formigres"] .regime-dialog-switch input:checked + .regime-dialog-switch-ui {
+      background: var(--accent);
+    }
+    html[data-skin="formigres"] .regime-dialog-switch input:checked + .regime-dialog-switch-ui::after {
+      transform: translateX(18px);
+    }
+    html[data-skin="formigres"] .regime-dialog-switch-text {
+      flex: 1 1 auto;
+      font-size: .84rem;
+      font-weight: 600;
+      color: var(--text-strong);
+      line-height: 1.35;
+    }
+    html[data-skin="formigres"] .regime-dialog-config.is-off {
+      opacity: .42;
+      pointer-events: none;
+      filter: grayscale(.15);
+    }
+    html[data-skin="formigres"] .regime-dialog-summary {
+      margin: 12px 0 0;
+      padding: 10px 12px;
+      font-size: .8rem;
+      line-height: 1.45;
+      color: var(--text-strong);
+      background: var(--accent-muted);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+    }
+    html[data-skin="formigres"] .regime-dialog-summary[hidden] { display: none !important; }
+    html[data-skin="formigres"] .regime-dialog-summary strong { color: var(--accent-bright); font-weight: 700; }
+  html[data-skin="formigres"] .regime-dialog-actions .btn-primary { width: 100%; }
     html[data-skin="formigres"] .regime-dialog-fields {
       display: grid;
       grid-template-columns: 1fr;
@@ -955,15 +1026,13 @@ const FORMIGRES_SKIN_CSS = `
       margin-bottom: 10px;
     }
     html[data-skin="formigres"] .regime-dialog-actions {
-      display: flex;
-      gap: 10px;
-      margin-top: 14px;
+      margin-top: 16px;
     }
     html[data-skin="formigres"] .regime-dialog-actions .btn {
-      flex: 1;
       min-width: 0;
-      padding: 11px;
+      padding: 12px 14px;
       border-radius: var(--radius);
+      font-weight: 600;
     }
     html[data-skin="formigres"] .regime-field label {
       display: block;
@@ -1954,53 +2023,46 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     ? `<div class="regime-overlay" id="regime-overlay" role="dialog" aria-modal="true" aria-label="Regime especial Suframa">
       <section class="regime-dialog" id="regime-dialog">
         <div class="regime-dialog-head">
-          <h2>Regime especial Suframa</h2>
+          <h2>Regime Suframa</h2>
           <button type="button" class="regime-dialog-close" id="regime-dialog-close" aria-label="Fechar">×</button>
         </div>
         <p class="regime-dialog-fabricante" id="regime-fabricante-hint">Fabricante: ${escTpl(cfg.fabricanteNome || 'Formigres')} (${escTpl(cfg.fabricanteUf || 'SP')})</p>
-        <div class="regime-dialog-fields">
-          <div class="regime-field">
-            <label for="regime-comprador-uf">Seu estado (UF)</label>
-            <select id="regime-comprador-uf">${buildRegimeUfOptions('AM')}</select>
+        <label class="regime-dialog-switch" for="regime-dialog-enabled">
+          <input type="checkbox" id="regime-dialog-enabled" />
+          <span class="regime-dialog-switch-ui" aria-hidden="true"></span>
+          <span class="regime-dialog-switch-text">Ativar incentivo Suframa neste catálogo</span>
+        </label>
+        <div class="regime-dialog-config" id="regime-dialog-config">
+          <div class="regime-dialog-fields">
+            <div class="regime-field">
+              <label for="regime-comprador-uf">Seu estado (UF)</label>
+              <select id="regime-comprador-uf">${buildRegimeUfOptions('AM')}</select>
+            </div>
+            <div class="regime-field">
+              <label for="regime-destino">Destino Suframa</label>
+              <select id="regime-destino">
+                <option value="zfm">ZFM (Manaus e entorno)</option>
+                <option value="alc">ALC (cidades de fronteira)</option>
+                <option value="amoc">Amazônia Ocidental</option>
+              </select>
+            </div>
+            <div class="regime-field">
+              <label for="regime-tributario">Regime tributário do comprador</label>
+              <select id="regime-tributario">
+                <option value="lucro_presumido">Lucro presumido / Simples</option>
+                <option value="lucro_real">Lucro real</option>
+              </select>
+            </div>
           </div>
-          <div class="regime-field">
-            <label for="regime-destino">Destino Suframa</label>
-            <select id="regime-destino">
-              <option value="zfm">ZFM (Manaus e entorno)</option>
-              <option value="alc">ALC (cidades de fronteira)</option>
-              <option value="amoc">Amazônia Ocidental</option>
-            </select>
-          </div>
-          <div class="regime-field">
-            <label for="regime-tributario">Regime tributário do comprador</label>
-            <select id="regime-tributario">
-              <option value="lucro_presumido">Lucro presumido / Simples</option>
-              <option value="lucro_real">Lucro real</option>
-            </select>
-          </div>
-        </div>
-        <p class="regime-hint" id="regime-icms-hint"></p>
-        <div class="regime-descontos-ativos" id="regime-descontos-ativos">
-          <p class="regime-descontos-ativos-kicker">Descontos aplicados agora</p>
-          <p class="regime-descontos-ativos-line">Comercial: <strong id="regime-dialog-comercial-aplicado">0%</strong></p>
-          <p class="regime-descontos-ativos-line">Incentivo Suframa: <strong id="regime-dialog-incentivo-aplicado">0%</strong></p>
-          <p class="regime-acumulado" id="regime-acumulado-note">
-            Acumulado (comercial + Suframa)
-            <strong class="regime-acumulado-total" id="regime-acumulado-val">0%</strong>
+          <p class="regime-hint regime-dialog-calc" id="regime-icms-hint"></p>
+          <p class="regime-hint" id="regime-hint-amoc" hidden>
+            Para produtos cerâmicos (NCM 6907), o benefício da Amazônia Ocidental aplica-se ao IPI.
+            Como este produto já possui alíquota zero de IPI na tabela nacional, o preço não sofre alterações.
           </p>
         </div>
-        <p class="regime-acumulado regime-acumulado-preview" id="regime-acumulado-preview" hidden>
-          Pré-visualização com os parâmetros acima: comercial <strong id="regime-comercial-val">0%</strong>
-          + incentivo <strong id="regime-incentivo-val">0%</strong>
-          → acumulado <strong id="regime-acumulado-preview-val">0%</strong>
-        </p>
-        <p class="regime-hint" id="regime-hint-amoc" hidden>
-          Para produtos cerâmicos (NCM 6907), o benefício da Amazônia Ocidental aplica-se ao IPI.
-          Como este produto já possui alíquota zero de IPI na tabela nacional, o preço não sofre alterações.
-        </p>
+        <p class="regime-dialog-summary" id="regime-dialog-summary" hidden></p>
         <div class="regime-dialog-actions">
-          <button type="button" class="btn" id="regime-dialog-cancel">Cancelar</button>
-          <button type="button" class="btn btn-primary" id="regime-dialog-apply">Aplicar</button>
+          <button type="button" class="btn btn-primary" id="regime-dialog-apply">Concluir</button>
         </div>
       </section>
     </div>`
@@ -4090,54 +4152,66 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const tributario = tributarioEl?.value === 'lucro_real' ? 'lucro_real' : 'lucro_presumido';
       return { compradorUf, destino, tributario };
     }
+    function syncRegimeDialogUi() {
+      if (!IS_B2B_CATALOG) return;
+      const enabledEl = document.getElementById('regime-dialog-enabled');
+      const configEl = document.getElementById('regime-dialog-config');
+      const on = !!enabledEl?.checked;
+      if (configEl) configEl.classList.toggle('is-off', !on);
+      syncRegimeDialogPreview();
+    }
     function syncRegimeDialogPreview() {
       if (!IS_B2B_CATALOG) return;
+      const enabledEl = document.getElementById('regime-dialog-enabled');
       const draft = readRegimeDialogForm();
-      const merged = Object.assign({}, regimeState, draft);
+      const merged = Object.assign({}, regimeState, draft, {
+        enabled: !!enabledEl?.checked,
+      });
       const breakdown = typeof calcRegimeIncentivoFromState === 'function'
         ? calcRegimeIncentivoFromState(merged)
         : { icms: 0, icmsDesconto: 0, pis: 0, cofins: 0, incentivo: 0 };
       const icms = breakdown.icms || 0;
-      const incentivo = breakdown.incentivo || 0;
+      const incentivo = merged.enabled ? (breakdown.incentivo || 0) : 0;
       const icmsHint = document.getElementById('regime-icms-hint');
       const hintAmoc = document.getElementById('regime-hint-amoc');
-      const acumNoteEl = document.getElementById('regime-acumulado-note');
-      const comValEl = document.getElementById('regime-comercial-val');
-      const incValEl = document.getElementById('regime-incentivo-val');
-      const acumValEl = document.getElementById('regime-acumulado-val');
+      const summaryEl = document.getElementById('regime-dialog-summary');
       if (icmsHint) {
-        let hint = 'ICMS interestadual <strong>' + esc(FABRICANTE_UF) + ' → ' + esc(draft.compradorUf) + '</strong>: <strong>' + fmtDecimal(icms, 0) + '%</strong>';
-        if (incentivo > 0) {
-          hint += '<br>Desconto: ICMS <strong>' + fmtDecimal(breakdown.icmsDesconto, 2) + '%</strong>';
-          if (breakdown.pis || breakdown.cofins) {
-            hint += ' + PIS <strong>' + fmtDecimal(breakdown.pis, 2) + '%</strong> + COFINS <strong>' + fmtDecimal(breakdown.cofins, 2) + '%</strong>';
-          } else if (draft.destino === 'alc' && draft.tributario === 'lucro_real') {
-            hint += ' <span style="opacity:.85">(PIS/COFINS não aplicável — ALC lucro real)</span>';
+        if (!merged.enabled) {
+          icmsHint.innerHTML = 'Com o incentivo desligado, os preços não incluem desconto Suframa.';
+        } else {
+          let hint = 'ICMS <strong>' + esc(FABRICANTE_UF) + ' → ' + esc(draft.compradorUf) + '</strong>: <strong>' + fmtDecimal(icms, 0) + '%</strong>';
+          if (incentivo > 0) {
+            hint += ' · incentivo total <strong>' + fmtDecimal(incentivo, 2) + '%</strong>';
           }
-          hint += ' → total <strong>' + fmtDecimal(incentivo, 2) + '%</strong>';
+          icmsHint.innerHTML = hint;
         }
-        icmsHint.innerHTML = hint;
       }
-      if (hintAmoc) hintAmoc.hidden = draft.destino !== 'amoc';
-      const comAplicadoEl = document.getElementById('regime-dialog-comercial-aplicado');
-      const incAplicadoEl = document.getElementById('regime-dialog-incentivo-aplicado');
-      const incLive = regimeState.enabled
-        ? (typeof calcRegimeDescontoPct === 'function' ? calcRegimeDescontoPct() : 0)
-        : 0;
-      if (comAplicadoEl) comAplicadoEl.textContent = fmtDecimal(descontoComercialPct, 2) + '%';
-      if (incAplicadoEl) incAplicadoEl.textContent = fmtDecimal(incLive, 2) + '%';
-      if (acumValEl) acumValEl.textContent = fmtDecimal(descontoAcumuladoPct(), 2) + '%';
-      const previewEl = document.getElementById('regime-acumulado-preview');
-      const previewAcumEl = document.getElementById('regime-acumulado-preview-val');
-      const showPreview = incentivo > 0 || descontoComercialPct > 0;
-      if (previewEl) previewEl.hidden = !showPreview;
-      if (comValEl) comValEl.textContent = fmtDecimal(descontoComercialPct, 2) + '%';
-      if (incValEl) incValEl.textContent = fmtDecimal(incentivo, 2) + '%';
-      if (previewAcumEl) {
-        const com = descontoComercialPct / 100;
-        const inc = incentivo / 100;
-        const acum = com || inc ? Math.round((1 - (1 - com) * (1 - inc)) * 10000) / 100 : 0;
-        previewAcumEl.textContent = fmtDecimal(acum, 2) + '%';
+      if (hintAmoc) hintAmoc.hidden = !merged.enabled || draft.destino !== 'amoc';
+      if (summaryEl) {
+        const com = descontoComercialPct;
+        if (!merged.enabled) {
+          summaryEl.hidden = com <= 0;
+          summaryEl.innerHTML = com > 0
+            ? 'Só desconto comercial: <strong>' + fmtDecimal(com, 2) + '%</strong>'
+            : '';
+        } else {
+          const inc = incentivo;
+          const acum = (() => {
+            const c = com / 100;
+            const i = inc / 100;
+            return c || i ? Math.round((1 - (1 - c) * (1 - i)) * 10000) / 100 : 0;
+          })();
+          if (inc <= 0 && com <= 0) {
+            summaryEl.hidden = true;
+            summaryEl.textContent = '';
+          } else {
+            summaryEl.hidden = false;
+            let html = 'Suframa <strong>' + fmtDecimal(inc, 2) + '%</strong>';
+            if (com > 0) html += ' · comercial ' + fmtDecimal(com, 2) + '%';
+            html += ' → total no preço <strong>' + fmtDecimal(acum, 2) + '%</strong>';
+            summaryEl.innerHTML = html;
+          }
+        }
       }
       if (typeof savaneFilterUpdateSidebarSummary === 'function') savaneFilterUpdateSidebarSummary();
     }
@@ -4145,10 +4219,14 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const compradorEl = document.getElementById('regime-comprador-uf');
       const destinoEl = document.getElementById('regime-destino');
       const tributarioEl = document.getElementById('regime-tributario');
+      const enabledEl = document.getElementById('regime-dialog-enabled');
       if (compradorEl) compradorEl.value = regimeState.compradorUf || 'AM';
       if (destinoEl) destinoEl.value = regimeState.destino;
       if (tributarioEl) tributarioEl.value = regimeState.tributario;
-      syncRegimeDialogPreview();
+      if (enabledEl) {
+        enabledEl.checked = regimeDialogMode === 'enable' ? true : !!regimeState.enabled;
+      }
+      syncRegimeDialogUi();
     }
     function openRegimeDialog(mode) {
       if (!IS_B2B_CATALOG) return;
@@ -4162,10 +4240,11 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     }
     function applyRegimeDialog() {
       const draft = readRegimeDialogForm();
+      const enabledEl = document.getElementById('regime-dialog-enabled');
       regimeState.compradorUf = draft.compradorUf;
       regimeState.destino = draft.destino;
       regimeState.tributario = draft.tributario;
-      if (regimeDialogMode === 'enable') regimeState.enabled = true;
+      regimeState.enabled = !!enabledEl?.checked;
       closeRegimeDialog();
       commitRegimeChange();
     }
@@ -4255,8 +4334,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       });
       bindClick('regime-edit-btn', () => openRegimeDialog('edit'));
       bindClick('regime-dialog-apply', applyRegimeDialog);
-      bindClick('regime-dialog-cancel', cancelRegimeDialog);
       bindClick('regime-dialog-close', cancelRegimeDialog);
+      document.getElementById('regime-dialog-enabled')?.addEventListener('change', syncRegimeDialogUi);
       document.getElementById('regime-overlay')?.addEventListener('click', (e) => {
         if (e.target.id === 'regime-overlay') cancelRegimeDialog();
       });

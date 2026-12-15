@@ -740,6 +740,74 @@ function carmeloMarcaLeanChromeCss(scope) {
       color: var(--muted);
       line-height: 1.4;
     }
+    ${scope} .regime-dialog-switch {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 0, 0, .08);
+      background: #fafaf9;
+      cursor: pointer;
+      user-select: none;
+    }
+    ${scope} .regime-dialog-switch input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+    }
+    ${scope} .regime-dialog-switch-ui {
+      flex: 0 0 auto;
+      width: 44px;
+      height: 26px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, .14);
+      position: relative;
+      transition: background .15s ease;
+    }
+    ${scope} .regime-dialog-switch-ui::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, .18);
+      transition: transform .15s ease;
+    }
+    ${scope} .regime-dialog-switch input:checked + .regime-dialog-switch-ui {
+      background: var(--accent);
+    }
+    ${scope} .regime-dialog-switch input:checked + .regime-dialog-switch-ui::after {
+      transform: translateX(18px);
+    }
+    ${scope} .regime-dialog-switch-text {
+      flex: 1 1 auto;
+      font-size: .84rem;
+      font-weight: 600;
+      color: var(--text-strong);
+      line-height: 1.35;
+    }
+    ${scope} .regime-dialog-config.is-off {
+      opacity: .42;
+      pointer-events: none;
+    }
+    ${scope} .regime-dialog-summary {
+      margin: 12px 0 0;
+      padding: 10px 12px;
+      font-size: .8rem;
+      line-height: 1.45;
+      color: var(--text-strong);
+      background: rgba(0, 0, 0, .04);
+      border-radius: 10px;
+    }
+    ${scope} .regime-dialog-summary[hidden] { display: none !important; }
+    ${scope} .regime-dialog-summary strong { color: var(--accent); font-weight: 700; }
     ${scope} .regime-dialog-fields {
       display: grid;
       gap: 12px;
@@ -779,11 +847,14 @@ function carmeloMarcaLeanChromeCss(scope) {
     }
     ${scope} .regime-hint[hidden] { display: none !important; }
     ${scope} .regime-dialog-actions {
-      display: flex;
-      gap: 10px;
       margin-top: 16px;
     }
-    ${scope} .regime-dialog-actions .btn { flex: 1; min-height: 44px; border-radius: 10px; }
+    ${scope} .regime-dialog-actions .btn {
+      width: 100%;
+      min-height: 44px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
     ${scope} .regime-acumulado {
       margin: 10px 0 0;
       font-size: .76rem;
