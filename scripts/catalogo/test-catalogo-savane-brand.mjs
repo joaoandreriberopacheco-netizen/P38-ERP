@@ -17,8 +17,11 @@ const checks = {
   singleMastheadLogo: mastheadLogos === 1,
   whiteMastheadLogo: html.includes('savane-masthead-lockup-white'),
   noDuplicatePageHead: !html.includes('class="page-head"'),
-  specTableThreeCols:
-    html.includes('catalog-card-spec-wrap') && html.includes("label: 'm²'") && !html.includes("label: QTY_LABEL"),
+  specQtyInValueRow:
+    html.includes('pedido-card-spec-td-qty') &&
+    html.includes('pedido-card-spec-qty') &&
+    html.includes("label: QTY_LABEL") &&
+    !html.includes('catalog-card-qty-strip'),
   tourInSidebar: html.includes('id="savane-filter-rail-tour"'),
   noLonelyGirafa: !/<img class="site-girafa-mark"/.test(html) && !/<img class="load-girafa-mark"/.test(html),
   faviconSavaneCeramica: /sizes="64x64"/.test(html) && /sizes="32x32"/.test(html),
@@ -40,6 +43,11 @@ const checks = {
     html.includes('catalog-card-carmelo') &&
     html.includes('catalog-card-emb-hint') &&
     html.includes(':not(.catalog-card-carmelo) .pedido-card-spec'),
+  thumbShowFullPiece:
+    html.includes('catalogThumbAspectForItem') &&
+    html.includes("catalogFormatoAspectRatio(item?.formato)") &&
+    html.includes('html[data-skin="savane"] .catalog-card-carmelo .catalog-card-thumb-btn .pedido-card-thumb') &&
+    html.includes('object-fit: contain'),
 };
 
 const ok = Object.values(checks).every(Boolean);

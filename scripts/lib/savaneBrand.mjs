@@ -423,11 +423,24 @@ export function buildSavaneB2bLayoutCss(heroBgDataUri = '') {
       }
       ${s} .wrap,
       ${s} .catalogo { overflow-x: hidden; max-width: 100%; }
-      ${s} .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .pedido-card-thumb,
-      ${s} .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .catalog-card-thumb-btn,
-      ${s} .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .pedido-card-thumb-empty {
+      ${s} .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .pedido-card-thumb-empty,
+      ${s} .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .catalog-card-thumb-btn {
         width: 72px;
         height: 72px;
+      }
+      ${s} .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .catalog-card-thumb-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f4f4f3;
+      }
+      ${s} .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .catalog-card-thumb-btn .pedido-card-thumb {
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        object-position: center;
       }
       ${s} .catalog-card-thumb-btn.catalog-card-thumb-formato {
         display: flex;
@@ -1070,31 +1083,22 @@ function b2bRichCatalogCardCss(scope) {
       border: 1px solid rgba(0, 0, 0, .06);
       background: #f8f7f5;
       flex-shrink: 0;
-    }
-    ${scope} .catalog-card-carmelo .catalog-card-thumb-btn {
+      display: flex;
       align-items: center;
       justify-content: center;
-    }
-    ${scope} .catalog-card-carmelo .catalog-card-thumb-btn.catalog-card-thumb-formato {
-      display: flex;
     }
     ${scope} .catalog-card-carmelo .catalog-card-thumb-btn .pedido-card-thumb {
       display: block;
       border-radius: inherit;
-    }
-    ${scope} .catalog-card-carmelo .catalog-card-thumb-btn.catalog-card-thumb-formato .pedido-card-thumb {
       width: auto;
       height: auto;
       max-width: 100%;
       max-height: 100%;
-      aspect-ratio: var(--thumb-aspect, 1);
       object-fit: contain;
       object-position: center;
     }
-    ${scope} .catalog-card-carmelo .catalog-card-thumb-btn:not(.catalog-card-thumb-formato) .pedido-card-thumb {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
+    ${scope} .catalog-card-carmelo .catalog-card-thumb-btn.catalog-card-thumb-formato .pedido-card-thumb {
+      aspect-ratio: var(--thumb-aspect, 1);
     }
     ${scope} .catalog-card-carmelo .pedido-card-thumb-empty {
       width: var(--carmelo-card-thumb);
@@ -1176,35 +1180,12 @@ function b2bRichCatalogCardCss(scope) {
       color: var(--text-strong);
       opacity: .85;
       text-align: center;
-      vertical-align: bottom;
-      padding: 0 4px 8px;
+      vertical-align: middle;
+      padding: 8px 4px;
       line-height: 1.2;
       white-space: nowrap;
       margin: 0;
       border: 0;
-    }
-    ${scope} .catalog-card-carmelo .pedido-card-spec-wrap {
-      margin-top: 12px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border-subtle);
-    }
-    ${scope} .catalog-card-carmelo .catalog-card-qty-strip {
-      display: flex;
-      justify-content: flex-end;
-      margin-bottom: 10px;
-    }
-    ${scope} .catalog-card-carmelo .catalog-card-qty-strip .catalog-card-spec-qty-input {
-      width: 100%;
-      max-width: 4.2rem;
-      min-height: 36px;
-      text-align: center;
-      font-weight: 500;
-      font-size: .9rem;
-    }
-    ${scope} .catalog-card-carmelo .pedido-card-spec-wrap .pedido-card-spec {
-      margin-top: 0;
-      padding-top: 0;
-      border-top: 0;
     }
     ${scope} .catalog-card-carmelo .pedido-card-spec-stacked tbody td.pedido-card-spec-td {
       vertical-align: middle;
@@ -1230,6 +1211,18 @@ function b2bRichCatalogCardCss(scope) {
       margin-top: 0;
       padding-top: 0;
       border-top: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 2rem;
+      line-height: 1.25;
+    }
+    ${scope} .catalog-card-carmelo .pedido-card-spec-v.pedido-card-spec-preco {
+      flex-direction: column;
+      gap: 2px;
+    }
+    ${scope} .catalog-card-carmelo .pedido-card-spec-v.pedido-card-spec-qty {
+      padding: 0;
     }
     ${scope} .catalog-card-carmelo .pedido-card-spec:not(.pedido-card-spec-stacked) .pedido-card-spec-v {
       margin-top: 8px;
@@ -1239,17 +1232,23 @@ function b2bRichCatalogCardCss(scope) {
     ${scope} .catalog-card-carmelo .pedido-card-spec-v.pedido-card-spec-preco {
       font-size: .7rem;
     }
-    ${scope} .catalog-card-carmelo .pedido-card-spec .qty-input {
-      margin: 0 auto;
+    ${scope} .catalog-card-carmelo .pedido-card-spec .qty-input,
+    ${scope} .catalog-card-carmelo .pedido-card-spec .catalog-card-spec-qty-input {
+      margin: 0;
       display: block;
-    }
-    ${scope} .catalog-card-carmelo .pedido-card-spec .qty-input {
       width: 100%;
-      max-width: 4.2rem;
-      min-height: 36px;
+      max-width: 3.5rem;
+      height: 2rem;
+      min-height: 2rem;
+      padding: 2px 6px;
+      box-sizing: border-box;
       text-align: center;
       font-weight: 500;
-      font-size: .9rem;
+      font-size: .78rem;
+      line-height: 1.2;
+    }
+    ${scope} .catalog-card-carmelo .pedido-card-spec-stacked tbody td.pedido-card-spec-td-qty {
+      vertical-align: middle;
     }
     ${scope} .catalog-card-carmelo.pedido-card:last-child {
       margin-bottom: 6px;

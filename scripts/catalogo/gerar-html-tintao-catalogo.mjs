@@ -3856,14 +3856,39 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       html[data-skin="arielle"]:not([data-carmelo-marca]) .catalogo {
         overflow-x: hidden;
       }
-      html[data-skin="formigres"] .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .pedido-card-thumb,
-      html[data-skin="arielle"] .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .pedido-card-thumb,
       html[data-skin="formigres"] .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .catalog-card-thumb-btn,
       html[data-skin="arielle"] .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .catalog-card-thumb-btn,
       html[data-skin="formigres"] .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .pedido-card-thumb-empty,
       html[data-skin="arielle"] .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .pedido-card-thumb-empty {
         width: 72px;
         height: 72px;
+      }
+      html[data-skin="formigres"] .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .catalog-card-thumb-btn,
+      html[data-skin="arielle"] .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .catalog-card-thumb-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--surface-2, #f4f4f3);
+      }
+      html[data-skin="formigres"] .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .catalog-card-thumb-btn .pedido-card-thumb,
+      html[data-skin="arielle"] .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .catalog-card-thumb-btn .pedido-card-thumb {
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        object-position: center;
+      }
+      html[data-skin="savane"] .catalog-card-carmelo .catalog-card-thumb-btn .pedido-card-thumb,
+      html[data-skin="formigres"] .catalog-card-carmelo .catalog-card-thumb-btn .pedido-card-thumb,
+      html[data-skin="arielle"] .catalog-card-carmelo .catalog-card-thumb-btn .pedido-card-thumb,
+      html[data-carmelo-marca] .catalog-card-carmelo .catalog-card-thumb-btn .pedido-card-thumb {
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        object-position: center;
       }
       html[data-skin="formigres"] .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .pedido-card-head,
       html[data-skin="arielle"] .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .pedido-card-head,
@@ -5616,8 +5641,17 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       if (!w || !h) return '';
       return w + ' / ' + h;
     }
+    function catalogThumbAspectForItem(item) {
+      if (!b2bFacetCardSkins()) return '';
+      return (
+        catalogFormatoAspectRatio(item?.formato) ||
+        catalogFormatoAspectRatio(item?.formato_label) ||
+        catalogFormatoAspectRatio(item?.dimensao) ||
+        '1 / 1'
+      );
+    }
     function renderCatalogCardThumb(item, cod, titulo, imgs, img) {
-      const fmtAspect = b2bFacetCardSkins() ? catalogFormatoAspectRatio(item.formato) : '';
+      const fmtAspect = catalogThumbAspectForItem(item);
       const fmtCls = fmtAspect ? ' catalog-card-thumb-formato' : '';
       const fmtStyle = fmtAspect ? ' style="--thumb-aspect: ' + fmtAspect + ';"' : '';
       if (!img) {
@@ -5702,17 +5736,12 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         '" aria-label="' +
         esc(QTY_LABEL) +
         '" placeholder="0" />';
-      const spec =
-        '<div class="catalog-card-spec-wrap">' +
-        '<div class="catalog-card-qty-strip">' +
-        qtyInput +
-        '</div>' +
-        renderPedidoSpecTable([
-          { label: 'Preço/m²', preco: true, html: fmtPrecoHtml(item.preco_m2) },
-          { label: 'm²', text: m2tot ? fmtDecimal(m2tot) : '—', valueClass: 'catalog-card-spec-m2' },
-          { label: 'Caixas', text: cxTot ? fmtDecimal(cxTot, 0) : '—', valueClass: 'catalog-card-spec-cx' },
-        ]) +
-        '</div>';
+      const spec = renderPedidoSpecTable([
+        { label: 'Preço/m²', preco: true, html: fmtPrecoHtml(item.preco_m2) },
+        { label: QTY_LABEL, qty: true, html: qtyInput },
+        { label: 'm²', text: m2tot ? fmtDecimal(m2tot) : '—', valueClass: 'catalog-card-spec-m2' },
+        { label: 'Caixas', text: cxTot ? fmtDecimal(cxTot, 0) : '—', valueClass: 'catalog-card-spec-cx' },
+      ]);
       const head =
         '<div class="pedido-card-head catalog-card-head-carmelo">' +
         thumb +
@@ -5979,6 +6008,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const cls = [
         c.preco ? ' pedido-card-spec-preco' + (hasDescontoAtivo() ? ' has-desc' : '') : '',
         c.palete ? ' pedido-card-spec-palete' : '',
+        c.qty ? ' pedido-card-spec-qty' : '',
         c.extraClass ? ' ' + c.extraClass : '',
       ].join('');
       const val = c.html != null ? c.html : esc(c.text ?? '—');
@@ -5992,7 +6022,16 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
           '<thead><tr>' +
           cells.map((c) => '<th scope="col" class="pedido-card-spec-l">' + esc(c.label) + '</th>').join('') +
           '</tr></thead><tbody><tr>' +
-          cells.map((c) => '<td class="pedido-card-spec-td">' + pedidoSpecValueHtml(c) + '</td>').join('') +
+          cells
+            .map(
+              (c) =>
+                '<td class="pedido-card-spec-td' +
+                (c.qty ? ' pedido-card-spec-td-qty' : '') +
+                '">' +
+                pedidoSpecValueHtml(c) +
+                '</td>',
+            )
+            .join('') +
           '</tr></tbody></table>'
         );
       }
