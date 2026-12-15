@@ -1052,20 +1052,50 @@ function b2bRichCatalogCardCss(scope) {
       border-radius: var(--carmelo-card-thumb-r);
     }
     ${scope} .catalog-card-desc-carmelo {
-      padding: 4px 0 0;
+      padding: 0;
       min-width: 0;
+    }
+    ${scope} .catalog-card-text-col {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      min-width: 0;
+      width: 100%;
+      text-align: left;
+    }
+    ${scope} .catalog-card-spec-block {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      margin: 6px 0 0;
+    }
+    ${scope} .catalog-card-meta-block {
+      width: 100%;
+      margin-top: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    ${scope} .catalog-card-carmelo .pedido-card-title,
+    ${scope} .pedido-row-title,
+    ${scope} .catalog-title-versalete {
+      font-variant: small-caps;
+      text-transform: lowercase;
+      letter-spacing: .07em;
     }
     ${scope} .catalog-card-carmelo .pedido-card-title {
       font-size: 1.02rem;
       line-height: 1.3;
-      margin-bottom: 4px;
+      margin-bottom: 2px;
     }
     ${scope} .catalog-card-carmelo .pedido-card-meta {
-      margin-top: 8px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border-subtle);
+      margin-top: 0;
+      padding-top: 0;
+      border-top: 0;
       font-size: .8rem;
       line-height: 1.4;
+    }
+    ${scope} .catalog-card-emb-hint {
+      margin-top: 6px;
     }
     ${scope} .catalog-card-emb-hint {
       margin: 8px 0 0;
@@ -1371,21 +1401,11 @@ function b2bRichCatalogCardCss(scope) {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px 10px;
+      align-content: flex-start;
+      justify-content: flex-start;
+      gap: 6px 8px;
       width: 100%;
-      margin: 6px 0 2px;
-    }
-    ${scope} .catalog-card-badge-cluster {
-      display: inline-flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-    }
-    ${scope} .catalog-card-badge-cluster-end {
-      margin-left: auto;
-      justify-content: flex-end;
+      margin: 0;
     }
     ${scope} .catalog-card-badge-row .pedido-meta-textura {
       margin-left: 0;

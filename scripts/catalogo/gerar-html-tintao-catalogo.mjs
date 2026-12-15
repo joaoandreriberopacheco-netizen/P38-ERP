@@ -2996,6 +2996,12 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       margin-bottom: 1px;
     }
     .pedido-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .pedido-overlay--rich-cards .pedido-table-wrap { display: none !important; }
+    .pedido-overlay--rich-cards .pedido-cards-wrap {
+      display: block !important;
+      overflow-x: hidden;
+      max-width: 100%;
+    }
     .pedido-table,
     html[data-skin="formigres"] .catalog-pedido-table {
       width: 100%;
@@ -3117,31 +3123,63 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       color: var(--text-strong);
       vertical-align: middle;
     }
+    html[data-skin="arielle"] .catalog-card-text-col,
+    html[data-skin="savane"] .catalog-card-text-col,
+    html[data-skin="formigres"] .catalog-card-text-col {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      min-width: 0;
+      width: 100%;
+      text-align: left;
+    }
+    html[data-skin="arielle"] .catalog-card-spec-block,
+    html[data-skin="savane"] .catalog-card-spec-block,
+    html[data-skin="formigres"] .catalog-card-spec-block {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      margin: 6px 0 0;
+    }
+    html[data-skin="arielle"] .catalog-card-meta-block,
+    html[data-skin="savane"] .catalog-card-meta-block,
+    html[data-skin="formigres"] .catalog-card-meta-block {
+      width: 100%;
+      margin-top: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    html[data-skin="arielle"] .catalog-card-carmelo .pedido-card-meta,
+    html[data-skin="savane"] .catalog-card-carmelo .pedido-card-meta,
+    html[data-skin="formigres"] .catalog-card-carmelo .pedido-card-meta {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: 0;
+    }
     html[data-skin="arielle"] .catalog-card-badge-row,
     html[data-skin="savane"] .catalog-card-badge-row,
     html[data-skin="formigres"] .catalog-card-badge-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px 10px;
+      align-content: flex-start;
+      justify-content: flex-start;
+      gap: 6px 8px;
       width: 100%;
-      margin: 6px 0 2px;
+      margin: 0;
     }
-    html[data-skin="arielle"] .catalog-card-badge-cluster,
-    html[data-skin="savane"] .catalog-card-badge-cluster,
-    html[data-skin="formigres"] .catalog-card-badge-cluster {
-      display: inline-flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-    }
-    html[data-skin="arielle"] .catalog-card-badge-cluster-end,
-    html[data-skin="savane"] .catalog-card-badge-cluster-end,
-    html[data-skin="formigres"] .catalog-card-badge-cluster-end {
-      margin-left: auto;
-      justify-content: flex-end;
+    html[data-skin="arielle"] .catalog-title-versalete,
+    html[data-skin="savane"] .catalog-title-versalete,
+    html[data-skin="formigres"] .catalog-title-versalete,
+    html[data-skin="arielle"] .catalog-card-carmelo .pedido-card-title,
+    html[data-skin="savane"] .catalog-card-carmelo .pedido-card-title,
+    html[data-skin="formigres"] .catalog-card-carmelo .pedido-card-title,
+    html[data-skin="arielle"] .pedido-row-title,
+    html[data-skin="savane"] .pedido-row-title,
+    html[data-skin="formigres"] .pedido-row-title {
+      font-variant: small-caps;
+      text-transform: lowercase;
+      letter-spacing: .07em;
     }
     html[data-skin="arielle"] .catalog-card-badge-row .pedido-meta-textura,
     html[data-skin="savane"] .catalog-card-badge-row .pedido-meta-textura,
@@ -4040,7 +4078,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     </button>
   </div>
 
-  <div class="pedido-overlay" id="pedido-overlay" role="dialog" aria-modal="true" aria-label="Minha seleção">
+  <div class="pedido-overlay${isB2bSkin && b2bFacetFilterLayout ? ' pedido-overlay--rich-cards' : ''}" id="pedido-overlay" role="dialog" aria-modal="true" aria-label="Minha seleção">
     <section class="pedido-panel" id="pedido-panel">
       <div class="pedido-head">
         <div>
@@ -5316,23 +5354,17 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     }
     function renderCatalogCardBadgeRow(item) {
       if (!b2bFacetCardSkins()) return '';
-      const specBits = [
+      const parts = [
         renderFormatoBadge(item),
         renderLinhaBadge(item),
         renderUsoCodeSquare(item),
+        renderTexturaBadge(item),
       ].filter(Boolean);
-      const tip = renderTexturaBadge(item);
-      if (!specBits.length && !tip) return '';
+      if (!parts.length) return '';
       const texWord = CATALOG_SKIN === 'savane' ? 'tipologia' : 'textura';
-      const left =
-        specBits.length
-          ? '<span class="catalog-card-badge-cluster">' + specBits.join('') + '</span>'
-          : '';
-      const right = tip ? '<span class="catalog-card-badge-cluster catalog-card-badge-cluster-end">' + tip + '</span>' : '';
       return (
         '<div class="catalog-card-badge-row" aria-label="Formato, linha, uso e ' + texWord + '">' +
-        left +
-        right +
+        parts.join('') +
         '</div>'
       );
     }
@@ -5381,10 +5413,20 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       parts.push(esc(item.formato || '—'));
       return renderResistenciaBold(item) + parts.join(' · ');
     }
+    function catalogCodigoFabricanteByInterno(codigoInterno) {
+      const item = itemsByCode && itemsByCode.get(String(codigoInterno));
+      return item ? catalogCodigoFabricante(item) : '';
+    }
     function renderGemeasMarcasLine(item, kind) {
       const g = item.gemeas;
       if (!g || g.length < 2) return '';
-      const parts = g.map((row) => '#' + esc(row.codigo) + ' ' + esc(row.marca));
+      const parts = g.map((row) => {
+        if (b2bFacetCardSkins()) {
+          const fab = catalogCodigoFabricanteByInterno(row.codigo) || String(row.codigo || '');
+          return esc(fab) + ' · ' + esc(row.marca);
+        }
+        return '#' + esc(row.codigo) + ' ' + esc(row.marca);
+      });
       const pdf = kind === 'pdf';
       const cls = pdf ? 'print-pedido-item-gemeas' : 'pedido-row-gemeas';
       return '<div class="' + cls + '">' + parts.join(' · ') + '</div>';
@@ -5402,9 +5444,12 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const cod = item.codigo_tintao;
       const rows = g.map((row) => {
         const isCurrent = String(row.codigo) === String(cod);
+        const codCell = b2bFacetCardSkins()
+          ? esc(catalogCodigoFabricanteByInterno(row.codigo) || row.codigo || '—')
+          : '#' + esc(row.codigo);
         return '<tr class="' + (isCurrent ? 'gemeas-row-current' : '') + '">' +
           '<td class="gemeas-col-marca">' + esc(row.marca) + '</td>' +
-          '<td class="gemeas-col-cod">#' + esc(row.codigo) + '</td></tr>';
+          '<td class="gemeas-col-cod">' + codCell + '</td></tr>';
       }).join('');
       return '<div class="model-gemeas-wrap">' +
         '<p class="model-gemeas-caption">Mesmo modelo nestas marcas</p>' +
@@ -5479,8 +5524,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         const resistSearch = modelResistencia(item);
         const porPalete = fmtPorPaleteText(item);
         const titleHtml = gemeasTrigger
-          ? '<span class="pedido-row-title-line"><span class="pedido-row-title">' + esc(titulo) + '</span>' + gemeasTrigger + '</span>'
-          : '<span class="pedido-row-title">' + esc(titulo) + '</span>';
+          ? '<span class="pedido-row-title-line"><span class="pedido-row-title catalog-title-versalete">' + esc(titulo) + '</span>' + gemeasTrigger + '</span>'
+          : '<span class="pedido-row-title catalog-title-versalete">' + esc(titulo) + '</span>';
         const texturaSearch = CATALOG_SKIN === 'arielle' ? (' ' + catalogTexturaBadgeLabel(item)) : '';
         const searchCod = b2bFacetCardSkins() ? (catalogCodigoFabricante(item) || cod) : cod;
         return '<tr class="model-row' + (qty > 0 ? ' has-qty' : '') + '" data-cod="' + esc(cod) + '" data-search="' + esc(normalize((titulo + texturaSearch + ' ' + pagLeveBuscaExtra(item) + ' ' + item.formigres_acabamento + ' ' + item.formato + ' ' + formatSearchBlob(item.formato) + ' ' + searchCod + ' ' + pack + ' ' + resistSearch + ' ' + searchExtra))) + '" data-qty="' + qty + '"' + (typeof savaneDataAttrs === 'function' ? savaneDataAttrs(item) : '') + '>' +
@@ -5628,9 +5673,10 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const searchExtra = gemeasSearchText(item);
       const warn = item.match_status !== 'encontrado' ? ' <span class="badge warn">sem match</span>' : '';
       const thumb = renderCatalogCardThumb(item, cod, titulo, imgs, img);
+      const titleCls = 'pedido-card-title pedido-card-hero catalog-title-versalete';
       const titleLine = gemeasTrigger
-        ? '<span class="pedido-row-title-line"><span class="pedido-card-title pedido-card-hero">' + esc(titulo) + '</span>' + gemeasTrigger + '</span>' + warn
-        : '<div class="pedido-card-title pedido-card-hero">' + esc(titulo) + warn + '</div>';
+        ? '<span class="pedido-row-title-line"><span class="' + titleCls + '">' + esc(titulo) + '</span>' + gemeasTrigger + '</span>' + warn
+        : '<div class="' + titleCls + '">' + esc(titulo) + warn + '</div>';
       const qtyInput =
         '<input type="number" class="qty-input catalog-card-spec-qty-input" min="0" step="1" inputmode="numeric" enterkeyhint="next" autocomplete="off" tabindex="0" value="' +
         (qty || '') +
@@ -5649,12 +5695,14 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         '<div class="pedido-card-head catalog-card-head-carmelo">' +
         thumb +
         '<div class="pedido-card-desc catalog-card-desc-carmelo">' +
+        '<div class="catalog-card-text-col">' +
         titleLine +
-        renderCatalogCardBadgeRow(item) +
+        '<div class="catalog-card-spec-block">' + renderCatalogCardBadgeRow(item) + '</div>' +
+        '<div class="catalog-card-meta-block">' +
         renderGemeasMarcasLine(item, 'catalog') +
         '<div class="pedido-card-meta">' + renderCarmeloCatalogMeta(item, cod) + '</div>' +
         '<p class="catalog-card-emb-hint">' + esc(fmtPorPaleteText(item)) + '</p>' +
-        '</div></div>';
+        '</div></div></div></div>';
       return (
         '<article class="catalog-card catalog-card-b2b catalog-card-carmelo pedido-card model-row' +
         (qty > 0 ? ' has-qty' : '') +
@@ -5988,6 +6036,19 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         '<td class="pedido-col-num pedido-col-preco ' + (hasDescontoAtivo() ? 'has-desc' : '') + '">' + precoCell + '</td>' +
         '<td class="pedido-col-num col-subtotal">' + esc(sub != null ? fmtMoney(sub) : '—') + '</td></tr>';
     }
+    function renderPedidoSelectionCard(rowData, opts) {
+      if (IS_B2B_CATALOG && typeof B2B_RICH_CARD !== 'undefined' && B2B_RICH_CARD) {
+        let html = renderCatalogCardCarmelo(rowData.item);
+        if (opts && opts.pdf) {
+          html = html.replace(
+            'class="catalog-card catalog-card-b2b catalog-card-carmelo pedido-card model-row',
+            'class="catalog-card catalog-card-b2b catalog-card-carmelo pedido-card pedido-card-pdf catalog-card-print model-row',
+          );
+        }
+        return html;
+      }
+      return renderPedidoCard(rowData, opts);
+    }
     function renderPedidoCard({ item, qty, marked, img, titulo, m2unit, m2tot, pesoUnit, pesoTot, cxTot, cxpl, sub }, opts) {
       const forPdf = opts && opts.pdf;
       const thumbs = opts && opts.thumbs;
@@ -6046,8 +6107,10 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         const img = imgs[0]?.url || '';
         const titulo = itemTitulo(item);
         const rowData = { item, qty, marked, img, titulo, m2unit, m2tot, pesoUnit, pesoTot, cxTot, cxpl: emb.cxpl, sub };
-        bodyRows.push(renderPedidoTableRow(rowData, null, null));
-        cardRows.push(renderPedidoCard(rowData));
+        if (!(IS_B2B_CATALOG && B2B_RICH_CARD)) {
+          bodyRows.push(renderPedidoTableRow(rowData, null, null));
+        }
+        cardRows.push(renderPedidoSelectionCard(rowData));
       }
       document.getElementById('pedido-body').innerHTML = bodyRows.join('');
       document.getElementById('pedido-cards').innerHTML = cardRows.join('');
@@ -6235,7 +6298,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         const img = imgs[0]?.url || '';
         const titulo = itemTitulo(item);
         const rowData = { item, qty, marked, img, titulo, m2unit, m2tot, pesoUnit, pesoTot, cxTot, cxpl: emb.cxpl, sub };
-        cards.push(renderPedidoCard(rowData, { pdf: true, thumbs }));
+        cards.push(renderPedidoSelectionCard(rowData, { pdf: true, thumbs }));
       }
       const descNote = hasDescontoAtivo() ? '<p class="print-note">' + esc(descontoNoteText()) + ' sobre a tabela.</p>' : '';
       const caixasResumo = QTY_UNIT === 'palete' && totalCaixas
@@ -6312,6 +6375,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         '.print-cards { display: flex; flex-direction: column; width: 100%; max-width: 100%; }' +
         '.pedido-card-pdf { width: 100%; max-width: 100%; padding: 12px 0; break-inside: avoid; page-break-inside: avoid; background: #ffffff; border-top: 1px solid ' + rowLine + '; overflow: hidden; }' +
         '.print-cards > .pedido-card-pdf:first-child { border-top: none; }' +
+        '.print-cards .catalog-card-print.pedido-card-pdf { padding: 10px 0 12px; margin: 0; border-radius: 0; box-shadow: none; }' +
+        '.print-cards .catalog-card-print .catalog-meta-fabricante { font-size: 10px; font-weight: 600; color: #767676; }' +
         '.pedido-card-pdf .pedido-card-layout { width: 100%; max-width: 100%; }' +
         '.pedido-card-pdf .pedido-card-head { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; align-items: start; }' +
         '.pedido-card-pdf .pedido-card-head-main { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(68px, 0.95fr); column-gap: 6px; align-items: start; min-width: 0; }' +

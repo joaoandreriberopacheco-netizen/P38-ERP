@@ -54,6 +54,14 @@ const checks = {
     html.includes('function catalogCodigoFabricante')
     && html.includes('catalog-meta-fabricante')
     && !html.includes('function renderSavaneCatalogMeta'),
+  pedidoRichCardsOnly:
+    html.includes('pedido-overlay--rich-cards')
+    && html.includes('function renderPedidoSelectionCard')
+    && html.includes('renderCatalogCardCarmelo(rowData.item)'),
+  cardVersaleteLayout:
+    html.includes('catalog-card-text-col')
+    && html.includes('font-variant: small-caps')
+    && html.includes('catalog-card-spec-block'),
 };
 
 const ok = Object.values(checks).every(Boolean);
