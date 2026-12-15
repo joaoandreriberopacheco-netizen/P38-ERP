@@ -121,13 +121,112 @@ function buildCatalogTourStepsPagLeve({ qtyLabelPl = 'caixas' } = {}) {
   ];
 }
 
+function buildCatalogTourStepsCarmeloFacet({ qtyLabelPl = 'paletes', tourMarcaLabel = '', tourRegimeOrigem = '' } = {}) {
+  const marca = tourMarcaLabel || 'Carmelo Fior';
+  const marcaCurta = marca.split(' ·')[0].trim();
+  const regimeOrigem = tourRegimeOrigem || 'Origem conforme a fábrica da marca.';
+  return [
+    {
+      id: 'welcome',
+      title: `Bem-vindo ao catálogo ${marcaCurta}`,
+      text: `Tour rápido (~2 min): busca, filtros no menu, regime Suframa, cards com foto grande, carrinho e PDF com a marca ${marcaCurta}. Pode pular a qualquer momento.`,
+      center: true,
+      prepare: 'closePanels',
+    },
+    {
+      id: 'desconto',
+      selector: '#desconto-pct',
+      title: 'Desconto comercial',
+      text: 'Opcional: percentual negociado. Soma-se ao incentivo Suframa quando o regime especial estiver ativo.',
+      placement: 'bottom',
+      prepare: 'closePanels',
+    },
+    {
+      id: 'search',
+      selector: '#search',
+      title: 'Busca',
+      text: 'Código Tintão, nome do modelo ou formato (ex.: 45x45, 84x84).',
+      placement: 'bottom',
+      prepare: 'closePanels',
+    },
+    {
+      id: 'filters',
+      selector: '#savane-masthead-menu-btn',
+      title: 'Menu de filtros',
+      text: 'Toque em ≡ ao lado da marca para formato, textura, linha e agrupamento do catálogo.',
+      placement: 'bottom',
+      prepare: 'closePanels',
+    },
+    {
+      id: 'regime',
+      selector: '#savane-filter-rail-regime',
+      title: 'Regime especial Suframa',
+      text: `No menu lateral, abra Regime especial para compras em AM, RR, AP ou AC. ${regimeOrigem} O incentivo recalcula os preços.`,
+      placement: 'right',
+      prepare: 'filterMenuOpen',
+    },
+    {
+      id: 'regime-edit',
+      selector: '#regime-dialog',
+      title: 'Parâmetros do regime',
+      text: 'Ajuste UF do comprador, destino Suframa e regime tributário. Toque em Aplicar para recalcular.',
+      placement: 'bottom',
+      prepare: 'regimeDialog',
+    },
+    {
+      id: 'catalogo',
+      selector: '#catalogo',
+      title: 'Montar o pedido',
+      text: `Cada produto aparece em card com foto grande. Informe ${qtyLabelPl}, m², caixas e peso na grade abaixo do modelo.`,
+      placement: 'top',
+      prepare: 'closePanels',
+    },
+    {
+      id: 'cart',
+      selector: '#cart-fab',
+      title: 'Carrinho — Minha seleção',
+      text: `Revise ${qtyLabelPl}, m², peso e subtotais antes de gerar o PDF.`,
+      placement: 'left',
+      prepare: 'closePanels',
+    },
+    {
+      id: 'pedido',
+      selector: '#pedido-actions',
+      selectorMobile: '#pedido-panel',
+      title: 'Revisar antes do PDF',
+      text: 'Confira cada linha. Pode limpar a seleção ou voltar ao catálogo para ajustar quantidades.',
+      placement: 'top',
+      prepare: 'pedidoOpen',
+    },
+    {
+      id: 'pdf',
+      selector: '#pdf-pedido-panel',
+      title: 'PDF do pedido (A4)',
+      text: 'Com itens na seleção, toque em PDF do pedido. O arquivo sai no layout A4 atual, com logomarca e cores da marca — pronto para enviar.',
+      placement: 'top',
+      prepare: 'pedidoOpen',
+    },
+    {
+      id: 'enviar',
+      title: 'Envie ao representante',
+      text: 'Reenvie o PDF ao representante (WhatsApp, e-mail ou canal habitual) para formalizar cotação ou pedido.',
+      center: true,
+      prepare: 'closePanels',
+    },
+  ];
+}
+
 export function buildCatalogTourSteps({
   skin = 'formigres',
   qtyLabelPl = 'paletes',
   tourMarcaLabel = '',
   tourRegimeOrigem = '',
+  carmeloFacetLayout = false,
 } = {}) {
   if (skin === 'pagleve') return buildCatalogTourStepsPagLeve({ qtyLabelPl });
+  if (carmeloFacetLayout && skin === 'arielle') {
+    return buildCatalogTourStepsCarmeloFacet({ qtyLabelPl, tourMarcaLabel, tourRegimeOrigem });
+  }
   const isArielle = skin === 'arielle';
   const marca = tourMarcaLabel || (isArielle ? 'Arielle · Carmelo Fior' : 'Formigres');
   const marcaCurta = marca.split(' ·')[0].trim();
@@ -231,8 +330,8 @@ export function buildCatalogTourSteps({
   ];
 }
 
-export function buildCatalogTourCss(skin = 'formigres') {
-  const help = HELP_FAB_TOKENS[skin] || HELP_FAB_TOKENS.formigres;
+export function buildCatalogTourCss(skin = 'formigres', helpOverride = null) {
+  const help = helpOverride || HELP_FAB_TOKENS[skin] || HELP_FAB_TOKENS.formigres;
   return `
     .help-fab-anchor {
       position: fixed;
@@ -384,12 +483,14 @@ export function buildCatalogTourClientJs({
   qtyLabelPl = 'paletes',
   tourMarcaLabel = '',
   tourRegimeOrigem = '',
+  carmeloFacetLayout = false,
 }) {
   const stepsJson = JSON.stringify(buildCatalogTourSteps({
     skin,
     qtyLabelPl,
     tourMarcaLabel,
     tourRegimeOrigem,
+    carmeloFacetLayout,
   }));
   const key = JSON.stringify(tourKey || 'catalog-tour-v1');
   return `
@@ -412,11 +513,16 @@ export function buildCatalogTourClientJs({
       if (typeof closeRegimeDialog === 'function') closeRegimeDialog();
       if (typeof closePedidoPdfSheet === 'function') closePedidoPdfSheet();
       if (typeof closePedidoPanel === 'function') closePedidoPanel();
+      if (typeof savaneToggleFilterMenu === 'function') savaneToggleFilterMenu(false);
     }
 
     function tourApplyPrepare(step) {
       tourResetPrepare();
       if (!step || !step.prepare) return;
+      if (step.prepare === 'filterMenuOpen') {
+        if (typeof savaneToggleFilterMenu === 'function') savaneToggleFilterMenu(true);
+        return;
+      }
       if (step.prepare === 'regimeDialog') {
         if (typeof populateRegimeDialogForm === 'function') populateRegimeDialogForm();
         if (typeof openRegimeDialog === 'function') openRegimeDialog('edit');

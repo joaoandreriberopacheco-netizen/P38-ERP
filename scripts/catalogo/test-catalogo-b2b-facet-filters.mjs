@@ -53,6 +53,17 @@ function checkHtml(name, html) {
     checks.carmeloDesktopThumb =
       html.includes('--carmelo-card-thumb') && html.includes('orientation: landscape');
     checks.b2bViewportPortraitMobile = html.includes('b2bCatalogViewportMobile');
+    checks.carmeloPdfLogo =
+      html.includes('const PDF_BRAND_LOGO = "data:') && html.includes('print-brand-logo');
+    checks.carmeloPdfAccentMarca =
+      name === 'arielle'
+        ? html.includes('const PDF_PRINT_ACCENT = "#1a5239"')
+        : html.includes('const PDF_PRINT_ACCENT = "#1d4ed8"');
+    checks.carmeloOnboardingTour =
+      html.includes('id="catalog-tour-overlay"') &&
+      html.includes('Menu de filtros') &&
+      html.includes('PDF do pedido (A4)');
+    checks.carmeloTourKeyV2 = html.includes(`carmelo-${name}-catalog-tour-v2`);
   }
   if (name === 'fiorano') {
     checks.fioranoMutedAccent = !html.includes('--accent: #2563eb');

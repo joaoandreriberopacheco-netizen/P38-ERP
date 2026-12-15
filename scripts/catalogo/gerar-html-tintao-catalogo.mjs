@@ -31,6 +31,7 @@ import { ensureFormigresPublicRootAccess } from '../lib/catalogoFormigresAcesso.
 import { PEI_USO_CLASSES } from '../lib/paglevePeiResistencia.mjs';
 import {
   applyCarmeloMarcaToCfg,
+  buildCarmeloMarcaTourHelpFab,
   carmeloMarcaFormatoGuidePath,
   getCarmeloMarcaBySlug,
   itemMatchesCarmeloMarca,
@@ -1770,12 +1771,29 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     : headerLogo;
   const pageHeadLogoExtra = cfg.pageHeadLogoPath ? loadImageDataUri(cfg.pageHeadLogoPath) : '';
   const pageHeadLogo = pageHeadLogoExtra || headerLogo;
-  const pdfSkinTokens = BRAND_SKIN_TOKENS[cfg.skin] || BRAND_SKIN_TOKENS.formigres;
+  const carmeloMarcaMeta = cfg.marcaSlug ? getCarmeloMarcaBySlug(cfg.marcaSlug) : null;
+  let pdfSkinTokens = BRAND_SKIN_TOKENS[cfg.skin] || BRAND_SKIN_TOKENS.formigres;
+  if (carmeloMarcaMeta) {
+    pdfSkinTokens = {
+      accent: carmeloMarcaMeta.accent,
+      accentBright: carmeloMarcaMeta.accentBright,
+      accentRgb: carmeloMarcaMeta.accentRgb,
+      demoBg: carmeloMarcaMeta.demoBg,
+    };
+  }
   const pdfFilenamePrefixJs = JSON.stringify(cfg.pdfFilenamePrefix || '');
   const pdfPrintTitleJs = JSON.stringify(cfg.pdfPrintTitle || cfg.h1 || '');
-  const pdfBrandLogoJs = cfg.pdfBrandLogo && headerLogo ? JSON.stringify(headerLogo) : '""';
-  const pdfPrintAccentJs = JSON.stringify(pdfSkinTokens.accentBright || pdfSkinTokens.accent);
-  const pdfPrintHeadJs = JSON.stringify(cfg.skin === 'savane' ? '#373435' : '#2f2f2f');
+  const pdfBrandLogoJs =
+    (cfg.pdfBrandLogo === true || (cfg.marcaSlug && cfg.pdfBrandLogo !== false)) && headerLogo
+      ? JSON.stringify(headerLogo)
+      : '""';
+  const pdfPrintAccentJs = JSON.stringify(
+    cfg.pdfPrintAccent || pdfSkinTokens.accentBright || pdfSkinTokens.accent,
+  );
+  const pdfPrintHeadJs = JSON.stringify(
+    cfg.pdfPrintHead || (cfg.skin === 'savane' ? '#373435' : '#2f2f2f'),
+  );
+  const catalogTourHelpFab = carmeloMarcaMeta ? buildCarmeloMarcaTourHelpFab(carmeloMarcaMeta) : null;
   const loaderHtml = isPagleveSkin
     ? `<div class="load-logo-pagleve" aria-hidden="true"><img src="${headerLogo}" alt="" width="220" height="220" /></div>`
     : savaneMarcaSplash
@@ -1881,7 +1899,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       fabricanteNome: cfg.fabricanteNome || 'Formigres',
     })
     : '';
-  const catalogTourEnabled = (isB2bSkin && !b2bFacetFilterLayout) || isPagleveSkin;
+  const catalogTourEnabled =
+    isPagleveSkin || (isB2bSkin && (!b2bFacetFilterLayout || Boolean(cfg.marcaSlug)));
   const catalogTourJs = catalogTourEnabled
     ? buildCatalogTourClientJs({
       tourKey: cfg.tourKey,
@@ -1889,6 +1908,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       qtyLabelPl,
       tourMarcaLabel: cfg.tourMarcaLabel || '',
       tourRegimeOrigem: cfg.tourRegimeOrigem || '',
+      carmeloFacetLayout: Boolean(cfg.marcaSlug),
     })
     : '';
   const regimePanelHtml = isB2bSkin
@@ -1977,7 +1997,6 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     : '';
   const savaneSplashCss = savaneMarcaSplash ? buildSavaneSplashCss() : '';
   const savaneHeroBgDataUri = cfg.skin === 'savane' ? loadImageDataUri(savaneGirafaPath()) : '';
-  const carmeloMarcaMeta = cfg.marcaSlug ? getCarmeloMarcaBySlug(cfg.marcaSlug) : null;
   const carmeloFormatoGuidePath = carmeloMarcaMeta ? carmeloMarcaFormatoGuidePath(carmeloMarcaMeta) : '';
   const b2bFormatoGuideDataUri =
     cfg.skin === 'formigres'
@@ -2103,7 +2122,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     ${savaneSplashCss ? `\n/* savane-splash */\n${savaneSplashCss}` : ''}
     ${b2bFacetLayoutCss ? `\n/* b2b-facet-layout */\n${b2bFacetLayoutCss}` : ''}
     ${isPagleveSkin ? PAGLEVE_SKIN_CSS : ''}
-    ${catalogTourEnabled ? buildCatalogTourCss(cfg.skin) : ''}
+    ${catalogTourEnabled ? buildCatalogTourCss(cfg.skin, catalogTourHelpFab) : ''}
     .load-logo-ant {
       position: relative;
       width: min(200px, 58vw);
@@ -3971,6 +3990,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     const IS_B2B_CATALOG = ${isB2bSkin};
     const CARMELO_MARCA_SPLASH = ${carmeloMarcaSplash ? 'true' : 'false'};
     const CARMELO_MARCA_CATALOG = ${cfg.marcaSlug ? 'true' : 'false'};
+    const CARMELO_MARCA_SLUG = ${JSON.stringify(cfg.marcaSlug || '')};
     ${suframaClientJs ? `${suframaClientJs}\n    ` : ''}const GROUP_KEY = '${cfg.groupKey}';
     const PEDIDO_TABLE_COLGROUP_HTML = ${JSON.stringify(pedidoTableColgroup)};
     const PEDIDO_TABLE_HEAD_HTML = ${JSON.stringify(pedidoTableHead)};
@@ -5918,8 +5938,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     }
     function printPedidoPrintCss(pageWmm, pageHmm) {
       const savanePdf = CATALOG_SKIN === 'savane';
-      const accent = savanePdf && PDF_PRINT_ACCENT ? PDF_PRINT_ACCENT : '#b01219';
-      const headColor = savanePdf && PDF_PRINT_HEAD ? PDF_PRINT_HEAD : '#2f2f2f';
+      const accent = PDF_PRINT_ACCENT ? PDF_PRINT_ACCENT : '#b01219';
+      const headColor = PDF_PRINT_HEAD ? PDF_PRINT_HEAD : '#2f2f2f';
       const fontStack = savanePdf
         ? '"Montserrat", "Segoe UI", system-ui, -apple-system, sans-serif'
         : '"Libre Franklin", "Segoe UI", system-ui, -apple-system, sans-serif';
@@ -6001,6 +6021,9 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       if (PDF_FILENAME_PREFIX && String(PDF_FILENAME_PREFIX).trim()) {
         return String(PDF_FILENAME_PREFIX).trim() + '-' + date + '.pdf';
       }
+      if (CARMELO_MARCA_SLUG) {
+        return 'pedido-' + CARMELO_MARCA_SLUG + '-carmelo-fior-' + date + '.pdf';
+      }
       const prefix = CATALOG_SKIN === 'pagleve'
         ? 'pedido-pague-leve'
         : CATALOG_SKIN === 'savane'
@@ -6032,8 +6055,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     function injectPdfPrintClone(clonedDoc) {
       injectPdfFontClone(clonedDoc);
       if (!clonedDoc) return;
-      const accent = CATALOG_SKIN === 'savane' && PDF_PRINT_ACCENT ? PDF_PRINT_ACCENT : '#b01219';
-      const headColor = CATALOG_SKIN === 'savane' && PDF_PRINT_HEAD ? PDF_PRINT_HEAD : '#2f2f2f';
+      const accent = PDF_PRINT_ACCENT ? PDF_PRINT_ACCENT : '#b01219';
+      const headColor = PDF_PRINT_HEAD ? PDF_PRINT_HEAD : '#2f2f2f';
       clonedDoc.documentElement.setAttribute('data-theme', 'light');
       clonedDoc.documentElement.style.colorScheme = 'only light';
       clonedDoc.documentElement.style.background = '#ffffff';
