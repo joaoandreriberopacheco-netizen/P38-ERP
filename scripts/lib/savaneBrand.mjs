@@ -464,7 +464,7 @@ export function buildSavaneB2bLayoutCss(heroBgDataUri = '') {
         justify-content: center;
         width: 52px;
         height: 52px;
-        background: #f4f4f3;
+        background: #ffffff;
         border-radius: 6px;
       }
       ${s} .pedido-col-foto .catalog-card-thumb-formato .pedido-card-thumb,
