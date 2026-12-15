@@ -369,7 +369,7 @@ export function buildSavaneB2bLayoutCss(heroBgDataUri = '') {
       font-size: .78rem;
       font-weight: 700;
     }
-    ${s} .catalog-card.catalog-card-b2b .pedido-card-spec { display: none !important; }
+    ${s} .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .pedido-card-spec { display: none !important; }
     ${s} .catalog-card.catalog-card-b2b .pedido-card-meta {
       font-size: .68rem;
       line-height: 1.3;
@@ -398,21 +398,21 @@ export function buildSavaneB2bLayoutCss(heroBgDataUri = '') {
       }
       ${s} .wrap,
       ${s} .catalogo { overflow-x: hidden; max-width: 100%; }
-      ${s} .catalog-card.catalog-card-b2b .pedido-card-thumb,
-      ${s} .catalog-card.catalog-card-b2b .catalog-card-thumb-btn,
-      ${s} .catalog-card.catalog-card-b2b .pedido-card-thumb-empty {
+      ${s} .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .pedido-card-thumb,
+      ${s} .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .catalog-card-thumb-btn,
+      ${s} .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .pedido-card-thumb-empty {
         width: 72px;
         height: 72px;
       }
-      ${s} .catalog-card.catalog-card-b2b .pedido-card-head {
+      ${s} .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .pedido-card-head {
         grid-template-columns: 72px minmax(0, 1fr);
         column-gap: 10px;
       }
-      ${s} .catalog-card.catalog-card-b2b .pedido-card-head-main {
+      ${s} .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .pedido-card-head-main {
         grid-template-columns: minmax(0, 1fr) auto minmax(0, 0.9fr);
         column-gap: 6px;
       }
-      ${s} .catalog-card.catalog-card-b2b .catalog-card-qty-edit .qty-input {
+      ${s} .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .catalog-card-qty-edit .qty-input {
         width: 52px;
         min-height: 40px;
       }

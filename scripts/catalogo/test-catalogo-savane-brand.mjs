@@ -38,6 +38,10 @@ const checks = {
   pdfSavaneTitle: html.includes('Savane Cerâmica — Pedido'),
   pdfSavaneLogo: html.includes('print-brand-logo') && html.includes('PDF_BRAND_LOGO'),
   catalogCardB2b: html.includes('catalog-card-b2b'),
+  carmeloCardLayout:
+    html.includes('catalog-card-carmelo') &&
+    html.includes('catalog-card-emb-hint') &&
+    html.includes(':not(.catalog-card-carmelo) .pedido-card-spec'),
 };
 
 const ok = Object.values(checks).every(Boolean);

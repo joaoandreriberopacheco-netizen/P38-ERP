@@ -2526,7 +2526,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       font-size: .78rem;
       font-weight: 700;
     }
-    html[data-skin="formigres"] .catalog-card.catalog-card-b2b .pedido-card-spec { display: none !important; }
+    html[data-skin="formigres"] .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .pedido-card-spec { display: none !important; }
     html[data-skin="formigres"] .catalog-card.catalog-card-b2b .pedido-card-meta {
       font-size: .68rem;
       line-height: 1.3;
@@ -3604,6 +3604,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       html[data-skin="arielle"] .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .pedido-card-total-label {
         display: none;
       }
+      html[data-skin="formigres"] .catalog-card.catalog-card-carmelo .pedido-card-spec,
+      html[data-skin="savane"] .catalog-card.catalog-card-carmelo .pedido-card-spec,
       html[data-skin="arielle"] .catalog-card.catalog-card-carmelo .pedido-card-spec {
         display: table !important;
       }

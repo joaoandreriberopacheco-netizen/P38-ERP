@@ -43,6 +43,9 @@ function checkHtml(name, html) {
     checks.tourInSidebar = html.includes('id="savane-filter-rail-tour"');
     checks.noHelpTourFab = !html.includes('id="help-tour-fab"');
     checks.b2bRichCatalogCss = html.includes('/* b2b-rich-catalog */');
+    checks.carmeloCardSpecVisible =
+      html.includes('.catalog-card-carmelo .pedido-card-spec') &&
+      html.includes(':not(.catalog-card-carmelo) .pedido-card-spec');
   }
   if (name === 'arielle' || name === 'fiorano') {
     checks.carmeloCleanMasthead =
