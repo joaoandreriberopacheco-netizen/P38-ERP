@@ -3,6 +3,11 @@
  * Preto #373435, logotipo horizontal, Montserrat corpo, destaques em caixa alta.
  */
 import path from 'node:path';
+import {
+  B2B_MQ_DESKTOP_LARGE,
+  B2B_MQ_DESKTOP_TABLET,
+  B2B_MQ_MOBILE_LIKE,
+} from './b2bCatalogViewport.mjs';
 
 export const SAVANE_BRAND = {
   /** Brandbook — cor primária atemporal */
@@ -987,7 +992,7 @@ function carmeloMarcaCatalogInteriorCss(scope, marcaMeta) {
     ${scope} .catalog-card-carmelo.pedido-card:last-child {
       margin-bottom: 6px;
     }
-    @media (min-width: 721px) {
+    @media ${B2B_MQ_DESKTOP_TABLET} {
       ${scope} {
         --carmelo-card-thumb: 152px;
         --carmelo-card-thumb-r: 14px;
@@ -1021,7 +1026,13 @@ function carmeloMarcaCatalogInteriorCss(scope, marcaMeta) {
         font-size: .82rem;
       }
     }
-    @media (min-width: 1024px) {
+    @media (orientation: portrait) {
+      ${scope} {
+        --carmelo-card-thumb: 112px;
+        --carmelo-card-thumb-r: 12px;
+      }
+    }
+    @media ${B2B_MQ_DESKTOP_LARGE} {
       ${scope} {
         --carmelo-card-thumb: 192px;
         --carmelo-card-thumb-r: 16px;
@@ -1440,7 +1451,7 @@ export function buildSavaneFilterNavCss() {
     body.savane-filter-sheet-open {
       overflow: hidden;
     }
-    @media (max-width: 720px) {
+    @media ${B2B_MQ_MOBILE_LIKE} {
       ${f('')} {
         --savane-filter-layer1-w: min(44vw, 168px);
         --savane-filter-layer2-w: min(52vw, 220px);

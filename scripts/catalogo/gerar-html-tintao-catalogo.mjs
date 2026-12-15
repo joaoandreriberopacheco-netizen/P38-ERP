@@ -71,6 +71,7 @@ import {
   buildSavaneMastheadMenuBtnHtml,
   savaneFilterGroupCopy,
 } from '../lib/savaneFilterUi.mjs';
+import { buildB2bCatalogViewportClientJs } from '../lib/b2bCatalogViewport.mjs';
 
 const ROOT = process.cwd();
 const args = process.argv.slice(2);
@@ -2008,6 +2009,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       </div>`
       : '';
   const savaneFilterMeta = b2bFacetFilterLayout ? buildSavaneFilterMeta(itens) : null;
+  const b2bViewportClientJs = b2bFacetFilterLayout ? buildB2bCatalogViewportClientJs() : '';
   const savaneFilterClientJs = b2bFacetFilterLayout
     ? buildSavaneFilterClientJs(savaneFilterMeta, savaneFilterGroupCopy())
   : '';
@@ -4200,6 +4202,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     let filterQtyOnly = false;
     let filterSuperficiesSelected = new Set();
     let filterPeiUsoSelected = new Set();
+    ${b2bViewportClientJs}
     ${savaneFilterClientJs}
     let precoCatalogBounds = { min: 0, max: 0, step: 1 };
     let filterPrecoMin = 0;
@@ -5443,9 +5446,13 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       refreshDom();
       applySearch(document.getElementById('search').value);
     }
+    function catalogUsesMobileLayout() {
+      if (typeof b2bCatalogViewportMobile === 'function') return b2bCatalogViewportMobile();
+      return window.matchMedia('(max-width: 720px)').matches;
+    }
     function catalogRowSelector() {
       if (IS_B2B_CATALOG || CATALOG_SKIN === 'pagleve') {
-        return window.matchMedia('(max-width: 720px)').matches
+        return catalogUsesMobileLayout()
           ? '.catalog-cards-wrap .model-row'
           : '.catalog-table-wrap .model-row';
       }
@@ -6608,10 +6615,15 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     }
     initTopControls();
     initCatalogControls();
-    ${catalogTourJs ? `${catalogTourJs}\n    ` : ''}window.matchMedia('(max-width: 720px)').addEventListener('change', () => {
+    ${catalogTourJs ? `${catalogTourJs}\n    ` : ''}function onCatalogViewportChange() {
+      if (IS_B2B_CATALOG || CATALOG_SKIN === 'pagleve') renderCatalogo();
       refreshDom();
       applySearch(q?.value || '');
-    });
+    }
+    window.matchMedia('(max-width: 720px)').addEventListener('change', onCatalogViewportChange);
+    window.matchMedia('(max-width: 899px)').addEventListener('change', onCatalogViewportChange);
+    window.matchMedia('(orientation: portrait)').addEventListener('change', onCatalogViewportChange);
+    window.matchMedia('(orientation: landscape)').addEventListener('change', onCatalogViewportChange);
 
     try {
     let searchDebounceTimer = null;

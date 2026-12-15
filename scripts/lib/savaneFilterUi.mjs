@@ -151,7 +151,9 @@ export function buildSavaneFilterClientJs(meta, copy) {
       uso: savaneFilterUso,
     };
     function savaneFilterMediaMobile() {
-      return window.matchMedia('(max-width: 720px)').matches;
+      return typeof b2bCatalogViewportMobile === 'function'
+        ? b2bCatalogViewportMobile()
+        : window.matchMedia('(max-width: 720px)').matches;
     }
     function savaneFilterActiveSet(group) {
       return savaneFilterSets[group] || savaneFilterFormato;
