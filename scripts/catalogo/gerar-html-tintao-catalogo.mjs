@@ -1958,15 +1958,17 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       : '';
   const savaneExploreHeroHtml = '';
   const savanePageHeadHtml =
-    !savaneHeaderLayout || !savaneExploreHeroHtml
-      ? `<div class="page-head${pageHeadBrandHtml ? ' page-head-with-brand' : ''}">
+    b2bFacetLeanChrome
+      ? ''
+      : !savaneHeaderLayout || !savaneExploreHeroHtml
+        ? `<div class="page-head${pageHeadBrandHtml ? ' page-head-with-brand' : ''}">
       <div class="page-head-copy">
         <h1>${escTpl(cfg.h1)}</h1>
         <p class="page-head-hint">${escTpl(cfg.hint)}</p>
       </div>
       ${pageHeadBrandHtml}
     </div>`
-      : '';
+        : '';
   const siteBarLeadHtml = isB2bSkin
     ? (savaneHeaderLayout
       ? `${siteHubHtml}`
@@ -5700,12 +5702,17 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         '" aria-label="' +
         esc(QTY_LABEL) +
         '" placeholder="0" />';
-      const spec = renderPedidoSpecTable([
-        { label: 'Preço/m²', preco: true, html: fmtPrecoHtml(item.preco_m2) },
-        { label: QTY_LABEL, html: qtyInput },
-        { label: 'm²', text: m2tot ? fmtDecimal(m2tot) : '—', valueClass: 'catalog-card-spec-m2' },
-        { label: 'Caixas', text: cxTot ? fmtDecimal(cxTot, 0) : '—', valueClass: 'catalog-card-spec-cx' },
-      ]);
+      const spec =
+        '<div class="catalog-card-spec-wrap">' +
+        '<div class="catalog-card-qty-strip">' +
+        qtyInput +
+        '</div>' +
+        renderPedidoSpecTable([
+          { label: 'Preço/m²', preco: true, html: fmtPrecoHtml(item.preco_m2) },
+          { label: 'm²', text: m2tot ? fmtDecimal(m2tot) : '—', valueClass: 'catalog-card-spec-m2' },
+          { label: 'Caixas', text: cxTot ? fmtDecimal(cxTot, 0) : '—', valueClass: 'catalog-card-spec-cx' },
+        ]) +
+        '</div>';
       const head =
         '<div class="pedido-card-head catalog-card-head-carmelo">' +
         thumb +
