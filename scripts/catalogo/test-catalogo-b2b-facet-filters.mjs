@@ -46,6 +46,8 @@ function checkHtml(name, html) {
     checks.carmeloCardSpecVisible =
       html.includes('.catalog-card-carmelo .pedido-card-spec') &&
       html.includes(':not(.catalog-card-carmelo) .pedido-card-spec');
+    checks.catalogoSoFormatoFacet =
+      html.includes('b2bFacetCatalogoSoFormato') && html.includes('b2bFacetFiltersEnabled');
   }
   if (name === 'arielle' || name === 'fiorano') {
     checks.carmeloCleanMasthead =

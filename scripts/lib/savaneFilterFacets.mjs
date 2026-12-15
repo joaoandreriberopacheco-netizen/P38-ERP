@@ -20,23 +20,46 @@ export function savaneUsoCode(localUso = '') {
   return m ? m[1] : '';
 }
 
+function slugFacetKey(raw = '') {
+  return String(raw || '')
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+/** Chave de filtro — código NBR ou texto do fabricante (pei_uso / local_uso). */
+export function savaneUsoKey(item = {}) {
+  const code = savaneUsoCode(item.local_uso);
+  if (code) return code;
+  const raw = String(item.local_uso || item.pei_uso || '').trim();
+  return slugFacetKey(raw) || '';
+}
+
 export function savaneUsoLabel(code = '') {
   const c = String(code || '').trim().toUpperCase();
   return USO_NBR_LABEL[c] || (c ? `Uso ${c}` : '');
 }
 
+/** Rótulo exibido no filtro — prioriza descrição do fabricante. */
+export function savaneUsoDisplayLabel(item = {}) {
+  const code = savaneUsoCode(item.local_uso);
+  if (code) return savaneUsoLabel(code);
+  const raw = String(item.local_uso || item.pei_uso || '').trim();
+  return raw || '';
+}
+
 export function savaneTexturaKey(item = {}) {
-  const raw = String(item.textura_label || item.acabamento_label || item.formigres_acabamento || '').trim();
-  return raw
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '') || 'outro';
+  const raw = String(
+    item.textura_label || item.textura_fabricante || item.acabamento_label || item.formigres_acabamento || '',
+  ).trim();
+  return slugFacetKey(raw) || 'outro';
 }
 
 export function savaneTexturaLabel(item = {}) {
-  return String(item.textura_label || item.acabamento_label || 'Outro').trim() || 'Outro';
+  return String(item.textura_label || item.textura_fabricante || item.acabamento_label || 'Outro').trim() || 'Outro';
 }
 
 export function savaneLinhaKey(item = {}) {
@@ -101,8 +124,8 @@ export function buildSavaneFilterMeta(itens = []) {
     if (lk) linhas.set(lk, savaneLinhaLabel(lk));
     const tk = savaneTexturaKey(item);
     texturas.set(tk, savaneTexturaLabel(item));
-    const uk = savaneUsoCode(item.local_uso);
-    if (uk) usos.set(uk, savaneUsoLabel(uk));
+    const uk = savaneUsoKey(item);
+    if (uk) usos.set(uk, savaneUsoDisplayLabel(item));
   }
 
   const sectionOrder = { quadrado: 0, retangular: 1, outro: 2 };

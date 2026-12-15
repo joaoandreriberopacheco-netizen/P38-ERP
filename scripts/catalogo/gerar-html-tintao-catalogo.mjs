@@ -60,7 +60,7 @@ import {
   savaneFormatoKey,
   savaneLinhaKey,
   savaneTexturaKey,
-  savaneUsoCode,
+  savaneUsoKey,
 } from '../lib/savaneFilterFacets.mjs';
 import {
   buildB2bFacetMastheadHtml,
@@ -603,7 +603,7 @@ function slimItem(item) {
     filter_fmt: savaneFormatoKey(item.formato),
     filter_linha: savaneLinhaKey(item),
     filter_textura: savaneTexturaKey(item),
-    filter_uso: savaneUsoCode(item.local_uso),
+    filter_uso: savaneUsoKey(item),
   };
 }
 
@@ -1974,11 +1974,19 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
           </div>
         </div>
         <p class="regime-hint" id="regime-icms-hint"></p>
-        <p class="regime-acumulado" id="regime-acumulado-note" hidden>
-          Desconto comercial <strong id="regime-comercial-val">0%</strong>
+        <div class="regime-descontos-ativos" id="regime-descontos-ativos">
+          <p class="regime-descontos-ativos-kicker">Descontos aplicados agora</p>
+          <p class="regime-descontos-ativos-line">Comercial: <strong id="regime-dialog-comercial-aplicado">0%</strong></p>
+          <p class="regime-descontos-ativos-line">Incentivo Suframa: <strong id="regime-dialog-incentivo-aplicado">0%</strong></p>
+          <p class="regime-acumulado" id="regime-acumulado-note">
+            Acumulado (comercial + Suframa)
+            <strong class="regime-acumulado-total" id="regime-acumulado-val">0%</strong>
+          </p>
+        </div>
+        <p class="regime-acumulado regime-acumulado-preview" id="regime-acumulado-preview" hidden>
+          Pré-visualização com os parâmetros acima: comercial <strong id="regime-comercial-val">0%</strong>
           + incentivo <strong id="regime-incentivo-val">0%</strong>
-          sobre o valor já descontado → acumulado
-          <strong class="regime-acumulado-total" id="regime-acumulado-val">0%</strong>
+          → acumulado <strong id="regime-acumulado-preview-val">0%</strong>
         </p>
         <p class="regime-hint" id="regime-hint-amoc" hidden>
           Para produtos cerâmicos (NCM 6907), o benefício da Amazônia Ocidental aplica-se ao IPI.
@@ -4104,16 +4112,27 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         icmsHint.innerHTML = hint;
       }
       if (hintAmoc) hintAmoc.hidden = draft.destino !== 'amoc';
-      const showAcum = descontoComercialPct > 0 && incentivo > 0;
-      if (acumNoteEl) acumNoteEl.hidden = !showAcum;
+      const comAplicadoEl = document.getElementById('regime-dialog-comercial-aplicado');
+      const incAplicadoEl = document.getElementById('regime-dialog-incentivo-aplicado');
+      const incLive = regimeState.enabled
+        ? (typeof calcRegimeDescontoPct === 'function' ? calcRegimeDescontoPct() : 0)
+        : 0;
+      if (comAplicadoEl) comAplicadoEl.textContent = fmtDecimal(descontoComercialPct, 2) + '%';
+      if (incAplicadoEl) incAplicadoEl.textContent = fmtDecimal(incLive, 2) + '%';
+      if (acumValEl) acumValEl.textContent = fmtDecimal(descontoAcumuladoPct(), 2) + '%';
+      const previewEl = document.getElementById('regime-acumulado-preview');
+      const previewAcumEl = document.getElementById('regime-acumulado-preview-val');
+      const showPreview = incentivo > 0 || descontoComercialPct > 0;
+      if (previewEl) previewEl.hidden = !showPreview;
       if (comValEl) comValEl.textContent = fmtDecimal(descontoComercialPct, 2) + '%';
       if (incValEl) incValEl.textContent = fmtDecimal(incentivo, 2) + '%';
-      if (acumValEl) {
+      if (previewAcumEl) {
         const com = descontoComercialPct / 100;
         const inc = incentivo / 100;
         const acum = com || inc ? Math.round((1 - (1 - com) * (1 - inc)) * 10000) / 100 : 0;
-        acumValEl.textContent = fmtDecimal(acum, 2) + '%';
+        previewAcumEl.textContent = fmtDecimal(acum, 2) + '%';
       }
+      if (typeof savaneFilterUpdateSidebarSummary === 'function') savaneFilterUpdateSidebarSummary();
     }
     function populateRegimeDialogForm() {
       const compradorEl = document.getElementById('regime-comprador-uf');
@@ -4202,6 +4221,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     function refreshDescontoUi() {
       syncDescontoInputUi();
       syncRegimePanelUi();
+      if (typeof savaneFilterUpdateSidebarSummary === 'function') savaneFilterUpdateSidebarSummary();
     }
     function commitRegimeChange() {
       saveRegimeState();
@@ -4892,14 +4912,33 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     function pagLeveAgrupamentoPlano() {
       return CATALOG_SKIN === 'pagleve' && groupBy === 'acabamento-formato';
     }
+    /** Catálogos B2B facet (sidebar): lista só por formato — textura só no filtro, rótulo do fabricante. */
+    function b2bFacetCatalogoSoFormato() {
+      return typeof b2bFacetFiltersEnabled === 'function' && b2bFacetFiltersEnabled();
+    }
     function sortGruposNivel1(keys) {
-      if (groupBy === 'formato-acabamento' || pagLeveAgrupamentoPlano()) {
+      if (groupBy === 'formato-acabamento' || pagLeveAgrupamentoPlano() || b2bFacetCatalogoSoFormato()) {
         return [...keys].sort(compareFormato);
       }
       return sortAcabKeys(keys);
     }
     function buildTree(itens) {
       const tree = {};
+      if (b2bFacetCatalogoSoFormato()) {
+        for (const item of itens) {
+          const linha = catalogLinhaKey(item);
+          const fmt = item.formato || '—';
+          tree[linha] ??= {};
+          tree[linha][fmt] ??= [];
+          tree[linha][fmt].push(item);
+        }
+        for (const linha of Object.keys(tree)) {
+          for (const fmt of Object.keys(tree[linha])) {
+            tree[linha][fmt] = sortItemList(tree[linha][fmt]);
+          }
+        }
+        return tree;
+      }
       if (pagLeveAgrupamentoPlano()) {
         for (const item of itens) {
           const linha = catalogLinhaKey(item);
@@ -5460,7 +5499,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         '<div class="acc-inner">' + formatos.map((f) => renderFormato(f, formatosMap[f])).join('') + '</div></details>';
     }
     function countLinhaMap(gruposMap) {
-      if (pagLeveAgrupamentoPlano()) {
+      if (pagLeveAgrupamentoPlano() || b2bFacetCatalogoSoFormato()) {
         return Object.keys(gruposMap).reduce((s, f) => s + gruposMap[f].length, 0);
       }
       if (groupBy === 'formato-acabamento') {
@@ -5475,7 +5514,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const n = countLinhaMap(gruposMap);
       const label = CFG.linhaLabel[linha] || linha;
       let inner;
-      if (pagLeveAgrupamentoPlano()) {
+      if (pagLeveAgrupamentoPlano() || b2bFacetCatalogoSoFormato()) {
         inner = keys.map((f) => renderFormato(f, gruposMap[f])).join('');
       } else if (groupBy === 'formato-acabamento') {
         inner = keys.map((k) => renderFormatoComAcab(k, gruposMap[k], linha)).join('');

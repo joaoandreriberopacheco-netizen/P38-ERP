@@ -4,7 +4,7 @@
 
 const RAIL_ITEMS = [
   { group: 'formato', label: 'Formato' },
-  { group: 'linha', label: 'Acabamento' },
+  { group: 'linha', label: 'Linha' },
   { group: 'textura', label: 'Textura' },
   { group: 'uso', label: 'Local de uso' },
   { group: 'clear', label: 'Limpar filtros' },
@@ -488,8 +488,8 @@ export function buildSavaneFilterClientJs(meta, copy) {
 export function savaneFilterGroupCopy() {
   return {
     formato: { title: 'Formato', hint: 'Marque um ou vários formatos (ex.: 90×90, 45×45).' },
-    linha: { title: 'Acabamento', hint: 'Bold ou Retificada — pode marcar os dois.' },
-    textura: { title: 'Textura', hint: 'Polida, mate, acetinado e demais acabamentos superficiais.' },
-    uso: { title: 'Local de uso', hint: 'Classificação NBR (LA, LB, LD…) quando disponível.' },
+    linha: { title: 'Linha', hint: 'Bold ou Retificada — conforme classificação do catálogo.' },
+    textura: { title: 'Textura', hint: 'Rótulos do fabricante (não altera a ordem da lista).' },
+    uso: { title: 'Local de uso', hint: 'Código NBR ou texto do fabricante, quando existir.' },
   };
 }
