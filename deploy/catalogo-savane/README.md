@@ -20,6 +20,18 @@ Gera `deploy/catalogo-savane/index.html` a partir do snapshot + classificação 
 
 Demonstrativos (portfolio) — ver `scripts/lib/savaneTabelaPrecos.mjs`. Não vinculam à Savane.
 
+## Ver no PC sem Vercel (preview local)
+
+Na raiz do repositório, com o HTML já gerado em `deploy/catalogo-savane/`:
+
+```bash
+git fetch origin
+git checkout main   # ou branch cursor/catalogo-b2b-preview-34d8
+npm run catalogo:preview-savane
+```
+
+Abra **http://127.0.0.1:5190/** no browser. Outras marcas: `catalogo:preview-formigres`, `catalogo:preview-fiorano`.
+
 ## Deploy Vercel
 
 Projeto **`catalogo-savane-p38`** — ID: `prj_5FnYYBxTOWRIHkF6QNux8A7v5Ykg`
