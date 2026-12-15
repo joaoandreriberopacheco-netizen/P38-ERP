@@ -56,15 +56,20 @@ export function savaneUsoDisplayLabel(item = {}) {
   return raw || '';
 }
 
-export function savaneTexturaKey(item = {}) {
-  const raw = String(
-    item.textura_label || item.textura_fabricante || item.acabamento_label || item.formigres_acabamento || '',
+/** Tipologia Savane (API «Tipologia») — prioridade sobre rótulos internos P38. */
+export function savaneTipologiaRaw(item = {}) {
+  return String(
+    item.tipologia || item.textura_fabricante || item.textura_label || item.acabamento_label || item.formigres_acabamento || '',
   ).trim();
+}
+
+export function savaneTexturaKey(item = {}) {
+  const raw = savaneTipologiaRaw(item);
   return slugFacetKey(raw) || 'outro';
 }
 
 export function savaneTexturaLabel(item = {}) {
-  return String(item.textura_label || item.textura_fabricante || item.acabamento_label || 'Outro').trim() || 'Outro';
+  return savaneTipologiaRaw(item) || 'Outro';
 }
 
 export function savaneLinhaKey(item = {}) {

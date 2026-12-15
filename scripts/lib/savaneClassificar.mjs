@@ -1,5 +1,5 @@
 /**
- * Classificação Savane → linhas B2B P38 (Bold / Retificada; Polida como textura).
+ * Classificação Savane → linhas B2B P38 (Bold / Retificada; tipologia no catálogo = API Savane).
  */
 
 function norm(s) {

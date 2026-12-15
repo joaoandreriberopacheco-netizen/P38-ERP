@@ -2,17 +2,24 @@
  * HTML + JS cliente — filtros Savane (menu hambúrguer + sidebar; desktop hover / mobile toque).
  */
 
-const RAIL_ITEMS = [
-  { group: 'formato', label: 'Formato' },
-  { group: 'linha', label: 'Linha' },
-  { group: 'textura', label: 'Textura' },
-  { group: 'uso', label: 'Local de uso' },
-  { group: 'clear', label: 'Limpar filtros' },
-];
+export function savaneFacetTextureUiLabel(skin = '') {
+  return skin === 'savane' ? 'Tipologia' : 'Textura';
+}
+
+function railItemsForSkin(skin = '') {
+  const textureLabel = savaneFacetTextureUiLabel(skin);
+  return [
+    { group: 'formato', label: 'Formato' },
+    { group: 'linha', label: 'Linha' },
+    { group: 'textura', label: textureLabel },
+    { group: 'uso', label: 'Local de uso' },
+    { group: 'clear', label: 'Limpar filtros' },
+  ];
+}
 
 const FILTER_LIST_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></svg>`;
 
-function railButtonsHtml({ regimeInSidebar = false, tourInSidebar = false, discountInSidebar = false } = {}) {
+function railButtonsHtml({ regimeInSidebar = false, tourInSidebar = false, discountInSidebar = false, skin = '' } = {}) {
   const regimeBtn = regimeInSidebar
     ? `<button type="button" class="savane-filter-rail-btn savane-filter-rail-regime" data-savane-filter-group="regime" id="savane-filter-rail-regime" title="Regime especial Suframa" aria-label="Regime especial Suframa">
         <span class="savane-filter-rail-label">Regime especial</span>
@@ -26,7 +33,7 @@ function railButtonsHtml({ regimeInSidebar = false, tourInSidebar = false, disco
   const head = regimeInSidebar || discountInSidebar
     ? `${regimeBtn}${descontoBtn}${(regimeBtn || descontoBtn) ? '<div class="savane-filter-rail-divider" role="separator" aria-hidden="true"></div>' : ''}`
     : '';
-  const body = RAIL_ITEMS.map(
+  const body = railItemsForSkin(skin).map(
     (it) =>
       `<button type="button" class="savane-filter-rail-btn" data-savane-filter-group="${it.group}" title="${it.label}" aria-label="${it.label}">` +
       `<span class="savane-filter-rail-label">${it.label}</span></button>`,
@@ -130,7 +137,7 @@ export function buildSavaneFilterEdgeTabHtml() {
 }
 
 export function buildSavaneFilterRailHtml(extraFilterPanelHtml = '', options = {}) {
-  const { regimeInSidebar = false, tourInSidebar = false, discountInSidebar = false } = options;
+  const { regimeInSidebar = false, tourInSidebar = false, discountInSidebar = false, skin = '' } = options;
   const descontoPanelHtml = discountInSidebar
     ? `<div class="savane-filter-desconto-body" id="savane-filter-desconto-body" hidden>
       ${buildB2bFacetSidebarDescontoHtml()}
@@ -142,7 +149,7 @@ export function buildSavaneFilterRailHtml(extraFilterPanelHtml = '', options = {
     <div class="savane-filter-layer savane-filter-layer-1" id="savane-filter-layer-1" aria-label="Menu principal">
       <button type="button" class="savane-filter-mobile-close" id="savane-filter-mobile-close" aria-label="Fechar menu">×</button>
       <nav class="savane-filter-rail" id="savane-filter-rail">
-        ${railButtonsHtml({ regimeInSidebar, tourInSidebar, discountInSidebar })}
+        ${railButtonsHtml({ regimeInSidebar, tourInSidebar, discountInSidebar, skin })}
       </nav>
     </div>
     <div class="savane-filter-layer savane-filter-layer-2 savane-filter-panel" id="savane-filter-panel" aria-labelledby="savane-filter-panel-title" aria-label="Segundo nível — opções do filtro">
@@ -169,7 +176,8 @@ export function buildSavaneFilterToolbarMobileHtml() {
   return '';
 }
 
-export function buildSavaneFilterSheetHtml() {
+export function buildSavaneFilterSheetHtml(skin = '') {
+  const textureTab = savaneFacetTextureUiLabel(skin);
   return `
   <div class="savane-filter-sheet" id="savane-filter-sheet" aria-hidden="true" hidden>
     <div class="savane-filter-sheet-backdrop" id="savane-filter-sheet-backdrop"></div>
@@ -181,7 +189,7 @@ export function buildSavaneFilterSheetHtml() {
       <div class="savane-filter-sheet-tabs" id="savane-filter-sheet-tabs" role="tablist" aria-label="Grupos de filtro">
         <button type="button" class="savane-filter-sheet-tab" role="tab" data-savane-filter-group="formato">Formato</button>
         <button type="button" class="savane-filter-sheet-tab" role="tab" data-savane-filter-group="linha">Linha</button>
-        <button type="button" class="savane-filter-sheet-tab" role="tab" data-savane-filter-group="textura">Textura</button>
+        <button type="button" class="savane-filter-sheet-tab" role="tab" data-savane-filter-group="textura">${textureTab}</button>
         <button type="button" class="savane-filter-sheet-tab" role="tab" data-savane-filter-group="uso">Uso</button>
       </div>
       <p class="savane-filter-panel-hint" id="savane-filter-sheet-hint"></p>
@@ -347,8 +355,9 @@ export function buildSavaneFilterClientJs(meta, copy) {
     function savaneFilterSyncPanelUi(group) {
       const copy = (SAVANE_FILTER_COPY && SAVANE_FILTER_COPY[group]) || { title: 'Filtros', hint: '' };
       const title = group === 'clear' ? 'Limpar filtros' : group === 'desconto' ? 'Desconto comercial' : (copy.title || 'Filtros');
+      const texWord = (SAVANE_FILTER_COPY && SAVANE_FILTER_COPY._clearHintTextureWord) || 'textura';
       const hint = group === 'clear'
-        ? 'Remove todas as escolhas de formato, linha, textura e uso.'
+        ? ('Remove todas as escolhas de formato, linha, ' + texWord + ' e uso.')
         : group === 'desconto'
           ? 'Percentual negociado com a marca. Soma com o incentivo Suframa quando o regime estiver ativo.'
           : (copy.hint || '');
@@ -679,11 +688,18 @@ export function buildSavaneFilterClientJs(meta, copy) {
 }
 
 /** CSS em savaneBrand — export só títulos dos grupos para JS */
-export function savaneFilterGroupCopy() {
+export function savaneFilterGroupCopy(skin = '') {
+  const textureTitle = savaneFacetTextureUiLabel(skin);
+  const textureHint =
+    skin === 'savane'
+      ? 'Tipologia Savane (ex.: Brilhante, Acetinado, Rústicos) — como no site oficial; não altera a ordem da lista.'
+      : 'Rótulos do fabricante (não altera a ordem da lista).';
+  const clearTextureWord = skin === 'savane' ? 'tipologia' : 'textura';
   return {
     formato: { title: 'Formato', hint: 'Marque um ou vários formatos (ex.: 90×90, 45×45).' },
     linha: { title: 'Linha', hint: 'Bold ou Retificada — conforme classificação do catálogo.' },
-    textura: { title: 'Textura', hint: 'Rótulos do fabricante (não altera a ordem da lista).' },
+    textura: { title: textureTitle, hint: textureHint },
+    _clearHintTextureWord: clearTextureWord,
     uso: { title: 'Local de uso', hint: 'Código NBR ou texto do fabricante, quando existir.' },
   };
 }

@@ -582,6 +582,7 @@ function slimItem(item) {
     formigres_titulo: item.formigres_titulo || '',
     formigres_acabamento: item.formigres_acabamento || '',
     acabamento_label: item.acabamento_label || '',
+    tipologia: item.tipologia || item.textura_fabricante || '',
     textura_fabricante: item.textura_fabricante || '',
     textura_label: item.textura_label || '',
     marca_nome: item.marca_nome || '',
@@ -2111,10 +2112,11 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       regimeInSidebar: b2bFacetLeanChrome,
       tourInSidebar: catalogTourEnabled && b2bFacetFilterLayout,
       discountInSidebar: b2bFacetLeanChrome,
+      skin: cfg.skin || '',
     })
     : '';
   const savaneToolbarFiltersHtml = b2bFacetFilterLayout ? buildSavaneFilterToolbarMobileHtml() : '';
-  const savaneFilterSheetHtml = b2bFacetFilterLayout ? buildSavaneFilterSheetHtml() : '';
+  const savaneFilterSheetHtml = b2bFacetFilterLayout ? buildSavaneFilterSheetHtml(cfg.skin || '') : '';
   const savaneMobileQtyBarHtml = b2bFacetFilterLayout && !carmeloMarcaLeanChrome
     ? `<div class="savane-mobile-qty-bar toolbar-mobile-only" aria-label="Ações de paletes">
         <button type="button" class="btn btn-primary savane-mobile-fill-qty" id="start-qty-savane-m">Preencher ${escTpl(qtyLabelPl)}</button>
@@ -2140,7 +2142,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     : null;
   const b2bViewportClientJs = b2bFacetFilterLayout ? buildB2bCatalogViewportClientJs() : '';
   const savaneFilterClientJs = b2bFacetFilterLayout
-    ? buildSavaneFilterClientJs(savaneFilterMeta, savaneFilterGroupCopy())
+    ? buildSavaneFilterClientJs(savaneFilterMeta, savaneFilterGroupCopy(cfg.skin || ''))
   : '';
   const b2bFacetLayoutCss = b2bFacetFilterLayout
     ? (cfg.skin === 'savane'
@@ -5252,6 +5254,10 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     }
     function catalogTexturaBadgeLabel(item) {
       if (!b2bFacetCardSkins()) return '';
+      if (CATALOG_SKIN === 'savane') {
+        const tip = String(item.tipologia || item.textura_fabricante || '').trim();
+        if (tip) return tip;
+      }
       const lbl = String(item.textura_label || '').trim();
       if (lbl) return lbl;
       const fab = String(item.textura_fabricante || '').trim();
@@ -5279,13 +5285,17 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       if (!code) return '';
       return '<span class="pedido-meta-uso-sq" title="Local de uso ' + esc(code) + '">' + esc(code) + '</span>';
     }
+    function catalogFacetTextureBadgeTitle(item) {
+      const raw = CATALOG_SKIN === 'savane'
+        ? (item.tipologia || item.textura_fabricante || '')
+        : (item.textura_fabricante || item.textura_label || '');
+      const noun = CATALOG_SKIN === 'savane' ? 'Tipologia' : 'Textura / superfície';
+      return raw ? (noun + ' — ' + raw) : (noun + ' — especificação de fábrica');
+    }
     function renderTexturaBadge(item) {
       const label = catalogTexturaBadgeLabel(item);
       if (!label) return '';
-      const tip = item.textura_fabricante
-        ? 'Textura / superfície — ' + item.textura_fabricante
-        : 'Textura / superfície — especificação de fábrica';
-      return '<span class="pedido-meta-textura" title="' + esc(tip) + '">' + esc(label) + '</span>';
+      return '<span class="pedido-meta-textura" title="' + esc(catalogFacetTextureBadgeTitle(item)) + '">' + esc(label) + '</span>';
     }
     function renderCatalogCardBadgeRow(item) {
       if (!b2bFacetCardSkins()) return '';
@@ -5296,7 +5306,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         renderTexturaBadge(item),
       ].filter(Boolean);
       if (!parts.length) return '';
-      return '<div class="catalog-card-badge-row" aria-label="Formato, linha, uso e textura">' + parts.join('') + '</div>';
+      const texWord = CATALOG_SKIN === 'savane' ? 'tipologia' : 'textura';
+      return '<div class="catalog-card-badge-row" aria-label="Formato, linha, uso e ' + texWord + '">' + parts.join('') + '</div>';
     }
     function renderB2bCardMetaParts(item, cod) {
       const codStr = cod != null ? cod : item.codigo_tintao;

@@ -45,6 +45,7 @@ function main() {
       formigres_tipo: p.tipo || p.categoria || '',
       formigres_acabamento: p.acabamento || '',
       acabamento_label: classif.acabamento_label || '',
+      tipologia: p.tipologia || '',
       textura_fabricante: p.tipologia || p.superficie || '',
       textura_label: classif.textura_label || classif.acabamento_label || '',
       referencia: p.referencia || p.sku || '',

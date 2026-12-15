@@ -40,6 +40,14 @@ const checks = {
   fulgetFormato:
     html.includes('"descricao":"FULGET CINZA"') && html.includes('"formato":"38.5x38.5"'),
   fulgetFilterMeta: html.includes('"id":"38.5x38.5","label":"38,5×38,5"'),
+  tipologiaUiLabel:
+    html.includes('savane-filter-rail-label">Tipologia</')
+    && html.includes('data-savane-filter-group="textura">Tipologia</')
+    && html.includes('"title":"Tipologia"')
+    && html.includes('Tipologia Savane'),
+  tipologiaBadgeTitle:
+    html.includes('function catalogFacetTextureBadgeTitle')
+    && html.includes("CATALOG_SKIN === 'savane' ? 'Tipologia'"),
 };
 
 const ok = Object.values(checks).every(Boolean);
