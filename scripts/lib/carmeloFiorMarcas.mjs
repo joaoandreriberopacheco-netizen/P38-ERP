@@ -172,12 +172,39 @@ export function countItensForMarca(itens, marca) {
   return (itens || []).filter((i) => itemMatchesCarmeloMarca(i, marca)).length;
 }
 
+function hexToRgb(hex) {
+  const h = String(hex || '').replace('#', '').trim();
+  if (h.length !== 6) return [58, 58, 58];
+  return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+}
+
+function rgbToHex(r, g, b) {
+  const c = (n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0');
+  return `#${c(r)}${c(g)}${c(b)}`;
+}
+
+/** Cor de marca menos saturada — ambiente mais suave no catálogo Carmelo. */
+export function softenCarmeloAccent(hex, mix = 0.32) {
+  const [r, g, b] = hexToRgb(hex);
+  const gray = (r + g + b) / 3;
+  return rgbToHex(r + (gray - r) * mix, g + (gray - g) * mix, b + (gray - b) * mix);
+}
+
+function softenDemoBg(hex, mix = 0.18) {
+  const [r, g, b] = hexToRgb(hex);
+  return rgbToHex(255 - (255 - r) * (1 - mix), 255 - (255 - g) * (1 - mix), 255 - (255 - b) * (1 - mix));
+}
+
 export function buildCarmeloMarcaAccentCss(marca) {
+  const accent = softenCarmeloAccent(marca.accent, 0.44);
+  const accentBright = softenCarmeloAccent(marca.accentBright, 0.38);
+  const [r, g, b] = hexToRgb(accent);
+  const demoBg = softenDemoBg(marca.demoBg || marca.accent, 0.22);
   return `html[data-skin="arielle"] {
-  --accent: ${marca.accent};
-  --accent-bright: ${marca.accentBright};
-  --accent-rgb: ${marca.accentRgb};
-  --demo-bg: ${marca.demoBg};
+  --accent: ${accent};
+  --accent-bright: ${accentBright};
+  --accent-rgb: ${r},${g},${b};
+  --demo-bg: ${demoBg};
 }`;
 }
 

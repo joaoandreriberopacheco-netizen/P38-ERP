@@ -63,6 +63,30 @@ export function savaneFormatoLabel(fmt = '') {
   return m ? `${m[1]}×${m[2]}` : (fmt || '—');
 }
 
+/** Quadrado vs retangular para agrupar filtros de formato. */
+export function savaneFormatoSection(key = '') {
+  const m = String(key || '').match(/(\d+)x(\d+)/);
+  if (!m) return 'outro';
+  return Number(m[1]) === Number(m[2]) ? 'quadrado' : 'retangular';
+}
+
+export function savaneFormatoSectionLabel(section = '') {
+  if (section === 'quadrado') return 'Quadrado';
+  if (section === 'retangular') return 'Retangular';
+  return 'Outros formatos';
+}
+
+function formatoSortMeta(key = '') {
+  const m = String(key || '').match(/(\d+)x(\d+)/);
+  if (!m) {
+    return { section: 'outro', area: 0, minSide: 0, maxSide: 0 };
+  }
+  const w = Number(m[1]);
+  const h = Number(m[2]);
+  const section = w === h ? 'quadrado' : 'retangular';
+  return { section, area: w * h, minSide: Math.min(w, h), maxSide: Math.max(w, h) };
+}
+
 /** Metadados para UI (tags disponíveis). */
 export function buildSavaneFilterMeta(itens = []) {
   const formatos = new Map();
@@ -81,15 +105,16 @@ export function buildSavaneFilterMeta(itens = []) {
     if (uk) usos.set(uk, savaneUsoLabel(uk));
   }
 
+  const sectionOrder = { quadrado: 0, retangular: 1, outro: 2 };
   const sortFmt = (a, b) => {
-    const ma = a[0].match(/(\d+)x(\d+)/);
-    const mb = b[0].match(/(\d+)x(\d+)/);
-    if (ma && mb) {
-      const da = Number(ma[1]) * Number(ma[2]);
-      const db = Number(mb[1]) * Number(mb[2]);
-      return db - da || Number(mb[1]) - Number(ma[1]);
+    const ka = formatoSortMeta(a[0]);
+    const kb = formatoSortMeta(b[0]);
+    if (sectionOrder[ka.section] !== sectionOrder[kb.section]) {
+      return sectionOrder[ka.section] - sectionOrder[kb.section];
     }
-    return a[1].localeCompare(b[1], 'pt-BR');
+    if (ka.area !== kb.area) return ka.area - kb.area;
+    if (ka.minSide !== kb.minSide) return ka.minSide - kb.minSide;
+    return ka.maxSide - kb.maxSide || a[1].localeCompare(b[1], 'pt-BR');
   };
 
   return {

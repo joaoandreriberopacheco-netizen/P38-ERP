@@ -189,13 +189,32 @@ export function buildSavaneFilterClientJs(meta, copy) {
       const key = group === 'linha' ? 'linhas' : group === 'uso' ? 'usos' : group === 'textura' ? 'texturas' : 'formatos';
       return (SAVANE_FILTER_META && SAVANE_FILTER_META[key]) || [];
     }
+    function savaneFormatoSection(id) {
+      const m = String(id || '').match(/(\d+)x(\d+)/);
+      if (!m) return 'outro';
+      return Number(m[1]) === Number(m[2]) ? 'quadrado' : 'retangular';
+    }
+    function savaneFormatoSectionLabel(sec) {
+      if (sec === 'quadrado') return 'Quadrado';
+      if (sec === 'retangular') return 'Retangular';
+      return 'Outros formatos';
+    }
     function savaneFilterRenderTags(container, group) {
       if (!container) return;
       const selected = savaneFilterActiveSet(group);
       const list = savaneFilterMetaList(group);
+      let lastSec = null;
       container.innerHTML = list.map((entry) => {
+        let head = '';
+        if (group === 'formato') {
+          const sec = savaneFormatoSection(entry.id);
+          if (sec !== lastSec) {
+            lastSec = sec;
+            head = '<p class="savane-filter-section-label">' + esc(savaneFormatoSectionLabel(sec)) + '</p>';
+          }
+        }
         const on = selected.has(entry.id);
-        return '<button type="button" class="savane-filter-tag' + (on ? ' is-on' : '') + '" data-savane-tag="' + esc(entry.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(entry.label) + '</button>';
+        return head + '<button type="button" class="savane-filter-tag' + (on ? ' is-on' : '') + '" data-savane-tag="' + esc(entry.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(entry.label) + '</button>';
       }).join('');
     }
     function savaneFilterSyncPanelUi(group) {

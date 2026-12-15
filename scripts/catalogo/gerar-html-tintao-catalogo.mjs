@@ -66,7 +66,6 @@ import {
   buildSavaneFilterClientJs,
   buildB2bFormatoGuideHtml,
   buildSavaneFilterRailHtml,
-  buildSavaneFilterEdgeTabHtml,
   buildSavaneFilterSheetHtml,
   buildSavaneFilterToolbarMobileHtml,
   buildSavaneMastheadMenuBtnHtml,
@@ -1815,8 +1814,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       </div>`;
   const siteStatHtml = `<span class="site-stat" id="stat-modelos"><strong id="stat-modelos-count">${total}</strong> <span id="stat-modelos-label">modelos</span></span>`;
   const carmeloMarcaLeanChrome = Boolean(cfg.marcaSlug);
-  const b2bFacetMenuBtnHtml =
-    b2bFacetFilterLayout && !carmeloMarcaLeanChrome ? buildSavaneMastheadMenuBtnHtml() : '';
+  const b2bFacetMenuBtnHtml = b2bFacetFilterLayout ? buildSavaneMastheadMenuBtnHtml() : '';
   const b2bFacetMastheadLogoSrc = savaneHeaderLayout
     ? savaneMastheadLogoDataUri
     : headerLogo;
@@ -1987,7 +1985,6 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         ? loadImageDataUri(carmeloFormatoGuidePath)
         : '';
   const b2bFormatoGuideHtml = b2bFormatoGuideDataUri ? buildB2bFormatoGuideHtml(b2bFormatoGuideDataUri) : '';
-  const savaneFilterEdgeTabHtml = carmeloMarcaLeanChrome ? buildSavaneFilterEdgeTabHtml() : '';
   const savaneFilterRailHtml = b2bFacetFilterLayout
     ? buildSavaneFilterRailHtml(b2bFormatoGuideHtml, { regimeInSidebar: carmeloMarcaLeanChrome })
     : '';
@@ -3751,7 +3748,6 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
 
   <div id="app-shell" class="app-shell${b2bFacetFilterLayout ? ' app-shell-b2b-facet' : ''}${savaneHeaderLayout ? ' app-shell-savane' : ''}" aria-hidden="true">
   ${b2bFacetMastheadHtml}
-  ${savaneFilterEdgeTabHtml}
   ${savaneFilterRailHtml}
   ${savaneExploreHeroHtml}
   ${b2bFacetFilterLayout ? '' : siteBarHtml}

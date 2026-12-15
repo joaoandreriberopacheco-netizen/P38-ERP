@@ -13,9 +13,7 @@ function checkHtml(name, html) {
   const isCarmeloMarcaDeploy = name === 'arielle' || name === 'fiorano';
   const checks = {
     name,
-    mastheadMenu: isCarmeloMarcaDeploy
-      ? !html.includes('id="savane-masthead-menu-btn"')
-      : html.includes('id="savane-masthead-menu-btn"'),
+    mastheadMenu: html.includes('id="savane-masthead-menu-btn"'),
     filterSidebar: html.includes('id="savane-filter-sidebar"'),
     facetJs: html.includes('b2bFacetFiltersEnabled'),
     applyFacet: html.includes('savaneRowPassesFacetFilters'),
@@ -44,10 +42,14 @@ function checkHtml(name, html) {
     checks.carmeloCatalogClean = html.includes('/* carmelo-catalog-clean */');
     checks.carmeloLeanToolbar =
       html.includes('toolbar-carmelo-lean') && !html.includes('id="clear-qty-main"');
-    checks.carmeloFilterEdge = html.includes('id="savane-filter-edge-open"');
+    checks.carmeloNoFilterEdge = !html.includes('id="savane-filter-edge-open"');
     checks.carmeloRegimeRail = html.includes('id="savane-filter-rail-regime"');
+    checks.formatoSectionJs =
+      html.includes('savaneFormatoSection') && html.includes('savane-filter-section-label');
+    checks.carmeloSpecBold = html.includes('.catalog-card-carmelo .pedido-card-spec-l');
   }
   if (name === 'fiorano') {
+    checks.fioranoMutedAccent = !html.includes('--accent: #2563eb');
     checks.formatoGuide = html.includes('id="b2b-formato-guide"');
     checks.formatoGuideZoom = html.includes('openB2bFormatoGuideZoom');
   }

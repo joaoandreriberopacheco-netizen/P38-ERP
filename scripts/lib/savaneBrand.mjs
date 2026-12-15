@@ -613,10 +613,6 @@ const B2B_CLEAN_MASTHEAD_TOOLS = (scope) => `
 /** Toolbar só com busca; filtros na aba lateral; regime no sidebar + diálogo clean. */
 function carmeloMarcaLeanChromeCss(scope) {
   return `
-    ${scope} .savane-masthead-menu-btn { display: none !important; }
-    ${scope} .savane-masthead-logo .savane-masthead-logo-link {
-      padding-left: 16px;
-    }
     ${scope} .toolbar-carmelo-lean {
       margin-bottom: 6px;
       padding-bottom: 4px;
@@ -641,49 +637,6 @@ function carmeloMarcaLeanChromeCss(scope) {
       clip: rect(0, 0, 0, 0);
       white-space: nowrap;
       border: 0;
-    }
-    ${scope} .savane-filter-edge-tab {
-      position: fixed;
-      left: 0;
-      top: calc(var(--savane-masthead-h, 56px) + 12px);
-      z-index: 40;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      width: 48px;
-      padding: 10px 6px;
-      border: 1px solid rgba(0, 0, 0, .08);
-      border-left: none;
-      border-radius: 0 12px 12px 0;
-      background: rgba(255, 255, 255, .94);
-      color: var(--text-strong);
-      box-shadow: 2px 4px 14px rgba(0, 0, 0, .08);
-      cursor: pointer;
-      transition: opacity .2s ease, transform .2s ease, box-shadow .2s ease;
-    }
-    ${scope} .savane-filter-edge-tab:hover {
-      box-shadow: 4px 6px 18px rgba(0, 0, 0, .1);
-    }
-    ${scope} .savane-filter-edge-tab.is-sidebar-open {
-      opacity: 0;
-      pointer-events: none;
-      transform: translateX(-8px);
-    }
-    ${scope} .savane-filter-edge-tab-icon svg {
-      width: 22px;
-      height: 22px;
-      display: block;
-    }
-    ${scope} .savane-filter-edge-tab-label {
-      font-family: "Montserrat", sans-serif;
-      font-size: .52rem;
-      font-weight: 700;
-      letter-spacing: .06em;
-      text-transform: uppercase;
-      line-height: 1.1;
-      color: var(--muted);
     }
     ${scope} .savane-filter-rail-divider {
       height: 1px;
@@ -811,7 +764,6 @@ function carmeloMarcaLeanChromeCss(scope) {
         max-height: 88vh;
         border-radius: 18px 18px 0 0;
       }
-      ${scope} .savane-filter-edge-tab { top: calc(var(--savane-masthead-h, 56px) + 8px); }
     }`;
 }
 
@@ -974,6 +926,11 @@ function carmeloMarcaCatalogInteriorCss(scope, marcaMeta) {
       margin-top: 12px;
       padding-top: 14px;
       border-top: 1px solid var(--border-subtle);
+    }
+    ${scope} .catalog-card-carmelo .pedido-card-spec-l {
+      font-weight: 700;
+      color: var(--text-strong);
+      opacity: .72;
     }
     ${scope} .catalog-card-carmelo .pedido-card-spec .qty-input {
       width: 100%;
@@ -1279,6 +1236,19 @@ export function buildSavaneFilterNavCss() {
       letter-spacing: .06em;
       text-transform: uppercase;
       color: #fff;
+    }
+    ${f(' .savane-filter-section-label')} {
+      margin: 14px 0 6px;
+      padding: 0 2px;
+      font-family: "Montserrat", sans-serif;
+      font-size: .58rem;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.45);
+    }
+    ${f(' .savane-filter-section-label:first-child')} {
+      margin-top: 2px;
     }
     ${f(' .savane-filter-panel-hint')} {
       margin: 0 0 10px;
