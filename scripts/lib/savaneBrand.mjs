@@ -927,10 +927,35 @@ function carmeloMarcaCatalogInteriorCss(scope, marcaMeta) {
       padding-top: 14px;
       border-top: 1px solid var(--border-subtle);
     }
+    ${scope} .catalog-card-carmelo .pedido-card-spec {
+      table-layout: fixed;
+    }
+    ${scope} .catalog-card-carmelo .pedido-card-spec td {
+      text-align: center;
+      vertical-align: middle;
+      padding: 8px 6px;
+    }
     ${scope} .catalog-card-carmelo .pedido-card-spec-l {
+      font-size: .7rem;
       font-weight: 700;
       color: var(--text-strong);
-      opacity: .72;
+      opacity: .78;
+      text-align: center;
+      margin-bottom: 6px;
+    }
+    ${scope} .catalog-card-carmelo .pedido-card-spec-v {
+      font-size: .72rem;
+      font-weight: 600;
+      text-align: center;
+      margin-top: 8px;
+      padding-top: 8px;
+    }
+    ${scope} .catalog-card-carmelo .pedido-card-spec-v.pedido-card-spec-preco {
+      font-size: .7rem;
+    }
+    ${scope} .catalog-card-carmelo .pedido-card-spec .qty-input {
+      margin: 0 auto;
+      display: block;
     }
     ${scope} .catalog-card-carmelo .pedido-card-spec .qty-input {
       width: 100%;
@@ -1217,7 +1242,9 @@ export function buildSavaneFilterNavCss() {
       color: #fff;
     }
     ${f(' .savane-filter-rail-btn.is-active')} {
-      color: var(--accent-bright, ${b.gold});
+      color: #fff;
+      background: rgba(255, 255, 255, .1);
+      box-shadow: inset 3px 0 0 var(--accent, ${b.gold});
     }
     ${f(' .savane-filter-panel')} {
       min-height: 0;
@@ -1280,9 +1307,15 @@ export function buildSavaneFilterNavCss() {
       transition: background .12s, border-color .12s, color .12s;
     }
     ${f(' .savane-filter-sidebar .savane-filter-tag.is-on')} {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
+      background: #fff;
+      border-color: #fff;
+      color: #1c1c1e;
+      font-weight: 700;
+      box-shadow: 0 0 0 2px var(--accent, ${b.gold});
+    }
+    ${f(' .savane-filter-sidebar .savane-filter-tag.is-on:hover')} {
+      background: #f6f5f3;
+      color: #111;
     }
     ${f(' .savane-filter-panel-actions')} {
       margin-top: 4px;

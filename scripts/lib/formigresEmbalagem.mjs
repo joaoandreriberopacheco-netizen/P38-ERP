@@ -5,7 +5,31 @@
  */
 import { normFmt } from './formigresCatalog.mjs';
 
-const FORMATO_ALIASES = { '87x87': '88x88' };
+/** Tamanhos do portal Carmelo Fior → formato da ficha Formigres. */
+const FORMATO_ALIASES = {
+  '87x87': '88x88',
+  '83x83': '88x88',
+  '84x84': '88x88',
+  '90x90': '88x88',
+  '80x80': '88x88',
+  '67x67': '66x66',
+  '68x68': '66x66',
+  '75x75': '66x66',
+  '74x74': '66x66',
+  '37x59': '33x59',
+  '36x58': '33x59',
+  '38x75': '34x60',
+  '37x74': '34x60',
+  '62x62': '61x61',
+  '56x100': '60x120',
+  '41x90': '34x60',
+  '31x60': '34x60',
+  '31x31': '32x45',
+  '32x57': '32x45',
+  '32x60': '34x60',
+  '20x60': '34x60',
+  '57x57': '50x50',
+};
 
 /** @type {Record<string, { m2PorCaixa: number, caixasPorPalete: number, pesoKgCaixa?: number }>} */
 const EMBALAGEM_POR_FORMATO = {

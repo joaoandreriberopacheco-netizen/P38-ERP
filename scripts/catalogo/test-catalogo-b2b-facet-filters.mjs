@@ -50,6 +50,8 @@ function checkHtml(name, html) {
   }
   if (name === 'fiorano') {
     checks.fioranoMutedAccent = !html.includes('--accent: #2563eb');
+    checks.fioranoEmbData =
+      html.includes('"marca_nome":"Fiorano"') && html.includes('"m2_por_palete":') && !/"marca_nome":"Fiorano"[^]*?"m2_por_palete":null/.test(html.slice(0, 500000));
     checks.formatoGuide = html.includes('id="b2b-formato-guide"');
     checks.formatoGuideZoom = html.includes('openB2bFormatoGuideZoom');
   }
