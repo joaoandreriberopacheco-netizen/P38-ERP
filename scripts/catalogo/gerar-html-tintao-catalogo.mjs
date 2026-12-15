@@ -5508,11 +5508,11 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const cod = item.codigo_tintao;
       const qty = getQty(cod);
       const pack = fmtEmbalagemText(item);
-      const foto = img
-        ? '<button type="button" class="thumb-btn' + (imgs.length > 1 ? ' has-gallery' : '') + '" tabindex="-1" data-cod="' + esc(cod) + '" data-title="' + esc(titulo) + '" title="Ver fotos"><img src="' + esc(img) + '" alt="" loading="lazy" />' + (imgs.length > 1 ? '<span class="thumb-more" aria-hidden="true">▦</span>' : '') + '</button>'
-        : '<span class="thumb-empty">—</span>';
       const warn = item.match_status !== 'encontrado' ? ' <span class="badge warn">sem match</span>' : '';
       if (IS_B2B_CATALOG) {
+        const foto = img
+          ? renderCatalogCardThumb(item, cod, titulo, imgs, img)
+          : '<span class="thumb-empty">—</span>';
         const m2tot = qty ? itemM2Total(item, qty) : null;
         const cxTot = qty ? itemCaixasTotal(item, qty) : null;
         const pesoTot = qty ? itemPesoTotal(item, qty) : null;
@@ -5541,6 +5541,9 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
           '<td class="pedido-col-num pedido-col-preco col-preco' + (hasDescontoAtivo() ? ' has-desc' : '') + '">' + fmtPrecoHtml(item.preco_m2) + '</td>' +
           '<td class="pedido-col-num col-subtotal model-col-sub">' + (sub ? esc(fmtMoney(sub)) : '') + '</td></tr>';
       }
+      const foto = img
+        ? '<button type="button" class="thumb-btn' + (imgs.length > 1 ? ' has-gallery' : '') + '" tabindex="-1" data-cod="' + esc(cod) + '" data-title="' + esc(titulo) + '" title="Ver fotos"><img src="' + esc(img) + '" alt="" loading="lazy" />' + (imgs.length > 1 ? '<span class="thumb-more" aria-hidden="true">▦</span>' : '') + '</button>'
+        : '<span class="thumb-empty">—</span>';
       const marcaGrupoCols = CATALOG_SKIN === 'pagleve'
         ? '<td class="col-marca" title="' + esc(item.marca_nome || '') + '">' + esc(item.marca_nome || '—') + '</td>' +
           '<td class="col-grupo" title="' + esc(item.fabricante_grupo || '') + '">' + esc(item.fabricante_grupo || '—') + '</td>'
@@ -5602,11 +5605,23 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const hay = normalize((row.dataset.search || '') + ' ' + (row.textContent || ''));
       return terms.some((t) => hay.includes(t));
     }
+    function catalogFormatoAspectRatio(fmt) {
+      const raw = String(fmt || '').trim();
+      const m = raw.match(/(\d+(?:[.,]\d+)?)\s*[x×X]\s*(\d+(?:[.,]\d+)?)/i);
+      if (!m) return '';
+      const w = parseFloat(m[1].replace(',', '.'));
+      const h = parseFloat(m[2].replace(',', '.'));
+      if (!w || !h) return '';
+      return w + ' / ' + h;
+    }
     function renderCatalogCardThumb(item, cod, titulo, imgs, img) {
+      const fmtAspect = b2bFacetCardSkins() ? catalogFormatoAspectRatio(item.formato) : '';
+      const fmtCls = fmtAspect ? ' catalog-card-thumb-formato' : '';
+      const fmtStyle = fmtAspect ? ' style="--thumb-aspect: ' + fmtAspect + ';"' : '';
       if (!img) {
-        return '<span class="pedido-card-thumb pedido-card-thumb-empty" aria-hidden="true">—</span>';
+        return '<span class="pedido-card-thumb pedido-card-thumb-empty' + fmtCls + '"' + fmtStyle + ' aria-hidden="true">—</span>';
       }
-      return '<button type="button" class="thumb-btn catalog-card-thumb-btn' + (imgs.length > 1 ? ' has-gallery' : '') + '" tabindex="-1" data-cod="' + esc(cod) + '" data-title="' + esc(titulo) + '" title="Ver fotos"><img class="pedido-card-thumb" src="' + esc(img) + '" alt="" loading="lazy" />' + (imgs.length > 1 ? '<span class="thumb-more" aria-hidden="true">▦</span>' : '') + '</button>';
+      return '<button type="button" class="thumb-btn catalog-card-thumb-btn' + fmtCls + (imgs.length > 1 ? ' has-gallery' : '') + '"' + fmtStyle + ' tabindex="-1" data-cod="' + esc(cod) + '" data-title="' + esc(titulo) + '" title="Ver fotos"><img class="pedido-card-thumb" src="' + esc(img) + '" alt="" loading="lazy" />' + (imgs.length > 1 ? '<span class="thumb-more" aria-hidden="true">▦</span>' : '') + '</button>';
     }
     function renderCatalogCardQtyEdit(cod, qty, m2tot) {
       return '<div class="pedido-card-qty catalog-card-qty-edit">' +

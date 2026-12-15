@@ -67,6 +67,10 @@ function checkHtml(name, html) {
     checks.cardTexturaPillSavane =
       html.includes('html[data-skin="formigres"] .pedido-meta-textura') &&
       html.includes('html[data-skin="savane"] .pedido-meta-textura');
+    checks.thumbFormatoAspect =
+      html.includes('function catalogFormatoAspectRatio') &&
+      html.includes('catalog-card-thumb-formato') &&
+      html.includes('object-fit: contain');
   }
   if (name === 'arielle' || name === 'fiorano') {
     checks.carmeloCleanMasthead =

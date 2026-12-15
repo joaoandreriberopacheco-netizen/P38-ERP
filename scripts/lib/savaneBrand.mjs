@@ -429,6 +429,38 @@ export function buildSavaneB2bLayoutCss(heroBgDataUri = '') {
         width: 72px;
         height: 72px;
       }
+      ${s} .catalog-card-thumb-btn.catalog-card-thumb-formato {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f4f4f3;
+      }
+      ${s} .catalog-card-thumb-btn.catalog-card-thumb-formato .pedido-card-thumb {
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        max-height: 100%;
+        aspect-ratio: var(--thumb-aspect, 1);
+        object-fit: contain;
+        object-position: center;
+      }
+      ${s} .pedido-col-foto .catalog-card-thumb-formato,
+      ${s} .pedido-col-foto .thumb-btn.catalog-card-thumb-formato {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 52px;
+        height: 52px;
+        background: #f4f4f3;
+        border-radius: 6px;
+      }
+      ${s} .pedido-col-foto .catalog-card-thumb-formato .pedido-card-thumb,
+      ${s} .pedido-col-foto .thumb-btn.catalog-card-thumb-formato img {
+        max-width: 100%;
+        max-height: 100%;
+        aspect-ratio: var(--thumb-aspect, 1);
+        object-fit: contain;
+      }
       ${s} .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .pedido-card-head {
         grid-template-columns: 72px minmax(0, 1fr);
         column-gap: 10px;
@@ -1039,12 +1071,30 @@ function b2bRichCatalogCardCss(scope) {
       background: #f8f7f5;
       flex-shrink: 0;
     }
+    ${scope} .catalog-card-carmelo .catalog-card-thumb-btn {
+      align-items: center;
+      justify-content: center;
+    }
+    ${scope} .catalog-card-carmelo .catalog-card-thumb-btn.catalog-card-thumb-formato {
+      display: flex;
+    }
     ${scope} .catalog-card-carmelo .catalog-card-thumb-btn .pedido-card-thumb {
+      display: block;
+      border-radius: inherit;
+    }
+    ${scope} .catalog-card-carmelo .catalog-card-thumb-btn.catalog-card-thumb-formato .pedido-card-thumb {
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: 100%;
+      aspect-ratio: var(--thumb-aspect, 1);
+      object-fit: contain;
+      object-position: center;
+    }
+    ${scope} .catalog-card-carmelo .catalog-card-thumb-btn:not(.catalog-card-thumb-formato) .pedido-card-thumb {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      display: block;
-      border-radius: inherit;
     }
     ${scope} .catalog-card-carmelo .pedido-card-thumb-empty {
       width: var(--carmelo-card-thumb);
