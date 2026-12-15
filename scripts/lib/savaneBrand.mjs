@@ -1716,20 +1716,17 @@ export function buildSavaneFilterNavCss() {
       body.savane-filter-menu-open {
         overflow: hidden;
       }
-      ${f(' .savane-filter-sidebar.is-menu-open')} {
+      ${f(' .savane-filter-sidebar.is-menu-open:not(.is-level2-open)')} {
         max-width: min(296px, 78vw);
       }
       ${f(' .savane-filter-sidebar.is-menu-open.is-level2-open')} {
-        max-width: min(100vw, 100%);
-        width: 100%;
+        max-width: 100vw;
+        width: max-content;
       }
       ${f(' .savane-filter-sidebar.is-menu-open.is-level2-open .savane-filter-layer-1')} {
-        display: none;
-      }
-      ${f(' .savane-filter-sidebar.is-menu-open.is-level2-open .savane-filter-layer-2')} {
-        flex-basis: 100%;
-        width: 100%;
-        max-width: 100%;
+        flex: 0 0 var(--savane-filter-layer1-w);
+        width: var(--savane-filter-layer1-w);
+        display: flex;
       }
       ${f(' .savane-filter-mobile-close')} {
         display: flex;

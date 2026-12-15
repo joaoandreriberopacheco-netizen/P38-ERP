@@ -142,7 +142,7 @@ export function buildSavaneFilterRailHtml(extraFilterPanelHtml = '', options = {
     <div class="savane-filter-layer savane-filter-layer-2 savane-filter-panel" id="savane-filter-panel" aria-labelledby="savane-filter-panel-title" aria-label="Segundo nível — opções do filtro">
       <header class="savane-filter-panel-head">
         <h2 class="savane-filter-panel-title" id="savane-filter-panel-title">Filtros</h2>
-        <button type="button" class="savane-filter-panel-close-mobile" id="savane-filter-panel-close-mobile" aria-label="Fechar menu">×</button>
+        <button type="button" class="savane-filter-panel-close-mobile" id="savane-filter-panel-close-mobile" aria-label="Voltar ao menu principal">×</button>
       </header>
       <p class="savane-filter-panel-hint" id="savane-filter-panel-hint"></p>
       ${extraFilterPanelHtml}
@@ -415,11 +415,16 @@ export function buildSavaneFilterClientJs(meta, copy) {
       if (clearBtn) clearBtn.classList.toggle('is-active', n > 0);
     }
     function savaneSyncSidebarTop() {
-      const block = document.getElementById('b2b-facet-masthead-block');
-      const wrap = block || document.getElementById('b2b-facet-masthead-wrap') || document.querySelector('.savane-masthead');
+      const wrap =
+        document.getElementById('b2b-facet-masthead-wrap') ||
+        document.querySelector('.savane-masthead');
       if (!wrap) return;
-      const h = Math.round(wrap.getBoundingClientRect().height);
+      const h = Math.max(0, Math.round(wrap.getBoundingClientRect().height));
       document.documentElement.style.setProperty('--savane-masthead-h', h + 'px');
+    }
+    function savaneFilterCloseLevel2Panel() {
+      document.getElementById('savane-filter-sidebar')?.classList.remove('is-level2-open');
+      savaneFilterUpdateRailState();
     }
     function savaneFilterOpenDesktop(group) {
       savaneFilterOpenGroup = group;
@@ -553,7 +558,8 @@ export function buildSavaneFilterClientJs(meta, copy) {
       });
       document.getElementById('savane-filter-panel-close-mobile')?.addEventListener('click', (e) => {
         e.preventDefault();
-        savaneCloseFilterMenu();
+        if (savaneFilterMediaMobile()) savaneFilterCloseLevel2Panel();
+        else savaneCloseFilterMenu();
       });
       const menuBtn = document.getElementById('savane-masthead-menu-btn');
       document.addEventListener('pointerdown', (e) => {
