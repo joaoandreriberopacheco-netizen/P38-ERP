@@ -31,7 +31,13 @@ function checkHtml(name, html) {
   if (name === 'formigres') {
     checks.formatoGuide = html.includes('id="b2b-formato-guide"');
     checks.formatoGuideZoom = html.includes('openB2bFormatoGuideZoom');
-    checks.mastheadToolsWhite = html.includes('html[data-skin="formigres"] .savane-masthead-tools') && html.includes('background: #fff');
+    checks.mastheadLeanChrome =
+      html.includes('savane-masthead--lean') && html.includes('b2b-facet-masthead-stat');
+    checks.descontoInSidebar =
+      html.includes('id="savane-filter-rail-desconto"') &&
+      html.includes('id="savane-filter-desconto-body"') &&
+      !html.includes('savane-masthead-tools">\n          <div class="site-desconto');
+    checks.mobileSidebarClose = html.includes('id="savane-filter-mobile-close"');
     checks.formigresRichCard =
       html.includes('B2B_RICH_CARD = true') && html.includes('catalog-card-carmelo');
     checks.formigresLeanToolbar =
@@ -51,7 +57,8 @@ function checkHtml(name, html) {
   }
   if (name === 'arielle' || name === 'fiorano') {
     checks.carmeloCleanMasthead =
-      html.includes(`html[data-carmelo-marca="${name}"] .savane-masthead-tools`) && html.includes('background: #fff');
+      html.includes('savane-masthead--lean') && html.includes('b2b-facet-masthead-stat');
+    checks.mobileSidebarClose = html.includes('id="savane-filter-mobile-close"');
     checks.carmeloWarmBg = html.includes('#f6f5f3');
     checks.catalogCardsHead = !html.includes('id="catalog-mobile-sticky-head"');
     checks.carmeloCartCard = html.includes('catalog-card-carmelo') && html.includes('CARMELO_MARCA_CATALOG = true');

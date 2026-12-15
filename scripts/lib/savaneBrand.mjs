@@ -150,6 +150,14 @@ export function buildSavaneB2bLayoutCss(heroBgDataUri = '') {
       background: ${b.siteHeaderBlack};
       padding: 0;
     }
+    ${s} .savane-masthead--lean .savane-masthead-logo {
+      flex: 1 1 auto;
+      width: 100%;
+      background: #fff;
+    }
+    ${s} .savane-masthead--lean {
+      box-shadow: 0 1px 0 rgba(0,0,0,.08);
+    }
     ${s} .savane-masthead-menu-btn {
       flex: 0 0 auto;
       display: flex;
@@ -1331,6 +1339,9 @@ export function buildSavaneFilterNavCss() {
     }
     ${f(' .savane-filter-backdrop:not([hidden])')} {
       display: block;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
     }
     ${f(' .savane-filter-sidebar')} {
       position: fixed;
@@ -1432,6 +1443,12 @@ export function buildSavaneFilterNavCss() {
       gap: 8px;
       margin: 12px 0 6px;
     }
+    ${f(' .savane-filter-panel-close-mobile')} {
+      display: none;
+    }
+    ${f(' .savane-filter-mobile-close')} {
+      display: none;
+    }
     ${f(' .savane-filter-panel-title')} {
       margin: 0;
       font-family: "Montserrat", sans-serif;
@@ -1516,6 +1533,67 @@ export function buildSavaneFilterNavCss() {
       z-index: 100;
       position: sticky;
     }
+    ${f(' .savane-masthead--lean')} {
+      flex-wrap: nowrap;
+      align-items: stretch;
+    }
+    ${f(' .savane-masthead--lean .savane-masthead-logo')} {
+      flex: 1 1 auto;
+      width: 100%;
+      background: #fff;
+    }
+    ${f(' .b2b-facet-masthead-wrap')} {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #fff;
+    }
+    ${f(' .b2b-facet-masthead-stat')} {
+      margin: 0;
+      padding: 6px 16px 10px;
+      font-size: .8rem;
+      line-height: 1.35;
+      color: #1a1a1a;
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+    }
+    ${f(' .b2b-facet-masthead-stat .site-stat')} {
+      color: #1a1a1a;
+      font-size: inherit;
+      max-width: none;
+      text-align: left;
+    }
+    ${f(' .b2b-facet-masthead-stat .site-stat strong')} {
+      color: #1a1a1a;
+      font-weight: 700;
+    }
+    ${f(' .savane-filter-desconto-body .savane-sidebar-desconto')} {
+      margin: 8px 0 12px;
+    }
+    ${f(' .savane-filter-desconto-body .savane-sidebar-desconto label')} {
+      display: block;
+      margin-bottom: 6px;
+      font-family: "Montserrat", sans-serif;
+      font-size: .68rem;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.88);
+    }
+    ${f(' .savane-filter-desconto-body .savane-sidebar-desconto input')} {
+      width: 4.5rem;
+      border-color: rgba(255,255,255,.35);
+      background: rgba(255,255,255,.95);
+      color: #1a1a1a;
+    }
+    ${f(' .savane-filter-active-summary')},
+    ${f(' .savane-filter-discount-summary')} {
+      margin: 0 0 10px;
+      font-size: .68rem;
+      line-height: 1.45;
+      color: rgba(255,255,255,.82);
+    }
     ${f(' .help-fab-anchor')},
     ${f(' #help-tour-fab')} { display: none !important; }
     ${f(' .savane-toolbar-filter-open')},
@@ -1533,6 +1611,64 @@ export function buildSavaneFilterNavCss() {
       ${f('')} {
         --savane-filter-layer1-w: min(44vw, 168px);
         --savane-filter-layer2-w: min(52vw, 220px);
+      }
+      body.savane-filter-menu-open {
+        overflow: hidden;
+      }
+      ${f(' .savane-filter-sidebar.is-menu-open')} {
+        max-width: min(296px, 78vw);
+      }
+      ${f(' .savane-filter-sidebar.is-menu-open.is-level2-open')} {
+        max-width: min(100vw, 100%);
+        width: 100%;
+      }
+      ${f(' .savane-filter-sidebar.is-menu-open.is-level2-open .savane-filter-layer-1')} {
+        display: none;
+      }
+      ${f(' .savane-filter-sidebar.is-menu-open.is-level2-open .savane-filter-layer-2')} {
+        flex-basis: 100%;
+        width: 100%;
+        max-width: 100%;
+      }
+      ${f(' .savane-filter-mobile-close')} {
+        display: block;
+        flex: 0 0 auto;
+        width: calc(100% - 24px);
+        margin: 10px 12px 4px;
+        padding: 12px 14px;
+        border: 1px solid rgba(255,255,255,.22);
+        border-radius: 6px;
+        background: rgba(255,255,255,.08);
+        color: #fff;
+        font-family: "Montserrat", sans-serif;
+        font-size: .78rem;
+        font-weight: 700;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      ${f(' .savane-filter-panel-close-mobile')} {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        margin-left: auto;
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        border: 1px solid rgba(255,255,255,.25);
+        border-radius: 8px;
+        background: rgba(255,255,255,.1);
+        color: #fff;
+        font-size: 1.35rem;
+        line-height: 1;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      ${f(' .savane-filter-panel-title')} {
+        flex: 1 1 auto;
+        min-width: 0;
       }
       ${f(' #app-shell.app-shell-b2b-facet')},
       ${f(' #app-shell.app-shell-savane')} { padding-left: 0; }

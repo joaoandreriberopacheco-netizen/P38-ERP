@@ -1848,7 +1848,12 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   const b2bFacetMastheadLogoSrc = savaneHeaderLayout
     ? savaneMastheadLogoDataUri
     : headerLogo;
-  const b2bFacetMastheadToolsHtml = `${siteHubHtml}${siteDescontoHtml}${siteStatHtml}`;
+  const b2bFacetMastheadToolsHtml = b2bFacetLeanChrome
+    ? (siteHubHtml || '')
+    : `${siteHubHtml}${siteDescontoHtml}${siteStatHtml}`;
+  const b2bFacetStatBelowHtml = b2bFacetLeanChrome
+    ? `<p class="b2b-facet-masthead-stat" aria-live="polite">${siteStatHtml}</p>`
+    : '';
   const b2bFacetMastheadHtml =
     b2bFacetFilterLayout && b2bFacetMastheadLogoSrc
       ? buildB2bFacetMastheadHtml({
@@ -1866,6 +1871,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         brandLabel: escTpl(cfg.brandSiteLabel || headBrandName),
         toolsHtml: b2bFacetMastheadToolsHtml,
         logoWhite: savaneHeaderLayout,
+        leanChrome: b2bFacetLeanChrome,
+        statBelowHtml: b2bFacetStatBelowHtml,
       })
       : '';
   const savaneExploreHeroHtml = '';
@@ -2030,6 +2037,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     ? buildSavaneFilterRailHtml(b2bFormatoGuideHtml, {
       regimeInSidebar: b2bFacetLeanChrome,
       tourInSidebar: catalogTourEnabled && b2bFacetFilterLayout,
+      discountInSidebar: b2bFacetLeanChrome,
     })
     : '';
   const savaneToolbarFiltersHtml = b2bFacetFilterLayout ? buildSavaneFilterToolbarMobileHtml() : '';
@@ -5598,6 +5606,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       }
       updateModelosCount();
       updateAccordionCounts();
+      if (typeof savaneFilterUpdateSidebarSummary === 'function') savaneFilterUpdateSidebarSummary();
     }
     function formatAccCount(visible, total, suffix) {
       if (visible === total) return suffix ? (visible + ' ' + suffix) : String(visible);
