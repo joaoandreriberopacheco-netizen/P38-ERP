@@ -1307,17 +1307,28 @@ function b2bRichCatalogCardCss(scope) {
       padding: 1px 7px;
       vertical-align: middle;
     }
-    ${scope} .pedido-meta-linha {
-      display: inline-block;
+    ${scope} .pedido-meta-linha-text {
       font-weight: 800;
-      font-size: .62rem;
+      font-size: .68rem;
       letter-spacing: .1em;
       color: var(--text-strong);
-      background: rgba(0, 0, 0, .06);
-      border: 1px solid rgba(0, 0, 0, .1);
-      border-radius: 4px;
-      padding: 2px 6px;
-      vertical-align: middle;
+    }
+    ${scope} .pedido-meta-uso-sq {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      min-width: 30px;
+      height: 30px;
+      padding: 0 4px;
+      background: var(--accent);
+      color: #fff;
+      font-family: "Montserrat", sans-serif;
+      font-weight: 700;
+      font-size: .62rem;
+      letter-spacing: .02em;
+      line-height: 1;
+      border-radius: 2px;
     }
     ${scope} .pedido-meta-formato {
       display: inline-block;

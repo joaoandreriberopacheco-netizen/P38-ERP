@@ -57,7 +57,13 @@ function checkHtml(name, html) {
     checks.usoLegendLayout =
       html.includes('savane-filter-tag--legend') && html.includes('savaneFilterUsoLegendTagHtml');
     checks.cardLinhaBadge =
-      html.includes('pedido-meta-linha') && html.includes('catalogLinhaBadgeLabel');
+      html.includes('pedido-meta-linha-text') && html.includes('catalogLinhaBadgeLabel');
+    checks.cardUsoSquare =
+      html.includes('pedido-meta-uso-sq') && html.includes('catalogUsoCodeFromItem');
+    checks.formatoDisplayNoBrokenRegex =
+      html.includes('function b2bFormatoDisplay') &&
+      !html.includes("f.replace(/./g") &&
+      html.includes("if (c === '.') out += ','");
     checks.cardTexturaPillSavane =
       html.includes('html[data-skin="formigres"] .pedido-meta-textura') &&
       html.includes('html[data-skin="savane"] .pedido-meta-textura');
