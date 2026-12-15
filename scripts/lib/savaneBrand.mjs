@@ -610,6 +610,142 @@ const B2B_CLEAN_MASTHEAD_TOOLS = (scope) => `
       ${scope} .site-stat { white-space: normal; text-align: left; max-width: none; }
     }`;
 
+/** Interior do catálogo — mesmo espírito da splash: ar, poucas linhas, acento pontual. */
+function carmeloMarcaCatalogInteriorCss(scope) {
+  return `
+    /* carmelo-catalog-clean */
+    ${scope} .wrap.savane-wrap-with-filters {
+      padding-top: 8px;
+    }
+    ${scope} .page-head {
+      border-bottom: none;
+      padding: 18px 6px 6px;
+    }
+    ${scope} .page-head h1 {
+      font-family: "Montserrat", sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: .12em;
+      line-height: 1.35;
+      color: var(--text-strong);
+    }
+    ${scope} .page-head-hint {
+      font-size: .78rem;
+      font-weight: 500;
+      letter-spacing: .02em;
+      color: var(--muted);
+      max-width: 36em;
+    }
+    ${scope} .toolbar {
+      background: transparent;
+      border-bottom: none;
+      box-shadow: none;
+      padding-top: 2px;
+      padding-bottom: 10px;
+      margin-bottom: 8px;
+      position: static;
+    }
+    ${scope} .search {
+      background: rgba(255, 255, 255, .65);
+      border-color: rgba(0, 0, 0, .07);
+      box-shadow: none;
+    }
+    ${scope} .search:focus {
+      border-color: rgba(0, 0, 0, .12);
+      box-shadow: 0 0 0 3px rgba(0, 0, 0, .04);
+    }
+    ${scope} .regime-panel {
+      border: none;
+      background: rgba(255, 255, 255, .5);
+      border-radius: 12px;
+      box-shadow: none;
+      margin-bottom: 10px;
+    }
+    ${scope} .catalogo {
+      gap: 0;
+    }
+    ${scope} details.acc {
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      border-bottom: 1px solid rgba(0, 0, 0, .06);
+    }
+    ${scope} details.acc:last-child {
+      border-bottom: none;
+    }
+    ${scope} details.acc > summary {
+      padding: 15px 4px;
+      padding-left: calc(4px + var(--depth, 0) * 10px);
+    }
+    ${scope} details.acc > summary:hover {
+      background: transparent;
+    }
+    ${scope} details.acc > summary::before {
+      color: var(--muted);
+      opacity: .65;
+    }
+    ${scope} details.acc[open] > summary::before {
+      color: var(--accent);
+      opacity: 1;
+    }
+    ${scope} .acc-grupo,
+    ${scope} .acc-formato,
+    ${scope} .acc-acab {
+      background: transparent;
+    }
+    ${scope} .acc-title {
+      font-family: "Montserrat", sans-serif;
+      font-weight: 600;
+      font-size: .78rem;
+      letter-spacing: .11em;
+      color: var(--text-strong);
+    }
+    ${scope} .acc-count {
+      border: none;
+      background: rgba(255, 255, 255, .45);
+      font-size: .7rem;
+      color: var(--muted);
+    }
+    ${scope} .catalog-card.catalog-card-b2b.pedido-card {
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      border-bottom: 1px solid rgba(0, 0, 0, .05);
+    }
+    ${scope} .catalog-card.catalog-card-b2b.pedido-card:last-child {
+      border-bottom: none;
+    }
+    ${scope} .btn-primary {
+      background: #1c1c1e;
+      border-color: #1c1c1e;
+      color: #fff;
+    }
+    ${scope} .btn-primary:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    ${scope} .savane-mobile-fill-qty.btn-primary {
+      min-height: 44px;
+    }
+    ${scope} .fab {
+      background: rgba(255, 255, 255, .92);
+      border-color: rgba(0, 0, 0, .08);
+      color: var(--text-strong);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, .06);
+    }
+    ${scope} .cart-fab-badge {
+      background: var(--accent);
+      color: #fff;
+    }
+    ${scope} .catalog-powered {
+      border-top: none;
+      opacity: .85;
+    }`;
+}
+
 function carmeloMarcaWatercolorCss(scope, marca) {
   const rgb = marca.accentRgb;
   const bg = marca.demoBg;
@@ -617,10 +753,10 @@ function carmeloMarcaWatercolorCss(scope, marca) {
     ${scope} body {
       background-color: ${bg};
       background-image:
-        radial-gradient(ellipse 48% 42% at 8% 0%, rgba(${rgb}, .16), transparent 68%),
-        radial-gradient(ellipse 44% 40% at 92% 4%, rgba(${rgb}, .11), transparent 70%),
-        radial-gradient(ellipse 55% 48% at 50% 100%, rgba(${rgb}, .08), transparent 72%),
-        radial-gradient(ellipse 30% 26% at 72% 42%, rgba(${rgb}, .09), transparent 68%);
+        radial-gradient(ellipse 48% 42% at 8% 0%, rgba(${rgb}, .11), transparent 68%),
+        radial-gradient(ellipse 44% 40% at 92% 4%, rgba(${rgb}, .08), transparent 70%),
+        radial-gradient(ellipse 55% 48% at 50% 100%, rgba(${rgb}, .06), transparent 72%),
+        radial-gradient(ellipse 30% 26% at 72% 42%, rgba(${rgb}, .06), transparent 68%);
       background-attachment: fixed;
     }
     ${scope} #app-shell.app-shell-b2b-facet::before {
@@ -672,7 +808,8 @@ export function buildCarmeloMarcaFacetCss(marcaSlug, marcaMeta) {
     ${B2B_CLEAN_MASTHEAD_TOOLS(scope)}
     ${scope} { --savane-filter-layer2-w: 300px; }
     ${guideCss}
-    ${carmeloMarcaWatercolorCss(scope, marcaMeta)}`;
+    ${carmeloMarcaWatercolorCss(scope, marcaMeta)}
+    ${carmeloMarcaCatalogInteriorCss(scope)}`;
 }
 
 /** Masthead + hambúrguer (Formigres / Arielle·Carmelo — Savane usa buildSavaneB2bLayoutCss). */

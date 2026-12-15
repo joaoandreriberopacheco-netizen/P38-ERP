@@ -33,6 +33,7 @@ function checkHtml(name, html) {
     checks.carmeloCleanMasthead =
       html.includes(`html[data-carmelo-marca="${name}"] .savane-masthead-tools`) && html.includes('background: #fff');
     checks.carmeloWatercolor = html.includes(`html[data-carmelo-marca="${name}"] body`);
+    checks.carmeloCatalogClean = html.includes('/* carmelo-catalog-clean */');
   }
   if (name === 'fiorano') {
     checks.formatoGuide = html.includes('id="b2b-formato-guide"');
