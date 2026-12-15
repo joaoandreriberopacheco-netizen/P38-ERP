@@ -1,0 +1,57 @@
+# Republica os três catálogos B2B estáticos (Savane, Formigres, Carmelo Fior).
+# Útil quando a quota da CLI falha ou após configurar VERCEL_CATALOGO_*_PROJECT_ID.
+
+name: Vercel Deploy — Catálogos B2B (retry)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '30 */4 * * *'
+
+concurrency:
+  group: vercel-deploy-catalogos-retry
+  cancel-in-progress: false
+
+jobs:
+  deploy-all:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deploy catálogos (sequencial)
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_CATALOGO_SAVANE_PROJECT_ID: ${{ secrets.VERCEL_CATALOGO_SAVANE_PROJECT_ID }}
+          VERCEL_CATALOGO_FORMIGRES_PROJECT_ID: ${{ secrets.VERCEL_CATALOGO_FORMIGRES_PROJECT_ID }}
+          VERCEL_CATALOGO_CARMELO_FIOR_PROJECT_ID: ${{ secrets.VERCEL_CATALOGO_CARMELO_FIOR_PROJECT_ID }}
+        run: |
+          set +e
+          trim() { printf '%s' "$1" | tr -d '\n\r'; }
+          token=$(trim "$VERCEL_TOKEN")
+          org=$(trim "$VERCEL_ORG_ID")
+          if [ -z "$token" ] || [ -z "$org" ]; then
+            echo "::warning::VERCEL_TOKEN / VERCEL_ORG_ID em falta — deploy ignorado."
+            exit 0
+          fi
+          deploy_one() {
+            local name="$1" dir="$2" project="$3" file="$4"
+            project=$(trim "$project")
+            if [ -z "$project" ]; then
+              echo "::warning::$name — project id em falta, ignorado."
+              return 0
+            fi
+            if [ ! -f "$dir/$file" ]; then
+              echo "::warning::$name — $dir/$file em falta."
+              return 0
+            fi
+            echo "— Deploy $name —"
+            (cd "$dir" && npx --yes vercel@latest deploy --prod --yes --token "$token" --project "$project") || {
+              echo "::warning::$name — deploy falhou (quota ou API)."
+              return 0
+            }
+          }
+          deploy_one "Savane" "deploy/catalogo-savane" "$VERCEL_CATALOGO_SAVANE_PROJECT_ID" "index.html"
+          deploy_one "Formigres" "deploy/catalogo-formigres" "$VERCEL_CATALOGO_FORMIGRES_PROJECT_ID" "catalogo.html"
+          deploy_one "Carmelo Fior" "deploy/catalogo-carmelo-fior" "$VERCEL_CATALOGO_CARMELO_FIOR_PROJECT_ID" "index.html"

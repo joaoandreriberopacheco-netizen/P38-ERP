@@ -21,6 +21,7 @@ import { loadSnapshotFromFile } from '../lib/formigresSnapshot.mjs';
 import { loadSnapshotFromFile as loadSavaneSnapshotFromFile } from '../lib/savaneSnapshot.mjs';
 import { dedupeFormigresGemeas } from '../lib/formigresGemeas.mjs';
 import { REGIME_COMPRADOR_UF_LIST, buildSuframaClientJs, isRegimeCompradorUf } from '../lib/catalogoSuframa.mjs';
+import { CARMELO_LOCAL_USO_LABELS } from '../lib/carmeloLocalUso.mjs';
 import {
   buildCatalogTourClientJs,
   buildCatalogTourCss,
@@ -2014,34 +2015,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       carmeloFacetLayout: Boolean(cfg.marcaSlug),
     })
     : '';
-  const regimePanelHtml = isB2bSkin
-    ? `<section class="regime-panel${carmeloMarcaLeanChrome ? ' regime-panel-offscreen' : ''}" id="regime-panel" aria-label="Regime especial Suframa"${carmeloMarcaLeanChrome ? ' hidden' : ''}>
-      <div class="regime-panel-head">
-        <label class="regime-switch">
-          <input type="checkbox" id="regime-especial-enabled" />
-          <span class="regime-switch-ui" aria-hidden="true"></span>
-          <span class="regime-switch-label">Regime especial</span>
-        </label>
-        <div class="regime-panel-actions">
-          <span class="regime-aliquota-pill" id="regime-aliquota-pill" hidden>
-            Incentivo <strong id="regime-aliquota-val">0%</strong>
-          </span>
-          <button type="button" class="regime-edit-btn" id="regime-edit-btn" hidden aria-label="Editar regime especial" title="Editar regime">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-          </button>
-        </div>
-      </div>
-      <p class="regime-summary" id="regime-summary" hidden></p>
-    </section>`
-    : '';
-  const regimeDialogHtml = isB2bSkin
-    ? `<div class="regime-overlay" id="regime-overlay" role="dialog" aria-modal="true" aria-label="Regime especial Suframa">
-      <section class="regime-dialog" id="regime-dialog">
-        <div class="regime-dialog-head">
-          <h2>Regime Suframa</h2>
-          <button type="button" class="regime-dialog-close" id="regime-dialog-close" aria-label="Fechar">×</button>
-        </div>
-        <p class="regime-dialog-fabricante" id="regime-fabricante-hint">Fabricante: ${escTpl(cfg.fabricanteNome || 'Formigres')} (${escTpl(cfg.fabricanteUf || 'SP')})</p>
+  const regimeEditorFieldsHtml = isB2bSkin
+    ? `<p class="regime-dialog-fabricante" id="regime-fabricante-hint">Fabricante: ${escTpl(cfg.fabricanteNome || 'Formigres')} (${escTpl(cfg.fabricanteUf || 'SP')})</p>
         <label class="regime-dialog-switch" for="regime-dialog-enabled">
           <input type="checkbox" id="regime-dialog-enabled" />
           <span class="regime-dialog-switch-ui" aria-hidden="true"></span>
@@ -2078,10 +2053,40 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         <p class="regime-dialog-summary" id="regime-dialog-summary" hidden></p>
         <div class="regime-dialog-actions">
           <button type="button" class="btn btn-primary" id="regime-dialog-apply">Concluir</button>
+        </div>`
+    : '';
+  const regimePanelHtml = isB2bSkin
+    ? `<section class="regime-panel${carmeloMarcaLeanChrome ? ' regime-panel-offscreen' : ''}" id="regime-panel" aria-label="Regime especial Suframa"${carmeloMarcaLeanChrome ? ' hidden' : ''}>
+      <div class="regime-panel-head">
+        <label class="regime-switch">
+          <input type="checkbox" id="regime-especial-enabled" />
+          <span class="regime-switch-ui" aria-hidden="true"></span>
+          <span class="regime-switch-label">Regime especial</span>
+        </label>
+        <div class="regime-panel-actions">
+          <span class="regime-aliquota-pill" id="regime-aliquota-pill" hidden>
+            Incentivo <strong id="regime-aliquota-val">0%</strong>
+          </span>
+          <button type="button" class="regime-edit-btn" id="regime-edit-btn" hidden aria-label="Editar regime especial" title="Editar regime">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          </button>
         </div>
+      </div>
+      <p class="regime-summary" id="regime-summary" hidden></p>
+    </section>`
+    : '';
+  const regimeDialogHtml =
+    isB2bSkin && !b2bFacetLeanChrome
+      ? `<div class="regime-overlay" id="regime-overlay" role="dialog" aria-modal="true" aria-label="Regime especial Suframa">
+      <section class="regime-dialog" id="regime-dialog">
+        <div class="regime-dialog-head">
+          <h2>Regime Suframa</h2>
+          <button type="button" class="regime-dialog-close" id="regime-dialog-close" aria-label="Fechar">×</button>
+        </div>
+        ${regimeEditorFieldsHtml}
       </section>
     </div>`
-    : '';
+      : '';
 
   const carmeloSplashCss = carmeloMarcaSplash
     ? `
@@ -2114,6 +2119,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       regimeInSidebar: b2bFacetLeanChrome,
       tourInSidebar: catalogTourEnabled && b2bFacetFilterLayout,
       discountInSidebar: b2bFacetLeanChrome,
+      regimePanelHtml: b2bFacetLeanChrome ? regimeEditorFieldsHtml : '',
       skin: cfg.skin || '',
     })
     : '';
@@ -4023,7 +4029,14 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         }
       }
       window.__tintaoForceReveal = forceReveal;
-      setTimeout(forceReveal, ${brandMarcaSplash ? 9000 : 2800});
+      var revealMs = ${isB2bSkin ? 500 : brandMarcaSplash ? 9000 : 2800};
+      if (location.protocol === 'file:') revealMs = 150;
+      setTimeout(forceReveal, revealMs);
+      document.addEventListener('DOMContentLoaded', function () {
+        if (location.protocol === 'file:' || /^(localhost|127\\.0\\.0\\.1)$/.test(location.hostname)) {
+          setTimeout(forceReveal, 120);
+        }
+      });
     })();
   </script>
   <div class="load-overlay" id="load-overlay" role="status" aria-live="polite" aria-busy="true">
@@ -4232,6 +4245,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     const DESCONTO_KEY = '${cfg.descontoKey}';
     const REGIME_KEY = '${cfg.regimeKey || ''}';
     const IS_B2B_CATALOG = ${isB2bSkin};
+    const B2B_REGIME_IN_SIDEBAR = ${b2bFacetLeanChrome ? 'true' : 'false'};
+    const CARMELO_LOCAL_USO_LABELS = ${JSON.stringify(CARMELO_LOCAL_USO_LABELS)};
     const CARMELO_MARCA_SPLASH = ${carmeloMarcaSplash ? 'true' : 'false'};
     const CARMELO_MARCA_CATALOG = ${cfg.marcaSlug ? 'true' : 'false'};
     const B2B_RICH_CARD = ${b2bFacetFilterLayout && isB2bSkin ? 'true' : 'false'};
@@ -4387,10 +4402,21 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       if (!IS_B2B_CATALOG) return;
       regimeDialogMode = mode;
       populateRegimeDialogForm();
+      if (typeof B2B_REGIME_IN_SIDEBAR !== 'undefined' && B2B_REGIME_IN_SIDEBAR) {
+        if (typeof savaneToggleFilterMenu === 'function' && savaneFilterMediaMobile && savaneFilterMediaMobile()) {
+          savaneToggleFilterMenu(true);
+        }
+        if (typeof savaneFilterOpenDesktop === 'function') savaneFilterOpenDesktop('regime');
+        return;
+      }
       document.getElementById('regime-overlay')?.classList.add('open');
     }
     function closeRegimeDialog() {
       regimeDialogMode = null;
+      if (typeof B2B_REGIME_IN_SIDEBAR !== 'undefined' && B2B_REGIME_IN_SIDEBAR) {
+        if (typeof savaneFilterCloseLevel2Panel === 'function') savaneFilterCloseLevel2Panel();
+        return;
+      }
       document.getElementById('regime-overlay')?.classList.remove('open');
     }
     function applyRegimeDialog() {
@@ -5361,11 +5387,21 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const tip = lbl === 'BOLD' ? 'Linha Bold' : 'Linha retificada';
       return '<strong class="pedido-meta-linha-text" title="' + esc(tip) + '">' + esc(lbl) + '</strong>';
     }
+    function catalogUsoSquareTitle(code) {
+      if (!code) return '';
+      if (
+        (CATALOG_SKIN === 'arielle' || (typeof CARMELO_MARCA_CATALOG !== 'undefined' && CARMELO_MARCA_CATALOG))
+        && CARMELO_LOCAL_USO_LABELS[code]
+      ) {
+        return CARMELO_LOCAL_USO_LABELS[code];
+      }
+      return 'Local de uso ' + code;
+    }
     function renderUsoCodeSquare(item) {
       if (!b2bFacetCardSkins()) return '';
       const code = catalogUsoCodeFromItem(item);
       if (!code) return '';
-      return '<span class="pedido-meta-uso-sq" title="Local de uso ' + esc(code) + '">' + esc(code) + '</span>';
+      return '<span class="pedido-meta-uso-sq" title="' + esc(catalogUsoSquareTitle(code)) + '">' + esc(code) + '</span>';
     }
     function catalogFacetTextureBadgeTitle(item) {
       const raw = CATALOG_SKIN === 'savane'

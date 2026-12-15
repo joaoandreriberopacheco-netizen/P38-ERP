@@ -71,6 +71,7 @@ if (!fs.existsSync(entryPath)) {
 const url = `http://127.0.0.1:${cfg.port}${cfg.urlPath}`;
 console.log(`[catálogo ${cfg.label}] ${url}`);
 console.log(`Pasta servida: ${abs}`);
+console.log('Abra esse link no browser — não abra o .html com duplo-clique (file:// fica tela preta).');
 console.log('Ctrl+C para parar.\n');
 
 spawn('npx', ['--yes', 'serve', abs, '-l', String(cfg.port), '--no-clipboard'], {

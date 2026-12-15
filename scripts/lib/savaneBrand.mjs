@@ -722,6 +722,15 @@ function carmeloMarcaLeanChromeCss(scope) {
     ${scope} .savane-filter-rail-regime.is-active {
       background: rgba(255, 255, 255, .14);
     }
+    ${scope} .savane-filter-regime-body {
+      padding: 4px 14px 16px;
+    }
+    ${scope} .savane-filter-regime-body .regime-dialog-actions {
+      margin-top: 12px;
+    }
+    ${scope} .savane-filter-regime-body .regime-dialog-fields {
+      margin-top: 8px;
+    }
     ${scope} .savane-filter-rail-tour {
       margin-top: auto;
     }

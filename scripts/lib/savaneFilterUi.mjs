@@ -137,12 +137,22 @@ export function buildSavaneFilterEdgeTabHtml() {
 }
 
 export function buildSavaneFilterRailHtml(extraFilterPanelHtml = '', options = {}) {
-  const { regimeInSidebar = false, tourInSidebar = false, discountInSidebar = false, skin = '' } = options;
+  const {
+    regimeInSidebar = false,
+    tourInSidebar = false,
+    discountInSidebar = false,
+    regimePanelHtml = '',
+    skin = '',
+  } = options;
   const descontoPanelHtml = discountInSidebar
     ? `<div class="savane-filter-desconto-body" id="savane-filter-desconto-body" hidden>
       ${buildB2bFacetSidebarDescontoHtml()}
     </div>`
     : '';
+  const regimeBodyHtml =
+    regimeInSidebar && regimePanelHtml
+      ? `<div class="savane-filter-regime-body" id="savane-filter-regime-body" hidden>${regimePanelHtml}</div>`
+      : '';
   return `
   <div class="savane-filter-backdrop" id="savane-filter-backdrop" hidden aria-hidden="true"></div>
   <aside class="savane-filter-sidebar" id="savane-filter-sidebar" aria-label="Menu de filtros" aria-hidden="true">
@@ -163,6 +173,7 @@ export function buildSavaneFilterRailHtml(extraFilterPanelHtml = '', options = {
       <p class="savane-filter-panel-hint" id="savane-filter-panel-hint"></p>
       ${extraFilterPanelHtml}
       ${descontoPanelHtml}
+      ${regimeBodyHtml}
       <div class="savane-filter-tags" id="savane-filter-tags" role="group"></div>
       <div class="savane-filter-panel-actions">
         <button type="button" class="btn savane-filter-clear-group" id="savane-filter-clear-group">Limpar grupo</button>
@@ -354,13 +365,22 @@ export function buildSavaneFilterClientJs(meta, copy) {
     }
     function savaneFilterSyncPanelUi(group) {
       const copy = (SAVANE_FILTER_COPY && SAVANE_FILTER_COPY[group]) || { title: 'Filtros', hint: '' };
-      const title = group === 'clear' ? 'Limpar filtros' : group === 'desconto' ? 'Desconto comercial' : (copy.title || 'Filtros');
+      const title =
+        group === 'clear'
+          ? 'Limpar filtros'
+          : group === 'desconto'
+            ? 'Desconto comercial'
+            : group === 'regime'
+              ? 'Regime Suframa'
+              : (copy.title || 'Filtros');
       const texWord = (SAVANE_FILTER_COPY && SAVANE_FILTER_COPY._clearHintTextureWord) || 'textura';
       const hint = group === 'clear'
         ? ('Remove todas as escolhas de formato, linha, ' + texWord + ' e uso.')
         : group === 'desconto'
           ? 'Percentual negociado com a marca. Soma com o incentivo Suframa quando o regime estiver ativo.'
-          : (copy.hint || '');
+          : group === 'regime'
+            ? 'Incentivo fiscal para compradores na ZFM, ALC ou Amazônia Ocidental. Ajuste UF, destino e regime tributário.'
+            : (copy.hint || '');
       const panel = document.getElementById('savane-filter-panel');
       const sheet = document.getElementById('savane-filter-sheet');
       const titlePanel = document.getElementById('savane-filter-panel-title');
@@ -373,17 +393,30 @@ export function buildSavaneFilterClientJs(meta, copy) {
       if (hintSheet) hintSheet.textContent = hint;
       const deskTags = document.getElementById('savane-filter-tags');
       const descontoBody = document.getElementById('savane-filter-desconto-body');
+      const regimeBody = document.getElementById('savane-filter-regime-body');
       const actions = document.querySelector('#savane-filter-panel .savane-filter-panel-actions');
       if (group === 'desconto') {
         if (descontoBody) descontoBody.hidden = false;
+        if (regimeBody) regimeBody.hidden = true;
         if (deskTags) {
           deskTags.innerHTML = '';
           deskTags.hidden = true;
         }
         if (actions) actions.hidden = true;
         savaneFilterUpdateSidebarSummary();
+      } else if (group === 'regime') {
+        if (regimeBody) regimeBody.hidden = false;
+        if (descontoBody) descontoBody.hidden = true;
+        if (deskTags) {
+          deskTags.innerHTML = '';
+          deskTags.hidden = true;
+        }
+        if (actions) actions.hidden = true;
+        if (typeof populateRegimeDialogForm === 'function') populateRegimeDialogForm();
+        if (typeof syncRegimeDialogUi === 'function') syncRegimeDialogUi();
       } else if (group === 'clear') {
         if (descontoBody) descontoBody.hidden = true;
+        if (regimeBody) regimeBody.hidden = true;
         if (deskTags) {
           deskTags.hidden = false;
           deskTags.innerHTML = '<button type="button" class="savane-filter-tag savane-filter-clear-all-btn" data-savane-clear-all="1">Limpar tudo agora</button>';
@@ -391,6 +424,7 @@ export function buildSavaneFilterClientJs(meta, copy) {
         if (actions) actions.hidden = true;
       } else {
         if (descontoBody) descontoBody.hidden = true;
+        if (regimeBody) regimeBody.hidden = true;
         if (deskTags) deskTags.hidden = false;
         if (actions) actions.hidden = false;
         savaneFilterRenderTags(deskTags, group);
@@ -480,11 +514,11 @@ export function buildSavaneFilterClientJs(meta, copy) {
     }
     function savaneFilterHoverDesktopGroup(group) {
       if (savaneFilterMediaMobile()) return;
-      if (group === 'clear' || group === 'regime' || group === 'tour') {
+      if (group === 'clear' || group === 'tour') {
         document.getElementById('savane-filter-sidebar')?.classList.remove('is-level2-open');
         return;
       }
-      if (group === 'desconto') {
+      if (group === 'desconto' || group === 'regime') {
         savaneFilterOpenDesktop(group);
         return;
       }
@@ -642,8 +676,9 @@ export function buildSavaneFilterClientJs(meta, copy) {
           if (typeof openRegimeDialog === 'function') {
             const on = typeof regimeState !== 'undefined' && regimeState && regimeState.enabled;
             openRegimeDialog(on ? 'edit' : 'enable');
+          } else {
+            savaneFilterOpenDesktop('regime');
           }
-          if (savaneFilterMediaMobile()) savaneCloseFilterMenu();
           return;
         }
         if (group === 'tour') {

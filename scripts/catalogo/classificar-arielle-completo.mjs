@@ -102,6 +102,7 @@ function main() {
         acabamento_label: classif.acabamento_label,
       }),
       referencia: p.referencia || p.codigo || '',
+      local_uso: String(p.local_uso || '').trim(),
       marca_nome: marcaNome,
       preco_m2: preco,
       preco_base_formigres: precoBase ?? null,

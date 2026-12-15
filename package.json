@@ -231,6 +231,7 @@
     "catalogo:preview-fiorano": "node scripts/catalogo/serve-catalogo-local.mjs fiorano",
     "catalogo:preview-arielle": "node scripts/catalogo/serve-catalogo-local.mjs arielle",
     "catalogo:preview-carmelo": "node scripts/catalogo/serve-catalogo-local.mjs carmelo",
+    "catalogo:retry-vercel": "node scripts/catalogo/retry-vercel-catalogos-background.mjs",
     "cotacao:miguel:publish": "cp scripts/cotacao-miguel-alejandro-osorio.html public/cotacoes/miguel-alejandro-osorio.html",
     "produto:nome:restaurar": "node scripts/restaurar-nomes-produto-hierarquia.mjs",
     "produto:nome:restaurar:apply": "node scripts/restaurar-nomes-produto-hierarquia.mjs --apply",

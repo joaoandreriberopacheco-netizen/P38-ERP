@@ -9,10 +9,13 @@ export const IMAGE_BASE = `${CARMELO_FIOR_BASE}/public/images/product`;
 export const ARIELLE_CATEGORY_ID = 4;
 export const UA = 'P38-ERP-catalogo/1.0';
 
+import { carmeloLocalUsoFromAttributes } from './carmeloLocalUso.mjs';
+
 const ATTR = {
   tamanho: 1,
   superficie: 2,
   acabamento: 4,
+  localUso: 6,
 };
 
 function parseSetCookie(headers) {
@@ -232,6 +235,8 @@ export function normalizeProduto(raw) {
     ? (String(catTitle).toLowerCase() === 'fioranno' ? 'Fiorano' : catTitle)
     : 'Arielle';
 
+  const local_uso = carmeloLocalUsoFromAttributes(raw.attributes);
+
   return {
     id: String(raw.id),
     titulo: raw.title || '',
@@ -242,6 +247,7 @@ export function normalizeProduto(raw) {
     acabamento_info: superficieResolved || superficieRaw,
     tipo,
     referencia: raw.code || '',
+    local_uso,
     marca_nome: marcaSite,
     categoria: marcaSite,
     imagem_url,
