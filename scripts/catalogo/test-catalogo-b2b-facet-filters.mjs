@@ -1,0 +1,79 @@
+#!/usr/bin/env node
+import fs from 'node:fs';
+import path from 'node:path';
+
+const ROOT = process.cwd();
+const targets = [
+  { name: 'formigres', file: path.join(ROOT, 'deploy', 'catalogo-formigres', 'catalogo.html') },
+  { name: 'arielle', file: path.join(ROOT, 'deploy', 'catalogo-carmelo-fior', 'marcas', 'arielle', 'index.html') },
+  { name: 'fiorano', file: path.join(ROOT, 'deploy', 'catalogo-carmelo-fior', 'marcas', 'fiorano', 'index.html') },
+];
+
+function checkHtml(name, html) {
+  const isCarmeloMarcaDeploy = name === 'arielle' || name === 'fiorano';
+  const checks = {
+    name,
+    mastheadMenu: html.includes('id="savane-masthead-menu-btn"'),
+    filterSidebar: html.includes('id="savane-filter-sidebar"'),
+    facetJs: html.includes('b2bFacetFiltersEnabled'),
+    applyFacet: html.includes('savaneRowPassesFacetFilters'),
+    clearRail: html.includes('savaneFilterClearFromRail'),
+    appShellClass: html.includes('app-shell-b2b-facet'),
+    noOldSiteBarOnly: isCarmeloMarcaDeploy
+      ? html.indexOf('<header class="savane-masthead"') <
+        html.indexOf('<div class="toolbar toolbar-carmelo-lean"')
+      : html.indexOf('savane-masthead') < html.indexOf('class="toolbar"'),
+    cssBackdropScoped: html.includes('html[data-skin="formigres"] .savane-filter-backdrop'),
+    cssNotHideHtmlRoot: !/html\[data-skin="formigres"\],\s*\n\s*html\[data-skin="arielle"\] \.savane-filter-backdrop/.test(
+      html,
+    ),
+  };
+  if (name === 'formigres') {
+    checks.formatoGuide = html.includes('id="b2b-formato-guide"');
+    checks.formatoGuideZoom = html.includes('openB2bFormatoGuideZoom');
+    checks.mastheadToolsWhite = html.includes('html[data-skin="formigres"] .savane-masthead-tools') && html.includes('background: #fff');
+  }
+  if (name === 'arielle' || name === 'fiorano') {
+    checks.carmeloCleanMasthead =
+      html.includes(`html[data-carmelo-marca="${name}"] .savane-masthead-tools`) && html.includes('background: #fff');
+    checks.carmeloWarmBg = html.includes('#f6f5f3');
+    checks.catalogCardsHead = !html.includes('id="catalog-mobile-sticky-head"');
+    checks.carmeloCartCard = html.includes('catalog-card-carmelo') && html.includes('CARMELO_MARCA_CATALOG = true');
+    checks.carmeloCatalogClean = html.includes('/* carmelo-catalog-clean */');
+    checks.carmeloAlwaysCards =
+      html.includes('catalog-card-carmelo') &&
+      /html\[data-carmelo-marca=.*?\] \.catalog-table-wrap[\s\S]{0,80}display: none !important/.test(html);
+    checks.carmeloLeanToolbar =
+      html.includes('toolbar-carmelo-lean') && !html.includes('id="clear-qty-main"');
+    checks.carmeloNoFilterEdge = !html.includes('id="savane-filter-edge-open"');
+    checks.carmeloRegimeRail = html.includes('id="savane-filter-rail-regime"');
+    checks.formatoSectionJs =
+      html.includes('savaneFormatoSection') && html.includes('savane-filter-section-label');
+    checks.carmeloSpecBold = html.includes('.catalog-card-carmelo .pedido-card-spec-l');
+    checks.carmeloDesktopThumb =
+      html.includes('--carmelo-card-thumb') && html.includes('orientation: landscape');
+    checks.b2bViewportPortraitMobile = html.includes('b2bCatalogViewportMobile');
+  }
+  if (name === 'fiorano') {
+    checks.fioranoMutedAccent = !html.includes('--accent: #2563eb');
+    checks.fioranoEmbData =
+      html.includes('"marca_nome":"Fiorano"') && html.includes('"m2_por_palete":') && !/"marca_nome":"Fiorano"[^]*?"m2_por_palete":null/.test(html.slice(0, 500000));
+    checks.formatoGuide = html.includes('id="b2b-formato-guide"');
+    checks.formatoGuideZoom = html.includes('openB2bFormatoGuideZoom');
+  }
+  if (name === 'arielle') {
+    checks.noFormatoGuidePanel = !html.includes('id="b2b-formato-guide"');
+  }
+  return checks;
+}
+
+const results = targets.map(({ name, file }) => {
+  const html = fs.readFileSync(file, 'utf8');
+  const checks = checkHtml(name, html);
+  const ok = Object.values(checks).filter((v) => typeof v === 'boolean').every(Boolean);
+  return { ok, checks };
+});
+
+const ok = results.every((r) => r.ok);
+console.log(JSON.stringify({ ok, results }, null, 2));
+process.exit(ok ? 0 : 1);

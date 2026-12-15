@@ -1,0 +1,42 @@
+#!/usr/bin/env node
+import fs from 'node:fs';
+import path from 'node:path';
+
+const htmlPath = path.join(process.cwd(), 'deploy', 'catalogo-savane', 'index.html');
+const html = fs.readFileSync(htmlPath, 'utf8');
+
+const checks = {
+  filterSidebar: html.includes('id="savane-filter-sidebar"'),
+  filterRail: html.includes('id="savane-filter-rail"'),
+  filterTwoLayers: html.includes('savane-filter-layer-1') && html.includes('savane-filter-layer-2'),
+  hoverCascadeJs: html.includes('savaneFilterHoverDesktopGroup') && html.includes('savaneFilterCollapseDesktopSidebar'),
+  railLabels: html.includes('savane-filter-rail-label'),
+  mastheadBeforeSidebar: html.indexOf('savane-masthead') < html.indexOf('savane-filter-sidebar'),
+  sidebarBelowMasthead: html.includes('--savane-masthead-h') && html.includes('top: var(--savane-masthead-h)'),
+  filterPanel: html.includes('id="savane-filter-panel"'),
+  noMobileBottomMenu: !html.includes('id="savane-filter-bottom"'),
+  noMobileToolbarFilters: !html.includes('id="savane-filter-toolbar-open"'),
+  mobileMastheadHamburger: html.includes('id="savane-masthead-menu-btn"'),
+  mobileMenuWorksOnMobile: !/max-width:\s*720px\)[\s\S]*savane-masthead-menu-btn \{ display: none/.test(html),
+  mobileUsesSidebarNotBottomSheet: /max-width:\s*720px\)[\s\S]*savane-filter-sheet[\s\S]*display: none/.test(html),
+  mobilePaleteBar: html.includes('savane-mobile-qty-bar') && html.includes('start-qty-savane-m'),
+  mobileRailTapJs: html.includes('savaneFilterMediaMobile()') && html.includes('savaneFilterOpenDesktop(group)'),
+  clearRailResetsImmediately: html.includes('savaneFilterClearFromRail') && html.includes("group === 'clear'"),
+  sidebarAboveToolbar: /savane-filter-sidebar[\s\S]*z-index:\s*9[02]/.test(html) && /data-skin="savane"\][\s\S]*\.toolbar[\s\S]*z-index:\s*30/.test(html),
+  filterSheet: html.includes('id="savane-filter-sheet"'),
+  appShellNoSidePadding: /app-shell-savane[\s\S]*padding-left:\s*0/.test(html),
+  mastheadMenuBtn: html.includes('id="savane-masthead-menu-btn"'),
+  noRailIcons: !html.includes('savane-filter-rail-ico'),
+  menuToggleJs: html.includes('savaneToggleFilterMenu'),
+  filterMeta: /const SAVANE_FILTER_META = \{/.test(html),
+  filterFmtInJson: html.includes('"filter_fmt"'),
+  filterUsoInJson: html.includes('"filter_uso"'),
+  dataSavaneAttr: html.includes('data-savane-formato'),
+  applySavaneFilter: html.includes('savaneRowPassesFacetFilters'),
+  filterCss: html.includes('savane-filter-rail') && html.includes('savane-masthead-menu-btn'),
+  montserratTags: /savane-filter-tag[\s\S]*Montserrat/.test(html),
+};
+
+const ok = Object.values(checks).every(Boolean);
+console.log(JSON.stringify({ ok, checks }, null, 2));
+process.exit(ok ? 0 : 1);

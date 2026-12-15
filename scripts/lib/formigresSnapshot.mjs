@@ -3,6 +3,7 @@
  */
 import {
   FORMIGRES_BASE,
+  formigresProdutoPageUrl,
   normFmt,
   parseDesc,
   scoreMatch,
@@ -59,7 +60,7 @@ export function normalizeProduto(raw) {
     categoria: raw.categoria || '',
     imagem_url: resolveImagemUrl(raw),
     imagem_amb_url: imagemAmb ? absUrl(imagemAmb.startsWith('http') ? imagemAmb : imagemAmb) : '',
-    produto_url: `${FORMIGRES_BASE}/produto/${raw.id}`,
+    produto_url: formigresProdutoPageUrl(raw),
     busca_tokens: tokenizeTitulo(raw.titulo || ''),
   };
 }

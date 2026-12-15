@@ -6,13 +6,32 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { classificarArielle, resumirClassificacoesArielle } from '../lib/classificarArielle.mjs';
+import {
+  classificarArielle,
+  labelTexturaExibicaoArielle,
+  resumirClassificacoesArielle,
+} from '../lib/classificarArielle.mjs';
 import { readJson, snapshotPath } from '../lib/catalogoPaths.mjs';
 import { loadSnapshotFromFile } from '../lib/carmeloFiorSnapshot.mjs';
 import { resolvePrecoArielle, TABELA_ARIELLE_META } from '../lib/arielleTabelaPrecos.mjs';
 import { resolveEmbalagemArielle } from '../lib/arielleEmbalagem.mjs';
+import { classificarFormigres } from '../lib/formigresClassificar.mjs';
+import { resolveEmbalagemFormigres } from '../lib/formigresEmbalagem.mjs';
+import { resolvePrecoFormigres } from '../lib/formigresTabelaPrecos.mjs';
 
 const OUT_DIR = path.join(process.cwd(), 'docs', 'imports-local', 'arielle', 'classificacao');
+
+function normMarca(nome) {
+  return String(nome || '')
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+}
+
+function usesArielleEmbalagem(marcaNome) {
+  return normMarca(marcaNome) === 'arielle';
+}
 
 function main() {
   const snapshot = loadSnapshotFromFile(readJson(snapshotPath('arielle')));
@@ -29,8 +48,32 @@ function main() {
       titulo: p.titulo,
     });
     const id = String(p.id);
-    const { preco, faixa, motivo, preco_base: precoBase } = resolvePrecoArielle(p, classif);
-    const emb = resolveEmbalagemArielle(p);
+    const marcaNome = p.marca_nome || 'Arielle';
+    const classifFg = classificarFormigres({
+      tipo: p.tipo,
+      acabamento: p.acabamento,
+      titulo: p.titulo,
+    });
+    let precoRes = resolvePrecoArielle(p, classif);
+    if (precoRes.preco == null && !usesArielleEmbalagem(marcaNome)) {
+      const fgPreco = resolvePrecoFormigres(p, classifFg);
+      if (fgPreco.preco != null) {
+        precoRes = {
+          preco: Math.round(fgPreco.preco * TABELA_ARIELLE_META.descontoFator * 100) / 100,
+          preco_base: fgPreco.preco,
+          faixa: fgPreco.faixa ? `carmelo-${fgPreco.faixa}` : null,
+          motivo: `formigres-97pct;${fgPreco.motivo || 'fg-fallback'}`,
+        };
+      }
+    }
+    const { preco, faixa, motivo, preco_base: precoBase } = precoRes;
+    const embRaw = usesArielleEmbalagem(marcaNome)
+      ? resolveEmbalagemArielle(p)
+      : resolveEmbalagemFormigres(p);
+    const emb = {
+      ...embRaw,
+      embalagem_marca: usesArielleEmbalagem(marcaNome) ? 'arielle' : (embRaw.embalagem_marca || 'formigres'),
+    };
     if (faixa) faixaCount[faixa] = (faixaCount[faixa] || 0) + 1;
     else faixaCount.sem_preco = (faixaCount.sem_preco || 0) + 1;
 
@@ -52,8 +95,14 @@ function main() {
       formigres_tipo: p.tipo || '',
       formigres_acabamento: p.acabamento || '',
       acabamento_label: classif.acabamento_label || '',
+      textura_fabricante: String(p.acabamento_info || '').trim(),
+      textura_label: labelTexturaExibicaoArielle({
+        acabamento_info: p.acabamento_info,
+        acabamento: p.acabamento,
+        acabamento_label: classif.acabamento_label,
+      }),
       referencia: p.referencia || p.codigo || '',
-      marca_nome: p.marca_nome || 'Arielle',
+      marca_nome: marcaNome,
       preco_m2: preco,
       preco_base_formigres: precoBase ?? null,
       preco_faixa: faixa,

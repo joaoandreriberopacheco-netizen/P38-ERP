@@ -27,6 +27,28 @@ export function labelAcabamentoArielle(code = '') {
   return acab.charAt(0) + acab.slice(1).toLowerCase();
 }
 
+/** Rótulo curto da textura/superfície conforme especificação Carmelo Fior (atributo Superfície). */
+export function labelTexturaExibicaoArielle({
+  acabamento_info: acabamentoInfo,
+  acabamento,
+  acabamento_label: acabamentoLabel,
+} = {}) {
+  const raw = String(acabamentoInfo || '').trim();
+  if (raw) {
+    const norm = raw.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const up = raw.toUpperCase();
+    if (up === 'MRE' || norm.includes('maior resistencia ao escorregamento')) return 'MRE';
+    if (/GRANILHADO\s*ABS/.test(up)) return 'Granilhado ABS';
+    if (norm === 'granilha' || norm.includes('granilh')) return 'Granilhado';
+    if (up === 'ACETINADO') return 'Acetinado';
+    if (raw.length <= 24) return raw;
+    return raw.slice(0, 24).trim();
+  }
+  const lbl = String(acabamentoLabel || '').trim();
+  if (lbl) return lbl;
+  return labelAcabamentoArielle(acabamento || '');
+}
+
 /**
  * @param {{ tipo?: string, acabamento?: string, titulo?: string, descricao?: string }} input
  */

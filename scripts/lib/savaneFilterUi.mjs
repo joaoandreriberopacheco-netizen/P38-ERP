@@ -1,0 +1,483 @@
+/**
+ * HTML + JS cliente — filtros Savane (menu hambúrguer + sidebar; desktop hover / mobile toque).
+ */
+
+const RAIL_ITEMS = [
+  { group: 'formato', label: 'Formato' },
+  { group: 'linha', label: 'Acabamento' },
+  { group: 'textura', label: 'Textura' },
+  { group: 'uso', label: 'Local de uso' },
+  { group: 'clear', label: 'Limpar filtros' },
+];
+
+const FILTER_LIST_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></svg>`;
+
+function railButtonsHtml({ regimeInSidebar = false } = {}) {
+  const regimeBtn = regimeInSidebar
+    ? `<button type="button" class="savane-filter-rail-btn savane-filter-rail-regime" data-savane-filter-group="regime" id="savane-filter-rail-regime" title="Regime especial Suframa" aria-label="Regime especial Suframa">
+        <span class="savane-filter-rail-label">Regime especial</span>
+      </button>`
+  : '';
+  const head = regimeInSidebar
+    ? `${regimeBtn}<div class="savane-filter-rail-divider" role="separator" aria-hidden="true"></div>`
+    : '';
+  const body = RAIL_ITEMS.map(
+    (it) =>
+      `<button type="button" class="savane-filter-rail-btn" data-savane-filter-group="${it.group}" title="${it.label}" aria-label="${it.label}">` +
+      `<span class="savane-filter-rail-label">${it.label}</span></button>`,
+  ).join('');
+  return head + body;
+}
+
+export function buildSavaneMastheadMenuBtnHtml() {
+  return `<button type="button" class="savane-masthead-menu-btn" id="savane-masthead-menu-btn" aria-expanded="false" aria-controls="savane-filter-sidebar" aria-label="Abrir menu de filtros">
+    <span class="savane-masthead-menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+  </button>`;
+}
+
+export function buildB2bFacetMastheadHtml({ menuBtnHtml, logoSrc, logoAlt, brandUrl, brandLabel, toolsHtml = '', logoWhite = false }) {
+  const lockupCls = logoWhite
+    ? 'savane-masthead-lockup savane-masthead-lockup-white'
+    : 'savane-masthead-lockup';
+  return `<header class="savane-masthead" role="banner">
+        <div class="savane-masthead-logo">
+          ${menuBtnHtml}
+          <a class="savane-masthead-logo-link" href="${brandUrl}" target="_blank" rel="noopener noreferrer" aria-label="${brandLabel}">
+            <img class="${lockupCls}" src="${logoSrc}" alt="${logoAlt}" width="200" height="45" />
+          </a>
+        </div>
+        <div class="savane-masthead-tools">
+          ${toolsHtml}
+        </div>
+      </header>`;
+}
+
+export const B2B_FACET_FILTER_SKINS_JS = ['savane', 'formigres', 'arielle'];
+
+/** Guia visual de formatos (Formigres / Fiorano) — painel «Formato» do menu de filtros. */
+export function buildB2bFormatoGuideHtml(imgDataUri = '') {
+  if (!imgDataUri) return '';
+  return `<div class="b2b-formato-guide" id="b2b-formato-guide" hidden>
+      <p class="b2b-formato-guide-kicker">Referência de tamanhos</p>
+      <button type="button" class="b2b-formato-guide-open" id="b2b-formato-guide-open" aria-label="Ampliar guia técnico de formatos">
+        <img src="${imgDataUri}" width="560" height="320" alt="Guia comparativo: formatos quadrados e retangulares em escala real com silhueta de 165 cm" loading="lazy" decoding="async" />
+        <span class="b2b-formato-guide-zoom" aria-hidden="true">Ampliar</span>
+      </button>
+    </div>`;
+}
+
+/** @deprecated use buildB2bFormatoGuideHtml */
+export function buildFormigresFormatoGuideHtml(imgDataUri = '') {
+  return buildB2bFormatoGuideHtml(imgDataUri);
+}
+
+export function buildSavaneFilterEdgeTabHtml() {
+  return `<button type="button" class="savane-filter-edge-tab" id="savane-filter-edge-open" aria-expanded="false" aria-controls="savane-filter-sidebar" aria-label="Abrir menu de filtros">
+    <span class="savane-filter-edge-tab-icon">${FILTER_LIST_SVG}</span>
+    <span class="savane-filter-edge-tab-label">Filtros</span>
+  </button>`;
+}
+
+export function buildSavaneFilterRailHtml(extraFilterPanelHtml = '', options = {}) {
+  const { regimeInSidebar = false } = options;
+  return `
+  <div class="savane-filter-backdrop" id="savane-filter-backdrop" hidden aria-hidden="true"></div>
+  <aside class="savane-filter-sidebar" id="savane-filter-sidebar" aria-label="Menu de filtros" aria-hidden="true">
+    <div class="savane-filter-layer savane-filter-layer-1" id="savane-filter-layer-1" aria-label="Menu principal">
+      <nav class="savane-filter-rail" id="savane-filter-rail">
+        ${railButtonsHtml({ regimeInSidebar })}
+      </nav>
+    </div>
+    <div class="savane-filter-layer savane-filter-layer-2 savane-filter-panel" id="savane-filter-panel" aria-labelledby="savane-filter-panel-title" aria-label="Segundo nível — opções do filtro">
+      <header class="savane-filter-panel-head">
+        <h2 class="savane-filter-panel-title" id="savane-filter-panel-title">Filtros</h2>
+      </header>
+      <p class="savane-filter-panel-hint" id="savane-filter-panel-hint"></p>
+      ${extraFilterPanelHtml}
+      <div class="savane-filter-tags" id="savane-filter-tags" role="group"></div>
+      <div class="savane-filter-panel-actions">
+        <button type="button" class="btn savane-filter-clear-group" id="savane-filter-clear-group">Limpar grupo</button>
+      </div>
+    </div>
+  </aside>`;
+}
+
+/** Filtros mobile: mesmo menu hambúrguer do masthead (sem botões na toolbar). */
+export function buildSavaneFilterToolbarMobileHtml() {
+  return '';
+}
+
+export function buildSavaneFilterSheetHtml() {
+  return `
+  <div class="savane-filter-sheet" id="savane-filter-sheet" aria-hidden="true" hidden>
+    <div class="savane-filter-sheet-backdrop" id="savane-filter-sheet-backdrop"></div>
+    <div class="savane-filter-sheet-panel" role="dialog" aria-labelledby="savane-filter-sheet-title">
+      <header class="savane-filter-sheet-head">
+        <h2 id="savane-filter-sheet-title">Filtros</h2>
+        <button type="button" class="savane-filter-sheet-close" id="savane-filter-sheet-close" aria-label="Fechar">×</button>
+      </header>
+      <div class="savane-filter-sheet-tabs" id="savane-filter-sheet-tabs" role="tablist" aria-label="Grupos de filtro">
+        <button type="button" class="savane-filter-sheet-tab" role="tab" data-savane-filter-group="formato">Formato</button>
+        <button type="button" class="savane-filter-sheet-tab" role="tab" data-savane-filter-group="linha">Acabamento</button>
+        <button type="button" class="savane-filter-sheet-tab" role="tab" data-savane-filter-group="textura">Textura</button>
+        <button type="button" class="savane-filter-sheet-tab" role="tab" data-savane-filter-group="uso">Uso</button>
+      </div>
+      <p class="savane-filter-panel-hint" id="savane-filter-sheet-hint"></p>
+      <div class="savane-filter-tags" id="savane-filter-sheet-tags"></div>
+      <footer class="savane-filter-sheet-foot">
+        <button type="button" class="btn" id="savane-filter-sheet-clear">Limpar grupo</button>
+        <button type="button" class="btn btn-primary" id="savane-filter-sheet-done">Concluir</button>
+      </footer>
+    </div>
+  </div>`;
+}
+
+/** JS inlined no HTML gerado (catálogo Savane). */
+export function buildSavaneFilterClientJs(meta, copy) {
+  const metaJs = JSON.stringify(meta).replace(/</g, '\\u003c');
+  const copyJs = JSON.stringify(copy).replace(/</g, '\\u003c');
+  return `
+    const SAVANE_FILTER_META = ${metaJs};
+    const SAVANE_FILTER_COPY = ${copyJs};
+    let savaneFilterFormato = new Set();
+    let savaneFilterLinha = new Set();
+    let savaneFilterTextura = new Set();
+    let savaneFilterUso = new Set();
+    let savaneFilterOpenGroup = 'formato';
+    const savaneFilterSets = {
+      formato: savaneFilterFormato,
+      linha: savaneFilterLinha,
+      textura: savaneFilterTextura,
+      uso: savaneFilterUso,
+    };
+    function savaneFilterMediaMobile() {
+      return typeof b2bCatalogViewportMobile === 'function'
+        ? b2bCatalogViewportMobile()
+        : window.matchMedia('(max-width: 720px)').matches;
+    }
+    function savaneFilterActiveSet(group) {
+      return savaneFilterSets[group] || savaneFilterFormato;
+    }
+    function savaneFilterActiveCount() {
+      return savaneFilterFormato.size + savaneFilterLinha.size + savaneFilterTextura.size + savaneFilterUso.size;
+    }
+    function savaneFilterAnyActive() {
+      return savaneFilterActiveCount() > 0;
+    }
+    const B2B_FACET_FILTER_SKINS = ${JSON.stringify(B2B_FACET_FILTER_SKINS_JS)};
+    function b2bFacetFiltersEnabled() {
+      return B2B_FACET_FILTER_SKINS.indexOf(CATALOG_SKIN) >= 0;
+    }
+    function savaneRowPassesFacetFilters(row) {
+      if (!b2bFacetFiltersEnabled()) return true;
+      const fmt = row.dataset.savaneFormato || '';
+      const lin = row.dataset.savaneLinha || '';
+      const tex = row.dataset.savaneTextura || '';
+      const uso = row.dataset.savaneUso || '';
+      if (savaneFilterFormato.size && !savaneFilterFormato.has(fmt)) return false;
+      if (savaneFilterLinha.size && !savaneFilterLinha.has(lin)) return false;
+      if (savaneFilterTextura.size && !savaneFilterTextura.has(tex)) return false;
+      if (savaneFilterUso.size && !savaneFilterUso.has(uso)) return false;
+      return true;
+    }
+    function savaneDataAttrs(item) {
+      if (!b2bFacetFiltersEnabled()) return '';
+      return ' data-savane-formato="' + esc(item.filter_fmt || '') + '"' +
+        ' data-savane-linha="' + esc(item.filter_linha || '') + '"' +
+        ' data-savane-textura="' + esc(item.filter_textura || '') + '"' +
+        ' data-savane-uso="' + esc(item.filter_uso || '') + '"';
+    }
+    function savaneFilterMetaList(group) {
+      const key = group === 'linha' ? 'linhas' : group === 'uso' ? 'usos' : group === 'textura' ? 'texturas' : 'formatos';
+      return (SAVANE_FILTER_META && SAVANE_FILTER_META[key]) || [];
+    }
+    function savaneFormatoSection(id) {
+      const m = String(id || '').match(/(\d+)x(\d+)/);
+      if (!m) return 'outro';
+      return Number(m[1]) === Number(m[2]) ? 'quadrado' : 'retangular';
+    }
+    function savaneFormatoSectionLabel(sec) {
+      if (sec === 'quadrado') return 'Quadrado';
+      if (sec === 'retangular') return 'Retangular';
+      return 'Outros formatos';
+    }
+    function savaneFilterRenderTags(container, group) {
+      if (!container) return;
+      const selected = savaneFilterActiveSet(group);
+      const list = savaneFilterMetaList(group);
+      let lastSec = null;
+      container.innerHTML = list.map((entry) => {
+        let head = '';
+        if (group === 'formato') {
+          const sec = savaneFormatoSection(entry.id);
+          if (sec !== lastSec) {
+            lastSec = sec;
+            head = '<p class="savane-filter-section-label">' + esc(savaneFormatoSectionLabel(sec)) + '</p>';
+          }
+        }
+        const on = selected.has(entry.id);
+        return head + '<button type="button" class="savane-filter-tag' + (on ? ' is-on' : '') + '" data-savane-tag="' + esc(entry.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(entry.label) + '</button>';
+      }).join('');
+    }
+    function savaneFilterSyncPanelUi(group) {
+      const copy = (SAVANE_FILTER_COPY && SAVANE_FILTER_COPY[group]) || { title: 'Filtros', hint: '' };
+      const title = group === 'clear' ? 'Limpar filtros' : (copy.title || 'Filtros');
+      const hint = group === 'clear'
+        ? 'Remove todas as escolhas de formato, acabamento, textura e uso.'
+        : (copy.hint || '');
+      const panel = document.getElementById('savane-filter-panel');
+      const sheet = document.getElementById('savane-filter-sheet');
+      const titlePanel = document.getElementById('savane-filter-panel-title');
+      const titleSheet = document.getElementById('savane-filter-sheet-title');
+      if (titlePanel) titlePanel.textContent = title;
+      if (titleSheet) titleSheet.textContent = title;
+      const hintPanel = document.getElementById('savane-filter-panel-hint');
+      const hintSheet = document.getElementById('savane-filter-sheet-hint');
+      if (hintPanel) hintPanel.textContent = hint;
+      if (hintSheet) hintSheet.textContent = hint;
+      const deskTags = document.getElementById('savane-filter-tags');
+      const actions = document.querySelector('#savane-filter-panel .savane-filter-panel-actions');
+      if (group === 'clear') {
+        if (deskTags) {
+          deskTags.innerHTML = '<button type="button" class="savane-filter-tag savane-filter-clear-all-btn" data-savane-clear-all="1">Limpar tudo agora</button>';
+        }
+        if (actions) actions.hidden = true;
+      } else {
+        if (actions) actions.hidden = false;
+        savaneFilterRenderTags(deskTags, group);
+      }
+      savaneFilterRenderTags(document.getElementById('savane-filter-sheet-tags'), group);
+      if (panel) panel.dataset.group = group;
+      if (sheet) sheet.dataset.group = group;
+      document.querySelectorAll('.savane-filter-sheet-tab[data-savane-filter-group]').forEach((tab) => {
+        const g = tab.getAttribute('data-savane-filter-group');
+        tab.classList.toggle('is-active', g === group);
+        tab.classList.toggle('is-on', savaneFilterActiveSet(g).size > 0);
+        tab.setAttribute('aria-selected', g === group ? 'true' : 'false');
+      });
+      const formatoGuide = document.getElementById('b2b-formato-guide');
+      if (formatoGuide) {
+        formatoGuide.hidden = group !== 'formato';
+      }
+    }
+    function savaneFilterUpdateRailState() {
+      document.querySelectorAll('.savane-filter-rail-btn[data-savane-filter-group]').forEach((btn) => {
+        const g = btn.getAttribute('data-savane-filter-group');
+        if (g === 'clear') {
+          btn.classList.toggle('is-active', savaneFilterAnyActive());
+          return;
+        }
+        if (g === 'regime') {
+          const on = typeof regimeState !== 'undefined' && regimeState && regimeState.enabled;
+          btn.classList.toggle('is-active', !!on);
+          return;
+        }
+        const set = savaneFilterActiveSet(g);
+        btn.classList.toggle('is-active', set.size > 0);
+        btn.classList.toggle('is-open', g === savaneFilterOpenGroup);
+      });
+      const badge = document.getElementById('savane-filter-toolbar-badge');
+      const clearBtn = document.getElementById('savane-filter-toolbar-clear');
+      const n = savaneFilterActiveCount();
+      if (badge) {
+        if (n > 0) {
+          badge.hidden = false;
+          badge.textContent = String(n);
+        } else {
+          badge.hidden = true;
+        }
+      }
+      if (clearBtn) clearBtn.classList.toggle('is-active', n > 0);
+    }
+    function savaneSyncSidebarTop() {
+      const head = document.querySelector('.savane-masthead');
+      if (!head) return;
+      const h = Math.round(head.getBoundingClientRect().height);
+      document.documentElement.style.setProperty('--savane-masthead-h', h + 'px');
+    }
+    function savaneFilterOpenDesktop(group) {
+      savaneFilterOpenGroup = group;
+      savaneFilterSyncPanelUi(group);
+      savaneFilterUpdateRailState();
+      document.getElementById('savane-filter-sidebar')?.classList.add('is-level2-open');
+    }
+    function savaneFilterClearFromRail() {
+      if (!savaneFilterAnyActive()) return;
+      savaneFilterClearAll();
+      savaneFilterOpenGroup = 'formato';
+      document.getElementById('savane-filter-sidebar')?.classList.remove('is-level2-open');
+    }
+    function savaneFilterHoverDesktopGroup(group) {
+      if (savaneFilterMediaMobile()) return;
+      if (group === 'clear' || group === 'regime') {
+        document.getElementById('savane-filter-sidebar')?.classList.remove('is-level2-open');
+        return;
+      }
+      savaneFilterOpenGroup = group;
+      savaneFilterSyncPanelUi(group);
+      savaneFilterUpdateRailState();
+      document.getElementById('savane-filter-sidebar')?.classList.add('is-level2-open');
+    }
+    function savaneFilterCollapseDesktopSidebar() {
+      if (savaneFilterMediaMobile()) return;
+      document.getElementById('savane-filter-sidebar')?.classList.remove('is-level2-open');
+    }
+    function savaneFilterSyncMenuTriggers(open) {
+      const btn = document.getElementById('savane-masthead-menu-btn');
+      const edge = document.getElementById('savane-filter-edge-open');
+      btn?.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn?.classList.toggle('is-open', open);
+      edge?.setAttribute('aria-expanded', open ? 'true' : 'false');
+      edge?.classList.toggle('is-sidebar-open', open);
+    }
+    function savaneToggleFilterMenu(forceOpen) {
+      const side = document.getElementById('savane-filter-sidebar');
+      const backdrop = document.getElementById('savane-filter-backdrop');
+      if (!side) return;
+      const open = forceOpen != null ? forceOpen : !side.classList.contains('is-menu-open');
+      side.classList.toggle('is-menu-open', open);
+      side.setAttribute('aria-hidden', open ? 'false' : 'true');
+      savaneFilterSyncMenuTriggers(open);
+      if (backdrop) {
+        backdrop.hidden = !open;
+        backdrop.setAttribute('aria-hidden', open ? 'false' : 'true');
+      }
+      if (!open) {
+        side.classList.remove('is-level2-open');
+        if (savaneFilterMediaMobile()) savaneFilterCloseSheet();
+      } else savaneSyncSidebarTop();
+    }
+    function savaneCloseFilterMenu() {
+      savaneToggleFilterMenu(false);
+    }
+    function savaneFilterOpenSheet(group) {
+      savaneFilterOpenGroup = group;
+      const sheet = document.getElementById('savane-filter-sheet');
+      if (sheet) {
+        sheet.hidden = false;
+        sheet.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('savane-filter-sheet-open');
+        savaneFilterSyncPanelUi(group);
+      }
+      savaneFilterUpdateRailState();
+    }
+    function savaneFilterCloseSheet() {
+      const sheet = document.getElementById('savane-filter-sheet');
+      if (sheet) {
+        sheet.hidden = true;
+        sheet.setAttribute('aria-hidden', 'true');
+      }
+      document.body.classList.remove('savane-filter-sheet-open');
+      savaneFilterUpdateRailState();
+    }
+    function savaneFilterClearAll() {
+      savaneFilterFormato.clear();
+      savaneFilterLinha.clear();
+      savaneFilterTextura.clear();
+      savaneFilterUso.clear();
+      savaneFilterSyncPanelUi(savaneFilterOpenGroup);
+      savaneFilterUpdateRailState();
+      applySearch(document.getElementById('search')?.value || '');
+    }
+    function savaneFilterClearGroup() {
+      const group = savaneFilterOpenGroup;
+      savaneFilterActiveSet(group).clear();
+      savaneFilterSyncPanelUi(group);
+      savaneFilterUpdateRailState();
+      applySearch(document.getElementById('search')?.value || '');
+    }
+    function savaneFilterToggleTag(group, id) {
+      const set = savaneFilterActiveSet(group);
+      if (set.has(id)) set.delete(id);
+      else set.add(id);
+      savaneFilterSyncPanelUi(group);
+      savaneFilterUpdateRailState();
+      applySearch(document.getElementById('search')?.value || '');
+    }
+    function initSavaneFilters() {
+      if (!b2bFacetFiltersEnabled() || !SAVANE_FILTER_META) return;
+      savaneSyncSidebarTop();
+      window.addEventListener('resize', savaneSyncSidebarTop);
+      savaneFilterSyncPanelUi('formato');
+      savaneFilterUpdateRailState();
+      const side = document.getElementById('savane-filter-sidebar');
+      const rail = document.getElementById('savane-filter-rail');
+      document.getElementById('savane-masthead-menu-btn')?.addEventListener('click', () => savaneToggleFilterMenu());
+      document.getElementById('savane-filter-edge-open')?.addEventListener('click', () => savaneToggleFilterMenu());
+      document.getElementById('savane-filter-backdrop')?.addEventListener('click', savaneCloseFilterMenu);
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        const sideOpen = document.getElementById('savane-filter-sidebar')?.classList.contains('is-menu-open');
+        if (sideOpen) savaneCloseFilterMenu();
+        else if (savaneFilterMediaMobile()) savaneFilterCloseSheet();
+      });
+      side?.addEventListener('mouseleave', () => {
+        savaneFilterCollapseDesktopSidebar();
+      });
+      rail?.addEventListener('mouseover', (e) => {
+        const btn = e.target.closest('[data-savane-filter-group]');
+        if (!btn || savaneFilterMediaMobile()) return;
+        savaneFilterHoverDesktopGroup(btn.getAttribute('data-savane-filter-group'));
+      });
+      rail?.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-savane-clear-all]');
+        if (btn) {
+          savaneFilterClearAll();
+          return;
+        }
+        const groupBtn = e.target.closest('.savane-filter-rail-btn[data-savane-filter-group]');
+        if (!groupBtn) return;
+        const group = groupBtn.getAttribute('data-savane-filter-group');
+        if (group === 'clear') {
+          e.preventDefault();
+          savaneFilterClearFromRail();
+          return;
+        }
+        if (group === 'regime') {
+          e.preventDefault();
+          if (typeof openRegimeDialog === 'function') {
+            const on = typeof regimeState !== 'undefined' && regimeState && regimeState.enabled;
+            openRegimeDialog(on ? 'edit' : 'enable');
+          }
+          if (savaneFilterMediaMobile()) savaneCloseFilterMenu();
+          return;
+        }
+        if (savaneFilterMediaMobile()) savaneFilterOpenDesktop(group);
+      });
+      document.getElementById('savane-filter-sheet-tabs')?.addEventListener('click', (e) => {
+        const tab = e.target.closest('[data-savane-filter-group]');
+        if (!tab) return;
+        savaneFilterOpenDesktop(tab.getAttribute('data-savane-filter-group'));
+      });
+      document.getElementById('savane-filter-clear-group')?.addEventListener('click', savaneFilterClearGroup);
+      document.getElementById('savane-filter-tags')?.addEventListener('click', (e) => {
+        if (e.target.closest('[data-savane-clear-all]')) {
+          savaneFilterClearAll();
+          return;
+        }
+        const tag = e.target.closest('[data-savane-tag]');
+        if (!tag) return;
+        savaneFilterToggleTag(savaneFilterOpenGroup, tag.getAttribute('data-savane-tag'));
+      });
+      document.getElementById('savane-filter-sheet-tags')?.addEventListener('click', (e) => {
+        const tag = e.target.closest('[data-savane-tag]');
+        if (!tag) return;
+        savaneFilterToggleTag(savaneFilterOpenGroup, tag.getAttribute('data-savane-tag'));
+      });
+      document.getElementById('savane-filter-sheet-close')?.addEventListener('click', savaneFilterCloseSheet);
+      document.getElementById('savane-filter-sheet-backdrop')?.addEventListener('click', savaneFilterCloseSheet);
+      document.getElementById('savane-filter-sheet-done')?.addEventListener('click', savaneFilterCloseSheet);
+      document.getElementById('savane-filter-sheet-clear')?.addEventListener('click', savaneFilterClearGroup);
+    }
+  `;
+}
+
+/** CSS em savaneBrand — export só títulos dos grupos para JS */
+export function savaneFilterGroupCopy() {
+  return {
+    formato: { title: 'Formato', hint: 'Marque um ou vários formatos (ex.: 90×90, 45×45).' },
+    linha: { title: 'Acabamento', hint: 'Bold ou Retificada — pode marcar os dois.' },
+    textura: { title: 'Textura', hint: 'Polida, mate, acetinado e demais acabamentos superficiais.' },
+    uso: { title: 'Local de uso', hint: 'Classificação NBR (LA, LB, LD…) quando disponível.' },
+  };
+}

@@ -3,6 +3,32 @@
  */
 export const FORMIGRES_BASE = 'https://www.formigres.com.br';
 
+/** Slug `marca` em marca.php (API Formigres). */
+export const FORMIGRES_MARCA_SLUG_BY_ID = {
+  1: 'formigres',
+  2: 'jg',
+  3: 'marcela',
+  4: 'premium',
+  5: 'prime',
+  6: 'stargolden',
+};
+
+/** URL pública da ficha no site Formigres (marca.php — /produto/{id} devolve 404). */
+export function formigresProdutoPageUrl(prod) {
+  const id = String(prod?.id ?? prod?.formigres_id ?? '').trim();
+  if (!id) return '';
+  const marcaId = String(prod?.marca_id ?? '').trim();
+  let slug = FORMIGRES_MARCA_SLUG_BY_ID[marcaId];
+  if (!slug) {
+    const nome = stripAccents(String(prod?.marca_nome || prod?.informacao_linha || 'formigres'))
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '');
+    slug = nome || 'formigres';
+  }
+  const qs = new URLSearchParams({ marca: slug, produto: id });
+  return `${FORMIGRES_BASE}/marca.php?${qs.toString()}`;
+}
+
 export const FORMATOS_SITE = new Set([
   '20x120', '20x60', '32x45', '32x66', '33x59', '34x60', '40x81', '43x88',
   '45x45', '50x50', '60x120', '60x60', '61x61', '66x66', '81x81', '88x88',
@@ -469,6 +495,61 @@ export async function fetchProdutoDetalhe(id) {
   if (!res.ok) return null;
   const data = await res.json();
   return data.produto || null;
+}
+
+function parseFormigresFacesField(det) {
+  if (Array.isArray(det?.faces) && det.faces.length) return det.faces;
+  const raw = det?.imagens_faces;
+  if (!raw) return [];
+  try {
+    const arr = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    return Array.isArray(arr) ? arr : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Detalhe → lista de imagens (principal, ambiente, piso, faces). */
+export function imagensFromFormigresDetalhe(det) {
+  if (!det) return [];
+  return extractImagensFromDetalhe({
+    imagem_url: det.imagem_url || det.imagem,
+    imagem_amb_url: det.imagem_amb_url || det.imagem_ambiente,
+    imagem_piso_url: det.imagem_piso_url || det.imagem_piso,
+    faces: parseFormigresFacesField(det),
+  });
+}
+
+/** Enriquece galeria via api/produto.php (snapshot só traz imagem principal). */
+export async function enrichItensImagensFromApi(itens, { concurrency = 16, onProgress } = {}) {
+  const results = [...itens];
+  let next = 0;
+  let done = 0;
+  const total = itens.length;
+
+  async function worker() {
+    while (true) {
+      const idx = next++;
+      if (idx >= total) break;
+      const item = itens[idx];
+      if (!item?.formigres_id) continue;
+      try {
+        const det = await fetchProdutoDetalhe(item.formigres_id);
+        const imgs = imagensFromFormigresDetalhe(det);
+        if (imgs.length) {
+          results[idx] = { ...item, imagens: imgs, imagem_url: imgs[0]?.url || item.imagem_url };
+        }
+      } catch {
+        /* mantém snapshot */
+      }
+      done += 1;
+      if (onProgress && (done % 50 === 0 || done === total)) onProgress(done, total);
+    }
+  }
+
+  const workers = Math.min(concurrency, Math.max(1, total));
+  await Promise.all(Array.from({ length: workers }, () => worker()));
+  return results;
 }
 
 export async function findBestMatch(desc, { minScore = 30, requireFormatoSite = true } = {}) {

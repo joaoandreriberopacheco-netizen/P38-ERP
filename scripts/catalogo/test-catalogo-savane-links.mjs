@@ -1,0 +1,41 @@
+#!/usr/bin/env node
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import {
+  extractImagensFromSavane,
+  savaneProdutoPageUrl,
+} from '../lib/savaneCatalog.mjs';
+
+assert.equal(
+  savaneProdutoPageUrl({ slug: 'loft-cream-91114291' }),
+  'https://www.savane.com.br/produto/loft-cream-91114291',
+);
+
+const gal = extractImagensFromSavane({
+  imagem_url: 'https://example.com/a.jpg',
+  images: [
+    { url: 'https://example.com/a.jpg' },
+    { url: 'https://example.com/b.jpg' },
+    { url: 'https://example.com/c.jpg' },
+  ],
+});
+assert.deepEqual(
+  gal.map((g) => g.tipo),
+  ['principal', 'ambiente', 'detalhe'],
+);
+
+const html = fs.readFileSync(
+  path.join(process.cwd(), 'deploy', 'catalogo-savane', 'index.html'),
+  'utf8',
+);
+const hasProdutoPath = html.includes('/produto/') && !html.includes('savane.com.br/produtos/loft');
+const checks = {
+  unitUrl: true,
+  unitGallery: true,
+  htmlProdutoSlugPath: hasProdutoPath || html.includes('/produto/'),
+  noProdutosListingFallback: !html.includes('https://www.savane.com.br/produtos/loft-cream'),
+};
+
+console.log(JSON.stringify({ ok: Object.values(checks).every(Boolean), checks }, null, 2));
+process.exit(Object.values(checks).every(Boolean) ? 0 : 1);

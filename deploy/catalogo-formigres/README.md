@@ -2,23 +2,19 @@
 
 Site estático **separado** do ERP. Linha completa Formigres (~1 500 modelos) — demonstração B2B.
 
-## Link de acesso (caminho secreto)
+## Link público
 
-O catálogo **não** abre na raiz do domínio. Só funciona com o link completo que inclui um código no caminho (ex.: `https://p38-fg-catalogo-2be33ba9.vercel.app/fg-…/`).
+**https://p38-fg-catalogo-2be33ba9.vercel.app/** — catálogo abre na **raiz** do domínio.
 
-- O código actual está em `access-slug.json` (e nos `rewrites` de `vercel.json`).
-- **Partilhe só o link completo** com quem deve ver preços e pedido B2B.
-- Quem tiver só o domínio (`…vercel.app/`) vê página de “acesso restrito”.
+O caminho com slug antigo (`/fg-…/`) continua a funcionar por compatibilidade (`vercel.json`).
 
-### Trocar o link (invalidar o anterior)
-
-Na máquina ou no Cloud Agent:
+### Trocar ou adicionar slug legado (opcional)
 
 ```bash
 npm run catalogo:rotacionar-acesso-formigres -- --yes
 ```
 
-Confirme o URL no output, faça commit de `access-slug.json` + `vercel.json` e push na `main` (ou merge do PR). Após o deploy Vercel, o slug antigo deixa de abrir o catálogo.
+A URL canónica de partilha é sempre a **raiz** do domínio.
 
 Visual alinhado ao site [formigres.com.br](https://www.formigres.com.br/) — vermelho #da1c24, fontes Montserrat/Inter, logo oficial.
 
@@ -28,7 +24,7 @@ Visual alinhado ao site [formigres.com.br](https://www.formigres.com.br/) — ve
 npm run catalogo:publicar-formigres
 ```
 
-Isto corre classificação do snapshot e gera `deploy/catalogo-formigres/catalogo.html`. A página `index.html` na raiz continua a ser só o aviso de acesso restrito.
+Isto corre classificação do snapshot e gera `deploy/catalogo-formigres/catalogo.html`. A raiz do domínio reescreve para esse ficheiro (sem página de “acesso restrito”).
 
 ## Preços
 
@@ -37,5 +33,3 @@ Isto corre classificação do snapshot e gera `deploy/catalogo-formigres/catalog
 ## Deploy Vercel
 
 Projecto Vercel `p38-fg-catalogo-2be33ba9` (antes `catalogo-formigres-p38`; ID: `prj_FIL3vda5AshbjOZJOX39d9sQWs3b`). Secret GitHub: `VERCEL_CATALOGO_FORMIGRES_PROJECT_ID`. Opcional: `CATALOGO_FORMIGRES_PUBLIC_URL` ao regenerar HTML.
-
-Rodapé: **Powered by P38 sistemas**.

@@ -59,6 +59,18 @@ jobs:
             echo "::error::catalogo.html demasiado pequeno ($catalog_bytes bytes)."
             exit 1
           fi
+          if ! grep -q '"source": "/"' deploy/catalogo-formigres/vercel.json \
+            || ! grep -q 'catalogo.html' deploy/catalogo-formigres/vercel.json; then
+            echo "::error::vercel.json deve reescrever / → catalogo.html. Rode npm run catalogo:publicar-formigres"
+            exit 1
+          fi
+          if [ -f deploy/catalogo-formigres/index.html ]; then
+            index_bytes=$(wc -c < deploy/catalogo-formigres/index.html)
+            if [ "$index_bytes" -lt 100000 ]; then
+              echo "::error::index.html parece landing restrita ($index_bytes bytes). Rode npm run catalogo:publicar-formigres"
+              exit 1
+            fi
+          fi
           if [ ! -f deploy/catalogo-formigres/access-slug.json ]; then
             echo "::error::access-slug.json em falta. Rode npm run catalogo:rotacionar-acesso-formigres"
             exit 1
