@@ -40,6 +40,9 @@ function checkHtml(name, html) {
     checks.catalogCardsHead = !html.includes('id="catalog-mobile-sticky-head"');
     checks.carmeloCartCard = html.includes('catalog-card-carmelo') && html.includes('CARMELO_MARCA_CATALOG = true');
     checks.carmeloCatalogClean = html.includes('/* carmelo-catalog-clean */');
+    checks.carmeloAlwaysCards =
+      html.includes('catalog-card-carmelo') &&
+      /html\[data-carmelo-marca=.*?\] \.catalog-table-wrap[\s\S]{0,80}display: none !important/.test(html);
     checks.carmeloLeanToolbar =
       html.includes('toolbar-carmelo-lean') && !html.includes('id="clear-qty-main"');
     checks.carmeloNoFilterEdge = !html.includes('id="savane-filter-edge-open"');

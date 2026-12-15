@@ -781,6 +781,24 @@ function carmeloMarcaCatalogInteriorCss(scope, marcaMeta) {
       --carmelo-card-thumb: min(36vw, 148px);
       --carmelo-card-thumb-r: 14px;
     }
+    ${scope} .catalog-table-wrap {
+      display: none !important;
+    }
+    ${scope} .catalog-cards-wrap {
+      display: block !important;
+      padding: 0 4px 12px;
+      overflow-x: hidden;
+      max-width: 100%;
+    }
+    ${scope} .catalog-cards {
+      display: flex;
+      flex-direction: column;
+      max-width: 100%;
+      gap: 0;
+    }
+    ${scope} .catalog-mobile-sticky-head {
+      display: none !important;
+    }
     ${scope} .wrap.savane-wrap-with-filters {
       padding-top: 8px;
     }
@@ -1069,13 +1087,42 @@ function carmeloMarcaCatalogInteriorCss(scope, marcaMeta) {
     }
     @media (orientation: portrait) {
       ${scope} {
-        --carmelo-card-thumb: min(38vw, 168px);
-        --carmelo-card-thumb-r: 14px;
+        --carmelo-card-thumb: min(42vw, 200px);
+        --carmelo-card-thumb-r: 16px;
+      }
+      ${scope} .catalog-card.catalog-card-carmelo.pedido-card {
+        padding: 18px 18px 16px;
+        margin-bottom: 16px;
+      }
+      ${scope} .catalog-card-carmelo .catalog-card-head-carmelo {
+        column-gap: 18px;
+      }
+      ${scope} .catalog-card-carmelo .pedido-card-title {
+        font-size: 1.1rem;
+      }
+      ${scope} .catalog-card-carmelo .pedido-card-meta {
+        font-size: .86rem;
+      }
+      ${scope} .catalog-card-carmelo .pedido-card-spec-l {
+        font-size: .74rem;
+      }
+      ${scope} .catalog-card-carmelo .pedido-card-spec-v {
+        font-size: .8rem;
       }
     }
-    @media (orientation: portrait) and (min-width: 700px) {
+    @media (orientation: portrait) and (min-width: 600px) {
       ${scope} {
-        --carmelo-card-thumb: min(44vw, 252px);
+        --carmelo-card-thumb: min(50vw, 320px);
+        --carmelo-card-thumb-r: 18px;
+      }
+      ${scope} .wrap.savane-wrap-with-filters,
+      ${scope} .catalogo {
+        max-width: min(920px, 100%);
+        margin-left: auto;
+        margin-right: auto;
+      }
+      ${scope} .catalog-card-carmelo .pedido-card-title {
+        font-size: 1.18rem;
       }
     }
     ${scope} details.acc > summary {

@@ -71,7 +71,7 @@ import {
   buildSavaneMastheadMenuBtnHtml,
   savaneFilterGroupCopy,
 } from '../lib/savaneFilterUi.mjs';
-import { buildB2bCatalogViewportClientJs } from '../lib/b2bCatalogViewport.mjs';
+import { buildB2bCatalogViewportClientJs, B2B_MQ_MOBILE_LIKE } from '../lib/b2bCatalogViewport.mjs';
 
 const ROOT = process.cwd();
 const args = process.argv.slice(2);
@@ -2400,6 +2400,21 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     .catalog-items { display: block; }
     .catalog-cards-wrap { display: none; }
     .catalog-mobile-sticky-head { display: none; }
+    @media ${B2B_MQ_MOBILE_LIKE} {
+      html[data-skin="formigres"] .catalog-table-wrap,
+      html[data-skin="arielle"] .catalog-table-wrap { display: none !important; }
+      html[data-skin="pagleve"] .catalog-table-wrap { display: none !important; }
+      html[data-skin="formigres"] .catalog-cards-wrap,
+      html[data-skin="arielle"] .catalog-cards-wrap,
+      html[data-skin="pagleve"] .catalog-cards-wrap {
+        display: block;
+        padding: 0 0 10px;
+        overflow-x: hidden;
+        max-width: 100%;
+      }
+      html[data-carmelo-marca]:not([data-carmelo-marca=""]) .catalog-table-wrap { display: none !important; }
+      html[data-carmelo-marca]:not([data-carmelo-marca=""]) .catalog-cards-wrap { display: block !important; }
+    }
     html[data-skin="formigres"] .catalog-card.pedido-card {
       border-bottom: 1px solid var(--border-subtle);
       max-width: 100%;
