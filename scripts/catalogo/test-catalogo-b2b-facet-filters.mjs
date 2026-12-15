@@ -56,6 +56,11 @@ function checkHtml(name, html) {
       html.includes('b2bFacetCatalogoSoFormato') && html.includes('b2bFacetFiltersEnabled');
     checks.usoLegendLayout =
       html.includes('savane-filter-tag--legend') && html.includes('savaneFilterUsoLegendTagHtml');
+    checks.cardLinhaBadge =
+      html.includes('pedido-meta-linha') && html.includes('catalogLinhaBadgeLabel');
+    checks.cardTexturaPillSavane =
+      html.includes('html[data-skin="formigres"] .pedido-meta-textura') &&
+      html.includes('html[data-skin="savane"] .pedido-meta-textura');
   }
   if (name === 'arielle' || name === 'fiorano') {
     checks.carmeloCleanMasthead =

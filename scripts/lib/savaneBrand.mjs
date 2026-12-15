@@ -1294,6 +1294,48 @@ function b2bRichCatalogCardCss(scope) {
     }
     ${scope} .catalog-card-b2b .pedido-card-meta .catalog-meta-part {
       display: inline;
+    }
+    ${scope} .pedido-meta-textura {
+      display: inline-block;
+      font-weight: 700;
+      font-size: .68rem;
+      letter-spacing: .04em;
+      color: var(--accent);
+      background: rgba(var(--accent-rgb, 196, 106, 58), .1);
+      border: 1px solid rgba(var(--accent-rgb, 196, 106, 58), .22);
+      border-radius: 999px;
+      padding: 1px 7px;
+      vertical-align: middle;
+    }
+    ${scope} .pedido-meta-linha {
+      display: inline-block;
+      font-weight: 800;
+      font-size: .62rem;
+      letter-spacing: .1em;
+      color: var(--text-strong);
+      background: rgba(0, 0, 0, .06);
+      border: 1px solid rgba(0, 0, 0, .1);
+      border-radius: 4px;
+      padding: 2px 6px;
+      vertical-align: middle;
+    }
+    ${scope} .pedido-meta-formato {
+      display: inline-block;
+      font-weight: 700;
+      font-size: .68rem;
+      letter-spacing: .02em;
+      color: var(--text-strong);
+      vertical-align: middle;
+    }
+    ${scope} .catalog-card-badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin: 6px 0 2px;
+    }
+    ${scope} .catalog-card-badge-row .pedido-meta-textura {
+      margin-left: 0;
     }`;
 }
 

@@ -3062,7 +3062,9 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       letter-spacing: .1em;
       color: var(--text-strong);
     }
-    html[data-skin="arielle"] .pedido-meta-textura {
+    html[data-skin="arielle"] .pedido-meta-textura,
+    html[data-skin="savane"] .pedido-meta-textura,
+    html[data-skin="formigres"] .pedido-meta-textura {
       display: inline-block;
       font-weight: 700;
       font-size: .68rem;
@@ -3074,6 +3076,44 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       padding: 1px 7px;
       vertical-align: middle;
       margin-left: 2px;
+    }
+    html[data-skin="arielle"] .pedido-meta-linha,
+    html[data-skin="savane"] .pedido-meta-linha,
+    html[data-skin="formigres"] .pedido-meta-linha {
+      display: inline-block;
+      font-weight: 800;
+      font-size: .62rem;
+      letter-spacing: .1em;
+      color: var(--text-strong);
+      background: rgba(0, 0, 0, .06);
+      border: 1px solid rgba(0, 0, 0, .1);
+      border-radius: 4px;
+      padding: 2px 6px;
+      vertical-align: middle;
+    }
+    html[data-skin="arielle"] .pedido-meta-formato,
+    html[data-skin="savane"] .pedido-meta-formato,
+    html[data-skin="formigres"] .pedido-meta-formato {
+      display: inline-block;
+      font-weight: 700;
+      font-size: .68rem;
+      letter-spacing: .02em;
+      color: var(--text-strong);
+      vertical-align: middle;
+    }
+    html[data-skin="arielle"] .catalog-card-badge-row,
+    html[data-skin="savane"] .catalog-card-badge-row,
+    html[data-skin="formigres"] .catalog-card-badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin: 6px 0 2px;
+    }
+    html[data-skin="arielle"] .catalog-card-badge-row .pedido-meta-textura,
+    html[data-skin="savane"] .catalog-card-badge-row .pedido-meta-textura,
+    html[data-skin="formigres"] .catalog-card-badge-row .pedido-meta-textura {
+      margin-left: 0;
     }
     .pedido-col-foto { width: 52px; padding-left: 0; padding-right: 6px; }
     .pedido-col-modelo { min-width: 0; }
@@ -5174,13 +5214,36 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const resist = modelResistencia(item);
       return resist ? '<strong class="pedido-meta-resist">' + esc(resist) + '</strong> ' : '';
     }
+    function b2bFacetCardSkins() {
+      return CATALOG_SKIN === 'arielle' || CATALOG_SKIN === 'savane' || CATALOG_SKIN === 'formigres';
+    }
+    function b2bFormatoDisplay(item) {
+      const f = String(item.formato || '—').trim();
+      if (!f || f === '—') return '—';
+      return f.replace(/\./g, ',').replace(/x/gi, '\u00d7');
+    }
     function catalogTexturaBadgeLabel(item) {
-      if (CATALOG_SKIN !== 'arielle') return '';
+      if (!b2bFacetCardSkins()) return '';
       const lbl = String(item.textura_label || '').trim();
       if (lbl) return lbl;
       const fab = String(item.textura_fabricante || '').trim();
       if (fab) return fab;
       return String(item.acabamento_label || item.formigres_acabamento || '').trim();
+    }
+    function catalogLinhaBadgeLabel(item) {
+      const l = String(item.linha || '').toLowerCase();
+      if (l === 'bold') return 'BOLD';
+      if (l === 'retificada' || l === 'polida') return 'RET';
+      return '';
+    }
+    function renderFormatoBadge(item) {
+      return '<span class="pedido-meta-formato">' + esc(b2bFormatoDisplay(item)) + '</span>';
+    }
+    function renderLinhaBadge(item) {
+      const lbl = catalogLinhaBadgeLabel(item);
+      if (!lbl) return '';
+      const tip = lbl === 'BOLD' ? 'Linha Bold' : 'Linha retificada';
+      return '<span class="pedido-meta-linha" title="' + esc(tip) + '">' + esc(lbl) + '</span>';
     }
     function renderTexturaBadge(item) {
       const label = catalogTexturaBadgeLabel(item);
@@ -5190,17 +5253,37 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         : 'Textura / superfície — especificação de fábrica';
       return '<span class="pedido-meta-textura" title="' + esc(tip) + '">' + esc(label) + '</span>';
     }
+    function renderCatalogCardBadgeRow(item) {
+      if (!b2bFacetCardSkins()) return '';
+      const parts = [renderFormatoBadge(item), renderLinhaBadge(item), renderTexturaBadge(item)].filter(Boolean);
+      if (!parts.length) return '';
+      return '<div class="catalog-card-badge-row" aria-label="Formato, linha e textura">' + parts.join('') + '</div>';
+    }
+    function renderB2bCardMetaParts(item, cod) {
+      const codStr = cod != null ? cod : item.codigo_tintao;
+      const bits = ['<span class="catalog-meta-cod">#' + esc(codStr) + '</span>'];
+      if (b2bFacetCardSkins()) {
+        bits.push(renderFormatoBadge(item));
+        const lin = renderLinhaBadge(item);
+        if (lin) bits.push(lin);
+        const tex = renderTexturaBadge(item);
+        if (tex) bits.push(tex);
+      } else {
+        bits.push('<span class="catalog-meta-part">' + esc(item.formato || '—') + '</span>');
+      }
+      return bits;
+    }
     function renderItemMetaHtml(item, cod) {
       const codStr = cod != null ? cod : item.codigo_tintao;
+      if (b2bFacetCardSkins()) {
+        const bits = renderB2bCardMetaParts(item, cod);
+        return renderResistenciaBold(item) + bits.join(' · ');
+      }
       const parts = ['#' + esc(codStr)];
       if (!item.gemeas || item.gemeas.length < 2) {
         if (item.marca_nome) parts.push(esc(item.marca_nome));
       }
       parts.push(esc(item.formato || '—'));
-      if (CATALOG_SKIN === 'arielle') {
-        const tex = renderTexturaBadge(item);
-        if (tex) parts.push(tex);
-      }
       return renderResistenciaBold(item) + parts.join(' · ');
     }
     function renderGemeasMarcasLine(item, kind) {
@@ -5423,23 +5506,13 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         '</div></article>';
     }
     function renderB2bCatalogCardMeta(item, cod) {
-      const codStr = cod != null ? cod : item.codigo_tintao;
-      const parts = ['#' + esc(codStr), esc(item.formato || '—')];
-      if (CATALOG_SKIN === 'arielle') {
-        const tex = renderTexturaBadge(item);
-        if (tex) parts.push(tex);
-      }
-      return parts
-        .map((p) => '<span class="catalog-meta-part">' + p + '</span>')
+      return renderB2bCardMetaParts(item, cod)
         .join('<span class="meta-sep" aria-hidden="true">·</span>');
     }
     function renderCarmeloCatalogMeta(item, cod) {
-      const codStr = cod != null ? cod : item.codigo_tintao;
-      const parts = ['#' + esc(codStr), esc(item.formato || '—')];
-      if (item.acabamento_label) parts.push(esc(item.acabamento_label));
-      if (CATALOG_SKIN === 'arielle' || CATALOG_SKIN === 'formigres' || CATALOG_SKIN === 'savane') {
-        const tex = renderTexturaBadge(item);
-        if (tex) parts.push(tex);
+      const parts = renderB2bCardMetaParts(item, cod);
+      if (item.acabamento_label && !catalogTexturaBadgeLabel(item)) {
+        parts.push('<span class="catalog-meta-part">' + esc(item.acabamento_label) + '</span>');
       }
       return renderResistenciaBold(item) + parts.join(' · ');
     }
@@ -5478,6 +5551,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         thumb +
         '<div class="pedido-card-desc catalog-card-desc-carmelo">' +
         titleLine +
+        renderCatalogCardBadgeRow(item) +
         renderGemeasMarcasLine(item, 'catalog') +
         '<div class="pedido-card-meta">' + renderCarmeloCatalogMeta(item, cod) + '</div>' +
         '<p class="catalog-card-emb-hint">' + esc(fmtPorPaleteText(item)) + '</p>' +
@@ -5525,6 +5599,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         '<div class="pedido-card-head-main">' +
           '<div class="pedido-card-desc">' +
             titleLine +
+            renderCatalogCardBadgeRow(item) +
             '<div class="pedido-card-meta">' + renderB2bCatalogCardMeta(item, cod) + '</div>' +
           '</div>' +
           renderCatalogCardQtyEdit(cod, qty, m2tot) +
