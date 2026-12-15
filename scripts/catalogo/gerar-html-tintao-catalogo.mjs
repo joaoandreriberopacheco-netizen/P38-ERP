@@ -1995,6 +1995,17 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         <button type="button" class="btn savane-mobile-filter-sel" id="filter-qty-savane-m">Só na seleção</button>
       </div>`
     : '';
+  const catalogMobileStickyHeadHtml =
+    isB2bSkin && b2bFacetFilterLayout
+      ? `<div class="catalog-mobile-sticky-head catalog-cards-head" id="catalog-mobile-sticky-head" role="row">
+        <div class="catalog-cards-head-thumb" aria-hidden="true"></div>
+        <div class="catalog-cards-head-main">
+          <span class="catalog-cards-head-modelo">Modelo</span>
+          <span class="catalog-cards-head-qty">${escTpl(qtyLabel)}</span>
+          <span class="catalog-cards-head-preco">Preço/m²</span>
+        </div>
+      </div>`
+      : '';
   const savaneFilterMeta = b2bFacetFilterLayout ? buildSavaneFilterMeta(itens) : null;
   const savaneFilterClientJs = b2bFacetFilterLayout
     ? buildSavaneFilterClientJs(savaneFilterMeta, savaneFilterGroupCopy())
@@ -2385,6 +2396,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     .btn-clear-qty svg { width: 20px; height: 20px; }
     .catalog-items { display: block; }
     .catalog-cards-wrap { display: none; }
+    .catalog-mobile-sticky-head { display: none; }
     html[data-skin="formigres"] .catalog-card.pedido-card {
       border-bottom: 1px solid var(--border-subtle);
       max-width: 100%;
@@ -3488,27 +3500,31 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         overflow-x: hidden;
         max-width: 100%;
       }
-      html[data-skin="formigres"] .catalog-cards-head,
-      html[data-skin="arielle"] .catalog-cards-head {
+      html[data-skin="formigres"] .catalog-mobile-sticky-head,
+      html[data-skin="arielle"] .catalog-mobile-sticky-head {
         display: grid;
         grid-template-columns: 72px minmax(0, 1fr);
         column-gap: 10px;
         align-items: end;
         position: sticky;
         top: var(--savane-masthead-h, 56px);
-        z-index: 15;
-        margin: 0 0 2px;
-        padding: 8px 0 10px;
-        background: rgba(248, 248, 247, .94);
+        z-index: 24;
+        margin: 0 0 6px;
+        padding: 10px 2px 10px;
+        background: rgba(250, 249, 247, .94);
         backdrop-filter: blur(10px);
         -webkit-backdrop-filter: blur(10px);
-        border-bottom: 1px solid rgba(0, 0, 0, .06);
+        border-bottom: 1px solid rgba(0, 0, 0, .07);
         font-family: "Montserrat", sans-serif;
         font-size: .58rem;
         font-weight: 600;
         letter-spacing: .1em;
         text-transform: uppercase;
         color: var(--muted);
+      }
+      html[data-skin="formigres"] .catalog-cards-wrap > .catalog-cards-head,
+      html[data-skin="arielle"] .catalog-cards-wrap > .catalog-cards-head {
+        display: none !important;
       }
       html[data-skin="formigres"] .catalog-cards-head-main,
       html[data-skin="arielle"] .catalog-cards-head-main {
@@ -3775,6 +3791,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     </div>
     ${savaneMobileQtyBarHtml}
 
+    ${catalogMobileStickyHeadHtml}
     <section class="catalogo" id="catalogo"></section>
     <footer class="catalog-powered" aria-label="Créditos">
       Powered by <strong>P38 sistemas</strong>
@@ -5207,15 +5224,6 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         .map((p) => '<span class="catalog-meta-part">' + p + '</span>')
         .join('<span class="meta-sep" aria-hidden="true">·</span>');
     }
-    function renderCatalogCardsHeadHtml() {
-      return '<div class="catalog-cards-head" role="row">' +
-        '<div class="catalog-cards-head-thumb" aria-hidden="true"></div>' +
-        '<div class="catalog-cards-head-main">' +
-          '<span class="catalog-cards-head-modelo">Modelo</span>' +
-          '<span class="catalog-cards-head-qty">' + esc(QTY_LABEL) + '</span>' +
-          '<span class="catalog-cards-head-preco">Preço/m²</span>' +
-        '</div></div>';
-    }
     /** Card mobile B2B — mesma disposição do carrinho (foto · título/meta · qty · preço/m²), só o essencial. */
     function renderCatalogCardFormigres(item) {
       const imgs = getGaleria(item);
@@ -5263,8 +5271,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
           CATALOG_TABLE_COLGROUP_HTML +
           '<thead><tr>' + CATALOG_TABLE_HEAD_HTML + '</tr></thead><tbody>' +
           body + '</tbody></table></div>' +
-          '<div class="catalog-cards-wrap">' + renderCatalogCardsHeadHtml() +
-          '<div class="catalog-cards">' + cards + '</div></div>' +
+          '<div class="catalog-cards-wrap"><div class="catalog-cards">' + cards + '</div></div>' +
           '</div>';
       }
       const retailExtraHead = CATALOG_SKIN === 'pagleve' ? '<th class="col-marca">Marca</th><th class="col-grupo">Grupo</th>' : '';

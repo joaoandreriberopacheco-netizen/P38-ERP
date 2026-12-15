@@ -32,8 +32,8 @@ function checkHtml(name, html) {
   if (name === 'arielle' || name === 'fiorano') {
     checks.carmeloCleanMasthead =
       html.includes(`html[data-carmelo-marca="${name}"] .savane-masthead-tools`) && html.includes('background: #fff');
-    checks.carmeloNeutralBg = html.includes('background: #f8f8f7 !important');
-    checks.catalogCardsHead = html.includes('catalog-cards-head');
+    checks.carmeloWarmBg = html.includes('#f6f5f3');
+    checks.catalogCardsHead = html.includes('id="catalog-mobile-sticky-head"');
     checks.carmeloCatalogClean = html.includes('/* carmelo-catalog-clean */');
   }
   if (name === 'fiorano') {

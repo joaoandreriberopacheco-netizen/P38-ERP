@@ -611,7 +611,8 @@ const B2B_CLEAN_MASTHEAD_TOOLS = (scope) => `
     }`;
 
 /** Interior do catálogo — mesmo espírito da splash: ar, poucas linhas, acento pontual. */
-function carmeloMarcaCatalogInteriorCss(scope) {
+function carmeloMarcaCatalogInteriorCss(scope, marcaMeta) {
+  const rgb = marcaMeta?.accentRgb || '0,0,0';
   return `
     /* carmelo-catalog-clean */
     ${scope} .wrap.savane-wrap-with-filters {
@@ -708,14 +709,19 @@ function carmeloMarcaCatalogInteriorCss(scope) {
       color: var(--muted);
     }
     ${scope} .catalog-card.catalog-card-b2b.pedido-card {
-      background: transparent;
+      background: rgba(255, 255, 255, .78);
       border: none;
-      border-radius: 0;
-      box-shadow: none;
-      border-bottom: 1px solid rgba(0, 0, 0, .05);
+      border-radius: 10px;
+      box-shadow: 0 1px 0 rgba(0, 0, 0, .04);
+      margin: 0 0 6px;
+      padding: 6px 4px;
     }
     ${scope} .catalog-card.catalog-card-b2b.pedido-card:last-child {
-      border-bottom: none;
+      margin-bottom: 0;
+    }
+    ${scope} details.acc > summary {
+      background: rgba(255, 255, 255, .42);
+      border-radius: 8px;
     }
     ${scope} .btn-primary {
       background: #1c1c1e;
@@ -745,11 +751,12 @@ function carmeloMarcaCatalogInteriorCss(scope) {
       opacity: .85;
     }
     ${scope} body {
-      background: #f8f8f7 !important;
-      background-image: none !important;
+      background-color: #f6f5f3 !important;
+      background-image:
+        linear-gradient(165deg, #fafaf9 0%, #f3f2ef 55%, rgba(${rgb}, .05) 100%) !important;
     }
-    ${scope} .catalog-cards-head {
-      background: rgba(248, 248, 247, .96);
+    ${scope} .catalog-mobile-sticky-head {
+      background: rgba(250, 249, 247, .96);
     }
     ${scope} .catalog-card-b2b .pedido-card-title,
     ${scope} .catalog-card-b2b .pedido-card-hero {
@@ -802,7 +809,7 @@ export function buildCarmeloMarcaFacetCss(marcaSlug, marcaMeta) {
     ${scope} { --savane-filter-layer2-w: 300px; }
     ${guideCss}
     ${carmeloMarcaWatercolorCss(scope)}
-    ${carmeloMarcaCatalogInteriorCss(scope)}`;
+    ${carmeloMarcaCatalogInteriorCss(scope, marcaMeta)}`;
 }
 
 /** Masthead + hambúrguer (Formigres / Arielle·Carmelo — Savane usa buildSavaneB2bLayoutCss). */
