@@ -1996,7 +1996,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       </div>`
     : '';
   const catalogMobileStickyHeadHtml =
-    isB2bSkin && b2bFacetFilterLayout
+    isB2bSkin && b2bFacetFilterLayout && !cfg.marcaSlug
       ? `<div class="catalog-mobile-sticky-head catalog-cards-head" id="catalog-mobile-sticky-head" role="row">
         <div class="catalog-cards-head-thumb" aria-hidden="true"></div>
         <div class="catalog-cards-head-main">
@@ -3547,9 +3547,12 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       html[data-skin="arielle"] .catalog-card-qty-label {
         display: none !important;
       }
-      html[data-skin="formigres"] .catalog-card.catalog-card-b2b .pedido-card-total-label,
-      html[data-skin="arielle"] .catalog-card.catalog-card-b2b .pedido-card-total-label {
+      html[data-skin="formigres"] .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .pedido-card-total-label,
+      html[data-skin="arielle"] .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .pedido-card-total-label {
         display: none;
+      }
+      html[data-skin="arielle"] .catalog-card.catalog-card-carmelo .pedido-card-spec {
+        display: table !important;
       }
       html[data-skin="formigres"] .acc-inner,
       html[data-skin="arielle"] .acc-inner {
@@ -3947,6 +3950,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     const REGIME_KEY = '${cfg.regimeKey || ''}';
     const IS_B2B_CATALOG = ${isB2bSkin};
     const CARMELO_MARCA_SPLASH = ${carmeloMarcaSplash ? 'true' : 'false'};
+    const CARMELO_MARCA_CATALOG = ${cfg.marcaSlug ? 'true' : 'false'};
     ${suframaClientJs ? `${suframaClientJs}\n    ` : ''}const GROUP_KEY = '${cfg.groupKey}';
     const PEDIDO_TABLE_COLGROUP_HTML = ${JSON.stringify(pedidoTableColgroup)};
     const PEDIDO_TABLE_HEAD_HTML = ${JSON.stringify(pedidoTableHead)};
@@ -4917,6 +4921,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         };
         if (row.classList.contains('catalog-card')) {
           setCell('.catalog-card-qty-m2', m2tot ? fmtDecimal(m2tot) + ' m²' : '—');
+          setCell('.catalog-card-spec-m2', m2tot ? fmtDecimal(m2tot) : '—');
+          setCell('.catalog-card-spec-cx', cxTot ? fmtDecimal(cxTot, 0) : '—');
           setCell('.pagleve-card-m2hint', m2tot ? fmtDecimal(m2tot) + ' m²' : '—');
           setCell('.model-col-sub', sub ? fmtMoney(sub) : '—');
           setCell('.model-col-cx', cxTot ? fmtDecimal(cxTot, 0) : '—');
@@ -5230,8 +5236,77 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         .map((p) => '<span class="catalog-meta-part">' + p + '</span>')
         .join('<span class="meta-sep" aria-hidden="true">·</span>');
     }
-    /** Card mobile B2B — mesma disposição do carrinho (foto · título/meta · qty · preço/m²), só o essencial. */
+    function renderCarmeloCatalogMeta(item, cod) {
+      const codStr = cod != null ? cod : item.codigo_tintao;
+      const parts = ['#' + esc(codStr), esc(item.formato || '—')];
+      if (item.acabamento_label) parts.push(esc(item.acabamento_label));
+      if (CATALOG_SKIN === 'arielle') {
+        const tex = renderTexturaBadge(item);
+        if (tex) parts.push(tex);
+      }
+      return renderResistenciaBold(item) + parts.join(' · ');
+    }
+    function renderCatalogCardCarmelo(item) {
+      const imgs = getGaleria(item);
+      const img = imgs[0]?.url || item.imagem_url || '';
+      const titulo = itemTitulo(item);
+      const cod = item.codigo_tintao;
+      const qty = getQty(cod);
+      const pack = fmtEmbalagemText(item);
+      const m2tot = qty ? itemM2Total(item, qty) : null;
+      const cxTot = qty ? itemCaixasTotal(item, qty) : null;
+      const gemeasTrigger = renderGemeasTrigger(item, cod);
+      const searchExtra = gemeasSearchText(item);
+      const warn = item.match_status !== 'encontrado' ? ' <span class="badge warn">sem match</span>' : '';
+      const thumb = renderCatalogCardThumb(item, cod, titulo, imgs, img);
+      const titleLine = gemeasTrigger
+        ? '<span class="pedido-row-title-line"><span class="pedido-card-title pedido-card-hero">' + esc(titulo) + '</span>' + gemeasTrigger + '</span>' + warn
+        : '<div class="pedido-card-title pedido-card-hero">' + esc(titulo) + warn + '</div>';
+      const qtyInput =
+        '<input type="number" class="qty-input catalog-card-spec-qty-input" min="0" step="1" inputmode="numeric" enterkeyhint="next" autocomplete="off" tabindex="0" value="' +
+        (qty || '') +
+        '" data-cod="' +
+        esc(cod) +
+        '" aria-label="' +
+        esc(QTY_LABEL) +
+        '" placeholder="0" />';
+      const spec = renderPedidoSpecTable([
+        { label: 'Preço/m²', preco: true, html: fmtPrecoHtml(item.preco_m2) },
+        { label: QTY_LABEL, html: qtyInput },
+        { label: 'm²', text: m2tot ? fmtDecimal(m2tot) : '—', valueClass: 'catalog-card-spec-m2' },
+        { label: 'Caixas', text: cxTot ? fmtDecimal(cxTot, 0) : '—', valueClass: 'catalog-card-spec-cx' },
+      ]);
+      const head =
+        '<div class="pedido-card-head catalog-card-head-carmelo">' +
+        thumb +
+        '<div class="pedido-card-desc catalog-card-desc-carmelo">' +
+        titleLine +
+        renderGemeasMarcasLine(item, 'catalog') +
+        '<div class="pedido-card-meta">' + renderCarmeloCatalogMeta(item, cod) + '</div>' +
+        '<p class="catalog-card-emb-hint">' + esc(fmtPorPaleteText(item)) + '</p>' +
+        '</div></div>';
+      return (
+        '<article class="catalog-card catalog-card-b2b catalog-card-carmelo pedido-card model-row' +
+        (qty > 0 ? ' has-qty' : '') +
+        '" data-cod="' +
+        esc(cod) +
+        '" data-search="' +
+        esc(formigresItemSearchKey(item, cod, pack, titulo, searchExtra)) +
+        '" data-qty="' +
+        qty +
+        '"' +
+        (typeof savaneDataAttrs === 'function' ? savaneDataAttrs(item) : '') +
+        '><div class="pedido-card-layout">' +
+        head +
+        spec +
+        '</div></article>'
+      );
+    }
+    /** Card mobile B2B — Formigres mantém layout compacto; Carmelo usa cart. */
     function renderCatalogCardFormigres(item) {
+      if (typeof CARMELO_MARCA_CATALOG !== 'undefined' && CARMELO_MARCA_CATALOG) {
+        return renderCatalogCardCarmelo(item);
+      }
       const imgs = getGaleria(item);
       const img = imgs[0]?.url || item.imagem_url || '';
       const titulo = itemTitulo(item);
@@ -5460,7 +5535,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
             c.extraClass ? ' ' + c.extraClass : '',
           ].join('');
           const val = c.html != null ? c.html : esc(c.text ?? '—');
-          return '<td><span class="pedido-card-spec-l">' + esc(c.label) + '</span><span class="pedido-card-spec-v' + cls + '">' + val + '</span></td>';
+          const vCls = (c.valueClass ? ' ' + c.valueClass : '');
+          return '<td><span class="pedido-card-spec-l">' + esc(c.label) + '</span><span class="pedido-card-spec-v' + cls + vCls + '">' + val + '</span></td>';
         }).join('') +
       '</tr></table>';
     }

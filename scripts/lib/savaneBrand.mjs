@@ -719,60 +719,67 @@ function carmeloMarcaCatalogInteriorCss(scope, marcaMeta) {
       top: var(--savane-masthead-h, 56px);
       z-index: 24;
     }
-    ${scope} .catalog-card.catalog-card-b2b.pedido-card {
-      background: rgba(255, 255, 255, .85);
-      border: 1px solid rgba(0, 0, 0, .05);
+    ${scope} .catalog-card.catalog-card-carmelo.pedido-card {
+      background: rgba(255, 255, 255, .9);
+      border: 1px solid rgba(0, 0, 0, .06);
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, .04);
+      margin: 0 0 14px;
+      padding: 16px 16px 14px;
+    }
+    ${scope} .catalog-card-carmelo .catalog-card-head-carmelo {
+      display: grid;
+      grid-template-columns: 112px minmax(0, 1fr);
+      column-gap: 16px;
+      align-items: start;
+      margin-bottom: 4px;
+    }
+    ${scope} .catalog-card-carmelo .catalog-card-thumb-btn,
+    ${scope} .catalog-card-carmelo .pedido-card-thumb,
+    ${scope} .catalog-card-carmelo .pedido-card-thumb-empty {
+      width: 112px;
+      height: 112px;
       border-radius: 12px;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, .03);
-      margin: 0 0 10px;
-      padding: 12px 14px;
     }
-    ${scope} .catalog-card.catalog-card-b2b .pedido-card-head {
-      column-gap: 14px;
-    }
-    ${scope} .catalog-card.catalog-card-b2b .pedido-card-head-main {
-      border: 1px solid rgba(0, 0, 0, .07);
-      border-radius: 10px;
-      background: rgba(255, 255, 255, .92);
-      overflow: hidden;
-      align-items: stretch;
-    }
-    ${scope} .catalog-card.catalog-card-b2b .pedido-card-desc {
-      padding: 12px 12px 10px;
+    ${scope} .catalog-card-desc-carmelo {
+      padding: 4px 0 0;
       min-width: 0;
     }
-    ${scope} .catalog-card.catalog-card-b2b .pedido-card-meta {
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px solid var(--border-subtle);
-    }
-    ${scope} .catalog-card.catalog-card-b2b .catalog-card-qty-edit {
-      padding: 12px 10px;
-      border-left: 1px solid var(--border-subtle);
-      align-self: stretch;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-    }
-    ${scope} .catalog-card.catalog-card-b2b .pedido-card-preco.catalog-card-preco {
-      padding: 12px 10px;
-      border-left: 1px solid var(--border-subtle);
-      align-self: stretch;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
-    ${scope} .catalog-card.catalog-card-b2b .pedido-card-qty-sub.catalog-card-qty-m2 {
-      margin-top: 0;
-      padding-top: 6px;
-      border-top: 1px solid var(--border-subtle);
-      width: 100%;
-      text-align: center;
-    }
-    ${scope} .catalog-card.catalog-card-b2b.pedido-card:last-child {
+    ${scope} .catalog-card-carmelo .pedido-card-title {
+      font-size: 1.02rem;
+      line-height: 1.3;
       margin-bottom: 4px;
+    }
+    ${scope} .catalog-card-carmelo .pedido-card-meta {
+      margin-top: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: .8rem;
+      line-height: 1.4;
+    }
+    ${scope} .catalog-card-emb-hint {
+      margin: 8px 0 0;
+      font-size: .72rem;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+    ${scope} .catalog-card-carmelo .pedido-card-spec {
+      display: table !important;
+      width: 100%;
+      margin-top: 12px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    ${scope} .catalog-card-carmelo .pedido-card-spec .qty-input {
+      width: 100%;
+      max-width: 4.2rem;
+      min-height: 40px;
+      text-align: center;
+      font-weight: 700;
+      font-size: .95rem;
+    }
+    ${scope} .catalog-card-carmelo.pedido-card:last-child {
+      margin-bottom: 6px;
     }
     ${scope} details.acc > summary {
       background: rgba(255, 255, 255, .42);

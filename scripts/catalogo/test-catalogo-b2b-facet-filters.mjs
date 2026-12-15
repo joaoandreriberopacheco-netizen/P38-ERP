@@ -33,7 +33,8 @@ function checkHtml(name, html) {
     checks.carmeloCleanMasthead =
       html.includes(`html[data-carmelo-marca="${name}"] .savane-masthead-tools`) && html.includes('background: #fff');
     checks.carmeloWarmBg = html.includes('#f6f5f3');
-    checks.catalogCardsHead = html.includes('id="catalog-mobile-sticky-head"');
+    checks.catalogCardsHead = !html.includes('id="catalog-mobile-sticky-head"');
+    checks.carmeloCartCard = html.includes('catalog-card-carmelo') && html.includes('CARMELO_MARCA_CATALOG = true');
     checks.carmeloCatalogClean = html.includes('/* carmelo-catalog-clean */');
   }
   if (name === 'fiorano') {
