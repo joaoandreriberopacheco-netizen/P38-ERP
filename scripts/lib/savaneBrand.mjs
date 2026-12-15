@@ -743,49 +743,42 @@ function carmeloMarcaCatalogInteriorCss(scope) {
     ${scope} .catalog-powered {
       border-top: none;
       opacity: .85;
+    }
+    ${scope} body {
+      background: #f8f8f7 !important;
+      background-image: none !important;
+    }
+    ${scope} .catalog-cards-head {
+      background: rgba(248, 248, 247, .96);
+    }
+    ${scope} .catalog-card-b2b .pedido-card-title,
+    ${scope} .catalog-card-b2b .pedido-card-hero {
+      font-size: .94rem;
+      line-height: 1.28;
+      font-weight: 700;
+    }
+    ${scope} .catalog-card-b2b .pedido-card-meta {
+      font-size: .78rem;
+      line-height: 1.35;
+      margin-top: 4px;
+    }
+    ${scope} .catalog-card-b2b .pedido-card-meta .meta-sep {
+      display: inline-block;
+      margin: 0 5px;
+      opacity: .35;
+      font-weight: 400;
+    }
+    ${scope} .catalog-card-b2b .pedido-card-meta .catalog-meta-part {
+      display: inline;
     }`;
 }
 
-function carmeloMarcaWatercolorCss(scope, marca) {
-  const rgb = marca.accentRgb;
-  const bg = marca.demoBg;
+/** Sem mancha colorida no fundo — só neutro (aquarela fica para guias/arte). */
+function carmeloMarcaWatercolorCss(scope) {
   return `
-    ${scope} body {
-      background-color: ${bg};
-      background-image:
-        radial-gradient(ellipse 48% 42% at 8% 0%, rgba(${rgb}, .11), transparent 68%),
-        radial-gradient(ellipse 44% 40% at 92% 4%, rgba(${rgb}, .08), transparent 70%),
-        radial-gradient(ellipse 55% 48% at 50% 100%, rgba(${rgb}, .06), transparent 72%),
-        radial-gradient(ellipse 30% 26% at 72% 42%, rgba(${rgb}, .06), transparent 68%);
-      background-attachment: fixed;
-    }
-    ${scope} #app-shell.app-shell-b2b-facet::before {
-      content: "";
-      position: fixed;
-      bottom: 18vh;
-      left: -6vw;
-      width: min(200px, 34vw);
-      height: min(200px, 34vw);
-      pointer-events: none;
-      z-index: 0;
-      opacity: .4;
-      border-radius: 42% 58% 55% 45% / 48% 42% 58% 52%;
-      background: radial-gradient(circle at 35% 35%, rgba(${rgb}, .2), rgba(${rgb}, .03) 72%, transparent);
-      filter: blur(0.5px);
-    }
+    ${scope} #app-shell.app-shell-b2b-facet::before,
     ${scope} #app-shell.app-shell-b2b-facet::after {
-      content: "";
-      position: fixed;
-      top: 14vh;
-      right: -5vw;
-      width: min(240px, 40vw);
-      height: min(240px, 40vw);
-      pointer-events: none;
-      z-index: 0;
-      opacity: .32;
-      border-radius: 55% 45% 40% 60% / 52% 58% 42% 48%;
-      background: radial-gradient(circle at 30% 30%, rgba(${rgb}, .18), rgba(${rgb}, .02) 70%, transparent);
-      filter: blur(1px);
+      display: none;
     }
     ${scope} .wrap.savane-wrap-with-filters {
       background: transparent;
@@ -808,7 +801,7 @@ export function buildCarmeloMarcaFacetCss(marcaSlug, marcaMeta) {
     ${B2B_CLEAN_MASTHEAD_TOOLS(scope)}
     ${scope} { --savane-filter-layer2-w: 300px; }
     ${guideCss}
-    ${carmeloMarcaWatercolorCss(scope, marcaMeta)}
+    ${carmeloMarcaWatercolorCss(scope)}
     ${carmeloMarcaCatalogInteriorCss(scope)}`;
 }
 

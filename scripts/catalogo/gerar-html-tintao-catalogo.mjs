@@ -3488,6 +3488,53 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         overflow-x: hidden;
         max-width: 100%;
       }
+      html[data-skin="formigres"] .catalog-cards-head,
+      html[data-skin="arielle"] .catalog-cards-head {
+        display: grid;
+        grid-template-columns: 72px minmax(0, 1fr);
+        column-gap: 10px;
+        align-items: end;
+        position: sticky;
+        top: var(--savane-masthead-h, 56px);
+        z-index: 15;
+        margin: 0 0 2px;
+        padding: 8px 0 10px;
+        background: rgba(248, 248, 247, .94);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(0, 0, 0, .06);
+        font-family: "Montserrat", sans-serif;
+        font-size: .58rem;
+        font-weight: 600;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      html[data-skin="formigres"] .catalog-cards-head-main,
+      html[data-skin="arielle"] .catalog-cards-head-main {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 0.9fr);
+        column-gap: 6px;
+        align-items: end;
+        min-width: 0;
+      }
+      html[data-skin="formigres"] .catalog-cards-head-qty,
+      html[data-skin="arielle"] .catalog-cards-head-qty {
+        text-align: center;
+        min-width: 52px;
+      }
+      html[data-skin="formigres"] .catalog-cards-head-preco,
+      html[data-skin="arielle"] .catalog-cards-head-preco {
+        text-align: right;
+      }
+      html[data-skin="formigres"] .catalog-card-qty-label,
+      html[data-skin="arielle"] .catalog-card-qty-label {
+        display: none !important;
+      }
+      html[data-skin="formigres"] .catalog-card.catalog-card-b2b .pedido-card-total-label,
+      html[data-skin="arielle"] .catalog-card.catalog-card-b2b .pedido-card-total-label {
+        display: none;
+      }
       html[data-skin="formigres"] .acc-inner,
       html[data-skin="arielle"] .acc-inner {
         padding-left: 0;
@@ -5156,7 +5203,18 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         const tex = renderTexturaBadge(item);
         if (tex) parts.push(tex);
       }
-      return parts.join(' · ');
+      return parts
+        .map((p) => '<span class="catalog-meta-part">' + p + '</span>')
+        .join('<span class="meta-sep" aria-hidden="true">·</span>');
+    }
+    function renderCatalogCardsHeadHtml() {
+      return '<div class="catalog-cards-head" role="row">' +
+        '<div class="catalog-cards-head-thumb" aria-hidden="true"></div>' +
+        '<div class="catalog-cards-head-main">' +
+          '<span class="catalog-cards-head-modelo">Modelo</span>' +
+          '<span class="catalog-cards-head-qty">' + esc(QTY_LABEL) + '</span>' +
+          '<span class="catalog-cards-head-preco">Preço/m²</span>' +
+        '</div></div>';
     }
     /** Card mobile B2B — mesma disposição do carrinho (foto · título/meta · qty · preço/m²), só o essencial. */
     function renderCatalogCardFormigres(item) {
@@ -5205,7 +5263,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
           CATALOG_TABLE_COLGROUP_HTML +
           '<thead><tr>' + CATALOG_TABLE_HEAD_HTML + '</tr></thead><tbody>' +
           body + '</tbody></table></div>' +
-          '<div class="catalog-cards-wrap"><div class="catalog-cards">' + cards + '</div></div>' +
+          '<div class="catalog-cards-wrap">' + renderCatalogCardsHeadHtml() +
+          '<div class="catalog-cards">' + cards + '</div></div>' +
           '</div>';
       }
       const retailExtraHead = CATALOG_SKIN === 'pagleve' ? '<th class="col-marca">Marca</th><th class="col-grupo">Grupo</th>' : '';
