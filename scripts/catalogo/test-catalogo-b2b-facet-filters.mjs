@@ -82,6 +82,7 @@ function checkHtml(name, html) {
       html.includes('const PDF_BRAND_LOGO = "data:') && html.includes('print-brand-logo');
     checks.usoLegendLayout =
       html.includes('savane-filter-tag--legend') && html.includes('savaneFilterUsoLegendTagHtml');
+    checks.carmeloHubLinkMasthead = html.includes('b2b-facet-hub-link') && html.includes('Marcas Carmelo');
     checks.carmeloPdfAccentMarca =
       name === 'arielle'
         ? html.includes('const PDF_PRINT_ACCENT = "#1a5239"')

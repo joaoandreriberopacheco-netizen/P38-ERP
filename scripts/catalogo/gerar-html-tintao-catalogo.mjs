@@ -1900,8 +1900,14 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         <img class="page-head-logo" src="${pageHeadLogo}" alt="${escTpl(headBrandName)}" width="${cfg.skin === 'pagleve' ? '120' : '180'}" height="${cfg.skin === 'pagleve' ? '120' : '31'}" />
       </a>`
     : '';
-  const siteHubHtml = cfg.carmeloHubUrl
-    ? `<a class="site-hub-link" href="${escTpl(String(cfg.carmeloHubUrl).replace(/\/?$/, '/'))}">← Marcas</a><span class="site-divider" aria-hidden="true"></span>`
+  const carmeloHubHref = cfg.carmeloHubUrl
+    ? String(cfg.carmeloHubUrl).replace(/\/?$/, '/')
+  : '';
+  const siteHubHtml = carmeloHubHref
+    ? `<a class="site-hub-link" href="${escTpl(carmeloHubHref)}">← Marcas</a><span class="site-divider" aria-hidden="true"></span>`
+    : '';
+  const b2bFacetHubNavHtml = carmeloHubHref && cfg.marcaSlug
+    ? `<a class="b2b-facet-hub-link" href="${escTpl(carmeloHubHref)}">← Marcas Carmelo</a>`
     : '';
   const siteDescontoHtml = `<div class="site-desconto">
         <label for="desconto-pct">${isB2bSkin ? 'Desc. comercial' : 'Desconto'}</label>
@@ -1941,6 +1947,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         leanChrome: b2bFacetLeanChrome,
         brandDarkBar: savaneHeaderLayout && b2bFacetLeanChrome,
         statBelowHtml: b2bFacetStatBelowHtml,
+        hubNavHtml: b2bFacetHubNavHtml,
       })
       : '';
   const savaneExploreHeroHtml = '';

@@ -12,6 +12,7 @@ import path from 'node:path';
 import {
   CARMELO_FIOR_DEPLOY_DIR,
   carmeloFiorMarcaPublicUrl,
+  carmeloFiorPublicUrlBase,
 } from './catalogoCarmeloFiorDeploy.mjs';
 
 const ASSETS = path.join(process.cwd(), 'scripts', 'catalogo', 'assets');
@@ -296,7 +297,7 @@ export function applyCarmeloMarcaToCfg(baseCfg, marca) {
     fabricantePoloLabel: marca.poloLabel,
     tourMarcaLabel: `${marca.label} · Carmelo Fior`,
     tourRegimeOrigem: buildCarmeloRegimeOrigemText(marca),
-    carmeloHubUrl: '../..',
+    carmeloHubUrl: carmeloFiorPublicUrlBase(),
     brandAccentCss: buildCarmeloMarcaAccentCss(marca),
     qtyKey: `carmelo-${marca.slug}-catalog-qty-v1`,
     descontoKey: `carmelo-${marca.slug}-catalog-desconto-v1`,

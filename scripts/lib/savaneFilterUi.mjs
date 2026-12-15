@@ -68,6 +68,7 @@ export function buildB2bFacetMastheadHtml({
   leanChrome = false,
   brandDarkBar = false,
   statBelowHtml = '',
+  hubNavHtml = '',
 }) {
   const lockupCls = logoWhite
     ? 'savane-masthead-lockup savane-masthead-lockup-white'
@@ -81,6 +82,10 @@ export function buildB2bFacetMastheadHtml({
           ${toolsHtml}
         </div>`
       : '';
+  const hubBlock =
+    hubNavHtml && leanChrome
+      ? `<div class="b2b-facet-masthead-hub">${hubNavHtml}</div>`
+      : '';
   return `<div class="b2b-facet-masthead-block" id="b2b-facet-masthead-block">
       <div class="b2b-facet-masthead-wrap" id="b2b-facet-masthead-wrap">
         <header class="${mastheadCls}" role="banner">
@@ -90,6 +95,7 @@ export function buildB2bFacetMastheadHtml({
               <img class="${lockupCls}" src="${logoSrc}" alt="${logoAlt}" width="200" height="45" />
             </a>
           </div>
+          ${hubBlock}
           ${toolsBlock}
         </header>
       </div>

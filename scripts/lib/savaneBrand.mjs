@@ -1695,6 +1695,49 @@ export function buildSavaneFilterNavCss() {
       z-index: 100;
       background: transparent;
     }
+    ${f(' .savane-masthead--lean')} {
+      display: flex;
+      align-items: stretch;
+      flex-wrap: nowrap;
+    }
+    ${f(' .b2b-facet-masthead-hub')} {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      padding: 0 12px 0 4px;
+      margin-left: auto;
+    }
+    ${f(' .b2b-facet-hub-link')} {
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 0, 0, .12);
+      background: rgba(255, 255, 255, .92);
+      color: #1a1a1a;
+      font-family: "Montserrat", sans-serif;
+      font-size: .68rem;
+      font-weight: 600;
+      letter-spacing: .02em;
+      text-decoration: none;
+      white-space: nowrap;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    ${f(' .b2b-facet-hub-link:hover')} {
+      background: #fff;
+      border-color: rgba(0, 0, 0, .2);
+      text-decoration: none;
+    }
+    ${f(' html[data-skin="savane"] .b2b-facet-hub-link')} {
+      border-color: rgba(255, 255, 255, .28);
+      background: rgba(255, 255, 255, .12);
+      color: #fff;
+    }
+    ${f(' html[data-skin="savane"] .b2b-facet-hub-link:hover')} {
+      background: rgba(255, 255, 255, .2);
+    }
     ${f(' html[data-skin="savane"] .savane-masthead--lean.savane-masthead--brand-dark')} {
       background: ${b.siteHeaderBlack};
     }
