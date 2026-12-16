@@ -11,6 +11,8 @@ import {
   calcularSaldoContaFinanceira,
   deltaLancamentoSaldoConta,
   deltaMovimentoCaixaSaldo,
+  filtrarLancamentosDaConta,
+  filtrarMovimentosDaConta,
   getDataMovimentoCaixa,
   idsMovimentosComLancamentoFinanceiro,
   movimentoParticipaExtrato,
@@ -215,10 +217,12 @@ function dataKeyMovimentoGenerico(mov) {
 }
 
 function montarMovimentosExtratoConta(conta, lancamentos = [], movimentosCaixa = []) {
-  const movimentosJaNoFinanceiro = idsMovimentosComLancamentoFinanceiro(lancamentos, movimentosCaixa);
+  const lancamentosConta = filtrarLancamentosDaConta(conta, lancamentos);
+  const movimentosConta = filtrarMovimentosDaConta(conta?.id, movimentosCaixa);
+  const movimentosJaNoFinanceiro = idsMovimentosComLancamentoFinanceiro(lancamentosConta, movimentosConta);
   return [
-    ...lancamentos.map((l) => ({ ...l, origem: 'lancamento' })),
-    ...movimentosCaixa
+    ...lancamentosConta.map((l) => ({ ...l, origem: 'lancamento' })),
+    ...movimentosConta
       .filter((m) => !movimentosJaNoFinanceiro.has(String(m.id)))
       .filter((m) => !(m.tipo === 'Reforço' && m.lancamento_financeiro_id))
       .map((m) => ({ ...m, origem: 'movimento' })),
