@@ -25,7 +25,7 @@ export const RECORTE_EXTRATO_SESSAO = Object.freeze({
   contas: Object.freeze({
     'Caixa Geral': 4354,
     'Banco do Brasil': 1049,
-    'Caixa PDV': 'inalterada',
+    'Caixa PDV': 0,
     PagBank: 0,
   }),
 });

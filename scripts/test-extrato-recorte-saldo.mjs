@@ -36,10 +36,12 @@ mod.aplicarRecorteSessaoEmLocalStorage(contas);
 const geral = mod.encontrarContaPorRotuloRecorte(contas, 'Caixa Geral');
 const bb = mod.encontrarContaPorRotuloRecorte(contas, 'Banco do Brasil');
 const pag = mod.encontrarContaPorRotuloRecorte(contas, 'PagBank');
+const pdv = mod.encontrarContaPorRotuloRecorte(contas, 'Caixa PDV');
 
 assert.equal(mod.resolverSaldoInicialRecorteExtrato({ conta: geral }), 4354, 'Caixa Geral ancora 4354');
 assert.equal(mod.resolverSaldoInicialRecorteExtrato({ conta: bb }), 1049, 'BB ancora 1049');
 assert.equal(mod.resolverSaldoInicialRecorteExtrato({ conta: pag }), 0, 'PagBank ancora 0');
+assert.equal(mod.resolverSaldoInicialRecorteExtrato({ conta: pdv }), 0, 'Caixa PDV abre o dia zerado');
 
 const saldoComMovs = mod.calcularSaldoAtualRecorteConta(geral, [], []);
 assert.equal(saldoComMovs, 4354, 'sem movimentos = só âncora');
