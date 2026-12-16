@@ -489,6 +489,7 @@ export function buildSavaneB2bLayoutCss(heroBgDataUri = '') {
       ${s} .table-wrap { overflow-x: hidden; max-width: 100%; }
     }
     ${buildB2bRichCatalogUiCss(s)}
+    ${b2bFormatoGuidePanelCss(s)}
   `;
 }
 
