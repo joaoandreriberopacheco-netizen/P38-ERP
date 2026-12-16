@@ -226,6 +226,11 @@ function useGestaoContasModel(shared) {
   }, [shared, loadData]);
 
   useEffect(() => {
+    const lista = shared?.contas?.length ? shared.contas : accounts;
+    if (lista?.length) aplicarRecorteSessaoEmLocalStorage(lista);
+  }, [shared?.contas, accounts]);
+
+  useEffect(() => {
     if (shared) return;
     const ativas = accounts.filter((c) => c.ativo !== false);
     if (!ativas.length) return;

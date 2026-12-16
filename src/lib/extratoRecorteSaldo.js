@@ -4,7 +4,7 @@
  */
 import { dataHoje, toLocalDateKey } from '@/components/utils/dateUtils';
 import { getDataAncoraFluxoKey } from '@/lib/lancamentoFinanceiroStatus';
-import { normNomeContaCorte } from '@/lib/corteFinanceiroAbertura';
+import { normNomeContaCorte, textoClassificacaoContaCorte } from '@/lib/corteFinanceiroAbertura';
 import { roundToTwoDecimals, sortLancamentosPorCodigo } from '@/lib/financialUtils';
 import {
   calcularSaldoContaAposDataCorte,
@@ -16,7 +16,7 @@ import {
   movimentoParticipaExtrato,
   totaisEntradaSaidaMovimentos,
 } from '@/lib/saldoContaFinanceira';
-const STORAGE_KEY = 'p38-extrato-recorte-saldos-dia-v2';
+const STORAGE_KEY = 'p38-extrato-recorte-saldos-dia-v3';
 const LEGACY_STORAGE_KEY = 'p38-extrato-recorte-saldos-dia';
 
 /** Espelho operacional — ver docs/extrato-recorte-saldos-sessao.json */
@@ -95,35 +95,32 @@ export function gravarRecorteInalteradoDia(contaId, dia = DIA_INICIO_RECORTE_EXT
   gravarMapa(mapa);
 }
 
+/** Rótulo da sessão para uma conta (mesma lógica do corte 06/11). */
+export function rotuloRecorteSessaoParaConta(conta) {
+  if (!conta) return null;
+  const nome = textoClassificacaoContaCorte(conta);
+  const isGeral = conta.is_caixa_geral === true;
+  const isPdv = conta.is_caixa_pdv === true;
+
+  if (isGeral || (nome.includes('geral') && nome.includes('caixa'))) return 'Caixa Geral';
+  if (isPdv || nome.includes('gaveta') || (nome.includes('pdv') && nome.includes('caixa')) || nome === 'caixa pdv') {
+    return 'Caixa PDV';
+  }
+  if (nome.includes('brasil') || (nome.includes('banco') && nome.includes('brasil'))) return 'Banco do Brasil';
+  if (nome.includes('pagbank') || (nome.includes('pag') && nome.includes('bank'))) return 'PagBank';
+  return null;
+}
+
 export function encontrarContaPorRotuloRecorte(contas = [], rotulo = '') {
-  const alvo = normNomeContaCorte(rotulo);
-  if (!alvo) return null;
+  if (!rotulo) return null;
   const lista = (contas || []).filter((c) => c && c.ativo !== false);
-  const porGeral = lista.find((c) => c.is_caixa_geral === true);
-  if (alvo.includes('geral') && porGeral) return porGeral;
-  const porPdv = lista.find((c) => c.is_caixa_pdv === true);
-  if (alvo.includes('pdv') && porPdv) return porPdv;
-  const porBrasil = lista.find((c) => normNomeContaCorte(c.nome).includes('brasil'));
-  if (alvo.includes('brasil') && porBrasil) return porBrasil;
-  const porPag = lista.find((c) => {
-    const n = normNomeContaCorte([c.nome, c.banco].filter(Boolean).join(' '));
-    return n.includes('pagbank') || (n.includes('pag') && n.includes('bank'));
-  });
-  if (alvo.includes('pag') && porPag) return porPag;
-  return (
-    lista.find((c) => normNomeContaCorte(c.nome) === alvo)
-    || lista.find((c) => normNomeContaCorte(c.nome).includes(alvo))
-    || null
-  );
+  return lista.find((c) => rotuloRecorteSessaoParaConta(c) === rotulo) || null;
 }
 
 function valorSessaoParaConta(conta) {
-  if (!conta) return null;
-  for (const [rotulo, val] of Object.entries(RECORTE_EXTRATO_SESSAO.contas)) {
-    const hit = encontrarContaPorRotuloRecorte([conta], rotulo);
-    if (hit?.id === conta.id) return val;
-  }
-  return null;
+  const rotulo = rotuloRecorteSessaoParaConta(conta);
+  if (!rotulo) return null;
+  return RECORTE_EXTRATO_SESSAO.contas[rotulo];
 }
 
 /** Conta das quatro do recorte (Geral, BB, PDV, PagBank). */
@@ -292,19 +289,17 @@ export function calcularSaldosMapaComRecorteExtrato(
 ) {
   if (!recorteVisualExtratoAtivo()) return null;
   const map = {};
-  let usouRecorte = false;
   for (const conta of contas) {
     const rec = calcularSaldoAtualRecorteConta(conta, lancs, movs, optsCorte);
     if (rec != null) {
       map[conta.id] = rec;
-      usouRecorte = true;
     } else {
       map[conta.id] = !optsCorte.mostrarHistoricoAnterior && optsCorte.dataCorteHistorico
         ? calcularSaldoContaAposDataCorte(conta, lancs, movs, optsCorte.dataCorteHistorico)
         : calcularSaldoContaFinanceira(conta, lancs, movs);
     }
   }
-  return usouRecorte ? map : null;
+  return map;
 }
 
 function deltaItemExtratoConta(item, conta) {

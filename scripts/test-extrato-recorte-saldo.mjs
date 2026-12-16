@@ -48,4 +48,13 @@ assert.equal(saldoComMovs, 4354, 'sem movimentos = só âncora');
 
 assert.ok(!mockStorage.has('p38-extrato-recorte-saldos-dia'), 'cache v1 removido');
 
+const contasSóNome = [
+  { id: 'cg2', nome: 'Caixa Geral', tipo: 'Caixa Físico', ativo: true },
+];
+assert.equal(
+  mod.rotuloRecorteSessaoParaConta(contasSóNome[0]),
+  'Caixa Geral',
+  'identifica Caixa Geral pelo nome sem flag',
+);
+
 console.log('[test-extrato-recorte-saldo] OK');
