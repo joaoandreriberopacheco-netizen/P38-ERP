@@ -27,6 +27,7 @@ import {
   applyThumbTrimToItens,
   buildThumbTrimFileMap,
   firstCatalogImageUrl,
+  formatoAspectRatioFromItem,
 } from '../lib/catalogThumbTrim.mjs';
 import {
   buildCatalogTourClientJs,
@@ -598,9 +599,17 @@ function b2bThumbShadowEnabled(cfg = CFG) {
 
 async function enrichItensThumbTrim(itens, deployDir, cfg = CFG) {
   if (!b2bThumbShadowEnabled(cfg)) return itens;
-  const urls = (itens || []).map((item) => firstCatalogImageUrl(item)).filter(Boolean);
+  const aspectByUrl = new Map();
+  for (const item of itens || []) {
+    const url = firstCatalogImageUrl(item);
+    if (url && !aspectByUrl.has(url)) {
+      aspectByUrl.set(url, formatoAspectRatioFromItem(item));
+    }
+  }
+  const urls = [...aspectByUrl.keys()];
   console.error('A recortar miniaturas (sombra na cerâmica, sem moldura)…');
   const trimMap = await buildThumbTrimFileMap(urls, deployDir, {
+    aspectByUrl,
     onProgress: (done, total) => {
       if (total > 0 && (done === total || done % 80 === 0)) {
         console.error(`  recorte ${done}/${total}`);
@@ -2269,7 +2278,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     : '';
   const savaneToolbarFiltersHtml = b2bFacetFilterLayout ? buildSavaneFilterToolbarMobileHtml() : '';
   const savaneFilterSheetHtml = b2bFacetFilterLayout ? buildSavaneFilterSheetHtml(cfg.skin || '') : '';
-  const b2bFacetFilterFabHtml = b2bFacetFilterLayout ? buildB2bFacetFilterFabHtml() : '';
+  const b2bFacetFilterFabHtml = '';
   const savaneMobileQtyBarHtml = b2bFacetFilterLayout && !carmeloMarcaLeanChrome
     ? `<div class="savane-mobile-qty-bar toolbar-mobile-only" aria-label="Ações de paletes">
         <button type="button" class="btn btn-primary savane-mobile-fill-qty" id="start-qty-savane-m">Preencher ${escTpl(qtyLabelPl)}</button>
@@ -7601,6 +7610,17 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       }
       if (CATALOG_SKIN === 'savane') {
         if (raw && raw.includes('/produto/')) return raw;
+        const tit = String(item.formigres_titulo || item.descricao || '').trim();
+        const ref = String(item.referencia || item.formigres_id || '').trim();
+        if (tit && ref) {
+          const slug = tit
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\\u0300-\\u036f]/g, '')
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '') + '-' + ref;
+          return 'https://www.savane.com.br/produto/' + slug;
+        }
         return /^https?:\\/\\//i.test(raw) ? raw : '';
       }
       if (/^https?:\\/\\//i.test(raw)) return raw;

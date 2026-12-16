@@ -12,6 +12,48 @@ export function firstCatalogImageUrl(item) {
   return String(url || '').trim();
 }
 
+/** Proporção largura/altura a partir do formato (ex. 90x90 → 1). */
+export function formatoAspectRatioFromItem(item) {
+  const raw = String(item?.formato || item?.dimensao || '').trim();
+  const m = raw.match(/(\d+(?:[.,]\d+)?)\s*[x×X]\s*(\d+(?:[.,]\d+)?)/i);
+  if (!m) return 1;
+  const w = parseFloat(m[1].replace(',', '.'));
+  const h = parseFloat(m[2].replace(',', '.'));
+  if (!w || !h) return 1;
+  return w / h;
+}
+
+function aspectMismatch(actual, target, tolerance = 0.38) {
+  if (!actual || !target) return false;
+  return Math.abs(actual - target) / Math.max(target, 0.05) > tolerance;
+}
+
+async function thumbShadowFromBuffer(buf, targetAspect = 1) {
+  const aspect = Math.max(0.25, Math.min(4, targetAspect || 1));
+  const maxSide = 360;
+  let w;
+  let h;
+  if (aspect >= 1) {
+    w = maxSide;
+    h = Math.max(12, Math.round(maxSide / aspect));
+  } else {
+    h = maxSide;
+    w = Math.max(12, Math.round(maxSide * aspect));
+  }
+  return sharp(buf)
+    .rotate()
+    .resize(w, h, { fit: 'contain', withoutEnlargement: true, background: { r: 0, g: 0, b: 0, alpha: 0 } })
+    .extend({
+      top: 6,
+      bottom: 6,
+      left: 6,
+      right: 6,
+      background: { r: 0, g: 0, b: 0, alpha: 0 },
+    })
+    .webp({ quality: 88, alphaQuality: 100 })
+    .toBuffer();
+}
+
 function urlFileKey(url) {
   return crypto.createHash('sha256').update(String(url)).digest('hex').slice(0, 18);
 }
@@ -33,7 +75,7 @@ export async function fetchCatalogImageBuffer(url, { timeoutMs = 20000 } = {}) {
 }
 
 /** Recorta bordas de cor parecida e devolve WebP com transparência + margem. */
-export async function trimThumbForCardShadow(buf) {
+export async function trimThumbForCardShadow(buf, { targetAspect = 1 } = {}) {
   if (!buf?.length) return null;
   try {
     const metaIn = await sharp(buf).metadata();
@@ -54,20 +96,19 @@ export async function trimThumbForCardShadow(buf) {
         /* try next threshold */
       }
     }
-    if (!trimmed) return null;
+    const aspectTarget = typeof targetAspect === 'number' && targetAspect > 0 ? targetAspect : 1;
+    if (!trimmed) {
+      return thumbShadowFromBuffer(buf, aspectTarget);
+    }
     const metaOut = await sharp(trimmed).metadata();
-    if (!metaOut.width || !metaOut.height || metaOut.width < 12) return null;
-    return sharp(trimmed)
-      .resize(360, 360, { fit: 'inside', withoutEnlargement: true })
-      .extend({
-        top: 6,
-        bottom: 6,
-        left: 6,
-        right: 6,
-        background: { r: 0, g: 0, b: 0, alpha: 0 },
-      })
-      .webp({ quality: 88, alphaQuality: 100 })
-      .toBuffer();
+    if (!metaOut.width || !metaOut.height || metaOut.width < 12) {
+      return thumbShadowFromBuffer(buf, aspectTarget);
+    }
+    const trimAspect = metaOut.width / metaOut.height;
+    if (aspectMismatch(trimAspect, aspectTarget)) {
+      return thumbShadowFromBuffer(buf, aspectTarget);
+    }
+    return thumbShadowFromBuffer(trimmed, aspectTarget);
   } catch {
     return null;
   }
@@ -76,7 +117,7 @@ export async function trimThumbForCardShadow(buf) {
 /**
  * Gera ficheiros em `deployDir/thumb-trim/` e devolve mapa url → caminho relativo (ex. thumb-trim/abc.webp).
  */
-export async function buildThumbTrimFileMap(urls, deployDir, { onProgress } = {}) {
+export async function buildThumbTrimFileMap(urls, deployDir, { onProgress, aspectByUrl = null } = {}) {
   const list = [...new Set((urls || []).filter(Boolean))];
   const trimDir = path.join(deployDir, 'thumb-trim');
   fs.mkdirSync(trimDir, { recursive: true });
@@ -89,15 +130,16 @@ export async function buildThumbTrimFileMap(urls, deployDir, { onProgress } = {}
       const i = idx++;
       const url = list[i];
       const key = urlFileKey(url);
-      const rel = `thumb-trim/${key}.webp`;
-      const abs = path.join(trimDir, `${key}.webp`);
+      const rel = `thumb-trim/v2-${key}.webp`;
+      const abs = path.join(trimDir, `v2-${key}.webp`);
       if (fs.existsSync(abs) && fs.statSync(abs).size > 200) {
         map[url] = rel;
         if (onProgress) onProgress(i + 1, list.length);
         continue;
       }
       const buf = await fetchCatalogImageBuffer(url);
-      const out = buf ? await trimThumbForCardShadow(buf) : null;
+      const targetAspect = aspectByUrl?.get?.(url) ?? 1;
+      const out = buf ? await trimThumbForCardShadow(buf, { targetAspect }) : null;
       if (out) {
         fs.writeFileSync(abs, out);
         map[url] = rel;

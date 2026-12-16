@@ -1097,6 +1097,11 @@ function b2bRichCatalogCardCss(scope) {
       align-items: center;
       justify-content: center;
     }
+    ${scope} .catalog-card-carmelo .catalog-card-thumb-btn.catalog-card-thumb-formato {
+      height: auto;
+      max-height: var(--carmelo-card-thumb);
+      aspect-ratio: var(--thumb-aspect, 1);
+    }
     ${scope} .catalog-card-carmelo .catalog-card-thumb-btn .pedido-card-thumb {
       display: block;
       border-radius: inherit;
@@ -1675,77 +1680,46 @@ export function buildB2bFacetMastheadCss(skin) {
   return '';
 }
 
-/** Masthead facet sempre visível no scroll + FAB de filtros no mobile quando o hambúrguer sai da tela. */
+/** Masthead facet fixo no topo (hambúrguer + logo sempre visíveis ao rolar). */
 export function buildB2bFacetMastheadPinCss() {
   const f = b2bFacetFilterSelector;
   return `
     ${f(' .b2b-facet-masthead-block')} {
-      flex: 0 0 auto;
-      position: relative;
-      z-index: 120;
-    }
-    ${f(' .b2b-facet-masthead-wrap')} {
-      position: sticky;
+      position: fixed;
       top: 0;
+      left: 0;
+      right: 0;
       z-index: 120;
       background: #fff;
     }
+    ${f(' .b2b-facet-masthead-wrap')} {
+      position: relative;
+      z-index: 1;
+      background: #fff;
+    }
     ${f(' .savane-masthead')} {
-      position: sticky;
-      top: 0;
-      z-index: 121;
+      position: relative;
+      z-index: 1;
     }
     ${f(' .savane-masthead--brand-dark')} {
       background: var(--savane-header-bg, #1d1d1b);
+    }
+    ${f(' .b2b-facet-masthead-block .b2b-facet-masthead-stat')} {
+      background: #fff;
     }
     ${f(' .savane-masthead--brand-dark + .b2b-facet-masthead-hub')},
     ${f(' .savane-masthead--brand-dark ~ .b2b-facet-masthead-hub')} {
       background: var(--savane-header-bg, #1d1d1b);
     }
+    ${f(' #app-shell.app-shell-b2b-facet')} {
+      padding-top: var(--savane-masthead-block-h, var(--savane-masthead-h, 56px));
+    }
     ${f(' #app-shell.app-shell-b2b-facet > .wrap.savane-wrap-with-filters > .toolbar')} {
-      top: var(--savane-masthead-h, 56px);
+      top: var(--savane-masthead-block-h, var(--savane-masthead-h, 56px));
       z-index: 40;
     }
-    @media ${B2B_MQ_MOBILE_LIKE} {
-      ${f(' .b2b-facet-filter-fab')} {
-        position: fixed;
-        left: max(10px, env(safe-area-inset-left, 0px));
-        bottom: calc(72px + env(safe-area-inset-bottom, 0px));
-        z-index: 96;
-        display: none;
-        align-items: center;
-        justify-content: center;
-        width: 52px;
-        height: 52px;
-        margin: 0;
-        padding: 0;
-        border: 0;
-        border-radius: 14px;
-        background: var(--accent, ${SAVANE_BRAND.terracotta});
-        color: #fff;
-        box-shadow: 0 6px 24px rgba(0, 0, 0, .22);
-        cursor: pointer;
-        touch-action: manipulation;
-        -webkit-tap-highlight-color: transparent;
-        transition: transform .15s ease, opacity .15s ease;
-      }
-      ${f(' .b2b-facet-filter-fab.is-visible')} {
-        display: flex;
-      }
-      ${f(' .b2b-facet-filter-fab.is-menu-open')} {
-        display: none !important;
-      }
-      ${f(' .b2b-facet-filter-fab:active')} {
-        transform: scale(.96);
-      }
-      ${f(' .b2b-facet-filter-fab .savane-masthead-menu-icon')} {
-        align-items: center;
-      }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      ${f(' .b2b-facet-filter-fab')} {
-        transition: none;
-      }
+    ${f(' .b2b-facet-filter-fab')} {
+      display: none !important;
     }`;
 }
 

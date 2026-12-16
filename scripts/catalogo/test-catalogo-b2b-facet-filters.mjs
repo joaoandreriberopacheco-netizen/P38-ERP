@@ -22,8 +22,12 @@ function checkHtml(name, html) {
     mastheadPinCss:
       html.includes('.b2b-facet-masthead-wrap') &&
       /b2b-facet-masthead-wrap[\s\S]{0,200}position:\s*sticky/.test(html),
-    mobileFilterFab:
-      html.includes('id="b2b-facet-filter-fab"') && html.includes('initB2bFacetFilterFab'),
+    mobileFilterFabDisabled:
+      !html.includes('id="b2b-facet-filter-fab"') ||
+      html.includes('.b2b-facet-filter-fab') && html.includes('display: none !important'),
+    mastheadFixedBar:
+      html.includes('.b2b-facet-masthead-block') &&
+      /b2b-facet-masthead-block[\s\S]{0,220}position:\s*fixed/.test(html),
     sidebarSwipeDismiss:
       html.includes('initSavaneFilterSidebarSwipe') && html.includes('is-swipe-dragging'),
     noOldSiteBarOnly: isCarmeloMarcaDeploy || name === 'formigres'
