@@ -29,6 +29,7 @@ export default function ListaExtratoConta({ grupos, loading, onRow, contaVisuali
               dataField="pagamento"
               onClick={onRow}
               contaVisualizadaId={contaVisualizadaId}
+              mostrarSaldoRecorte={!!totais.recorteHoje}
             />
           ))}
         </FinanceiroGrupo>

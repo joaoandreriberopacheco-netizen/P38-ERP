@@ -52,6 +52,14 @@ import {
 } from '@/lib/saldoContaFinanceira';
 import { reconciliarSaldoCaixaPDVSemTurnoAberto, backfillLancamentosMovimentosCaixaPDV } from '@/lib/contaDestinoCaixaPDV';
 import { consolidarTransferenciasListaFluxo } from '@/lib/gruposMovimentacaoConta';
+import {
+  anexarSaldoRecorteLinhasExtrato,
+  aplicarRecorteSessaoEmLocalStorage,
+  calcularSaldoAtualRecorteConta,
+  contaListadaNoRecorte,
+  montarCadeiaRecortePorDia,
+  passaVisibilidadeRecorteData,
+} from '@/lib/extratoRecorteSaldo';
 import { createPageUrl } from '@/utils';
 
 function getDataKeyMovimentoExtrato(mov) {
@@ -264,6 +272,7 @@ export default function ExtratoContaPage() {
 
         setConta(contaAtual);
         setContas(contasData);
+        aplicarRecorteSessaoEmLocalStorage(contasData);
 
         const [lancamentosFiltrados, movsFiltrados] = await Promise.all([
           fetchLancamentosExtratoConta({
@@ -361,6 +370,7 @@ export default function ExtratoContaPage() {
   ]
     .filter((mov) => participaDoSaldo(mov))
     .filter(passaCorteHistorico)
+    .filter((mov) => passaVisibilidadeRecorteData(chaveDiaMovimento(mov), conta))
     .sort((a, b) => new Date(getDataMovimento(a)) - new Date(getDataMovimento(b)));
 
   const { inicio: inicioYmd, fim: fimYmd } = intervaloExtratoYmd(filtroPeriodo, dataInicio, dataFim);
@@ -490,31 +500,51 @@ export default function ExtratoContaPage() {
     };
   };
 
+  const consolidarItensDiaExtrato = useCallback((diaData) => {
+    const movsDia = Array.isArray(diaData?.movimentacoes) ? diaData.movimentacoes : [];
+    try {
+      return sortLancamentosPorDescricao(
+        consolidarTransferenciasListaFluxo(
+          movsDia.map(normalizeMov),
+          {
+            movimentos: movimentosCaixa,
+            mapaContrapartes: mapaContrapartesPares,
+            contasById,
+            mapaParIds: mapaParIdsPares,
+            contaContext: conta,
+            contasSel: conta?.id ? [conta.id] : [],
+          },
+        ),
+        'desc',
+      );
+    } catch (err) {
+      console.error('[ExtratoConta] consolidarTransferenciasListaFluxo', err);
+      return movsDia.map(normalizeMov);
+    }
+  }, [movimentosCaixa, mapaContrapartesPares, contasById, mapaParIdsPares, conta]);
+
+  const cadeiaRecortePorDia = useMemo(
+    () => montarCadeiaRecortePorDia(diasExibicao, conta, consolidarItensDiaExtrato),
+    [diasExibicao, conta, consolidarItensDiaExtrato],
+  );
+
   const grupos = useMemo(() => {
     const hStr = dataHoje();
     const oStr = dataMenosDiasSistema(1);
     return (diasExibicao || []).map((diaData) => {
-      const movsDia = Array.isArray(diaData?.movimentacoes) ? diaData.movimentacoes : [];
-      let items;
-      try {
-        items = sortLancamentosPorDescricao(
-          consolidarTransferenciasListaFluxo(
-            movsDia.map(normalizeMov),
-            {
-              movimentos: movimentosCaixa,
-              mapaContrapartes: mapaContrapartesPares,
-              contasById,
-              mapaParIds: mapaParIdsPares,
-              contaContext: conta,
-              contasSel: conta?.id ? [conta.id] : [],
-            },
-          ),
-          'desc',
-        );
-      } catch (err) {
-        console.error('[ExtratoConta] consolidarTransferenciasListaFluxo', err);
-        items = movsDia.map(normalizeMov);
+      let items = consolidarItensDiaExtrato(diaData);
+
+      let saldoAcumuladoGrupo = roundToTwoDecimals(diaData.saldoFinal);
+      const hitRecorte = cadeiaRecortePorDia.get(diaData.dia);
+      const saldoRecorteInicial = hitRecorte?.saldoInicial ?? null;
+      if (hitRecorte && saldoRecorteInicial != null) {
+        items = anexarSaldoRecorteLinhasExtrato(items, {
+          saldoInicialDia: saldoRecorteInicial,
+          conta,
+        });
+        if (hitRecorte.saldoFinal != null) saldoAcumuladoGrupo = hitRecorte.saldoFinal;
       }
+
       return {
         k: diaData.dia,
         label: formatFinanceiroGrupoLabel(diaData.dia, hStr, oStr),
@@ -525,18 +555,28 @@ export default function ExtratoContaPage() {
           entrou: diaData.totalEntradas,
           saiu: diaData.totalSaidas,
           liquidoOperacional: roundToTwoDecimals(diaData.totalEntradas - diaData.totalSaidas),
-          saldoAcumulado: roundToTwoDecimals(diaData.saldoFinal),
+          saldoAcumulado: saldoAcumuladoGrupo,
+          saldoRecorteInicial,
+          recorteHoje: !!hitRecorte && saldoRecorteInicial != null,
         },
       };
     });
-  }, [diasExibicao, movimentosCaixa, mapaContrapartesPares, contasById, mapaParIdsPares, conta]);
+  }, [diasExibicao, conta, consolidarItensDiaExtrato, cadeiaRecortePorDia]);
+
+  const saldoRecorteExibicao = useMemo(() => {
+    if (!conta || !contaListadaNoRecorte(conta)) return null;
+    return calcularSaldoAtualRecorteConta(conta, lancsParaSaldo, movsParaSaldo, {
+      mostrarHistoricoAnterior,
+      dataCorteHistorico,
+    });
+  }, [conta, lancsParaSaldo, movsParaSaldo, mostrarHistoricoAnterior, dataCorteHistorico]);
 
   const kpisExtrato = useMemo(() => ({
     entradas: totalEntradasPeriodo,
     saidas: totalSaidasPeriodo,
-    saldo: saldoCalculado,
+    saldo: saldoRecorteExibicao != null ? saldoRecorteExibicao : saldoCalculado,
     saldoPeriodo: roundToTwoDecimals(totalEntradasPeriodo - totalSaidasPeriodo),
-  }), [totalEntradasPeriodo, totalSaidasPeriodo, saldoCalculado]);
+  }), [totalEntradasPeriodo, totalSaidasPeriodo, saldoCalculado, saldoRecorteExibicao]);
 
   const periodoLabel = PERIODOS_EXTRATO.find((p) => p.v === filtroPeriodo)?.l || 'Período';
   const hasActiveFilters = filtroPeriodo !== 'mes' || !!dataInicio || !!dataFim || tiposSel.length > 0;

@@ -26,6 +26,11 @@ import { reconciliarSaldoCaixaPDVSemTurnoAberto, backfillLancamentosMovimentosCa
 import { sincronizarSaldosContasFinanceiras } from '@/lib/sincronizarSaldoContasFinanceiras';
 import { montarGruposFluxoCaixa, prepararGruposFluxoComSaldoAcumulado } from '@/lib/gruposMovimentacaoConta';
 import {
+  aplicarRecorteSessaoEmLocalStorage,
+  calcularSaldoCarteiraComRecorte,
+  passaVisibilidadeRecorteFluxo,
+} from '@/lib/extratoRecorteSaldo';
+import {
   getDataAncoraFluxoKey,
   isLancamentoCancelado,
   isLancamentoRealizadoFluxo,
@@ -317,6 +322,7 @@ export default function ExecucaoOrcamentaria() {
         const cts = await base44.entities.ContasFinanceiras.list();
         if (cancelled) return;
         setContas(cts);
+        aplicarRecorteSessaoEmLocalStorage(cts);
         const ativas = cts.filter((c) => c.ativo !== false);
         const brutos = migrarPreferenciasSaldoLegadoFluxo(lerPreferenciasSaldoContas(), ativas);
         const restaurar = sanitizarPreferenciasSaldoContas(brutos, ativas);
@@ -554,6 +560,7 @@ export default function ExecucaoOrcamentaria() {
     if (ds && dataKey < ds) return false;
     if (de && dataKey > de) return false;
     if (!passaFiltroCorteHistorico(dataKey, { mostrarHistoricoAnterior, dataCorte: dataCorteHistorico })) return false;
+    if (!passaVisibilidadeRecorteFluxo(dataKey)) return false;
     if (contasFiltroIds.length && !lancamentoPertenceContasSelecionadas(l, contasFiltroIds, contasById)) return false;
     if (!passaFiltroTiposLancamento(l, tiposSel)) return false;
     if (statusSel.length && !statusSel.includes(l.status)) return false;
@@ -570,6 +577,7 @@ export default function ExecucaoOrcamentaria() {
     if (ds && dataKey < ds) return false;
     if (de && dataKey > de) return false;
     if (!passaFiltroCorteHistorico(dataKey, { mostrarHistoricoAnterior, dataCorte: dataCorteHistorico })) return false;
+    if (!passaVisibilidadeRecorteFluxo(dataKey)) return false;
     if (!passaFiltroTiposLancamento(m, tiposSel)) return false;
     return true;
   }), [movimentos, ds, de, contasFiltroIds, mostrarHistoricoAnterior, dataCorteHistorico, tiposSel]);
@@ -600,10 +608,18 @@ export default function ExecucaoOrcamentaria() {
     const saldosMap = !mostrarHistoricoAnterior && dataCorteHistorico
       ? calcularSaldosAposDataCorte(contasVisiveisSaldo, lancsParaSaldoCarteira, movsParaSaldoCarteira, dataCorteHistorico)
       : calcularSaldosTodasContas(contasVisiveisSaldo, lancsParaSaldoCarteira, movsParaSaldoCarteira);
-    const saldoContas = contasVisiveisSaldo.reduce(
-      (acc, c) => acc + getSaldoExibicaoConta(c, saldosMap),
-      0,
+    const saldoCarteiraRecorte = calcularSaldoCarteiraComRecorte(
+      contasVisiveisSaldo,
+      lancsParaSaldoCarteira,
+      movsParaSaldoCarteira,
+      { mostrarHistoricoAnterior, dataCorteHistorico },
     );
+    const saldoContas = saldoCarteiraRecorte != null
+      ? saldoCarteiraRecorte
+      : contasVisiveisSaldo.reduce(
+        (acc, c) => acc + getSaldoExibicaoConta(c, saldosMap),
+        0,
+      );
     return {
       ...baseKpis,
       saldoContas: roundToTwoDecimals(saldoContas),
@@ -773,6 +789,7 @@ export default function ExecucaoOrcamentaria() {
       if (dsF && dataKey < dsF) return false;
       if (deF && dataKey > deF) return false;
       if (!passaFiltroCorteHistorico(dataKey, { mostrarHistoricoAnterior, dataCorte: dataCorteHistorico })) return false;
+      if (!passaVisibilidadeRecorteFluxo(dataKey)) return false;
       if (contasFiltroIdsF.length && !lancamentoPertenceContasSelecionadas(l, contasFiltroIdsF, contasById)) return false;
       if (!passaFiltroTiposLancamento(l, tiposSelFiltro)) return false;
       if (statusSelFiltro.length && !statusSelFiltro.includes(l.status)) return false;
@@ -789,6 +806,7 @@ export default function ExecucaoOrcamentaria() {
       if (dsF && dataKey < dsF) return false;
       if (deF && dataKey > deF) return false;
       if (!passaFiltroCorteHistorico(dataKey, { mostrarHistoricoAnterior, dataCorte: dataCorteHistorico })) return false;
+      if (!passaVisibilidadeRecorteFluxo(dataKey)) return false;
       if (!passaFiltroTiposLancamento(m, tiposSelFiltro)) return false;
       return true;
     });
@@ -804,10 +822,18 @@ export default function ExecucaoOrcamentaria() {
       const saldosMap = !mostrarHistoricoAnterior && dataCorteHistorico
         ? calcularSaldosAposDataCorte(contasVisiveisF, lancsParaSaldo, movsParaSaldo, dataCorteHistorico)
         : calcularSaldosTodasContas(contasVisiveisF, lancsParaSaldo, movsParaSaldo);
-      const saldoContas = contasVisiveisF.reduce(
-        (acc, c) => acc + getSaldoExibicaoConta(c, saldosMap),
-        0,
+      const saldoCarteiraRecorte = calcularSaldoCarteiraComRecorte(
+        contasVisiveisF,
+        lancsParaSaldo,
+        movsParaSaldo,
+        { mostrarHistoricoAnterior, dataCorteHistorico },
       );
+      const saldoContas = saldoCarteiraRecorte != null
+        ? saldoCarteiraRecorte
+        : contasVisiveisF.reduce(
+          (acc, c) => acc + getSaldoExibicaoConta(c, saldosMap),
+          0,
+        );
       return { ...baseKpis, saldoContas: roundToTwoDecimals(saldoContas) };
     })();
 

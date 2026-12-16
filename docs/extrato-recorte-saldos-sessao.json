@@ -1,0 +1,10 @@
+{
+  "dia": "2026-12-16",
+  "nota": "Recorte visual a partir deste dia. Lançamentos anteriores ficam ocultos na UI (dados intactos no banco).",
+  "contas": {
+    "Caixa Geral": 4354,
+    "Banco do Brasil": 1049,
+    "Caixa PDV": "inalterada",
+    "PagBank": 0
+  }
+}
