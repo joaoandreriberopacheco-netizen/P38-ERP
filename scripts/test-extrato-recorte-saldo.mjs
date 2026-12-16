@@ -72,4 +72,27 @@ assert.equal(
   'identifica Caixa Geral pelo nome sem flag',
 );
 
+// Lançamento noutra conta não deve inflar o saldo recorte do BB
+const lancsBarulho = [
+  {
+    id: 'x1',
+    tipo: 'Receita',
+    valor: 1620.86,
+    status: 'Pago',
+    conta_financeira_id: 'cg1',
+    data_pagamento: '2026-12-16',
+  },
+  {
+    id: 'x2',
+    tipo: 'Receita',
+    valor: 20,
+    status: 'Pago',
+    forma_pagamento: 'PIX',
+    conta_financeira_id: 'bb1',
+    data_pagamento: '2026-12-16',
+  },
+];
+const bbSaldo = mod.calcularSaldoAtualRecorteConta(bb, lancsBarulho, []);
+assert.equal(bbSaldo, 1069, 'BB = ancora 1049 + PIX 20 (ignora receita do Geral)');
+
 console.log('[test-extrato-recorte-saldo] OK');
