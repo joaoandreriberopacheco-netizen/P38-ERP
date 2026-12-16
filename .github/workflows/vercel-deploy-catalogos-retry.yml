@@ -1,4 +1,4 @@
-# Republica os três catálogos B2B estáticos (Savane, Formigres, Carmelo Fior).
+# Republica catálogos B2B estáticos (Savane, Formigres, Carmelo Fior, Cejatel).
 # Útil quando a quota da CLI falha ou após configurar VERCEL_CATALOGO_*_PROJECT_ID.
 
 name: Vercel Deploy — Catálogos B2B (retry)
@@ -26,6 +26,7 @@ jobs:
           VERCEL_CATALOGO_SAVANE_PROJECT_ID: ${{ secrets.VERCEL_CATALOGO_SAVANE_PROJECT_ID }}
           VERCEL_CATALOGO_FORMIGRES_PROJECT_ID: ${{ secrets.VERCEL_CATALOGO_FORMIGRES_PROJECT_ID }}
           VERCEL_CATALOGO_CARMELO_FIOR_PROJECT_ID: ${{ secrets.VERCEL_CATALOGO_CARMELO_FIOR_PROJECT_ID }}
+          VERCEL_CATALOGO_CEJATEL_PROJECT_ID: ${{ secrets.VERCEL_CATALOGO_CEJATEL_PROJECT_ID }}
         run: |
           set +e
           trim() { printf '%s' "$1" | tr -d '\n\r'; }
@@ -55,3 +56,6 @@ jobs:
           deploy_one "Savane" "deploy/catalogo-savane" "$VERCEL_CATALOGO_SAVANE_PROJECT_ID" "index.html"
           deploy_one "Formigres" "deploy/catalogo-formigres" "$VERCEL_CATALOGO_FORMIGRES_PROJECT_ID" "catalogo.html"
           deploy_one "Carmelo Fior" "deploy/catalogo-carmelo-fior" "$VERCEL_CATALOGO_CARMELO_FIOR_PROJECT_ID" "index.html"
+          CEJATEL_PROJECT=$(trim "$VERCEL_CATALOGO_CEJATEL_PROJECT_ID")
+          if [ -z "$CEJATEL_PROJECT" ]; then CEJATEL_PROJECT="prj_yEaTA3PbTeRhniWAcTGQKOKgNgKQ"; fi
+          deploy_one "Cejatel" "deploy/catalogo-cejatel" "$CEJATEL_PROJECT" "index.html"
