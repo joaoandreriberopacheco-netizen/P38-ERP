@@ -85,5 +85,5 @@ jobs:
         if: steps.vercel_secrets.outputs.ready == 'true'
         working-directory: deploy/catalogo-formigres
         run: |
-          url=$(npx --yes vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN")
+          url=$(npx --yes vercel@latest deploy --prod --yes --archive=tgz --token "$VERCEL_TOKEN")
           echo "Deploy URL: $url"

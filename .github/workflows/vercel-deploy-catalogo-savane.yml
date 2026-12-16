@@ -65,5 +65,5 @@ jobs:
         if: steps.vercel_secrets.outputs.ready == 'true'
         working-directory: deploy/catalogo-savane
         run: |
-          url=$(npx --yes vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN" --project "$VERCEL_PROJECT_ID")
+          url=$(npx --yes vercel@latest deploy --prod --yes --archive=tgz --token "$VERCEL_TOKEN" --project "$VERCEL_PROJECT_ID")
           echo "Deploy URL: $url"

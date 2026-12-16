@@ -27,7 +27,6 @@ import {
   applyThumbTrimToItens,
   buildThumbTrimFileMap,
   firstCatalogImageUrl,
-  formatoAspectRatioFromItem,
 } from '../lib/catalogThumbTrim.mjs';
 import {
   buildCatalogTourClientJs,
@@ -91,6 +90,7 @@ import {
   buildSavaneFilterSheetHtml,
   buildSavaneFilterToolbarMobileHtml,
   buildSavaneMastheadMenuBtnHtml,
+  buildB2bFacetFilterFabHtml,
   savaneFilterGroupCopy,
 } from '../lib/savaneFilterUi.mjs';
 import { buildB2bCatalogViewportClientJs, B2B_MQ_MOBILE_LIKE } from '../lib/b2bCatalogViewport.mjs';
@@ -598,24 +598,9 @@ function b2bThumbShadowEnabled(cfg = CFG) {
 
 async function enrichItensThumbTrim(itens, deployDir, cfg = CFG) {
   if (!b2bThumbShadowEnabled(cfg)) return itens;
-  const aspectByUrl = new Map();
-  for (const item of itens || []) {
-    const aspect = formatoAspectRatioFromItem(item);
-    const urls = [];
-    const imgs = (item.imagens || []).filter((img) => img?.url);
-    if (imgs.length) urls.push(...imgs.map((img) => String(img.url).trim()));
-    else {
-      const u = String(item.imagem_url || '').trim();
-      if (u) urls.push(u);
-    }
-    for (const url of urls) {
-      if (url && !aspectByUrl.has(url)) aspectByUrl.set(url, aspect);
-    }
-  }
-  const urls = [...aspectByUrl.keys()];
+  const urls = (itens || []).map((item) => firstCatalogImageUrl(item)).filter(Boolean);
   console.error('A recortar miniaturas (sombra na cerâmica, sem moldura)…');
   const trimMap = await buildThumbTrimFileMap(urls, deployDir, {
-    aspectByUrl,
     onProgress: (done, total) => {
       if (total > 0 && (done === total || done % 80 === 0)) {
         console.error(`  recorte ${done}/${total}`);
@@ -2284,7 +2269,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     : '';
   const savaneToolbarFiltersHtml = b2bFacetFilterLayout ? buildSavaneFilterToolbarMobileHtml() : '';
   const savaneFilterSheetHtml = b2bFacetFilterLayout ? buildSavaneFilterSheetHtml(cfg.skin || '') : '';
-  const b2bFacetFilterFabHtml = '';
+  const b2bFacetFilterFabHtml = b2bFacetFilterLayout ? buildB2bFacetFilterFabHtml() : '';
   const savaneMobileQtyBarHtml = b2bFacetFilterLayout && !carmeloMarcaLeanChrome
     ? `<div class="savane-mobile-qty-bar toolbar-mobile-only" aria-label="Ações de paletes">
         <button type="button" class="btn btn-primary savane-mobile-fill-qty" id="start-qty-savane-m">Preencher ${escTpl(qtyLabelPl)}</button>
@@ -3181,19 +3166,6 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       overflow-x: hidden;
       max-width: 100%;
     }
-    .pedido-overlay--rich-cards .catalog-card-carmelo .pedido-card-spec-stacked thead th.pedido-card-spec-l {
-      font-size: .58rem;
-      padding: 6px 2px;
-      white-space: normal;
-      line-height: 1.15;
-    }
-    .pedido-overlay--rich-cards .catalog-card-carmelo .pedido-card-spec-stacked .pedido-card-spec-v {
-      font-size: .72rem;
-      min-height: 1.75rem;
-    }
-    .pedido-overlay--rich-cards .catalog-card-carmelo .pedido-card-spec-v.catalog-card-spec-sub {
-      font-size: .8rem;
-    }
     .pedido-table,
     html[data-skin="formigres"] .catalog-pedido-table {
       width: 100%;
@@ -3815,18 +3787,6 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     }
     .lightbox-stage img {
       max-width: 100%; max-height: 72vh; object-fit: contain; display: block;
-    }
-    .lightbox.lightbox--formato .lightbox-stage {
-      min-height: 240px;
-    }
-    .lightbox.lightbox--formato .lightbox-stage img {
-      width: auto;
-      height: auto;
-      max-width: min(92vw, 520px);
-      max-height: min(72vh, 640px);
-      aspect-ratio: var(--lightbox-aspect, 1);
-      object-fit: contain;
-      object-position: center;
     }
     .gallery-nav {
       position: absolute; top: 50%; transform: translateY(-50%);
@@ -5491,7 +5451,6 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
           setCell('.catalog-card-qty-m2', m2tot ? fmtDecimal(m2tot) + ' m²' : '—');
           setCell('.catalog-card-spec-m2', m2tot ? fmtDecimal(m2tot) : '—');
           setCell('.catalog-card-spec-cx', cxTot ? fmtDecimal(cxTot, 0) : '—');
-          setCell('.catalog-card-spec-sub', sub != null ? fmtMoney(sub) : '—');
           setCell('.pagleve-card-m2hint', m2tot ? fmtDecimal(m2tot) + ' m²' : '—');
           setCell('.model-col-sub', sub ? fmtMoney(sub) : '—');
           setCell('.model-col-cx', cxTot ? fmtDecimal(cxTot, 0) : '—');
@@ -5522,12 +5481,6 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const imgs = Array.isArray(item.imagens) ? item.imagens.filter((i) => i && i.url) : [];
       if (imgs.length) return imgs;
       return item.imagem_url ? [{ url: item.imagem_url, tipo: 'principal' }] : [];
-    }
-    function galeriaDisplaySrc(img) {
-      if (!img) return '';
-      const trim = String(img.thumb_card_src || '').trim();
-      const raw = String(img.url || '').trim();
-      return trim || raw;
     }
     function gemeasSearchText(item) {
       if (!item.gemeas || !item.gemeas.length) return '';
@@ -5978,21 +5931,15 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       }
       return renderResistenciaBold(item) + parts.join(' · ');
     }
-    function renderCatalogCardCarmelo(item, opts = {}) {
+    function renderCatalogCardCarmelo(item) {
       const imgs = getGaleria(item);
-      let img = imgs[0]?.url || item.imagem_url || '';
-      if (opts.pdf && opts.thumbs) {
-        img = pdfImgSrcForPrint(img, opts.thumbs, item) || img;
-      }
+      const img = imgs[0]?.url || item.imagem_url || '';
       const titulo = itemTitulo(item);
       const cod = item.codigo_tintao;
-      const qty = opts.qty != null ? opts.qty : getQty(cod);
+      const qty = getQty(cod);
       const pack = fmtEmbalagemText(item);
       const m2tot = qty ? itemM2Total(item, qty) : null;
       const cxTot = qty ? itemCaixasTotal(item, qty) : null;
-      const sub =
-        opts.sub != null ? opts.sub : qty ? itemSubtotal(item, qty) : null;
-      const precoRenderOpts = opts.pdf ? { pdf: true } : null;
       const gemeasTrigger = renderGemeasTrigger(item, cod);
       const searchExtra = gemeasSearchText(item);
       const warn = item.match_status !== 'encontrado' ? ' <span class="badge warn">sem match</span>' : '';
@@ -6001,34 +5948,19 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const titleLine = gemeasTrigger
         ? '<span class="pedido-row-title-line"><span class="' + titleCls + '">' + esc(titulo) + '</span>' + gemeasTrigger + '</span>' + warn
         : '<div class="' + titleCls + '">' + esc(titulo) + warn + '</div>';
-      const qtySpec = opts.pdf
-        ? {
-            label: QTY_LABEL,
-            text: qty ? String(qty) : '—',
-            valueClass: 'catalog-card-spec-qty',
-          }
-        : {
-            label: QTY_LABEL,
-            qty: true,
-            html:
-              '<input type="number" class="qty-input catalog-card-spec-qty-input" min="0" step="1" inputmode="numeric" enterkeyhint="next" autocomplete="off" tabindex="0" value="' +
-              (qty || '') +
-              '" data-cod="' +
-              esc(cod) +
-              '" aria-label="' +
-              esc(QTY_LABEL) +
-              '" placeholder="0" />',
-          };
+      const qtyInput =
+        '<input type="number" class="qty-input catalog-card-spec-qty-input" min="0" step="1" inputmode="numeric" enterkeyhint="next" autocomplete="off" tabindex="0" value="' +
+        (qty || '') +
+        '" data-cod="' +
+        esc(cod) +
+        '" aria-label="' +
+        esc(QTY_LABEL) +
+        '" placeholder="0" />';
       const spec = renderPedidoSpecTable([
-        { label: 'Preço/m²', preco: true, html: fmtPrecoHtml(item.preco_m2, precoRenderOpts) },
-        qtySpec,
+        { label: 'Preço/m²', preco: true, html: fmtPrecoHtml(item.preco_m2) },
+        { label: QTY_LABEL, qty: true, html: qtyInput },
         { label: 'm²', text: m2tot ? fmtDecimal(m2tot) : '—', valueClass: 'catalog-card-spec-m2' },
         { label: 'Caixas', text: cxTot ? fmtDecimal(cxTot, 0) : '—', valueClass: 'catalog-card-spec-cx' },
-        {
-          label: 'Total',
-          text: sub != null ? fmtMoney(sub) : '—',
-          valueClass: 'catalog-card-spec-sub',
-        },
       ]);
       const head =
         '<div class="pedido-card-head catalog-card-head-carmelo">' +
@@ -6387,13 +6319,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     }
     function renderPedidoSelectionCard(rowData, opts) {
       if (IS_B2B_CATALOG && typeof B2B_RICH_CARD !== 'undefined' && B2B_RICH_CARD) {
-        const cardOpts = {
-          pdf: !!(opts && opts.pdf),
-          thumbs: opts && opts.thumbs,
-          qty: rowData.qty,
-          sub: rowData.sub,
-        };
-        let html = renderCatalogCardCarmelo(rowData.item, cardOpts);
+        let html = renderCatalogCardCarmelo(rowData.item);
         if (opts && opts.pdf) {
           html = html.replace(
             'class="catalog-card catalog-card-b2b catalog-card-carmelo pedido-card model-row',
@@ -6732,11 +6658,6 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         '.print-cards > .pedido-card-pdf:first-child { border-top: none; }' +
         '.print-cards .catalog-card-print.pedido-card-pdf { padding: 10px 0 12px; margin: 0; border-radius: 0; box-shadow: none; }' +
         '.print-cards .catalog-card-print .catalog-meta-fabricante { font-size: 10px; font-weight: 600; color: #767676; }' +
-        '.print-cards .catalog-card-print .pedido-card-spec-stacked { table-layout: fixed; width: 100%; }' +
-        '.print-cards .catalog-card-print .pedido-card-spec-stacked thead th.pedido-card-spec-l { font-size: 7px; padding: 4px 1px; line-height: 1.15; white-space: normal; }' +
-        '.print-cards .catalog-card-print .pedido-card-spec-stacked tbody td { padding: 5px 1px; }' +
-        '.print-cards .catalog-card-print .pedido-card-spec-stacked .pedido-card-spec-v { font-size: 9px; min-height: 0; }' +
-        '.print-cards .catalog-card-print .catalog-card-spec-sub { font-size: 10px !important; font-weight: 700; color: ' + accent + '; }' +
         '.pedido-card-pdf .pedido-card-layout { width: 100%; max-width: 100%; }' +
         '.pedido-card-pdf .pedido-card-head { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; align-items: start; }' +
         '.pedido-card-pdf .pedido-card-head-main { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(68px, 0.95fr); column-gap: 6px; align-items: start; min-width: 0; }' +
@@ -7587,7 +7508,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       if (!galeriaAtual.length) return;
       galeriaIdx = ((idx % galeriaAtual.length) + galeriaAtual.length) % galeriaAtual.length;
       const img = galeriaAtual[galeriaIdx];
-      lbImg.src = galeriaDisplaySrc(img);
+      lbImg.src = img.url;
       lbImg.alt = lbTitle.textContent;
       lbMeta.textContent = (galeriaAtual.length > 1 ? (galeriaIdx + 1) + ' / ' + galeriaAtual.length + ' · ' : '') + (TIPO_LABEL_GAL[img.tipo] || img.tipo);
       lbMeta.classList.remove('loading');
@@ -7598,16 +7519,12 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       ).join('');
     }
 
-    function openGaleria(imagens, title, loadingMore, produtoUrl, thumbCardSrc, thumbAspect) {
+    function openGaleria(imagens, title, loadingMore, produtoUrl, thumbCardSrc) {
       galeriaAtual = imagens.length ? imagens : [];
       galeriaIdx = 0;
-      if (thumbCardSrc && galeriaAtual.length && !galeriaAtual[0].thumb_card_src) {
-        galeriaAtual = galeriaAtual.map((im, i) => (i === 0 ? Object.assign({}, im, { thumb_card_src: thumbCardSrc }) : im));
+      if (thumbCardSrc && galeriaAtual.length) {
+        galeriaAtual = galeriaAtual.map((im, i) => (i === 0 ? Object.assign({}, im, { url: thumbCardSrc }) : im));
       }
-      const aspect = String(thumbAspect || '').trim();
-      lb.classList.toggle('lightbox--formato', !!aspect);
-      if (aspect) lb.style.setProperty('--lightbox-aspect', aspect);
-      else lb.style.removeProperty('--lightbox-aspect');
       lbTitle.textContent = title || 'Modelo';
       if (loadingMore) {
         lbMeta.textContent = 'A carregar mais fotos…';
@@ -7621,8 +7538,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     }
 
     function closeLightbox() {
-      lb.classList.remove('open', 'has-multi', 'b2b-formato-guide-lb', 'lightbox--formato');
-      lb.style.removeProperty('--lightbox-aspect');
+      lb.classList.remove('open', 'has-multi', 'b2b-formato-guide-lb');
       lbImg.src = '';
       syncLightboxThumbShadow();
       galeriaAtual = [];
@@ -7685,17 +7601,6 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       }
       if (CATALOG_SKIN === 'savane') {
         if (raw && raw.includes('/produto/')) return raw;
-        const tit = String(item.formigres_titulo || item.descricao || '').trim();
-        const ref = String(item.referencia || item.formigres_id || '').trim();
-        if (tit && ref) {
-          const slug = tit
-            .toLowerCase()
-            .normalize('NFD')
-            .replace(/[\\u0300-\\u036f]/g, '')
-            .replace(/[^a-z0-9]+/g, '-')
-            .replace(/^-+|-+$/g, '') + '-' + ref;
-          return 'https://www.savane.com.br/produto/' + slug;
-        }
         return /^https?:\\/\\//i.test(raw) ? raw : '';
       }
       if (/^https?:\\/\\//i.test(raw)) return raw;
@@ -7706,14 +7611,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const title = btn.dataset.title || 'Modelo';
       const item = itemsByCode.get(String(btn.dataset.cod || ''));
       const imagens = item ? getGaleria(item) : [];
-      openGaleria(
-        imagens,
-        title,
-        false,
-        resolveFabricanteProdutoUrl(item),
-        item && item.thumb_card_src,
-        catalogThumbAspectForItem(item),
-      );
+      openGaleria(imagens, title, false, resolveFabricanteProdutoUrl(item), item && item.thumb_card_src);
     }
 
     btnPrev.addEventListener('click', () => renderGaleriaIdx(galeriaIdx - 1));

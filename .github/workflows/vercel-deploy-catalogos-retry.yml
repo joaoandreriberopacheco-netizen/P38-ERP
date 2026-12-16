@@ -48,7 +48,7 @@ jobs:
               return 0
             fi
             echo "— Deploy $name —"
-            (cd "$dir" && npx --yes vercel@latest deploy --prod --yes --token "$token" --project "$project") || {
+            (cd "$dir" && npx --yes vercel@latest deploy --prod --yes --archive=tgz --token "$token" --project "$project") || {
               echo "::warning::$name — deploy falhou (quota ou API)."
               return 0
             }

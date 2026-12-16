@@ -488,17 +488,12 @@ export function buildSavaneFilterClientJs(meta, copy) {
       if (clearBtn) clearBtn.classList.toggle('is-active', n > 0);
     }
     function savaneSyncSidebarTop() {
-      const block = document.getElementById('b2b-facet-masthead-block');
       const wrap =
-        block ||
         document.getElementById('b2b-facet-masthead-wrap') ||
         document.querySelector('.savane-masthead');
       if (!wrap) return;
       const h = Math.max(0, Math.round(wrap.getBoundingClientRect().height));
       document.documentElement.style.setProperty('--savane-masthead-h', h + 'px');
-      if (block) {
-        document.documentElement.style.setProperty('--savane-masthead-block-h', h + 'px');
-      }
     }
     function savaneFilterCloseLevel2Panel() {
       document.getElementById('savane-filter-sidebar')?.classList.remove('is-level2-open');

@@ -424,16 +424,9 @@ export function buildSavaneB2bLayoutCss(heroBgDataUri = '') {
       ${s} .wrap,
       ${s} .catalogo { overflow-x: hidden; max-width: 100%; }
       ${s} .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .pedido-card-thumb-empty,
-      ${s} .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .catalog-card-thumb-btn:not(.catalog-card-thumb-formato) {
+      ${s} .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .catalog-card-thumb-btn {
         width: 72px;
         height: 72px;
-      }
-      ${s} .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .catalog-card-thumb-btn.catalog-card-thumb-formato {
-        width: auto;
-        height: auto;
-        max-width: 72px;
-        max-height: 72px;
-        aspect-ratio: var(--thumb-aspect, 1);
       }
       ${s} .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .catalog-card-thumb-btn {
         display: flex;
@@ -469,11 +462,8 @@ export function buildSavaneB2bLayoutCss(heroBgDataUri = '') {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: auto;
-        height: auto;
-        max-width: 52px;
-        max-height: 52px;
-        aspect-ratio: var(--thumb-aspect, 1);
+        width: 52px;
+        height: 52px;
         background: #ffffff;
         border-radius: 6px;
       }
@@ -1089,12 +1079,12 @@ function b2bRichCatalogCardCss(scope) {
     }
     ${scope} .catalog-card-carmelo .catalog-card-head-carmelo {
       display: grid;
-      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-columns: var(--carmelo-card-thumb) minmax(0, 1fr);
       column-gap: 16px;
       align-items: start;
       margin-bottom: 4px;
     }
-    ${scope} .catalog-card-carmelo .catalog-card-thumb-btn:not(.catalog-card-thumb-formato) {
+    ${scope} .catalog-card-carmelo .catalog-card-thumb-btn {
       width: var(--carmelo-card-thumb);
       height: var(--carmelo-card-thumb);
       padding: 0;
@@ -1106,13 +1096,6 @@ function b2bRichCatalogCardCss(scope) {
       display: flex;
       align-items: center;
       justify-content: center;
-    }
-    ${scope} .catalog-card-carmelo .catalog-card-thumb-btn.catalog-card-thumb-formato {
-      width: auto;
-      height: auto;
-      max-width: var(--carmelo-card-thumb);
-      max-height: var(--carmelo-card-thumb);
-      aspect-ratio: var(--thumb-aspect, 1);
     }
     ${scope} .catalog-card-carmelo .catalog-card-thumb-btn .pedido-card-thumb {
       display: block;
@@ -1269,11 +1252,6 @@ function b2bRichCatalogCardCss(scope) {
     }
     ${scope} .catalog-card-carmelo .pedido-card-spec-v.pedido-card-spec-preco {
       font-size: .7rem;
-    }
-    ${scope} .catalog-card-carmelo .pedido-card-spec-v.catalog-card-spec-sub {
-      font-weight: 700;
-      color: var(--accent);
-      font-variant-numeric: tabular-nums;
     }
     ${scope} .catalog-card-carmelo .pedido-card-spec .qty-input,
     ${scope} .catalog-card-carmelo .pedido-card-spec .catalog-card-spec-qty-input {
@@ -1697,46 +1675,77 @@ export function buildB2bFacetMastheadCss(skin) {
   return '';
 }
 
-/** Masthead facet fixo no topo (hambúrguer + logo sempre visíveis ao rolar). */
+/** Masthead facet sempre visível no scroll + FAB de filtros no mobile quando o hambúrguer sai da tela. */
 export function buildB2bFacetMastheadPinCss() {
   const f = b2bFacetFilterSelector;
   return `
     ${f(' .b2b-facet-masthead-block')} {
-      position: fixed;
+      flex: 0 0 auto;
+      position: relative;
+      z-index: 120;
+    }
+    ${f(' .b2b-facet-masthead-wrap')} {
+      position: sticky;
       top: 0;
-      left: 0;
-      right: 0;
       z-index: 120;
       background: #fff;
     }
-    ${f(' .b2b-facet-masthead-wrap')} {
-      position: relative;
-      z-index: 1;
-      background: #fff;
-    }
     ${f(' .savane-masthead')} {
-      position: relative;
-      z-index: 1;
+      position: sticky;
+      top: 0;
+      z-index: 121;
     }
     ${f(' .savane-masthead--brand-dark')} {
       background: var(--savane-header-bg, #1d1d1b);
-    }
-    ${f(' .b2b-facet-masthead-block .b2b-facet-masthead-stat')} {
-      background: #fff;
     }
     ${f(' .savane-masthead--brand-dark + .b2b-facet-masthead-hub')},
     ${f(' .savane-masthead--brand-dark ~ .b2b-facet-masthead-hub')} {
       background: var(--savane-header-bg, #1d1d1b);
     }
-    ${f(' #app-shell.app-shell-b2b-facet')} {
-      padding-top: var(--savane-masthead-block-h, var(--savane-masthead-h, 56px));
-    }
     ${f(' #app-shell.app-shell-b2b-facet > .wrap.savane-wrap-with-filters > .toolbar')} {
-      top: var(--savane-masthead-block-h, var(--savane-masthead-h, 56px));
+      top: var(--savane-masthead-h, 56px);
       z-index: 40;
     }
-    ${f(' .b2b-facet-filter-fab')} {
-      display: none !important;
+    @media ${B2B_MQ_MOBILE_LIKE} {
+      ${f(' .b2b-facet-filter-fab')} {
+        position: fixed;
+        left: max(10px, env(safe-area-inset-left, 0px));
+        bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+        z-index: 96;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        width: 52px;
+        height: 52px;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 14px;
+        background: var(--accent, ${SAVANE_BRAND.terracotta});
+        color: #fff;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, .22);
+        cursor: pointer;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+        transition: transform .15s ease, opacity .15s ease;
+      }
+      ${f(' .b2b-facet-filter-fab.is-visible')} {
+        display: flex;
+      }
+      ${f(' .b2b-facet-filter-fab.is-menu-open')} {
+        display: none !important;
+      }
+      ${f(' .b2b-facet-filter-fab:active')} {
+        transform: scale(.96);
+      }
+      ${f(' .b2b-facet-filter-fab .savane-masthead-menu-icon')} {
+        align-items: center;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      ${f(' .b2b-facet-filter-fab')} {
+        transition: none;
+      }
     }`;
 }
 
