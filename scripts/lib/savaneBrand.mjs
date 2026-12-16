@@ -424,9 +424,16 @@ export function buildSavaneB2bLayoutCss(heroBgDataUri = '') {
       ${s} .wrap,
       ${s} .catalogo { overflow-x: hidden; max-width: 100%; }
       ${s} .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .pedido-card-thumb-empty,
-      ${s} .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .catalog-card-thumb-btn {
+      ${s} .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .catalog-card-thumb-btn:not(.catalog-card-thumb-formato) {
         width: 72px;
         height: 72px;
+      }
+      ${s} .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .catalog-card-thumb-btn.catalog-card-thumb-formato {
+        width: auto;
+        height: auto;
+        max-width: 72px;
+        max-height: 72px;
+        aspect-ratio: var(--thumb-aspect, 1);
       }
       ${s} .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .catalog-card-thumb-btn {
         display: flex;
@@ -462,8 +469,11 @@ export function buildSavaneB2bLayoutCss(heroBgDataUri = '') {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 52px;
-        height: 52px;
+        width: auto;
+        height: auto;
+        max-width: 52px;
+        max-height: 52px;
+        aspect-ratio: var(--thumb-aspect, 1);
         background: #ffffff;
         border-radius: 6px;
       }
@@ -1079,12 +1089,12 @@ function b2bRichCatalogCardCss(scope) {
     }
     ${scope} .catalog-card-carmelo .catalog-card-head-carmelo {
       display: grid;
-      grid-template-columns: var(--carmelo-card-thumb) minmax(0, 1fr);
+      grid-template-columns: auto minmax(0, 1fr);
       column-gap: 16px;
       align-items: start;
       margin-bottom: 4px;
     }
-    ${scope} .catalog-card-carmelo .catalog-card-thumb-btn {
+    ${scope} .catalog-card-carmelo .catalog-card-thumb-btn:not(.catalog-card-thumb-formato) {
       width: var(--carmelo-card-thumb);
       height: var(--carmelo-card-thumb);
       padding: 0;
@@ -1098,7 +1108,9 @@ function b2bRichCatalogCardCss(scope) {
       justify-content: center;
     }
     ${scope} .catalog-card-carmelo .catalog-card-thumb-btn.catalog-card-thumb-formato {
+      width: auto;
       height: auto;
+      max-width: var(--carmelo-card-thumb);
       max-height: var(--carmelo-card-thumb);
       aspect-ratio: var(--thumb-aspect, 1);
     }

@@ -130,8 +130,8 @@ export async function buildThumbTrimFileMap(urls, deployDir, { onProgress, aspec
       const i = idx++;
       const url = list[i];
       const key = urlFileKey(url);
-      const rel = `thumb-trim/v2-${key}.webp`;
-      const abs = path.join(trimDir, `v2-${key}.webp`);
+      const rel = `thumb-trim/v3-${key}.webp`;
+      const abs = path.join(trimDir, `v3-${key}.webp`);
       if (fs.existsSync(abs) && fs.statSync(abs).size > 200) {
         map[url] = rel;
         if (onProgress) onProgress(i + 1, list.length);
@@ -152,10 +152,30 @@ export async function buildThumbTrimFileMap(urls, deployDir, { onProgress, aspec
   return map;
 }
 
+function mapImagensThumbTrim(imagens, trimMap) {
+  if (!Array.isArray(imagens) || !imagens.length) return imagens;
+  let touched = false;
+  const out = imagens.map((img) => {
+    const u = String(img?.url || '').trim();
+    const rel = u ? trimMap[u] : '';
+    if (!rel) return img;
+    touched = true;
+    return { ...img, thumb_card_src: rel };
+  });
+  return touched ? out : imagens;
+}
+
 export function applyThumbTrimToItens(itens, trimMap) {
   return (itens || []).map((item) => {
     const url = firstCatalogImageUrl(item);
     const rel = url ? trimMap[url] : '';
-    return rel ? { ...item, thumb_card_src: rel } : item;
+    const imagens = mapImagensThumbTrim(item.imagens, trimMap);
+    const hasImagensPatch = imagens !== item.imagens;
+    if (!rel && !hasImagensPatch) return item;
+    return {
+      ...item,
+      ...(rel ? { thumb_card_src: rel } : {}),
+      ...(hasImagensPatch ? { imagens } : {}),
+    };
   });
 }

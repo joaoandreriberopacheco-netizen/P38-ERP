@@ -85,7 +85,10 @@ function checkHtml(name, html) {
     checks.thumbFormatoAspect =
       html.includes('function catalogFormatoAspectRatio') &&
       html.includes('catalog-card-thumb-formato') &&
-      html.includes('object-fit: contain');
+      html.includes('object-fit: contain') &&
+      html.includes('max-width: var(--carmelo-card-thumb)') &&
+      html.includes('lightbox--formato') &&
+      html.includes('galeriaDisplaySrc');
   }
   if (name === 'arielle' || name === 'fiorano') {
     checks.carmeloCleanMasthead =
