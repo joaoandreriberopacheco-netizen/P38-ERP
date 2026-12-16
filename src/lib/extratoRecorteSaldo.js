@@ -2,6 +2,7 @@
  * Recorte do extrato: a partir de uma data, oculta histórico anterior (só UI)
  * e ancora saldo inicial por conta no dia de abertura do recorte.
  */
+import { format, subDays } from 'date-fns';
 import { dataHoje, toLocalDateKey } from '@/components/utils/dateUtils';
 import { getDataAncoraFluxoKey } from '@/lib/lancamentoFinanceiroStatus';
 import { normNomeContaCorte, textoClassificacaoContaCorte } from '@/lib/corteFinanceiroAbertura';
@@ -229,17 +230,73 @@ function montarMovimentosExtratoConta(conta, lancamentos = [], movimentosCaixa =
   ].filter((mov) => movimentoParticipaExtrato(mov, conta));
 }
 
-function liquidoContaDesdeDia(conta, movimentos = [], diaInicio = DIA_INICIO_RECORTE_EXTRATO) {
-  const desde = movimentos.filter((m) => {
+function diaAnteriorYmd(diaYmd) {
+  const [y, m, d] = String(diaYmd).split('-').map(Number);
+  return format(subDays(new Date(y, m - 1, d), 1), 'yyyy-MM-dd');
+}
+
+/** Líquido da conta entre dias inclusivos (após filtro de recorte visual). */
+export function liquidoRecorteContaNoIntervalo(
+  conta,
+  lancamentos = [],
+  movimentosCaixa = [],
+  diaInicio,
+  diaFim,
+) {
+  const todos = montarMovimentosExtratoConta(conta, lancamentos, movimentosCaixa);
+  const noIntervalo = todos.filter((m) => {
     const k = dataKeyMovimentoGenerico(m);
-    if (!k || k < diaInicio) return false;
+    if (!k || k < diaInicio || k > diaFim) return false;
     return passaVisibilidadeRecorteData(k, conta);
   });
-  const { entradas, saidas } = totaisEntradaSaidaMovimentos(desde, conta, {
+  const { entradas, saidas } = totaisEntradaSaidaMovimentos(noIntervalo, conta, {
     contasSel: conta?.id ? [conta.id] : null,
-    todosLancamentos: movimentos.filter((m) => m.origem === 'lancamento'),
+    todosLancamentos: lancamentos,
   });
   return roundToTwoDecimals(entradas - saidas);
+}
+
+function liquidoContaDesdeDia(
+  conta,
+  lancamentos = [],
+  movimentosCaixa = [],
+  diaInicio = DIA_INICIO_RECORTE_EXTRATO,
+) {
+  return liquidoRecorteContaNoIntervalo(
+    conta,
+    lancamentos,
+    movimentosCaixa,
+    diaInicio,
+    '9999-12-31',
+  );
+}
+
+/** Saldo ao fim do dia civil (cadeia do recorte de extrato). */
+export function saldoRecorteFimDoDia(conta, diaYmd, lancs = [], movs = [], optsCorte = {}) {
+  if (!recorteVisualExtratoAtivo() || !rotuloRecorteSessaoParaConta(conta)) return null;
+  if (!diaYmd || diaYmd < DIA_INICIO_RECORTE_EXTRATO) return null;
+  const saldoAntes = saldoCanonicoAntesRecorte(conta, lancs, movs, optsCorte);
+  const ancora = resolverSaldoInicialRecorteExtrato({ conta, saldoExtratoInicioDia: saldoAntes });
+  if (ancora == null) return null;
+  const liquido = liquidoRecorteContaNoIntervalo(
+    conta,
+    lancs,
+    movs,
+    DIA_INICIO_RECORTE_EXTRATO,
+    diaYmd,
+  );
+  return roundToTwoDecimals(ancora + liquido);
+}
+
+/** Saldo no instante anterior às movimentações do dia (abertura do palito T). */
+export function saldoRecorteInicioDoDia(conta, diaYmd, lancs = [], movs = [], optsCorte = {}) {
+  if (!recorteVisualExtratoAtivo() || !rotuloRecorteSessaoParaConta(conta)) return null;
+  if (!diaYmd || diaYmd < DIA_INICIO_RECORTE_EXTRATO) return null;
+  if (diaYmd === DIA_INICIO_RECORTE_EXTRATO) {
+    const saldoAntes = saldoCanonicoAntesRecorte(conta, lancs, movs, optsCorte);
+    return resolverSaldoInicialRecorteExtrato({ conta, saldoExtratoInicioDia: saldoAntes });
+  }
+  return saldoRecorteFimDoDia(conta, diaAnteriorYmd(diaYmd), lancs, movs, optsCorte);
 }
 
 /**
@@ -254,8 +311,7 @@ export function saldoCanonicoAntesRecorte(
   const saldoAtual = !mostrarHistoricoAnterior && dataCorteHistorico
     ? calcularSaldoContaAposDataCorte(conta, lancs, movs, dataCorteHistorico)
     : calcularSaldoContaFinanceira(conta, lancs, movs);
-  const todos = montarMovimentosExtratoConta(conta, lancs, movs);
-  const liquidoDesde = liquidoContaDesdeDia(conta, todos);
+  const liquidoDesde = liquidoContaDesdeDia(conta, lancs, movs);
   return roundToTwoDecimals(saldoAtual - liquidoDesde);
 }
 
@@ -290,8 +346,7 @@ export function calcularSaldoAtualRecorteConta(
   }
   if (saldoInicial == null) return null;
 
-  const todos = montarMovimentosExtratoConta(conta, lancs, movs);
-  const liquido = liquidoContaDesdeDia(conta, todos);
+  const liquido = liquidoContaDesdeDia(conta, lancs, movs);
   return roundToTwoDecimals(saldoInicial + liquido);
 }
 

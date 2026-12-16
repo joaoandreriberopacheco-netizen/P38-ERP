@@ -3,6 +3,7 @@ import { CalendarDays } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { dataHoje } from '@/components/utils/dateUtils';
 import { ordenarContasCorteDiario } from '@/lib/corteDiarioMapa';
+import { DIA_INICIO_RECORTE_EXTRATO, recorteVisualExtratoAtivo } from '@/lib/extratoRecorteSaldo';
 
 const CHIP_ACTIVE = 'bg-primary text-primary-foreground dark:bg-[#a4ce33] dark:text-[#1f1d22]';
 const CHIP_INACTIVE = 'bg-card text-muted-foreground shadow-sm dark:bg-muted';
@@ -18,6 +19,7 @@ export default function BalanceteDiaFiltros({
   onContasSel,
 }) {
   const hoje = dataHoje();
+  const diaMinRecorte = recorteVisualExtratoAtivo() ? DIA_INICIO_RECORTE_EXTRATO : undefined;
   const contasOrdenadas = ordenarContasCorteDiario(contas.filter((c) => c.ativo !== false));
 
   const toggleConta = (id) => {
@@ -47,19 +49,22 @@ export default function BalanceteDiaFiltros({
           >
             Hoje
           </button>
-          <button
-            type="button"
-            onClick={() => onDia(ontem)}
-            className={`flex-1 rounded-full px-2 py-2 text-xs font-medium ${dia === ontem ? CHIP_ACTIVE : CHIP_INACTIVE}`}
-          >
-            Ontem
-          </button>
+          {(!diaMinRecorte || ontem >= diaMinRecorte) && (
+            <button
+              type="button"
+              onClick={() => onDia(ontem)}
+              className={`flex-1 rounded-full px-2 py-2 text-xs font-medium ${dia === ontem ? CHIP_ACTIVE : CHIP_INACTIVE}`}
+            >
+              Ontem
+            </button>
+          )}
         </div>
         <label className="mt-2 block">
           <span className="mb-1 block text-[10px] text-muted-foreground">Outra data</span>
           <input
             type="date"
             value={dia}
+            min={diaMinRecorte}
             onChange={(e) => onDia(e.target.value)}
             className="w-full rounded-xl border-0 bg-card px-2 py-2 text-xs shadow-sm dark:bg-card"
           />
