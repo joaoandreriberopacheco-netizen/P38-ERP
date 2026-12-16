@@ -46,6 +46,21 @@ assert.equal(mod.resolverSaldoInicialRecorteExtrato({ conta: pdv }), 0, 'Caixa P
 const saldoComMovs = mod.calcularSaldoAtualRecorteConta(geral, [], []);
 assert.equal(saldoComMovs, 4354, 'sem movimentos = só âncora');
 
+const mapaSaldos = mod.calcularSaldosMapaComRecorteExtrato(contas, [], [], {
+  mostrarHistoricoAnterior: false,
+  dataCorteHistorico: '2026-11-06',
+});
+assert.equal(mapaSaldos[geral.id], 4354, 'mapa recorte: Geral âncora (não saldo canónico)');
+assert.equal(mapaSaldos[bb.id], 1049, 'mapa recorte: BB âncora');
+assert.equal(mapaSaldos[pag.id], 0, 'mapa recorte: PagBank âncora');
+assert.equal(mapaSaldos[pdv.id], 0, 'mapa recorte: PDV zerado');
+
+const somaRecorte = mod.calcularSaldoCarteiraComRecorte(contas, [], [], {
+  mostrarHistoricoAnterior: false,
+  dataCorteHistorico: '2026-11-06',
+});
+assert.equal(somaRecorte, 4354 + 1049 + 0 + 0, 'soma carteira = soma âncoras sem movimentos');
+
 assert.ok(!mockStorage.has('p38-extrato-recorte-saldos-dia'), 'cache v1 removido');
 
 const contasSóNome = [

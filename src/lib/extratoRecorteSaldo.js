@@ -95,9 +95,8 @@ export function gravarRecorteInalteradoDia(contaId, dia = DIA_INICIO_RECORTE_EXT
   gravarMapa(mapa);
 }
 
-/** Rótulo da sessão para uma conta (mesma lógica do corte 06/11). */
-export function rotuloRecorteSessaoParaConta(conta) {
-  if (!conta) return null;
+/** Rótulo da sessão (não usar valor `alvo` do corte 06/11 — vários alvos são 0). */
+function rotuloRecorteHeuristica(conta) {
   const nome = textoClassificacaoContaCorte(conta);
   const isGeral = conta.is_caixa_geral === true;
   const isPdv = conta.is_caixa_pdv === true;
@@ -109,6 +108,13 @@ export function rotuloRecorteSessaoParaConta(conta) {
   if (nome.includes('brasil') || (nome.includes('banco') && nome.includes('brasil'))) return 'Banco do Brasil';
   if (nome.includes('pagbank') || (nome.includes('pag') && nome.includes('bank'))) return 'PagBank';
   return null;
+}
+
+export function rotuloRecorteSessaoParaConta(conta) {
+  if (!conta) return null;
+  const rotulo = rotuloRecorteHeuristica(conta);
+  if (!rotulo || !(rotulo in RECORTE_EXTRATO_SESSAO.contas)) return null;
+  return rotulo;
 }
 
 export function encontrarContaPorRotuloRecorte(contas = [], rotulo = '') {
@@ -181,9 +187,11 @@ export function resolverSaldoInicialRecorteExtrato({
   saldoExtratoInicioDia = null,
   diaAnchor = DIA_INICIO_RECORTE_EXTRATO,
 }) {
-  if (!conta?.id || !contaListadaNoRecorte(conta)) return null;
+  if (!conta?.id) return null;
+  const rotulo = rotuloRecorteSessaoParaConta(conta);
+  if (!rotulo || !(rotulo in RECORTE_EXTRATO_SESSAO.contas)) return null;
 
-  const sess = valorSessaoParaConta(conta);
+  const sess = RECORTE_EXTRATO_SESSAO.contas[rotulo];
   if (typeof sess === 'number' && Number.isFinite(sess)) {
     return roundToTwoDecimals(sess);
   }
@@ -220,7 +228,8 @@ function montarMovimentosExtratoConta(conta, lancamentos = [], movimentosCaixa =
 function liquidoContaDesdeDia(conta, movimentos = [], diaInicio = DIA_INICIO_RECORTE_EXTRATO) {
   const desde = movimentos.filter((m) => {
     const k = dataKeyMovimentoGenerico(m);
-    return k && k >= diaInicio;
+    if (!k || k < diaInicio) return false;
+    return passaVisibilidadeRecorteData(k, conta);
   });
   const { entradas, saidas } = totaisEntradaSaidaMovimentos(desde, conta, {
     contasSel: conta?.id ? [conta.id] : null,
@@ -246,20 +255,37 @@ export function saldoCanonicoAntesRecorte(
   return roundToTwoDecimals(saldoAtual - liquidoDesde);
 }
 
-/** Saldo actual para exibição com recorte (ancora + movimentos desde o dia de início). */
+function saldoCanonicoFallbackConta(conta, lancs, movs, optsCorte) {
+  if (!optsCorte.mostrarHistoricoAnterior && optsCorte.dataCorteHistorico) {
+    return calcularSaldoContaAposDataCorte(conta, lancs, movs, optsCorte.dataCorteHistorico);
+  }
+  return calcularSaldoContaFinanceira(conta, lancs, movs);
+}
+
+/** Saldo actual para exibição com recorte (âncora da sessão + movimentos desde o dia de início). */
 export function calcularSaldoAtualRecorteConta(
   conta,
   lancs = [],
   movs = [],
   optsCorte = {},
 ) {
-  if (!contaListadaNoRecorte(conta) || !recorteVisualExtratoAtivo()) return null;
-  const saldoAntes = saldoCanonicoAntesRecorte(conta, lancs, movs, optsCorte);
-  const saldoInicial = resolverSaldoInicialRecorteExtrato({
-    conta,
-    saldoExtratoInicioDia: saldoAntes,
-  });
+  if (!recorteVisualExtratoAtivo()) return null;
+  const rotulo = rotuloRecorteSessaoParaConta(conta);
+  if (!rotulo || !(rotulo in RECORTE_EXTRATO_SESSAO.contas)) return null;
+
+  const sess = RECORTE_EXTRATO_SESSAO.contas[rotulo];
+  let saldoInicial = null;
+  if (typeof sess === 'number' && Number.isFinite(sess)) {
+    saldoInicial = roundToTwoDecimals(sess);
+  } else if (sess === 'inalterada') {
+    const saldoAntes = saldoCanonicoAntesRecorte(conta, lancs, movs, optsCorte);
+    saldoInicial = resolverSaldoInicialRecorteExtrato({
+      conta,
+      saldoExtratoInicioDia: saldoAntes,
+    });
+  }
   if (saldoInicial == null) return null;
+
   const todos = montarMovimentosExtratoConta(conta, lancs, movs);
   const liquido = liquidoContaDesdeDia(conta, todos);
   return roundToTwoDecimals(saldoInicial + liquido);
@@ -289,15 +315,27 @@ export function calcularSaldosMapaComRecorteExtrato(
 ) {
   if (!recorteVisualExtratoAtivo()) return null;
   const map = {};
-  for (const conta of contas) {
+  const lista = contas || [];
+
+  for (const rotulo of Object.keys(RECORTE_EXTRATO_SESSAO.contas)) {
+    const contaSessao = encontrarContaPorRotuloRecorte(lista, rotulo);
+    if (!contaSessao?.id) continue;
+    const rec = calcularSaldoAtualRecorteConta(contaSessao, lancs, movs, optsCorte);
+    if (rec != null) map[contaSessao.id] = rec;
+  }
+
+  for (const conta of lista) {
+    if (map[conta.id] != null) continue;
     const rec = calcularSaldoAtualRecorteConta(conta, lancs, movs, optsCorte);
     if (rec != null) {
       map[conta.id] = rec;
-    } else {
-      map[conta.id] = !optsCorte.mostrarHistoricoAnterior && optsCorte.dataCorteHistorico
-        ? calcularSaldoContaAposDataCorte(conta, lancs, movs, optsCorte.dataCorteHistorico)
-        : calcularSaldoContaFinanceira(conta, lancs, movs);
+      continue;
     }
+  }
+
+  for (const conta of lista) {
+    if (map[conta.id] != null) continue;
+    map[conta.id] = saldoCanonicoFallbackConta(conta, lancs, movs, optsCorte);
   }
   return map;
 }
