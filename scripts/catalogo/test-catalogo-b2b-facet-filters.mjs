@@ -51,6 +51,10 @@ function checkHtml(name, html) {
     checks.mobileSidebarClose = html.includes('id="savane-filter-mobile-close"');
     checks.formigresRichCard =
       html.includes('B2B_RICH_CARD = true') && html.includes('catalog-card-carmelo');
+    checks.lineItemTotalOnRichCard =
+      html.includes('catalog-card-spec-sub') &&
+      html.includes("label: 'Total'") &&
+      html.includes('renderCatalogCardCarmelo(rowData.item, cardOpts)');
     checks.formigresLeanToolbar =
       html.includes('toolbar-carmelo-lean') && !html.includes('id="clear-qty-main"');
     checks.formigresPdfLogo = html.includes('const PDF_BRAND_LOGO = "data:');

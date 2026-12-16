@@ -1258,6 +1258,11 @@ function b2bRichCatalogCardCss(scope) {
     ${scope} .catalog-card-carmelo .pedido-card-spec-v.pedido-card-spec-preco {
       font-size: .7rem;
     }
+    ${scope} .catalog-card-carmelo .pedido-card-spec-v.catalog-card-spec-sub {
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
     ${scope} .catalog-card-carmelo .pedido-card-spec .qty-input,
     ${scope} .catalog-card-carmelo .pedido-card-spec .catalog-card-spec-qty-input {
       margin: 0;

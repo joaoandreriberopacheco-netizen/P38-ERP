@@ -59,7 +59,8 @@ const checks = {
   pedidoRichCardsOnly:
     html.includes('pedido-overlay--rich-cards')
     && html.includes('function renderPedidoSelectionCard')
-    && html.includes('renderCatalogCardCarmelo(rowData.item)'),
+    && html.includes('renderCatalogCardCarmelo(rowData.item, cardOpts)')
+    && html.includes('catalog-card-spec-sub'),
   cardVersaleteLayout:
     html.includes('catalog-card-text-col')
     && html.includes('font-variant: small-caps')
