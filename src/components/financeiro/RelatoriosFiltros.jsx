@@ -2,6 +2,7 @@ import React from 'react';
 import { CalendarDays } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ordenarContasCorteDiario } from '@/lib/corteDiarioMapa';
+import { DIA_INICIO_RECORTE_EXTRATO, recorteVisualExtratoAtivo } from '@/lib/extratoRecorteSaldo';
 import { contaUsaRegraCaixaPDV } from '@/lib/saldoContaFinanceira';
 
 const PERIODO_CHIPS = [
@@ -29,6 +30,7 @@ export default function RelatoriosFiltros({
   contasSel = [],
   onContasSel,
 }) {
+  const diaMinRecorte = recorteVisualExtratoAtivo() ? DIA_INICIO_RECORTE_EXTRATO : undefined;
   const contasOrdenadas = ordenarContasCorteDiario(contas.filter((c) => c.ativo !== false));
 
   const toggleConta = (id) => {
@@ -65,6 +67,7 @@ export default function RelatoriosFiltros({
             <input
               type="date"
               value={customStart}
+              min={diaMinRecorte}
               onChange={(e) => {
                 onPeriodo('periodo');
                 onCustomStart(e.target.value);
@@ -77,6 +80,7 @@ export default function RelatoriosFiltros({
             <input
               type="date"
               value={customEnd}
+              min={diaMinRecorte}
               onChange={(e) => {
                 onPeriodo('periodo');
                 onCustomEnd(e.target.value);

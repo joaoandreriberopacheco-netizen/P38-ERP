@@ -2,6 +2,14 @@ import { toLocalDateKey } from '@/components/utils/dateUtils';
 import { roundToTwoDecimals } from '@/lib/financialUtils';
 import { corteHistoricoAtivo, passaFiltroCorteHistorico } from '@/lib/filtroDataFinanceiro';
 import {
+  contaListadaNoRecorte,
+  DIA_INICIO_RECORTE_EXTRATO,
+  passaVisibilidadeRecorteData,
+  recorteVisualExtratoAtivo,
+  saldoRecorteFimDoDia,
+  saldoRecorteInicioDoDia,
+} from '@/lib/extratoRecorteSaldo';
+import {
   calcularSaldoContaAposDataCorte,
   calcularSaldoContaFinanceira,
   contaUsaRegraCaixaPDV,
@@ -251,10 +259,13 @@ export function montarCorteDiarioConta({
   }
 
   const corteOpts = { mostrarHistoricoAnterior, dataCorte: dataCorteHistorico };
+  const optsRecorte = { mostrarHistoricoAnterior, dataCorteHistorico };
   const todasBrutas = coletarMovimentacoesConta(conta, lancamentos, movimentos, todosLancamentos);
-  const todas = todasBrutas.filter((mov) =>
-    passaFiltroCorteHistorico(dataChaveMovimento(mov), corteOpts),
-  );
+  const todas = todasBrutas.filter((mov) => {
+    const dk = dataChaveMovimento(mov);
+    if (!passaFiltroCorteHistorico(dk, corteOpts)) return false;
+    return passaVisibilidadeRecorteData(dk, conta);
+  });
   const paresTransferencia = indexarParesTransferencia(todosLancamentos);
 
   const noPeriodoLista = todas.filter((mov) => noPeriodo(dataChaveMovimento(mov), dataInicio, dataFim));
@@ -263,14 +274,32 @@ export function montarCorteDiarioConta({
     return dataKey && dataFim && dataKey > dataFim;
   });
 
-  const saldoAtual = corteHistoricoAtivo(corteOpts)
-    ? calcularSaldoContaAposDataCorte(conta, lancamentos, movimentos, dataCorteHistorico)
-    : calcularSaldoContaFinanceira(conta, lancamentos, movimentos);
-  const { entradas: entApos, saidas: saiApos } = totaisEntradaSaidaMovimentos(aposPeriodo, conta);
-  const saldoFinal = roundToTwoDecimals(saldoAtual - entApos + saiApos);
+  const usaRecorteBalancete =
+    recorteVisualExtratoAtivo() &&
+    contaListadaNoRecorte(conta) &&
+    dataFim &&
+    dataFim >= DIA_INICIO_RECORTE_EXTRATO;
 
-  const { entradas: entPeriodo, saidas: saiPeriodo } = totaisEntradaSaidaMovimentos(noPeriodoLista, conta);
-  const saldoInicial = roundToTwoDecimals(saldoFinal - entPeriodo + saiPeriodo);
+  let saldoInicial;
+  let saldoFinal;
+
+  if (usaRecorteBalancete) {
+    saldoInicial = saldoRecorteInicioDoDia(conta, dataInicio, lancamentos, movimentos, optsRecorte);
+    saldoFinal = saldoRecorteFimDoDia(conta, dataFim, lancamentos, movimentos, optsRecorte);
+    if (saldoInicial == null || saldoFinal == null) {
+      saldoInicial = 0;
+      saldoFinal = 0;
+    }
+  } else {
+    const saldoAtual = corteHistoricoAtivo(corteOpts)
+      ? calcularSaldoContaAposDataCorte(conta, lancamentos, movimentos, dataCorteHistorico)
+      : calcularSaldoContaFinanceira(conta, lancamentos, movimentos);
+    const { entradas: entApos, saidas: saiApos } = totaisEntradaSaidaMovimentos(aposPeriodo, conta);
+    saldoFinal = roundToTwoDecimals(saldoAtual - entApos + saiApos);
+
+    const { entradas: entPeriodo, saidas: saiPeriodo } = totaisEntradaSaidaMovimentos(noPeriodoLista, conta);
+    saldoInicial = roundToTwoDecimals(saldoFinal - entPeriodo + saiPeriodo);
+  }
 
   const linhas = noPeriodoLista
     .map((mov) => {
