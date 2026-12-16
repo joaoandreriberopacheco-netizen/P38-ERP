@@ -52,6 +52,13 @@ import {
 } from '@/lib/saldoContaFinanceira';
 import { reconciliarSaldoCaixaPDVSemTurnoAberto, backfillLancamentosMovimentosCaixaPDV } from '@/lib/contaDestinoCaixaPDV';
 import { consolidarTransferenciasListaFluxo } from '@/lib/gruposMovimentacaoConta';
+import {
+  anexarSaldoRecorteLinhasExtrato,
+  aplicarRecorteSessaoEmLocalStorage,
+  contaParticipaRecorteExtratoDia,
+  resolverSaldoInicialRecorteExtrato,
+  saldoRecorteFimDia,
+} from '@/lib/extratoRecorteSaldo';
 import { createPageUrl } from '@/utils';
 
 function getDataKeyMovimentoExtrato(mov) {
@@ -264,6 +271,7 @@ export default function ExtratoContaPage() {
 
         setConta(contaAtual);
         setContas(contasData);
+        aplicarRecorteSessaoEmLocalStorage(contasData);
 
         const [lancamentosFiltrados, movsFiltrados] = await Promise.all([
           fetchLancamentosExtratoConta({
@@ -515,6 +523,28 @@ export default function ExtratoContaPage() {
         console.error('[ExtratoConta] consolidarTransferenciasListaFluxo', err);
         items = movsDia.map(normalizeMov);
       }
+
+      let saldoAcumuladoGrupo = roundToTwoDecimals(diaData.saldoFinal);
+      let saldoRecorteInicial = null;
+      const aplicaRecorteHoje = diaData.dia === hStr
+        && conta
+        && contaParticipaRecorteExtratoDia(conta, hStr);
+      if (aplicaRecorteHoje) {
+        saldoRecorteInicial = resolverSaldoInicialRecorteExtrato({
+          conta,
+          dia: hStr,
+          saldoExtratoInicioDia: roundToTwoDecimals(diaData.saldoAnterior),
+        });
+        if (saldoRecorteInicial != null) {
+          items = anexarSaldoRecorteLinhasExtrato(items, {
+            saldoInicialDia: saldoRecorteInicial,
+            conta,
+          });
+          const fimRecorte = saldoRecorteFimDia(items, saldoRecorteInicial, conta);
+          if (fimRecorte != null) saldoAcumuladoGrupo = fimRecorte;
+        }
+      }
+
       return {
         k: diaData.dia,
         label: formatFinanceiroGrupoLabel(diaData.dia, hStr, oStr),
@@ -525,7 +555,9 @@ export default function ExtratoContaPage() {
           entrou: diaData.totalEntradas,
           saiu: diaData.totalSaidas,
           liquidoOperacional: roundToTwoDecimals(diaData.totalEntradas - diaData.totalSaidas),
-          saldoAcumulado: roundToTwoDecimals(diaData.saldoFinal),
+          saldoAcumulado: saldoAcumuladoGrupo,
+          saldoRecorteInicial,
+          recorteHoje: aplicaRecorteHoje && saldoRecorteInicial != null,
         },
       };
     });

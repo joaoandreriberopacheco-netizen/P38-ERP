@@ -1,0 +1,9 @@
+{
+  "dia": "2026-12-16",
+  "nota": "Saldos iniciais de hoje para o recorte do extrato. Caixa PDV inalterada = usa o saldo que o extrato já calculava no início do dia.",
+  "contas": {
+    "Caixa Geral": 4354,
+    "Banco do Brasil": 1049,
+    "Caixa PDV": "inalterada"
+  }
+}

@@ -318,6 +318,7 @@ export default function FinanceiroLancRow({
   contaVisualizadaId = null,
   contasSel = null,
   extratoMobile = false,
+  mostrarSaldoRecorte = false,
 }) {
   const cancelado = l.status === 'Cancelado';
   const isPago = isLancamentoPago(l);
@@ -413,6 +414,22 @@ export default function FinanceiroLancRow({
 
   const esmaecido = cancelado || (showPago && isPago) || dimProgramada || l._isProgramada;
 
+  const valorPrincipal = valorNode(l, {
+    extratoMobile,
+    perspectivaTransferencia: perspectiva,
+    contaVisualizadaId,
+    contasSel,
+  });
+
+  const valorComRecorte = mostrarSaldoRecorte && l.saldoRecorteApos != null ? (
+    <span className="flex flex-col items-end gap-0.5">
+      {valorPrincipal}
+      <span className="text-[10px] font-semibold tabular-nums text-muted-foreground">
+        {formatFinanceiroValor(l.saldoRecorteApos)}
+      </span>
+    </span>
+  ) : valorPrincipal;
+
   const commonProps = {
     thinAccent: true,
     striped,
@@ -421,12 +438,7 @@ export default function FinanceiroLancRow({
     title,
     subtitle,
     meta: rowMeta(l, { showPago, dimProgramada: dimProgramada || l._isProgramada }),
-    value: valorNode(l, {
-      extratoMobile,
-      perspectivaTransferencia: perspectiva,
-      contaVisualizadaId,
-      contasSel,
-    }),
+    value: valorComRecorte,
     trailing,
   };
 
@@ -486,12 +498,26 @@ export default function FinanceiroLancRow({
           </div>
         </div>
         <div className={P38_EXTRATO_V8_ROW_VALUE_CELL}>
-          {valorNode(l, {
-            extratoMobile: true,
-            perspectivaTransferencia: perspectiva,
-            contaVisualizadaId,
-            contasSel,
-          })}
+          {mostrarSaldoRecorte && l.saldoRecorteApos != null ? (
+            <span className="flex flex-col items-end gap-0.5">
+              {valorNode(l, {
+                extratoMobile: true,
+                perspectivaTransferencia: perspectiva,
+                contaVisualizadaId,
+                contasSel,
+              })}
+              <span className="text-[10px] font-semibold tabular-nums text-[#6b7280] dark:text-muted-foreground">
+                {formatFinanceiroValor(l.saldoRecorteApos)}
+              </span>
+            </span>
+          ) : (
+            valorNode(l, {
+              extratoMobile: true,
+              perspectivaTransferencia: perspectiva,
+              contaVisualizadaId,
+              contasSel,
+            })
+          )}
         </div>
         <ChevronRight
           className="h-3.5 w-3.5 shrink-0 justify-self-end text-[#6b7280] dark:text-muted-foreground"
