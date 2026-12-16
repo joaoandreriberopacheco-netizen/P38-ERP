@@ -3166,6 +3166,11 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       overflow-x: hidden;
       max-width: 100%;
     }
+    .pedido-overlay--rich-cards .catalog-card-carmelo .pedido-card-spec-v.catalog-card-spec-sub {
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
     .pedido-table,
     html[data-skin="formigres"] .catalog-pedido-table {
       width: 100%;
@@ -5451,6 +5456,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
           setCell('.catalog-card-qty-m2', m2tot ? fmtDecimal(m2tot) + ' m²' : '—');
           setCell('.catalog-card-spec-m2', m2tot ? fmtDecimal(m2tot) : '—');
           setCell('.catalog-card-spec-cx', cxTot ? fmtDecimal(cxTot, 0) : '—');
+          setCell('.catalog-card-spec-sub', sub != null ? fmtMoney(sub) : '—');
           setCell('.pagleve-card-m2hint', m2tot ? fmtDecimal(m2tot) + ' m²' : '—');
           setCell('.model-col-sub', sub ? fmtMoney(sub) : '—');
           setCell('.model-col-cx', cxTot ? fmtDecimal(cxTot, 0) : '—');
@@ -5931,15 +5937,18 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       }
       return renderResistenciaBold(item) + parts.join(' · ');
     }
-    function renderCatalogCardCarmelo(item) {
+    function renderCatalogCardCarmelo(item, opts) {
+      opts = opts || {};
       const imgs = getGaleria(item);
       const img = imgs[0]?.url || item.imagem_url || '';
       const titulo = itemTitulo(item);
       const cod = item.codigo_tintao;
-      const qty = getQty(cod);
+      const qty = opts.qty != null ? Number(opts.qty) || 0 : getQty(cod);
       const pack = fmtEmbalagemText(item);
       const m2tot = qty ? itemM2Total(item, qty) : null;
       const cxTot = qty ? itemCaixasTotal(item, qty) : null;
+      const sub =
+        opts.sub != null ? opts.sub : qty ? itemSubtotal(item, qty) : null;
       const gemeasTrigger = renderGemeasTrigger(item, cod);
       const searchExtra = gemeasSearchText(item);
       const warn = item.match_status !== 'encontrado' ? ' <span class="badge warn">sem match</span>' : '';
@@ -5948,19 +5957,25 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const titleLine = gemeasTrigger
         ? '<span class="pedido-row-title-line"><span class="' + titleCls + '">' + esc(titulo) + '</span>' + gemeasTrigger + '</span>' + warn
         : '<div class="' + titleCls + '">' + esc(titulo) + warn + '</div>';
-      const qtyInput =
-        '<input type="number" class="qty-input catalog-card-spec-qty-input" min="0" step="1" inputmode="numeric" enterkeyhint="next" autocomplete="off" tabindex="0" value="' +
-        (qty || '') +
-        '" data-cod="' +
-        esc(cod) +
-        '" aria-label="' +
-        esc(QTY_LABEL) +
-        '" placeholder="0" />';
+      const qtyInput = opts.pdf
+        ? esc(String(qty || 0))
+        : '<input type="number" class="qty-input catalog-card-spec-qty-input" min="0" step="1" inputmode="numeric" enterkeyhint="next" autocomplete="off" tabindex="0" value="' +
+          (qty || '') +
+          '" data-cod="' +
+          esc(cod) +
+          '" aria-label="' +
+          esc(QTY_LABEL) +
+          '" placeholder="0" />';
       const spec = renderPedidoSpecTable([
-        { label: 'Preço/m²', preco: true, html: fmtPrecoHtml(item.preco_m2) },
+        { label: 'Preço/m²', preco: true, html: fmtPrecoHtml(item.preco_m2, opts.pdf ? { pdf: true } : null) },
         { label: QTY_LABEL, qty: true, html: qtyInput },
         { label: 'm²', text: m2tot ? fmtDecimal(m2tot) : '—', valueClass: 'catalog-card-spec-m2' },
         { label: 'Caixas', text: cxTot ? fmtDecimal(cxTot, 0) : '—', valueClass: 'catalog-card-spec-cx' },
+        {
+          label: 'Total',
+          text: sub != null ? fmtMoney(sub) : '—',
+          valueClass: 'catalog-card-spec-sub',
+        },
       ]);
       const head =
         '<div class="pedido-card-head catalog-card-head-carmelo">' +
@@ -6319,7 +6334,12 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     }
     function renderPedidoSelectionCard(rowData, opts) {
       if (IS_B2B_CATALOG && typeof B2B_RICH_CARD !== 'undefined' && B2B_RICH_CARD) {
-        let html = renderCatalogCardCarmelo(rowData.item);
+        const cardOpts = {
+          pdf: opts && opts.pdf,
+          qty: rowData.qty,
+          sub: rowData.sub,
+        };
+        let html = renderCatalogCardCarmelo(rowData.item, cardOpts);
         if (opts && opts.pdf) {
           html = html.replace(
             'class="catalog-card catalog-card-b2b catalog-card-carmelo pedido-card model-row',
@@ -6679,6 +6699,10 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         '.pedido-card-pdf .pedido-card-spec-v { display: block; font-size: ' + specValPx + 'px; font-weight: 500; color: #2f2f2f; font-variant-numeric: tabular-nums; line-height: 1.25; margin-top: 4px; padding-top: 4px; border-top: 1px solid ' + rowLine + '; word-break: break-word; }' +
         '.pedido-card-pdf .pedido-card-spec-v.pedido-card-spec-preco .preco-orig { display: block; font-size: 8px; text-decoration: line-through; color: #767676; line-height: 1.1; }' +
         '.pedido-card-pdf .pedido-card-spec-v.pedido-card-spec-preco .preco-desc { display: block; font-size: 9px; font-weight: 600; color: #2f2f2f; }' +
+        '.print-cards .catalog-card-print .pedido-card-spec-stacked thead th { font-size: 7px; font-weight: 600; padding: 4px 2px; line-height: 1.15; white-space: normal; vertical-align: bottom; }' +
+        '.print-cards .catalog-card-print .pedido-card-spec-stacked tbody td { padding: 5px 2px; vertical-align: middle; }' +
+        '.print-cards .catalog-card-print .pedido-card-spec-stacked .pedido-card-spec-v { display: flex; align-items: center; justify-content: center; margin-top: 0; min-height: 0; padding-top: 3px; font-size: ' + Math.max(8, specValPx - 1) + 'px; }' +
+        '.print-cards .catalog-card-print .catalog-card-spec-sub { font-weight: 700; color: ' + accent + '; }' +
         '.print-footer { margin-top: 12px; padding-top: 10px; border-top: 1px solid ' + rowLine + '; text-align: right; break-inside: avoid; page-break-inside: avoid; }' +
         '.print-peso { margin: 6px 0 0; font-size: 11px; color: #767676; text-align: right; }' +
         '.print-peso strong { color: #2f2f2f; font-weight: 600; }' +
