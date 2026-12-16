@@ -90,6 +90,7 @@ import {
   buildSavaneFilterSheetHtml,
   buildSavaneFilterToolbarMobileHtml,
   buildSavaneMastheadMenuBtnHtml,
+  buildB2bFacetFilterFabHtml,
   savaneFilterGroupCopy,
 } from '../lib/savaneFilterUi.mjs';
 import { buildB2bCatalogViewportClientJs, B2B_MQ_MOBILE_LIKE } from '../lib/b2bCatalogViewport.mjs';
@@ -2268,6 +2269,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     : '';
   const savaneToolbarFiltersHtml = b2bFacetFilterLayout ? buildSavaneFilterToolbarMobileHtml() : '';
   const savaneFilterSheetHtml = b2bFacetFilterLayout ? buildSavaneFilterSheetHtml(cfg.skin || '') : '';
+  const b2bFacetFilterFabHtml = b2bFacetFilterLayout ? buildB2bFacetFilterFabHtml() : '';
   const savaneMobileQtyBarHtml = b2bFacetFilterLayout && !carmeloMarcaLeanChrome
     ? `<div class="savane-mobile-qty-bar toolbar-mobile-only" aria-label="Ações de paletes">
         <button type="button" class="btn btn-primary savane-mobile-fill-qty" id="start-qty-savane-m">Preencher ${escTpl(qtyLabelPl)}</button>
@@ -4211,6 +4213,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
 
   <div id="app-shell" class="app-shell${b2bFacetFilterLayout ? ' app-shell-b2b-facet' : ''}${savaneHeaderLayout ? ' app-shell-savane' : ''}" aria-hidden="true">
   ${b2bFacetMastheadHtml}
+  ${b2bFacetFilterFabHtml}
   ${savaneFilterRailHtml}
   ${savaneExploreHeroHtml}
   ${b2bFacetFilterLayout ? '' : siteBarHtml}

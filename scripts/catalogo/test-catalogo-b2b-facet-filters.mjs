@@ -19,6 +19,11 @@ function checkHtml(name, html) {
     applyFacet: html.includes('savaneRowPassesFacetFilters'),
     clearRail: html.includes('savaneFilterClearFromRail'),
     appShellClass: html.includes('app-shell-b2b-facet'),
+    mastheadPinCss:
+      html.includes('.b2b-facet-masthead-wrap') &&
+      /b2b-facet-masthead-wrap[\s\S]{0,200}position:\s*sticky/.test(html),
+    mobileFilterFab:
+      html.includes('id="b2b-facet-filter-fab"') && html.includes('initB2bFacetFilterFab'),
     noOldSiteBarOnly: isCarmeloMarcaDeploy || name === 'formigres'
       ? html.indexOf('<header class="savane-masthead"') <
         html.indexOf('<div class="toolbar toolbar-carmelo-lean"')
