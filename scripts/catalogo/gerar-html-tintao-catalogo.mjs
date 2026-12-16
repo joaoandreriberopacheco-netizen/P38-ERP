@@ -53,6 +53,7 @@ import {
   cejatelMarcaFormatoGuidePath,
   getCejatelMarcaBySlug,
   itemMatchesCejatelMarca,
+  copyCejatelLogosToDeploy,
 } from '../lib/cejatelMarcas.mjs';
 import { CEJATEL_DEPLOY_DIR, cejatelPublicUrlBase } from '../lib/catalogoCejatelDeploy.mjs';
 import { loadSnapshotFromFile as loadCejatelSnapshotFromFile } from '../lib/cejatelSnapshot.mjs';
@@ -1331,7 +1332,7 @@ function isB2bCatalogSkin(skin) {
 const BRAND_SKIN_TOKENS = {
   formigres: { accent: '#da1c24', accentBright: '#b01219', accentRgb: '218,28,36', demoBg: '#f9e5e6' },
   arielle: { accent: '#23674c', accentBright: '#1a5239', accentRgb: '35,103,76', demoBg: '#e8f3ee' },
-  cejatel: { accent: '#8b4518', accentBright: '#6d3612', accentRgb: '139,69,24', demoBg: '#f5ede6' },
+  cejatel: { accent: '#c45c2e', accentBright: '#9a4520', accentRgb: '196,92,46', demoBg: '#faf0e8' },
   savane: { accent: '#b05b20', accentBright: '#7b3a00', accentRgb: '176,91,32', demoBg: '#f5f2ef' },
 };
 
@@ -2221,17 +2222,20 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     </div>`
       : '';
 
+  const b2bMarcaSplashAttr =
+    cfg.skin === 'cejatel' ? 'data-cejatel-marca' : 'data-carmelo-marca';
+  const b2bLoadLogoClass = cfg.skin === 'cejatel' ? 'load-logo-cejatel' : 'load-logo-arielle';
   const carmeloSplashCss = carmeloMarcaSplash
     ? `
-    html[data-carmelo-marca]:not([data-carmelo-marca=""]) body.is-loading .load-overlay {
+    html[${b2bMarcaSplashAttr}]:not([${b2bMarcaSplashAttr}=""]) body.is-loading .load-overlay {
       background: linear-gradient(165deg, #fcfdfe 0%, #f0f4f7 55%, #e8eef2 100%);
     }
-    html[data-carmelo-marca]:not([data-carmelo-marca=""]) .load-logo-arielle img {
+    html[${b2bMarcaSplashAttr}]:not([${b2bMarcaSplashAttr}=""]) .${b2bLoadLogoClass} img {
       max-width: min(240px, 72vw);
       height: auto;
     }
-    html[data-carmelo-marca]:not([data-carmelo-marca=""]) #load-squares { display: none !important; }
-    html[data-carmelo-marca]:not([data-carmelo-marca=""]) .load-hint {
+    html[${b2bMarcaSplashAttr}]:not([${b2bMarcaSplashAttr}=""]) #load-squares { display: none !important; }
+    html[${b2bMarcaSplashAttr}]:not([${b2bMarcaSplashAttr}=""]) .load-hint {
       color: #52525b;
       font-weight: 500;
       letter-spacing: .02em;
@@ -2687,18 +2691,22 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     .catalog-mobile-sticky-head { display: none; }
     @media ${B2B_MQ_MOBILE_LIKE} {
       html[data-skin="formigres"] .catalog-table-wrap,
-      html[data-skin="arielle"] .catalog-table-wrap { display: none !important; }
+      html[data-skin="arielle"] .catalog-table-wrap,
+      html[data-skin="cejatel"] .catalog-table-wrap { display: none !important; }
       html[data-skin="pagleve"] .catalog-table-wrap { display: none !important; }
       html[data-skin="formigres"] .catalog-cards-wrap,
       html[data-skin="arielle"] .catalog-cards-wrap,
-      html[data-skin="pagleve"] .catalog-cards-wrap {
+      html[data-skin="pagleve"] .catalog-cards-wrap,
+      html[data-skin="cejatel"] .catalog-cards-wrap {
         display: block;
         padding: 0 0 10px;
         overflow-x: hidden;
         max-width: 100%;
       }
-      html[data-carmelo-marca]:not([data-carmelo-marca=""]) .catalog-table-wrap { display: none !important; }
-      html[data-carmelo-marca]:not([data-carmelo-marca=""]) .catalog-cards-wrap { display: block !important; }
+      html[data-carmelo-marca]:not([data-carmelo-marca=""]) .catalog-table-wrap,
+      html[data-cejatel-marca]:not([data-cejatel-marca=""]) .catalog-table-wrap { display: none !important; }
+      html[data-carmelo-marca]:not([data-carmelo-marca=""]) .catalog-cards-wrap,
+      html[data-cejatel-marca]:not([data-cejatel-marca=""]) .catalog-cards-wrap { display: block !important; }
     }
     html[data-skin="formigres"] .catalog-card.pedido-card {
       border-bottom: 1px solid var(--border-subtle);
@@ -3907,11 +3915,13 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       .pedido-cards { overflow-x: hidden; max-width: 100%; }
       .pedido-card { max-width: 100%; overflow: hidden; box-sizing: border-box; }
       html[data-skin="formigres"] .catalog-table-wrap,
-      html[data-skin="arielle"] .catalog-table-wrap { display: none !important; }
+      html[data-skin="arielle"] .catalog-table-wrap,
+      html[data-skin="cejatel"] .catalog-table-wrap { display: none !important; }
       html[data-skin="pagleve"] .catalog-table-wrap { display: none !important; }
       html[data-skin="formigres"] .catalog-cards-wrap,
       html[data-skin="arielle"] .catalog-cards-wrap,
-      html[data-skin="pagleve"] .catalog-cards-wrap {
+      html[data-skin="pagleve"] .catalog-cards-wrap,
+      html[data-skin="cejatel"] .catalog-cards-wrap {
         display: block;
         padding: 0 0 10px;
         overflow-x: hidden;
@@ -4039,7 +4049,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       html[data-skin="savane"] .catalog-card-carmelo .catalog-card-thumb-btn .pedido-card-thumb,
       html[data-skin="formigres"] .catalog-card-carmelo .catalog-card-thumb-btn .pedido-card-thumb,
       html[data-skin="arielle"] .catalog-card-carmelo .catalog-card-thumb-btn .pedido-card-thumb,
-      html[data-carmelo-marca] .catalog-card-carmelo .catalog-card-thumb-btn .pedido-card-thumb {
+      html[data-carmelo-marca] .catalog-card-carmelo .catalog-card-thumb-btn .pedido-card-thumb,
+      html[data-cejatel-marca] .catalog-card-carmelo .catalog-card-thumb-btn .pedido-card-thumb {
         width: auto;
         height: auto;
         max-width: 100%;
@@ -4403,6 +4414,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     const CARMELO_MARCA_CATALOG = ${cfg.marcaSlug ? 'true' : 'false'};
     const B2B_RICH_CARD = ${b2bFacetFilterLayout && isB2bSkin ? 'true' : 'false'};
     const CARMELO_MARCA_SLUG = ${JSON.stringify(cfg.marcaSlug || '')};
+    const CEJATEL_CONSOLIDADO = ${cfg.marcaFilter?.consolidado ? 'true' : 'false'};
     ${suframaClientJs ? `${suframaClientJs}\n    ` : ''}const GROUP_KEY = '${cfg.groupKey}';
     const PEDIDO_TABLE_COLGROUP_HTML = ${JSON.stringify(pedidoTableColgroup)};
     const PEDIDO_TABLE_HEAD_HTML = ${JSON.stringify(pedidoTableHead)};
@@ -5491,7 +5503,12 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       return resist ? '<strong class="pedido-meta-resist">' + esc(resist) + '</strong> ' : '';
     }
     function b2bFacetCardSkins() {
-      return CATALOG_SKIN === 'arielle' || CATALOG_SKIN === 'savane' || CATALOG_SKIN === 'formigres';
+      return (
+        CATALOG_SKIN === 'arielle' ||
+        CATALOG_SKIN === 'savane' ||
+        CATALOG_SKIN === 'formigres' ||
+        CATALOG_SKIN === 'cejatel'
+      );
     }
     function b2bFormatoDisplay(item) {
       const f = String(item.formato || '—').trim();
@@ -5567,9 +5584,16 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       if (!label) return '';
       return '<span class="pedido-meta-textura" title="' + esc(catalogFacetTextureBadgeTitle(item)) + '">' + esc(label) + '</span>';
     }
+    function renderMarcaNomeBadge(item) {
+      if (CATALOG_SKIN !== 'cejatel' || !CEJATEL_CONSOLIDADO) return '';
+      const m = String(item.marca_nome || '').trim();
+      if (!m) return '';
+      return '<span class="pedido-meta-marca" title="Linha / marca">' + esc(m) + '</span>';
+    }
     function renderCatalogCardBadgeRow(item) {
       if (!b2bFacetCardSkins()) return '';
       const parts = [
+        renderMarcaNomeBadge(item),
         renderFormatoBadge(item),
         renderLinhaBadge(item),
         renderUsoCodeSquare(item),
@@ -5592,7 +5616,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       if (CATALOG_SKIN === 'formigres') {
         return String(item.formigres_id || '').trim();
       }
-      if (CATALOG_SKIN === 'arielle') {
+      if (CATALOG_SKIN === 'arielle' || CATALOG_SKIN === 'cejatel') {
         return String(item.referencia || item.formigres_id || '').trim();
       }
       if (b2bFacetCardSkins()) {
@@ -5741,7 +5765,10 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         const titleHtml = gemeasTrigger
           ? '<span class="pedido-row-title-line"><span class="pedido-row-title catalog-title-versalete">' + esc(titulo) + '</span>' + gemeasTrigger + '</span>'
           : '<span class="pedido-row-title catalog-title-versalete">' + esc(titulo) + '</span>';
-        const texturaSearch = CATALOG_SKIN === 'arielle' ? (' ' + catalogTexturaBadgeLabel(item)) : '';
+        const texturaSearch =
+          CATALOG_SKIN === 'arielle' || CATALOG_SKIN === 'cejatel'
+            ? (' ' + catalogTexturaBadgeLabel(item))
+            : '';
         const searchCod = b2bFacetCardSkins() ? (catalogCodigoFabricante(item) || cod) : cod;
         return '<tr class="model-row' + (qty > 0 ? ' has-qty' : '') + '" data-cod="' + esc(cod) + '" data-search="' + esc(normalize((titulo + texturaSearch + ' ' + pagLeveBuscaExtra(item) + ' ' + item.formigres_acabamento + ' ' + item.formato + ' ' + formatSearchBlob(item.formato) + ' ' + searchCod + ' ' + pack + ' ' + resistSearch + ' ' + searchExtra))) + '" data-qty="' + qty + '"' + (typeof savaneDataAttrs === 'function' ? savaneDataAttrs(item) : '') + '>' +
           '<td class="pedido-col-foto col-foto">' + foto + '</td>' +
@@ -7728,6 +7755,7 @@ async function mainAsync() {
     console.error(`Gêmeas: ${gemeasStats.twinGroups} grupos · ${gemeasStats.hidden} linhas fundidas · ${gemeasStats.visible} visíveis`);
   }
   itens = filterItensByMarcaHub(itens);
+  if (MODO === 'cejatel') copyCejatelLogosToDeploy();
   itens = await enrichItensThumbTrim(itens, path.dirname(OUT_DEPLOY_HTML), CFG);
   let pdfThumbs = {};
   if (!CFG.skipPdfThumbs) {

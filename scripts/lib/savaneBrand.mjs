@@ -1524,6 +1524,18 @@ function b2bRichCatalogCardCss(scope) {
       color: var(--text-strong);
       vertical-align: middle;
     }
+    ${scope} .pedido-meta-marca {
+      display: inline-block;
+      font-weight: 700;
+      font-size: .6rem;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: #fff;
+      background: var(--accent);
+      border-radius: 2px;
+      padding: 2px 6px;
+      vertical-align: middle;
+    }
     ${scope} .catalog-card-badge-row {
       display: flex;
       flex-wrap: wrap;
