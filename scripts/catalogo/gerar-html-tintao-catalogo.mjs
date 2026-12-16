@@ -91,7 +91,6 @@ import {
   buildSavaneFilterSheetHtml,
   buildSavaneFilterToolbarMobileHtml,
   buildSavaneMastheadMenuBtnHtml,
-  buildB2bFacetFilterFabHtml,
   savaneFilterGroupCopy,
 } from '../lib/savaneFilterUi.mjs';
 import { buildB2bCatalogViewportClientJs, B2B_MQ_MOBILE_LIKE } from '../lib/b2bCatalogViewport.mjs';
