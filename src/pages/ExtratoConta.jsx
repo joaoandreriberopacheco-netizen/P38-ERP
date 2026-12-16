@@ -59,6 +59,7 @@ import {
   contaListadaNoRecorte,
   montarCadeiaRecortePorDia,
   passaVisibilidadeRecorteData,
+  saldoCanonicoAntesRecorte,
 } from '@/lib/extratoRecorteSaldo';
 import { createPageUrl } from '@/utils';
 
@@ -523,9 +524,19 @@ export default function ExtratoContaPage() {
     }
   }, [movimentosCaixa, mapaContrapartesPares, contasById, mapaParIdsPares, conta]);
 
+  const saldoCanonicoInicioRecorte = useMemo(() => {
+    if (!conta || !contaListadaNoRecorte(conta)) return null;
+    return saldoCanonicoAntesRecorte(conta, lancsParaSaldo, movsParaSaldo, {
+      mostrarHistoricoAnterior,
+      dataCorteHistorico,
+    });
+  }, [conta, lancsParaSaldo, movsParaSaldo, mostrarHistoricoAnterior, dataCorteHistorico]);
+
   const cadeiaRecortePorDia = useMemo(
-    () => montarCadeiaRecortePorDia(diasExibicao, conta, consolidarItensDiaExtrato),
-    [diasExibicao, conta, consolidarItensDiaExtrato],
+    () => montarCadeiaRecortePorDia(diasExibicao, conta, consolidarItensDiaExtrato, {
+      saldoCanonicoInicioRecorte,
+    }),
+    [diasExibicao, conta, consolidarItensDiaExtrato, saldoCanonicoInicioRecorte],
   );
 
   const grupos = useMemo(() => {

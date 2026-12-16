@@ -16,7 +16,8 @@ import {
   movimentoParticipaExtrato,
   totaisEntradaSaidaMovimentos,
 } from '@/lib/saldoContaFinanceira';
-const STORAGE_KEY = 'p38-extrato-recorte-saldos-dia';
+const STORAGE_KEY = 'p38-extrato-recorte-saldos-dia-v2';
+const LEGACY_STORAGE_KEY = 'p38-extrato-recorte-saldos-dia';
 
 /** Espelho operacional — ver docs/extrato-recorte-saldos-sessao.json */
 export const RECORTE_EXTRATO_SESSAO = Object.freeze({
@@ -148,18 +149,34 @@ export function passaVisibilidadeRecorteFluxo(dataKeyYmd) {
   return dataKeyYmd >= DIA_INICIO_RECORTE_EXTRATO;
 }
 
+/** Remove cache legado (valores manuais/stale na v1). */
+export function limparCacheRecorteExtratoLegado() {
+  if (typeof localStorage === 'undefined') return;
+  try {
+    localStorage.removeItem(LEGACY_STORAGE_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
+/**
+ * Sincroniza o dia da sessão no localStorage a partir do código (sem preservar valores antigos do dia).
+ */
 export function aplicarRecorteSessaoEmLocalStorage(contas = [], dia = RECORTE_EXTRATO_SESSAO.dia) {
   if (!dia) return;
+  limparCacheRecorteExtratoLegado();
+  const mapa = lerMapaBruto();
+  const diaMap = {};
   for (const [rotulo, val] of Object.entries(RECORTE_EXTRATO_SESSAO.contas)) {
     const conta = encontrarContaPorRotuloRecorte(contas, rotulo);
     if (!conta?.id) continue;
-    const existente = entradaMapaDia(lerMapaBruto()[dia], conta.id);
-    if (existente) continue;
-    if (val === 'inalterada') gravarRecorteInalteradoDia(conta.id, dia);
+    if (val === 'inalterada') diaMap[conta.id] = MODO_INALTERADA;
     else if (typeof val === 'number' && Number.isFinite(val)) {
-      gravarRecorteSaldoInicialDia(conta.id, val, dia);
+      diaMap[conta.id] = roundToTwoDecimals(val);
     }
   }
+  mapa[dia] = diaMap;
+  gravarMapa(mapa);
 }
 
 export function resolverSaldoInicialRecorteExtrato({
@@ -169,17 +186,18 @@ export function resolverSaldoInicialRecorteExtrato({
 }) {
   if (!conta?.id || !contaListadaNoRecorte(conta)) return null;
 
-  const ls = entradaMapaDia(lerMapaBruto()[diaAnchor], conta.id);
-  if (ls?.modo === 'valor') return ls.valor;
-  if (ls?.modo === 'inalterada' && saldoExtratoInicioDia != null && Number.isFinite(saldoExtratoInicioDia)) {
-    return roundToTwoDecimals(saldoExtratoInicioDia);
+  const sess = valorSessaoParaConta(conta);
+  if (typeof sess === 'number' && Number.isFinite(sess)) {
+    return roundToTwoDecimals(sess);
   }
 
-  const sess = valorSessaoParaConta(conta);
-  if (typeof sess === 'number' && Number.isFinite(sess)) return roundToTwoDecimals(sess);
-  if (sess === 'inalterada' && saldoExtratoInicioDia != null && Number.isFinite(saldoExtratoInicioDia)) {
-    return roundToTwoDecimals(saldoExtratoInicioDia);
-  }
+  const ls = entradaMapaDia(lerMapaBruto()[diaAnchor], conta.id);
+
+  const saldoInalterada = saldoExtratoInicioDia != null && Number.isFinite(saldoExtratoInicioDia)
+    ? roundToTwoDecimals(saldoExtratoInicioDia)
+    : null;
+  if (ls?.modo === 'inalterada' && saldoInalterada != null) return saldoInalterada;
+  if (sess === 'inalterada' && saldoInalterada != null) return saldoInalterada;
   return null;
 }
 
@@ -256,19 +274,37 @@ export function calcularSaldoCarteiraComRecorte(
   movs = [],
   optsCorte = {},
 ) {
+  const mapa = calcularSaldosMapaComRecorteExtrato(contas, lancs, movs, optsCorte);
+  if (!mapa) return null;
+  return roundToTwoDecimals(
+    contas.reduce((acc, c) => acc + (mapa[c.id] ?? 0), 0),
+  );
+}
+
+/**
+ * Mapa id → saldo para lista de contas: recorte nas 4 contas da sessão, canónico nas demais.
+ */
+export function calcularSaldosMapaComRecorteExtrato(
+  contas = [],
+  lancs = [],
+  movs = [],
+  optsCorte = {},
+) {
   if (!recorteVisualExtratoAtivo()) return null;
-  let total = 0;
+  const map = {};
   let usouRecorte = false;
   for (const conta of contas) {
     const rec = calcularSaldoAtualRecorteConta(conta, lancs, movs, optsCorte);
     if (rec != null) {
-      total += rec;
+      map[conta.id] = rec;
       usouRecorte = true;
     } else {
-      total += calcularSaldoContaFinanceira(conta, lancs, movs);
+      map[conta.id] = !optsCorte.mostrarHistoricoAnterior && optsCorte.dataCorteHistorico
+        ? calcularSaldoContaAposDataCorte(conta, lancs, movs, optsCorte.dataCorteHistorico)
+        : calcularSaldoContaFinanceira(conta, lancs, movs);
     }
   }
-  return usouRecorte ? roundToTwoDecimals(total) : null;
+  return usouRecorte ? map : null;
 }
 
 function deltaItemExtratoConta(item, conta) {
@@ -312,7 +348,12 @@ export function saldoRecorteFimDia(items = [], saldoInicialDia, conta) {
  * Aplica saldo do recorte por dia (>= dia início), encadeando dia a dia.
  * @returns {Map<string, { saldoInicial, saldoFinal }>}
  */
-export function montarCadeiaRecortePorDia(diasExibicao = [], conta, normalizarItemsDia) {
+export function montarCadeiaRecortePorDia(
+  diasExibicao = [],
+  conta,
+  normalizarItemsDia,
+  { saldoCanonicoInicioRecorte = null } = {},
+) {
   const map = new Map();
   if (!conta || !contaListadaNoRecorte(conta) || !recorteVisualExtratoAtivo()) return map;
   const ordenados = [...(diasExibicao || [])]
@@ -320,9 +361,12 @@ export function montarCadeiaRecortePorDia(diasExibicao = [], conta, normalizarIt
     .sort((a, b) => a.dia.localeCompare(b.dia));
   let carry = null;
   for (const diaData of ordenados) {
+    const ancoraInalterada = saldoCanonicoInicioRecorte != null && Number.isFinite(saldoCanonicoInicioRecorte)
+      ? roundToTwoDecimals(saldoCanonicoInicioRecorte)
+      : roundToTwoDecimals(diaData.saldoAnterior);
     const saldoInicial = carry ?? resolverSaldoInicialRecorteExtrato({
       conta,
-      saldoExtratoInicioDia: roundToTwoDecimals(diaData.saldoAnterior),
+      saldoExtratoInicioDia: ancoraInalterada,
     });
     if (saldoInicial == null) continue;
     const items = normalizarItemsDia(diaData) || [];
