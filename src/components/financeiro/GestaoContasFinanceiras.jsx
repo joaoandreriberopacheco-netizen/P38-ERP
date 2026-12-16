@@ -30,6 +30,10 @@ import {
   getSaldoExibicaoConta,
 } from '@/lib/saldoContaFinanceira';
 import {
+  aplicarRecorteSessaoEmLocalStorage,
+  calcularSaldosMapaComRecorteExtrato,
+} from '@/lib/extratoRecorteSaldo';
+import {
   DATA_CORTE_HISTORICO_PADRAO,
   contasAtivasOperacionais,
   contasOpcoesSeletorContasFinanceiro,
@@ -198,6 +202,7 @@ function useGestaoContasModel(shared) {
         base44.entities.MovimentosCaixa.list(),
       ]);
       setAccountsLocal(contas);
+      aplicarRecorteSessaoEmLocalStorage(contas);
       setLancamentosLocal(lancs);
       setMovimentosLocal(movs);
       setLancamentosSaldo(lancs);
@@ -264,6 +269,14 @@ function useGestaoContasModel(shared) {
 
   const saldosCalculados = useMemo(() => {
     if (!saldosProntos) return null;
+    const optsCorte = { mostrarHistoricoAnterior, dataCorteHistorico };
+    const comRecorte = calcularSaldosMapaComRecorteExtrato(
+      contasParaMapaSaldo,
+      lancsParaSaldo,
+      movsParaSaldo,
+      optsCorte,
+    );
+    if (comRecorte) return comRecorte;
     if (!mostrarHistoricoAnterior && dataCorteHistorico) {
       return calcularSaldosAposDataCorte(
         contasParaMapaSaldo,
