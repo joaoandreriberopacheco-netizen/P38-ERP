@@ -494,7 +494,7 @@ export function buildSavaneB2bLayoutCss(heroBgDataUri = '') {
 }
 
 /** Catálogos B2B com menu hambúrguer + facetas (Savane, Formigres, Carmelo Fior). */
-export const B2B_FACET_FILTER_SKINS = ['savane', 'formigres', 'arielle'];
+export const B2B_FACET_FILTER_SKINS = ['savane', 'formigres', 'arielle', 'cejatel'];
 
 /** Sufixo repete em cada skin (evita `html[data-skin=a], html[b] .x` que estiliza o `<html>`). */
 export function b2bFacetFilterSelector(suffix = '') {
@@ -1572,6 +1572,21 @@ function carmeloMarcaWatercolorCss(scope) {
 export function buildCarmeloMarcaFacetCss(marcaSlug, marcaMeta) {
   if (!marcaSlug || !marcaMeta) return '';
   const scope = `html[data-carmelo-marca="${marcaSlug}"]`;
+  const guideCss = marcaMeta.formatoGuideFile ? b2bFormatoGuidePanelCss(scope) : '';
+  return `
+    ${B2B_MASTHEAD_MENU_BTN_BASE(scope)}
+    ${B2B_CLEAN_MASTHEAD_TOOLS(scope)}
+    ${scope} { --savane-filter-layer2-w: 300px; }
+    ${guideCss}
+    ${carmeloMarcaLeanChromeCss(scope)}
+    ${carmeloMarcaWatercolorCss(scope)}
+    ${carmeloMarcaCatalogInteriorCss(scope)}`;
+}
+
+/** Mesmo layout facet Carmelo — grupo Cejatel. */
+export function buildCejatelMarcaFacetCss(marcaSlug, marcaMeta) {
+  if (!marcaSlug || !marcaMeta) return '';
+  const scope = `html[data-cejatel-marca="${marcaSlug}"]`;
   const guideCss = marcaMeta.formatoGuideFile ? b2bFormatoGuidePanelCss(scope) : '';
   return `
     ${B2B_MASTHEAD_MENU_BTN_BASE(scope)}

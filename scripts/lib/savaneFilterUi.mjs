@@ -110,7 +110,7 @@ export function buildB2bFacetMastheadHtml({
     </div>`;
 }
 
-export const B2B_FACET_FILTER_SKINS_JS = ['savane', 'formigres', 'arielle'];
+export const B2B_FACET_FILTER_SKINS_JS = ['savane', 'formigres', 'arielle', 'cejatel'];
 
 /** Guia visual de formatos — painel do sidebar ao abrir o grupo «Formato» (Formigres + marcas Carmelo). */
 export function buildB2bFormatoGuideHtml(imgDataUri = '') {
