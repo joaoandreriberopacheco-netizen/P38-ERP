@@ -1703,8 +1703,19 @@ export function buildB2bFacetMastheadPinCss() {
       background: var(--savane-header-bg, #1d1d1b);
     }
     ${f(' #app-shell.app-shell-b2b-facet > .wrap.savane-wrap-with-filters > .toolbar')} {
-      top: var(--savane-masthead-h, 56px);
-      z-index: 40;
+      position: static;
+      top: auto;
+      z-index: auto;
+      margin: 0 0 10px;
+      padding: 4px 2px 8px;
+      background: transparent;
+      border-bottom: none;
+      box-shadow: none;
+    }
+    ${f(' #app-shell.app-shell-b2b-facet > .wrap.savane-wrap-with-filters > .toolbar .search')} {
+      padding: 8px 12px;
+      font-size: .84rem;
+      line-height: 1.25;
     }
     @media ${B2B_MQ_MOBILE_LIKE} {
       ${f(' .b2b-facet-filter-fab')} {
@@ -2026,9 +2037,9 @@ export function buildSavaneFilterNavCss() {
     ${f(' .savane-filter-panel-actions .btn:hover')} {
       background: rgba(255,255,255,.16);
     }
-    ${f(' .toolbar')} {
-      z-index: 30;
-      position: relative;
+    ${f(' #app-shell.app-shell-b2b-facet > .wrap > .toolbar')} {
+      position: static;
+      z-index: auto;
     }
     ${f(' .savane-masthead')} {
       z-index: 100;
@@ -2275,6 +2286,20 @@ export function buildSavaneFilterNavCss() {
       ${f(' .toolbar-main .search')} {
         flex: 1 1 100%;
         min-width: 0;
+        padding: 8px 11px;
+        font-size: .84rem;
+        line-height: 1.2;
+        min-height: 40px;
+        box-sizing: border-box;
+      }
+      ${f(' #app-shell.app-shell-b2b-facet > .wrap.savane-wrap-with-filters > .toolbar')} {
+        margin-bottom: 8px;
+      }
+      ${f(' #app-shell.app-shell-b2b-facet > .wrap > .catalogo')} {
+        padding-top: 2px;
+      }
+      ${f(' details.acc > summary')} {
+        scroll-margin-top: calc(var(--savane-masthead-h, 58px) + 12px);
       }
       ${f(' .savane-filter-sheet')} {
         display: none !important;
