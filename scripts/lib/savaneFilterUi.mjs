@@ -112,7 +112,7 @@ export function buildB2bFacetMastheadHtml({
 
 export const B2B_FACET_FILTER_SKINS_JS = ['savane', 'formigres', 'arielle'];
 
-/** Guia visual de formatos (Formigres / Fiorano) — painel «Formato» do menu de filtros. */
+/** Guia visual de formatos — painel do sidebar ao abrir o grupo «Formato» (Formigres + marcas Carmelo). */
 export function buildB2bFormatoGuideHtml(imgDataUri = '') {
   if (!imgDataUri) return '';
   return `<div class="b2b-formato-guide" id="b2b-formato-guide" hidden>

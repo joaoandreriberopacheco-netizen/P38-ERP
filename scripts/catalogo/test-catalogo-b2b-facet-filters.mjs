@@ -118,7 +118,8 @@ function checkHtml(name, html) {
     checks.formatoGuideZoom = html.includes('openB2bFormatoGuideZoom');
   }
   if (name === 'arielle') {
-    checks.noFormatoGuidePanel = !html.includes('id="b2b-formato-guide"');
+    checks.formatoGuide = html.includes('id="b2b-formato-guide"');
+    checks.formatoGuideZoom = html.includes('openB2bFormatoGuideZoom');
   }
   return checks;
 }

@@ -36,6 +36,7 @@ export const CARMELO_FIOR_MARCAS = [
     poloLabel: 'Polo SE · Nossa Senhora do Socorro',
     fabricanteNome: 'Arielle · Polo SE (Carmelo Fior)',
     hint: 'Fábrica em Sergipe (Polo SE). Marque paletes, regime Suframa e exporte o pedido em PDF.',
+    formatoGuideFile: 'arielle-referencia-formatos.jpg',
   },
   {
     slug: 'cecafi',
@@ -51,6 +52,7 @@ export const CARMELO_FIOR_MARCAS = [
     poloLabel: 'Polo SP · Cordeirópolis',
     fabricanteNome: 'Cecafi · Polo SP (Carmelo Fior)',
     hint: 'Fábrica em São Paulo (Polo SP). ICMS interestadual e incentivo Suframa usam origem SP.',
+    formatoGuideFile: 'cecafi-referencia-formatos.jpg',
   },
   {
     slug: 'fiorano',
@@ -82,6 +84,7 @@ export const CARMELO_FIOR_MARCAS = [
     poloLabel: 'Polo SP · Cordeirópolis',
     fabricanteNome: 'Idealle · Polo SP (Carmelo Fior)',
     hint: 'Fábrica em São Paulo (Polo SP). Incentivo conforme origem SP → comprador na Amazônia.',
+    formatoGuideFile: 'idealle-referencia-formatos.jpg',
   },
   {
     slug: 'pisoforte',
@@ -97,6 +100,7 @@ export const CARMELO_FIOR_MARCAS = [
     poloLabel: 'Polo SC · Criciúma',
     fabricanteNome: 'Pisoforte · Polo SC (Carmelo Fior)',
     hint: 'Fábrica em Santa Catarina (Polo SC). Origem SC no cálculo de ICMS e Suframa.',
+    formatoGuideFile: 'pisoforte-referencia-formatos.jpg',
   },
   {
     slug: 'realle',
@@ -112,6 +116,7 @@ export const CARMELO_FIOR_MARCAS = [
     poloLabel: 'Polo RN · Goianinha',
     fabricanteNome: 'Realle · Polo RN (Carmelo Fior)',
     hint: 'Fábrica no Rio Grande do Norte (Polo RN). Origem nordestina no incentivo Suframa.',
+    formatoGuideFile: 'realle-referencia-formatos.jpg',
   },
   {
     slug: 'carmelofior-porcelanato',
@@ -128,6 +133,7 @@ export const CARMELO_FIOR_MARCAS = [
     poloLabel: 'Polo SP · Cordeirópolis',
     fabricanteNome: 'Carmelo Fior Porcelanato · Polo SP',
     hint: 'Produção no Polo SP (Cordeirópolis). Mesma lógica de origem SP no regime Suframa.',
+    formatoGuideFile: 'carmelofior-porcelanato-referencia-formatos.jpg',
   },
 ];
 
