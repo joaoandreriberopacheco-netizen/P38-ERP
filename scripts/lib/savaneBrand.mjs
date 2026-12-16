@@ -1806,6 +1806,10 @@ export function buildSavaneFilterNavCss() {
       opacity: 1;
       box-shadow: 12px 0 40px rgba(0,0,0,.28);
     }
+    ${f(' .savane-filter-sidebar.is-swipe-dragging')} {
+      transition: none;
+      touch-action: pan-y;
+    }
     ${f(' .savane-filter-layer')} {
       height: 100%;
       min-height: 0;

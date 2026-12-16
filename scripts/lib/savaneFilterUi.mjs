@@ -587,11 +587,98 @@ export function buildSavaneFilterClientJs(meta, copy) {
       }
       fab.addEventListener('click', () => savaneToggleFilterMenu());
     }
+    function initSavaneFilterSidebarSwipe() {
+      const side = document.getElementById('savane-filter-sidebar');
+      if (!side) return;
+      let startX = 0;
+      let startY = 0;
+      let startT = 0;
+      let tracking = false;
+      let dragging = false;
+      const SWIPE_MIN_PX = 56;
+      const SWIPE_MIN_VEL = 0.35;
+      const HORIZ_RATIO = 1.35;
+
+      side.addEventListener(
+        'touchstart',
+        (e) => {
+          if (!savaneFilterMediaMobile()) return;
+          if (!side.classList.contains('is-menu-open')) return;
+          if (e.touches.length !== 1) return;
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+          startT = Date.now();
+          tracking = true;
+          dragging = false;
+        },
+        { passive: true },
+      );
+
+      side.addEventListener(
+        'touchmove',
+        (e) => {
+          if (!tracking || !savaneFilterMediaMobile()) return;
+          const x = e.touches[0].clientX;
+          const y = e.touches[0].clientY;
+          const dx = x - startX;
+          const dy = y - startY;
+          if (!dragging) {
+            if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+            if (Math.abs(dx) < Math.abs(dy) * HORIZ_RATIO) {
+              tracking = false;
+              return;
+            }
+            if (dx > 4) {
+              tracking = false;
+              return;
+            }
+            dragging = true;
+            side.classList.add('is-swipe-dragging');
+          }
+          if (!dragging) return;
+          const tx = Math.min(0, Math.max(dx, -side.offsetWidth));
+          side.style.transform = 'translateX(' + tx + 'px)';
+          const fade = Math.max(0, 1 + tx / Math.max(side.offsetWidth, 1));
+          side.style.opacity = String(fade);
+          e.preventDefault();
+        },
+        { passive: false },
+      );
+
+      const endSwipe = (e) => {
+        if (!tracking && !dragging) return;
+        const wasDragging = dragging;
+        tracking = false;
+        dragging = false;
+        if (!wasDragging) return;
+        const x = e.changedTouches[0].clientX;
+        const dx = x - startX;
+        const dt = Math.max(Date.now() - startT, 1);
+        const vel = -dx / dt;
+        savaneFilterSidebarResetSwipeTransform();
+        if (dx < -SWIPE_MIN_PX || (dx < -24 && vel > SWIPE_MIN_VEL)) savaneCloseFilterMenu();
+      };
+
+      side.addEventListener('touchend', endSwipe, { passive: true });
+      side.addEventListener('touchcancel', () => {
+        tracking = false;
+        if (dragging) savaneFilterSidebarResetSwipeTransform();
+        dragging = false;
+      });
+    }
+    function savaneFilterSidebarResetSwipeTransform() {
+      const side = document.getElementById('savane-filter-sidebar');
+      if (!side) return;
+      side.style.transform = '';
+      side.style.opacity = '';
+      side.classList.remove('is-swipe-dragging');
+    }
     function savaneToggleFilterMenu(forceOpen) {
       const side = document.getElementById('savane-filter-sidebar');
       const backdrop = document.getElementById('savane-filter-backdrop');
       if (!side) return;
       const open = forceOpen != null ? forceOpen : !side.classList.contains('is-menu-open');
+      if (!open) savaneFilterSidebarResetSwipeTransform();
       side.classList.toggle('is-menu-open', open);
       side.setAttribute('aria-hidden', open ? 'false' : 'true');
       savaneFilterSyncMenuTriggers(open);
@@ -766,6 +853,7 @@ export function buildSavaneFilterClientJs(meta, copy) {
       document.getElementById('savane-filter-sheet-done')?.addEventListener('click', savaneFilterCloseSheet);
       document.getElementById('savane-filter-sheet-clear')?.addEventListener('click', savaneFilterClearGroup);
       initB2bFacetFilterFab();
+      initSavaneFilterSidebarSwipe();
     }
   `;
 }

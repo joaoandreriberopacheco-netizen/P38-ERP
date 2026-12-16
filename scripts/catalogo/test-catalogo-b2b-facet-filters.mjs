@@ -24,6 +24,8 @@ function checkHtml(name, html) {
       /b2b-facet-masthead-wrap[\s\S]{0,200}position:\s*sticky/.test(html),
     mobileFilterFab:
       html.includes('id="b2b-facet-filter-fab"') && html.includes('initB2bFacetFilterFab'),
+    sidebarSwipeDismiss:
+      html.includes('initSavaneFilterSidebarSwipe') && html.includes('is-swipe-dragging'),
     noOldSiteBarOnly: isCarmeloMarcaDeploy || name === 'formigres'
       ? html.indexOf('<header class="savane-masthead"') <
         html.indexOf('<div class="toolbar toolbar-carmelo-lean"')
