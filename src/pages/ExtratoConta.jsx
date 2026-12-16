@@ -55,9 +55,10 @@ import { consolidarTransferenciasListaFluxo } from '@/lib/gruposMovimentacaoCont
 import {
   anexarSaldoRecorteLinhasExtrato,
   aplicarRecorteSessaoEmLocalStorage,
-  contaParticipaRecorteExtratoDia,
-  resolverSaldoInicialRecorteExtrato,
-  saldoRecorteFimDia,
+  calcularSaldoAtualRecorteConta,
+  contaListadaNoRecorte,
+  montarCadeiaRecortePorDia,
+  passaVisibilidadeRecorteData,
 } from '@/lib/extratoRecorteSaldo';
 import { createPageUrl } from '@/utils';
 
@@ -369,6 +370,7 @@ export default function ExtratoContaPage() {
   ]
     .filter((mov) => participaDoSaldo(mov))
     .filter(passaCorteHistorico)
+    .filter((mov) => passaVisibilidadeRecorteData(chaveDiaMovimento(mov), conta))
     .sort((a, b) => new Date(getDataMovimento(a)) - new Date(getDataMovimento(b)));
 
   const { inicio: inicioYmd, fim: fimYmd } = intervaloExtratoYmd(filtroPeriodo, dataInicio, dataFim);
@@ -498,51 +500,49 @@ export default function ExtratoContaPage() {
     };
   };
 
+  const consolidarItensDiaExtrato = useCallback((diaData) => {
+    const movsDia = Array.isArray(diaData?.movimentacoes) ? diaData.movimentacoes : [];
+    try {
+      return sortLancamentosPorDescricao(
+        consolidarTransferenciasListaFluxo(
+          movsDia.map(normalizeMov),
+          {
+            movimentos: movimentosCaixa,
+            mapaContrapartes: mapaContrapartesPares,
+            contasById,
+            mapaParIds: mapaParIdsPares,
+            contaContext: conta,
+            contasSel: conta?.id ? [conta.id] : [],
+          },
+        ),
+        'desc',
+      );
+    } catch (err) {
+      console.error('[ExtratoConta] consolidarTransferenciasListaFluxo', err);
+      return movsDia.map(normalizeMov);
+    }
+  }, [movimentosCaixa, mapaContrapartesPares, contasById, mapaParIdsPares, conta]);
+
+  const cadeiaRecortePorDia = useMemo(
+    () => montarCadeiaRecortePorDia(diasExibicao, conta, consolidarItensDiaExtrato),
+    [diasExibicao, conta, consolidarItensDiaExtrato],
+  );
+
   const grupos = useMemo(() => {
     const hStr = dataHoje();
     const oStr = dataMenosDiasSistema(1);
     return (diasExibicao || []).map((diaData) => {
-      const movsDia = Array.isArray(diaData?.movimentacoes) ? diaData.movimentacoes : [];
-      let items;
-      try {
-        items = sortLancamentosPorDescricao(
-          consolidarTransferenciasListaFluxo(
-            movsDia.map(normalizeMov),
-            {
-              movimentos: movimentosCaixa,
-              mapaContrapartes: mapaContrapartesPares,
-              contasById,
-              mapaParIds: mapaParIdsPares,
-              contaContext: conta,
-              contasSel: conta?.id ? [conta.id] : [],
-            },
-          ),
-          'desc',
-        );
-      } catch (err) {
-        console.error('[ExtratoConta] consolidarTransferenciasListaFluxo', err);
-        items = movsDia.map(normalizeMov);
-      }
+      let items = consolidarItensDiaExtrato(diaData);
 
       let saldoAcumuladoGrupo = roundToTwoDecimals(diaData.saldoFinal);
-      let saldoRecorteInicial = null;
-      const aplicaRecorteHoje = diaData.dia === hStr
-        && conta
-        && contaParticipaRecorteExtratoDia(conta, hStr);
-      if (aplicaRecorteHoje) {
-        saldoRecorteInicial = resolverSaldoInicialRecorteExtrato({
+      const hitRecorte = cadeiaRecortePorDia.get(diaData.dia);
+      const saldoRecorteInicial = hitRecorte?.saldoInicial ?? null;
+      if (hitRecorte && saldoRecorteInicial != null) {
+        items = anexarSaldoRecorteLinhasExtrato(items, {
+          saldoInicialDia: saldoRecorteInicial,
           conta,
-          dia: hStr,
-          saldoExtratoInicioDia: roundToTwoDecimals(diaData.saldoAnterior),
         });
-        if (saldoRecorteInicial != null) {
-          items = anexarSaldoRecorteLinhasExtrato(items, {
-            saldoInicialDia: saldoRecorteInicial,
-            conta,
-          });
-          const fimRecorte = saldoRecorteFimDia(items, saldoRecorteInicial, conta);
-          if (fimRecorte != null) saldoAcumuladoGrupo = fimRecorte;
-        }
+        if (hitRecorte.saldoFinal != null) saldoAcumuladoGrupo = hitRecorte.saldoFinal;
       }
 
       return {
@@ -557,18 +557,26 @@ export default function ExtratoContaPage() {
           liquidoOperacional: roundToTwoDecimals(diaData.totalEntradas - diaData.totalSaidas),
           saldoAcumulado: saldoAcumuladoGrupo,
           saldoRecorteInicial,
-          recorteHoje: aplicaRecorteHoje && saldoRecorteInicial != null,
+          recorteHoje: !!hitRecorte && saldoRecorteInicial != null,
         },
       };
     });
-  }, [diasExibicao, movimentosCaixa, mapaContrapartesPares, contasById, mapaParIdsPares, conta]);
+  }, [diasExibicao, conta, consolidarItensDiaExtrato, cadeiaRecortePorDia]);
+
+  const saldoRecorteExibicao = useMemo(() => {
+    if (!conta || !contaListadaNoRecorte(conta)) return null;
+    return calcularSaldoAtualRecorteConta(conta, lancsParaSaldo, movsParaSaldo, {
+      mostrarHistoricoAnterior,
+      dataCorteHistorico,
+    });
+  }, [conta, lancsParaSaldo, movsParaSaldo, mostrarHistoricoAnterior, dataCorteHistorico]);
 
   const kpisExtrato = useMemo(() => ({
     entradas: totalEntradasPeriodo,
     saidas: totalSaidasPeriodo,
-    saldo: saldoCalculado,
+    saldo: saldoRecorteExibicao != null ? saldoRecorteExibicao : saldoCalculado,
     saldoPeriodo: roundToTwoDecimals(totalEntradasPeriodo - totalSaidasPeriodo),
-  }), [totalEntradasPeriodo, totalSaidasPeriodo, saldoCalculado]);
+  }), [totalEntradasPeriodo, totalSaidasPeriodo, saldoCalculado, saldoRecorteExibicao]);
 
   const periodoLabel = PERIODOS_EXTRATO.find((p) => p.v === filtroPeriodo)?.l || 'Período';
   const hasActiveFilters = filtroPeriodo !== 'mes' || !!dataInicio || !!dataFim || tiposSel.length > 0;
