@@ -316,6 +316,6 @@ export function applyCarmeloMarcaToCfg(baseCfg, marca) {
     ...buildCarmeloMarcaPdfMeta(marca),
     themeKey: `carmelo-${marca.slug}-catalog-theme-v1`,
     carmeloMarcaSplash: true,
-    hideThemeToggle: false,
+    hideThemeToggle: true,
   };
 }

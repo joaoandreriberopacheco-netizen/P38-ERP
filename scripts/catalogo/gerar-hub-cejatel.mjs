@@ -95,16 +95,9 @@ function main() {
     .hub-tile-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
     .hub-foot { margin-top: 28px; text-align: center; font-size: .78rem; color: var(--hub-foot); }
     .hub-foot a { color: var(--hub-link); }
-    .theme-fab { position: fixed; left: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--hub-fab-border); background: var(--hub-fab-bg); color: var(--hub-text); display: grid; place-items: center; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.12); z-index: 20; }
-    .theme-fab svg { width: 22px; height: 22px; stroke: currentColor; fill: none; }
-    .theme-fab svg[hidden] { display: none; }
   </style>
 </head>
 <body>
-  <button type="button" class="theme-fab" id="theme-toggle" aria-label="Alternar tema claro ou escuro" title="Tema">
-    <svg id="theme-icon-sun" hidden xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-    <svg id="theme-icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-  </button>
   <div class="hub-wrap">
     <header class="hub-hero">
       <h1>Grupo Cejatel</h1>
@@ -116,19 +109,9 @@ function main() {
   <script>
     (function () {
       var KEY = '${THEME_KEY}';
-      function applyTheme(next) {
-        document.documentElement.setAttribute('data-theme', next);
-        try { localStorage.setItem(KEY, next); } catch (e) {}
-        var sun = document.getElementById('theme-icon-sun');
-        var moon = document.getElementById('theme-icon-moon');
-        if (sun) sun.hidden = next !== 'dark';
-        if (moon) moon.hidden = next === 'dark';
-      }
-      document.getElementById('theme-toggle').addEventListener('click', function () {
-        var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-        applyTheme(cur === 'light' ? 'dark' : 'light');
-      });
-      applyTheme(localStorage.getItem(KEY) === 'dark' ? 'dark' : 'light');
+      try {
+        if (localStorage.getItem(KEY) === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+      } catch (e) {}
     })();
   </script>
 </body>

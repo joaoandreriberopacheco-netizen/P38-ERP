@@ -1809,8 +1809,9 @@ export function buildB2bFacetMastheadPinCss() {
     }
     ${f(' .b2b-facet-filter-fab')} {
       position: fixed;
-      left: max(10px, env(safe-area-inset-left, 0px));
-      top: max(8px, env(safe-area-inset-top, 0px));
+      left: max(14px, env(safe-area-inset-left, 0px));
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      top: auto;
       z-index: 96;
       display: none;
       align-items: center;
@@ -1843,11 +1844,11 @@ export function buildB2bFacetMastheadPinCss() {
     }
     @media ${B2B_MQ_MOBILE_LIKE} {
       ${f(' .b2b-facet-filter-fab')} {
-        top: auto;
-        bottom: calc(72px + env(safe-area-inset-bottom, 0px));
-        width: 52px;
-        height: 52px;
-        border-radius: 14px;
+        left: 10px;
+        bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
       }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -2571,11 +2572,6 @@ export function buildB2bCatalogDarkCss() {
     }
     html[data-theme="dark"][data-skin="arielle"] {
       --demo-bg: rgba(255, 255, 255, 0.04);
-    }
-    html[data-theme="dark"] .theme-fab {
-      background: var(--surface-2);
-      border-color: var(--border);
-      color: var(--text-strong);
     }
   `;
 }
