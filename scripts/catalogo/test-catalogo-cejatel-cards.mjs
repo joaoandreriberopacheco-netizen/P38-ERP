@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
-const htmlPath = path.join(ROOT, 'deploy', 'catalogo-cejatel', 'marcas', 'todas', 'index.html');
+const htmlPath = path.join(ROOT, 'deploy', 'catalogo-cejatel', 'catalogo.html');
 
 if (!fs.existsSync(htmlPath)) {
   console.error('HTML em falta — rode npm run catalogo:publicar-cejatel');
@@ -20,6 +20,8 @@ const checks = {
   texturaPill: html.includes('pedido-meta-textura'),
   linhaBadge: html.includes('pedido-meta-linha-text'),
   consolidadoMarca: html.includes('pedido-meta-marca') && html.includes('CEJATEL_CONSOLIDADO'),
+  noHubLink: !html.includes('class="b2b-facet-hub-link"'),
+  singleCatalog: !html.includes('hub-grid'),
   richCard: html.includes('catalog-card-carmelo') && html.includes('B2B_RICH_CARD = true'),
   formatoGuide: html.includes('id="b2b-formato-guide"'),
   facetSidebar: html.includes('id="savane-filter-sidebar"'),

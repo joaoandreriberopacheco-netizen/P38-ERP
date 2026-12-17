@@ -58,4 +58,4 @@ jobs:
           deploy_one "Carmelo Fior" "deploy/catalogo-carmelo-fior" "$VERCEL_CATALOGO_CARMELO_FIOR_PROJECT_ID" "index.html"
           CEJATEL_PROJECT=$(trim "$VERCEL_CATALOGO_CEJATEL_PROJECT_ID")
           if [ -z "$CEJATEL_PROJECT" ]; then CEJATEL_PROJECT="prj_yEaTA3PbTeRhniWAcTGQKOKgNgKQ"; fi
-          deploy_one "Cejatel" "deploy/catalogo-cejatel" "$CEJATEL_PROJECT" "index.html"
+          deploy_one "Cejatel" "deploy/catalogo-cejatel" "$CEJATEL_PROJECT" "catalogo.html"

@@ -1,19 +1,12 @@
-# Catálogos B2B — Grupo Cejatel (P38)
+# Catálogo B2B — Cejatel (P38)
 
-Hub multimarcas + catálogos por linha (Woo Store API do site oficial).
+Site estático **único** (modelo Formigres): a raiz do domínio abre o catálogo consolidado (~149 referências exportadora).
 
 ## Link público
 
-**https://catalogo-cejatel-p38.vercel.app/**
+**https://catalogo-cejatel-p38.vercel.app/** → `catalogo.html` (rewrite Vercel)
 
-| Rota | Conteúdo |
-|------|----------|
-| `/` | Hub — escolher marca |
-| `/marcas/todas/` | Consolidado (149 SKUs) |
-| `/marcas/cejatel/` | Linha Cejatel |
-| `/marcas/raffinato-hd/` | Raffinato HD |
-| `/marcas/raffinato-prime/` | Raffinato Prime |
-| `/marcas/premier/` | Premier |
+Rotas legadas `/marcas/*` redirecionam para o mesmo catálogo.
 
 ## Regenerar
 
@@ -23,21 +16,16 @@ npm run catalogo:publicar-cejatel
 
 ## Preços
 
-Demonstrativos (derivados Formigres × 0,97 + fator por marca) — ver `scripts/lib/cejatelTabelaPrecos.mjs`. Não são valores comerciais.
+Tabela Comercial Exportadora + markup de catálogo (ver `files/cejatel/tabela-exportadora-comercial.json` e `scripts/lib/cejatelTabelaPrecos.mjs`).
 
 ## Deploy Vercel
 
-- Pasta publicada: `deploy/catalogo-cejatel`
+- Pasta: `deploy/catalogo-cejatel`
 - Projeto **`catalogo-cejatel-p38`** — ID: `prj_yEaTA3PbTeRhniWAcTGQKOKgNgKQ`
-- GitHub Secret: **`VERCEL_CATALOGO_CEJATEL_PROJECT_ID`** = esse ID
-- Framework: Other (sem build)
-- Workflow: `.github/workflows/vercel-deploy-catalogo-cejatel.yml`
-- Deploy manual:
+- Entrada de validação: **`catalogo.html`** (não hub `index.html`)
 
 ```bash
 cd deploy/catalogo-cejatel && npx vercel deploy --prod --yes --project prj_yEaTA3PbTeRhniWAcTGQKOKgNgKQ
 ```
-
-Opcional ao regenerar HTML: `CATALOGO_CEJATEL_PUBLIC_URL=https://catalogo-cejatel-p38.vercel.app/`
 
 Site oficial: [cejatel.com.br/produtos](https://www.cejatel.com.br/produtos/)

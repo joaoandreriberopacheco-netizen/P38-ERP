@@ -53,6 +53,9 @@ import {
   buildCejatelMarcaTourHelpFab,
   cejatelMarcaFormatoGuidePath,
   getCejatelMarcaBySlug,
+  buildCejatelMarcaPdfMeta,
+  buildCejatelMarcaAccentCss,
+  buildCejatelRegimeOrigemText,
   itemMatchesCejatelMarca,
   copyCejatelLogosToDeploy,
 } from '../lib/cejatelMarcas.mjs';
@@ -214,17 +217,18 @@ const CONFIGS = {
   cejatel: {
     classifDir: path.join(ROOT, 'docs', 'imports-local', 'cejatel', 'classificacao'),
     classifPattern: /^cejatel-completo-\d{4}-\d{2}-\d{2}\.json$/,
-    outHtml: path.join(ROOT, 'docs', 'imports-local', 'cejatel', 'Catálogo Cejatel — Todas.html'),
-    outDeploy: path.join(CEJATEL_DEPLOY_DIR, 'marcas', 'todas', 'index.html'),
-    outPdfThumbs: path.join(ROOT, 'docs', 'imports-local', 'cejatel', 'catalogo-todas-pdf-thumbs.json'),
+    outHtml: path.join(ROOT, 'docs', 'imports-local', 'cejatel', 'Catálogo Cejatel — B2B.html'),
+    outDeploy: path.join(CEJATEL_DEPLOY_DIR, 'catalogo.html'),
+    outPdfThumbs: path.join(ROOT, 'docs', 'imports-local', 'cejatel', 'catalogo-cejatel-pdf-thumbs.json'),
     publicUrl: cejatelPublicUrlBase(),
     snapshotSlug: 'cejatel',
     skipApiEnrich: true,
     skipPdfThumbs: false,
     skipGemeasDedup: true,
-    title: 'Cejatel — Todas as marcas',
-    h1: 'Grupo Cejatel · Pisos e Revestimentos',
-    hint: 'Catálogo consolidado — filtre formato, uso e superfície',
+    singleCatalog: true,
+    title: 'Catálogo Cejatel — Pisos e Revestimentos',
+    h1: 'Cejatel · Pisos e Revestimentos',
+    hint: 'Linha exportadora completa — filtre formato, textura e uso',
     qtyUnit: 'palete',
     qtyLabel: 'Paletes',
     qtyLabelPl: 'paletes',
@@ -237,15 +241,15 @@ const CONFIGS = {
     tourKey: 'cejatel-catalog-tour-v2',
     classifError: 'JSON de classificação não encontrado. Rode: npm run catalogo:classificar-cejatel',
     skin: 'cejatel',
-    siteSub: 'Grupo Cejatel · Catálogo B2B',
+    siteSub: 'Catálogo B2B · Jaguaruna/SC',
     hideThemeToggle: true,
     fontsUrl: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@400;500;600;700;800&display=swap',
     logoPath: path.join(ROOT, 'scripts', 'catalogo', 'assets', 'cejatel-grupo-logo.webp'),
     brandSiteUrl: 'https://www.cejatel.com.br/produtos/',
     brandSiteLabel: 'Cejatel — site oficial',
     fabricanteUf: 'SC',
-    fabricanteNome: 'Grupo Cejatel · Jaguaruna/SC',
-    hubNavLabel: '← Grupo Cejatel',
+    fabricanteNome: 'Cejatel · Jaguaruna/SC',
+    tourMarcaLabel: 'Cejatel',
   },
   pagleve: {
     classifDir: path.join(ROOT, 'files', 'pagleve', 'classificacao'),
@@ -381,13 +385,22 @@ if (MODO === 'arielle') {
 }
 
 if (MODO === 'cejatel') {
-  const marcaSlug = argValue('--marca-slug') || process.env.CATALOGO_CEJATEL_MARCA_SLUG || 'todas';
-  const marca = getCejatelMarcaBySlug(marcaSlug);
-  if (!marca) {
-    console.error(`Marca Cejatel desconhecida: ${marcaSlug}`);
+  const slugArg = argValue('--marca-slug') || process.env.CATALOGO_CEJATEL_MARCA_SLUG || '';
+  if (slugArg && slugArg !== 'todas') {
+    console.error(
+      'Catálogo Cejatel é único (consolidado). Não use --marca-slug; rode npm run catalogo:html-cejatel',
+    );
     process.exit(1);
   }
-  CFG = applyCejatelMarcaToCfg(CFG, marca);
+  const marca = getCejatelMarcaBySlug('todas');
+  CFG.marcaFilter = { ...marca, consolidado: true };
+  CFG.marcaSlug = 'cejatel';
+  CFG.brandAccentCss = buildCejatelMarcaAccentCss(marca);
+  CFG.tourRegimeOrigem = buildCejatelRegimeOrigemText(marca);
+  Object.assign(CFG, buildCejatelMarcaPdfMeta(marca));
+  CFG.pdfFilenamePrefix = 'pedido-cejatel';
+  CFG.pdfPrintTitle = 'Cejatel — Pedido';
+  CFG.carmeloMarcaSplash = true;
 }
 
 const CLASSIF_DIR = CFG.classifDir;
@@ -2157,10 +2170,11 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     ? String(cfg.cejatelHubUrl || cfg.carmeloHubUrl).replace(/\/?$/, '/')
     : '';
   const hubNavLabel = cfg.hubNavLabel || (cfg.skin === 'cejatel' ? '← Grupo Cejatel' : '← Marcas Carmelo');
-  const siteHubHtml = b2bHubHref
+  const showHubNav = b2bHubHref && cfg.marcaSlug && !cfg.singleCatalog;
+  const siteHubHtml = showHubNav
     ? `<a class="site-hub-link" href="${escTpl(b2bHubHref)}">← Marcas</a><span class="site-divider" aria-hidden="true"></span>`
     : '';
-  const b2bFacetHubNavHtml = b2bHubHref && cfg.marcaSlug
+  const b2bFacetHubNavHtml = showHubNav
     ? `<a class="b2b-facet-hub-link" href="${escTpl(b2bHubHref)}">${escTpl(hubNavLabel)}</a>`
     : '';
   const siteDescontoHtml = `<div class="site-desconto">
