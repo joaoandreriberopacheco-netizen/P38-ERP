@@ -43,7 +43,7 @@ function normUpper(s) {
 }
 
 /** Formatos Gabriella usam decimais (7.5×30.5) — `normFmt` só apanha 2–3 dígitos inteiros. */
-function normGabriellaFmt(s) {
+export function normGabriellaFmt(s) {
   const direct = String(s || '').trim().toLowerCase().replace(/\s+/g, '');
   const dec = direct.match(/(\d+(?:[.,]\d+)?)[x×](\d+(?:[.,]\d+)?)/);
   if (dec) {

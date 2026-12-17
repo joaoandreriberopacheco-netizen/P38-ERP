@@ -1,12 +1,11 @@
 /**
  * Embalagem Gabriella — m²/caixa do site + caixas/palete por formato (tabela Formigres referência).
  */
-import { normFmt } from './formigresCatalog.mjs';
 import { resolveEmbalagemFormigres } from './formigresEmbalagem.mjs';
-import { GABRIELLA_FORMATO_ALIASES } from './gabriellaTabelaPrecos.mjs';
+import { GABRIELLA_FORMATO_ALIASES, normGabriellaFmt } from './gabriellaTabelaPrecos.mjs';
 
 export function resolveEmbalagemGabriella(prod = {}) {
-  const fmtGab = normFmt(prod.formato || '');
+  const fmtGab = normGabriellaFmt(prod.formato || prod.titulo || '');
   const fmtRef = GABRIELLA_FORMATO_ALIASES[fmtGab] || fmtGab;
   const ref = resolveEmbalagemFormigres({ formato: fmtRef, titulo: prod.titulo });
   const m2_por_caixa =
