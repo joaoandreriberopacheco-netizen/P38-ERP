@@ -134,7 +134,7 @@ const CONFIGS = {
     classifError: 'JSON de classificação não encontrado. Rode: npm run catalogo:classificar-tintao',
     skin: 'default',
     siteSub: 'Pedido B2B · Lojistas',
-    hideThemeToggle: false,
+    hideThemeToggle: true,
     fontsUrl: 'https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&display=swap',
     logoPath: null,
   },
@@ -168,7 +168,7 @@ const CONFIGS = {
     classifError: 'JSON de classificação não encontrado. Rode: npm run catalogo:classificar-formigres',
     skin: 'formigres',
     siteSub: 'Catálogo B2B · Demonstração',
-    hideThemeToggle: false,
+    hideThemeToggle: true,
     fontsUrl: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@400;500;600;700;800&display=swap',
     logoPath: path.join(ROOT, 'scripts', 'catalogo', 'assets', 'formigres-logo.png'),
     brandSiteUrl: 'https://www.formigres.com.br/',
@@ -203,7 +203,7 @@ const CONFIGS = {
     classifError: 'JSON de classificação não encontrado. Rode: npm run catalogo:classificar-arielle',
     skin: 'arielle',
     siteSub: 'Arielle · Carmelo Fior · Catálogo B2B',
-    hideThemeToggle: false,
+    hideThemeToggle: true,
     fontsUrl: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@400;500;600;700;800&display=swap',
     logoPath: path.join(ROOT, 'scripts', 'catalogo', 'assets', 'arielle-logo.webp'),
     brandSiteUrl: 'https://www.carmelofior.com.br/produtos?category=4',
@@ -238,7 +238,7 @@ const CONFIGS = {
     classifError: 'JSON de classificação não encontrado. Rode: npm run catalogo:classificar-cejatel',
     skin: 'cejatel',
     siteSub: 'Grupo Cejatel · Catálogo B2B',
-    hideThemeToggle: false,
+    hideThemeToggle: true,
     fontsUrl: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@400;500;600;700;800&display=swap',
     logoPath: path.join(ROOT, 'scripts', 'catalogo', 'assets', 'cejatel-grupo-logo.webp'),
     brandSiteUrl: 'https://www.cejatel.com.br/produtos/',
@@ -276,7 +276,7 @@ const CONFIGS = {
     classifError: 'JSON de classificação não encontrado. Rode: npm run catalogo:classificar-pagleve',
     skin: 'pagleve',
     siteSub: 'Estoque Novo Aleixo · Catálogo B2B',
-    hideThemeToggle: false,
+    hideThemeToggle: true,
     fontsUrl: 'https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&display=swap',
     logoPath: path.join(ROOT, 'scripts', 'catalogo', 'assets', 'pagleve-logo.png'),
     brandSiteUrl: 'https://www.instagram.com/paguelevepisoseporcelanatos/',
@@ -311,7 +311,7 @@ const CONFIGS = {
     classifError: 'JSON de classificação não encontrado. Rode: npm run catalogo:classificar-savane',
     skin: 'savane',
     siteSub: 'Savane Cerâmica · Catálogo B2B',
-    hideThemeToggle: false,
+    hideThemeToggle: true,
     fontsUrl: 'https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;500;600;700;800&display=swap',
     logoPath: savaneLogoPath(),
     girafaIconPath: savaneGirafaIconPath(),
@@ -352,7 +352,7 @@ const CONFIGS = {
     classifError: 'JSON de classificação não encontrado. Rode: npm run catalogo:classificar-gabriela',
     skin: 'gabriela',
     siteSub: 'Gabriella Revestimentos · Catálogo B2B',
-    hideThemeToggle: false,
+    hideThemeToggle: true,
     fontsUrl: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@400;500;600;700;800&display=swap',
     logoPath: path.join(ROOT, 'scripts', 'catalogo', 'assets', 'gabriella-logo.svg'),
     brandSiteUrl: 'https://gabcer.com.br/',
@@ -2238,14 +2238,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       ? `<link rel="icon" type="image/png" sizes="32x32" href="${faviconDataUri}" />
   <link rel="apple-touch-icon" href="${girafaIconDataUri || faviconDataUri}" />`
       : '';
-  const themeToggleHtml = cfg.hideThemeToggle ? '' : `<button type="button" class="theme-fab" id="theme-toggle" aria-label="Mudar para tema escuro" title="Tema">
-    <svg id="theme-icon-sun" hidden xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
-    </svg>
-    <svg id="theme-icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
-    </svg>
-  </button>`;
+  const themeToggleHtml = '';
   const suframaClientJs = isB2bSkin
     ? buildSuframaClientJs({
       fabricanteUf: cfg.fabricanteUf || 'SP',
@@ -2623,32 +2616,6 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       line-height: 1.35;
       min-height: 1.35em;
     }
-    .theme-fab {
-      position: fixed;
-      left: 14px;
-      bottom: calc(14px + env(safe-area-inset-bottom));
-      z-index: 40;
-      width: 48px;
-      height: 48px;
-      border-radius: var(--radius);
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--accent-bright);
-      box-shadow: var(--shadow);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0;
-      transition: transform .2s ease, box-shadow .2s ease, background .2s ease, color .2s ease;
-    }
-    .theme-fab:hover {
-      transform: scale(1.04);
-      border-color: var(--accent-border);
-      background: var(--accent-muted);
-    }
-    .theme-fab svg { width: 22px; height: 22px; stroke-width: 2; }
-    .theme-fab svg[hidden] { display: none; }
     .site-bar {
       background: var(--surface-2);
       border-bottom: 1px solid var(--border);
@@ -3996,8 +3963,6 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       .search { flex: 1; min-width: 0; }
       .select-group, .btn { font-size: .78rem; padding: 8px 10px; }
       .fab-stack { right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); }
-      .theme-fab { left: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); width: 44px; height: 44px; }
-      .theme-fab svg { width: 20px; height: 20px; }
       .pedido-overlay.open { align-items: flex-end; padding: 0; }
       .pedido-overlay.open .pedido-panel {
         border-radius: var(--radius) var(--radius) 0 0;
@@ -4606,6 +4571,17 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const tributario = tributarioEl?.value === 'lucro_real' ? 'lucro_real' : 'lucro_presumido';
       return { compradorUf, destino, tributario };
     }
+    let regimeDialogHydrating = false;
+    function setRegimeDialogEnabledChecked(on) {
+      const enabledEl = document.getElementById('regime-dialog-enabled');
+      if (!enabledEl) return;
+      const next = !!on;
+      if (enabledEl.checked === next) return;
+      const wasHydrating = regimeDialogHydrating;
+      regimeDialogHydrating = true;
+      enabledEl.checked = next;
+      regimeDialogHydrating = wasHydrating;
+    }
     function syncRegimeDialogUi() {
       if (!IS_B2B_CATALOG) return;
       const enabledEl = document.getElementById('regime-dialog-enabled');
@@ -4670,15 +4646,18 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       if (typeof savaneFilterUpdateSidebarSummary === 'function') savaneFilterUpdateSidebarSummary();
     }
     function populateRegimeDialogForm() {
-      const compradorEl = document.getElementById('regime-comprador-uf');
-      const destinoEl = document.getElementById('regime-destino');
-      const tributarioEl = document.getElementById('regime-tributario');
-      const enabledEl = document.getElementById('regime-dialog-enabled');
-      if (compradorEl) compradorEl.value = regimeState.compradorUf || 'AM';
-      if (destinoEl) destinoEl.value = regimeState.destino;
-      if (tributarioEl) tributarioEl.value = regimeState.tributario;
-      if (enabledEl) {
-        enabledEl.checked = regimeDialogMode === 'enable' ? true : !!regimeState.enabled;
+      regimeDialogHydrating = true;
+      try {
+        const compradorEl = document.getElementById('regime-comprador-uf');
+        const destinoEl = document.getElementById('regime-destino');
+        const tributarioEl = document.getElementById('regime-tributario');
+        const enabledEl = document.getElementById('regime-dialog-enabled');
+        if (compradorEl) compradorEl.value = regimeState.compradorUf || 'AM';
+        if (destinoEl) destinoEl.value = regimeState.destino;
+        if (tributarioEl) tributarioEl.value = regimeState.tributario;
+        if (enabledEl) setRegimeDialogEnabledChecked(!!regimeState.enabled);
+      } finally {
+        regimeDialogHydrating = false;
       }
       syncRegimeDialogUi();
     }
@@ -4704,6 +4683,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       document.getElementById('regime-overlay')?.classList.remove('open');
     }
     function persistRegimeFromDialog() {
+      if (regimeDialogHydrating) return;
       const draft = readRegimeDialogForm();
       const enabledEl = document.getElementById('regime-dialog-enabled');
       regimeState.compradorUf = draft.compradorUf;
@@ -4755,15 +4735,25 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       if (!inp) return;
       if (document.activeElement !== inp) inp.value = descontoComercialPct ? String(descontoComercialPct) : '';
     }
+    let regimeLegacyToggleHydrating = false;
+    function setRegimeLegacyEnabledChecked(on) {
+      const enabledEl = document.getElementById('regime-especial-enabled');
+      if (!enabledEl) return;
+      const next = !!on;
+      if (enabledEl.checked === next) return;
+      const wasHydrating = regimeLegacyToggleHydrating;
+      regimeLegacyToggleHydrating = true;
+      enabledEl.checked = next;
+      regimeLegacyToggleHydrating = wasHydrating;
+    }
     function syncRegimePanelUi() {
       if (!IS_B2B_CATALOG) return;
-      const enabledEl = document.getElementById('regime-especial-enabled');
       const pillEl = document.getElementById('regime-aliquota-pill');
       const valEl = document.getElementById('regime-aliquota-val');
       const editBtn = document.getElementById('regime-edit-btn');
       const summaryEl = document.getElementById('regime-summary');
       const incentivo = descontoIncentivoPct();
-      if (enabledEl) enabledEl.checked = regimeState.enabled;
+      setRegimeLegacyEnabledChecked(regimeState.enabled);
       if (pillEl) pillEl.hidden = !regimeState.enabled || !incentivo;
       if (valEl) valEl.textContent = fmtDecimal(incentivo, 2) + '%';
       if (editBtn) editBtn.hidden = !regimeState.enabled;
@@ -4793,9 +4783,10 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const destinoEl = document.getElementById('regime-destino');
       const tributarioEl = document.getElementById('regime-tributario');
       enabledEl?.addEventListener('change', () => {
+        if (regimeLegacyToggleHydrating) return;
         if (enabledEl.checked) {
-          enabledEl.checked = false;
-          openRegimeDialog('enable');
+          setRegimeLegacyEnabledChecked(false);
+          openRegimeDialog('edit');
         } else {
           regimeState.enabled = false;
           commitRegimeChange();
@@ -4805,6 +4796,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       bindClick('regime-dialog-close', cancelRegimeDialog);
       document.getElementById('regime-dialog-enabled')?.addEventListener('change', () => {
         syncRegimeDialogUi();
+        if (regimeDialogHydrating) return;
         persistRegimeFromDialog();
       });
       document.getElementById('regime-overlay')?.addEventListener('click', (e) => {
@@ -5065,16 +5057,6 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const next = theme === 'light' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', next);
       localStorage.setItem(THEME_KEY, next);
-      const sun = document.getElementById('theme-icon-sun');
-      const moon = document.getElementById('theme-icon-moon');
-      const btn = document.getElementById('theme-toggle');
-      if (sun) sun.hidden = next === 'light';
-      if (moon) moon.hidden = next === 'dark';
-      if (btn) btn.setAttribute('aria-label', next === 'light' ? 'Mudar para tema escuro' : 'Mudar para tema claro');
-    }
-    function toggleTheme() {
-      const cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
-      applyTheme(cur === 'light' ? 'dark' : 'light');
     }
     function initTopControls() {
       applyTheme(localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light');
@@ -5085,7 +5067,6 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         inp.addEventListener('input', () => setDesconto(inp.value));
         inp.addEventListener('change', () => setDesconto(inp.value));
       }
-      bindClick('theme-toggle', toggleTheme);
     }
     function getQty(cod) {
       const n = Number(qtyMap[String(cod)] || 0);
@@ -5105,7 +5086,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const qty = getQty(cod);
       const marked = isMarked(cod);
       const on = qty > 0 || marked;
-      document.querySelectorAll('.model-row[data-cod="' + cod + '"]').forEach((row) => {
+      document.querySelectorAll(modelRowSelectorForCod(cod)).forEach((row) => {
         row.dataset.qty = String(qty);
         row.dataset.marked = marked ? '1' : '0';
         row.classList.toggle('has-qty', qty > 0);
@@ -5590,15 +5571,17 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const cxTot = qty ? itemCaixasTotal(item, qty) : null;
       const pesoTot = qty ? itemPesoTotal(item, qty) : null;
       const sub = qty ? itemSubtotal(item, qty) : null;
-      document.querySelectorAll('.model-row[data-cod="' + cod + '"]').forEach((row) => {
+      document.querySelectorAll(modelRowSelectorForCod(cod)).forEach((row) => {
         const setCell = (sel, text) => {
           const el = row.querySelector(sel);
           if (el) el.textContent = text;
         };
         if (row.classList.contains('catalog-card')) {
-          setCell('.catalog-card-qty-m2', m2tot ? fmtDecimal(m2tot) + ' m²' : '—');
-          setCell('.catalog-card-spec-m2', m2tot ? fmtDecimal(m2tot) : '—');
-          setCell('.catalog-card-spec-cx', cxTot ? fmtDecimal(cxTot, 0) : '—');
+          const m2Lbl = m2tot != null ? fmtDecimal(m2tot) : '—';
+          const m2LblLong = m2tot != null ? fmtDecimal(m2tot) + ' m²' : '—';
+          setCell('.catalog-card-qty-m2', m2LblLong);
+          setCell('.catalog-card-spec-m2', m2Lbl);
+          setCell('.catalog-card-spec-cx', cxTot != null ? fmtDecimal(cxTot, 0) : '—');
           setCell('.catalog-card-spec-sub', sub != null ? fmtMoney(sub) : '—');
           setCell('.pagleve-card-m2hint', m2tot ? fmtDecimal(m2tot) + ' m²' : '—');
           setCell('.model-col-sub', sub ? fmtMoney(sub) : '—');
@@ -6341,13 +6324,31 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       if (typeof b2bCatalogViewportMobile === 'function') return b2bCatalogViewportMobile();
       return window.matchMedia('(max-width: 720px)').matches;
     }
+    function catalogPrefersCardsLayout() {
+      if (typeof B2B_RICH_CARD !== 'undefined' && B2B_RICH_CARD) {
+        if (
+          CATALOG_SKIN === 'gabriela'
+          || CATALOG_SKIN === 'formigres'
+          || CATALOG_SKIN === 'arielle'
+          || CATALOG_SKIN === 'cejatel'
+          || (typeof CARMELO_MARCA_CATALOG !== 'undefined' && CARMELO_MARCA_CATALOG)
+        ) {
+          return true;
+        }
+      }
+      return catalogUsesMobileLayout();
+    }
     function catalogRowSelector() {
       if (IS_B2B_CATALOG || CATALOG_SKIN === 'pagleve') {
-        return catalogUsesMobileLayout()
+        return catalogPrefersCardsLayout()
           ? '.catalog-cards-wrap .model-row'
           : '.catalog-table-wrap .model-row';
       }
       return '.model-row';
+    }
+    function modelRowSelectorForCod(cod) {
+      const id = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(String(cod)) : String(cod).replace(/"/g, '\\"');
+      return '.model-row[data-cod="' + id + '"]';
     }
     function catalogModelRows() {
       return [...document.querySelectorAll('#catalogo ' + catalogRowSelector())];

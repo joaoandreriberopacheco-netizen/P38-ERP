@@ -56,7 +56,7 @@ export function buildSavaneMastheadMenuBtnHtml() {
   </button>`;
 }
 
-/** Mobile: reaparece ao rolar a lista (hambúrguer do masthead fora da tela). */
+/** Reaparece ao rolar (hambúrguer fora da tela), no canto inferior esquerdo (ex-FAB de tema). */
 export function buildB2bFacetFilterFabHtml() {
   return `<button type="button" class="b2b-facet-filter-fab" id="b2b-facet-filter-fab" aria-expanded="false" aria-controls="savane-filter-sidebar" aria-label="Abrir menu de filtros" hidden>
     <span class="savane-masthead-menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
@@ -919,8 +919,7 @@ export function buildSavaneFilterClientJs(meta, copy) {
         if (group === 'regime') {
           e.preventDefault();
           if (typeof openRegimeDialog === 'function') {
-            const on = typeof regimeState !== 'undefined' && regimeState && regimeState.enabled;
-            openRegimeDialog(on ? 'edit' : 'enable');
+            openRegimeDialog('edit');
           } else {
             savaneFilterOpenDesktop('regime');
           }

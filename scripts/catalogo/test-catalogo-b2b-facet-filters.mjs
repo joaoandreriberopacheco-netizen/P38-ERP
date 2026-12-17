@@ -24,6 +24,10 @@ function checkHtml(name, html) {
       /b2b-facet-masthead-wrap[\s\S]{0,200}position:\s*sticky/.test(html),
     mobileFilterFab:
       html.includes('id="b2b-facet-filter-fab"') && html.includes('initB2bFacetFilterFab'),
+    noThemeFab: !html.includes('id="theme-toggle"'),
+    menuFabBottomLeft:
+      /\.b2b-facet-filter-fab[\s\S]{0,200}bottom:\s*calc\(/.test(html) &&
+      !/\.b2b-facet-filter-fab[\s\S]{0,200}top:\s*max\(8px/.test(html),
     filterRailActiveChips:
       html.includes('id="savane-filter-rail-active"') && html.includes('savaneFilterRenderRailActiveBadges'),
     filterTagsGrid:
@@ -38,6 +42,13 @@ function checkHtml(name, html) {
     cssNotHideHtmlRoot: !/html\[data-skin="formigres"\],\s*\n\s*html\[data-skin="arielle"\] \.savane-filter-backdrop/.test(
       html,
     ),
+    regimeHydrateGuard:
+      html.includes('regimeDialogHydrating') &&
+      html.includes('setRegimeDialogEnabledChecked') &&
+      html.includes('regimeLegacyToggleHydrating'),
+    regimeNoForceEnableOnOpen:
+      !html.includes("regimeDialogMode === 'enable' ? true") &&
+      !html.includes('openRegimeDialog(on ? \'edit\' : \'enable\')'),
   };
   if (name === 'formigres') {
     checks.formatoGuide = html.includes('id="b2b-formato-guide"');
