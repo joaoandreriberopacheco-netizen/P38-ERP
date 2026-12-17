@@ -26,6 +26,9 @@ const checks = {
   formatoGuide: html.includes('id="b2b-formato-guide"'),
   facetSidebar: html.includes('id="savane-filter-sidebar"'),
   splashCejatel: html.includes('data-cejatel-marca') && html.includes('load-logo-cejatel'),
+  tourWelcomeCejatel:
+    html.includes('Bem-vindo ao catálogo Cejatel') &&
+    !html.includes('Bem-vindo ao catálogo Formigres'),
 };
 
 const ok = Object.values(checks).every(Boolean);

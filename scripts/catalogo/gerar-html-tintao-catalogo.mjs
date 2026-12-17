@@ -238,7 +238,7 @@ const CONFIGS = {
     descontoKey: 'cejatel-catalog-desconto-v1',
     regimeKey: 'cejatel-regime-especial-v1',
     groupKey: 'cejatel-catalog-group-v1',
-    tourKey: 'cejatel-catalog-tour-v2',
+    tourKey: 'cejatel-catalog-tour-v3',
     classifError: 'JSON de classificação não encontrado. Rode: npm run catalogo:classificar-cejatel',
     skin: 'cejatel',
     siteSub: 'Catálogo B2B · Jaguaruna/SC',
@@ -250,6 +250,7 @@ const CONFIGS = {
     fabricanteUf: 'SC',
     fabricanteNome: 'Cejatel · Jaguaruna/SC',
     tourMarcaLabel: 'Cejatel',
+    tourRegimeOrigem: 'Origem Santa Catarina (Jaguaruna/SC).',
   },
   pagleve: {
     classifDir: path.join(ROOT, 'files', 'pagleve', 'classificacao'),

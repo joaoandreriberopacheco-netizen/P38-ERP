@@ -131,6 +131,7 @@ function buildCatalogTourStepsB2bFacet({
     formigres: { marca: 'Formigres', regime: 'Origem São Paulo (SP).' },
     savane: { marca: 'Savane Cerâmica', regime: 'Origem São Paulo (SP) — Savane Cerâmica.' },
     arielle: { marca: 'Carmelo Fior', regime: 'Origem conforme a fábrica da marca.' },
+    cejatel: { marca: 'Cejatel', regime: 'Origem Santa Catarina (Jaguaruna/SC).' },
   };
   const def = defaults[skin] || defaults.formigres;
   const marca = tourMarcaLabel || def.marca;
@@ -245,7 +246,10 @@ export function buildCatalogTourSteps({
 } = {}) {
   if (skin === 'pagleve') return buildCatalogTourStepsPagLeve({ qtyLabelPl });
   const facetTour = b2bFacetLayout || carmeloFacetLayout;
-  if (facetTour && (skin === 'arielle' || skin === 'formigres' || skin === 'savane')) {
+  if (
+    facetTour &&
+    (skin === 'arielle' || skin === 'formigres' || skin === 'savane' || skin === 'cejatel')
+  ) {
     return buildCatalogTourStepsB2bFacet({ skin, qtyLabelPl, tourMarcaLabel, tourRegimeOrigem });
   }
   const isArielle = skin === 'arielle';
@@ -260,7 +264,7 @@ export function buildCatalogTourSteps({
   return [
     {
       id: 'welcome',
-      title: isArielle ? `Bem-vindo ao catálogo ${marcaCurta}` : 'Bem-vindo ao catálogo Formigres',
+      title: `Bem-vindo ao catálogo ${marcaCurta}`,
       text: `Tour rápido (~2 min) do catálogo ${marca}: busca, ${qtyLabelPl}, regime Suframa, carrinho e PDF para o representante. Pode pular a qualquer momento.`,
       center: true,
       prepare: 'closePanels',
