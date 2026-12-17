@@ -1,0 +1,535 @@
+{
+  "geradoEm": "2026-12-17T14:50:24.642307+00:00",
+  "fonte": "docs/imports-local/cejatel/tabela-comercial-exportadora-2024-02.xls",
+  "vigencia": "2024-02-01",
+  "markupCatalogoPct": 16.25,
+  "linhas": [
+    {
+      "marca": "Premier",
+      "formato": "53x53",
+      "textura": "ACETINADO",
+      "produto": "PORTLAND BEIGE",
+      "preco_m2_tabela": 10.78
+    },
+    {
+      "marca": "Premier",
+      "formato": "53x53",
+      "textura": "ACETINADO",
+      "produto": "PORTLAND GRAY",
+      "preco_m2_tabela": 10.78
+    },
+    {
+      "marca": "Premier",
+      "formato": "53x53",
+      "textura": "BRILHO",
+      "produto": "ASUNCION BEIGE",
+      "preco_m2_tabela": 10.9
+    },
+    {
+      "marca": "Premier",
+      "formato": "53x53",
+      "textura": "MAIOR RESISTÊNCIA AO ESCORREGAMENTO",
+      "produto": "PORTLAND OUT BEIGE",
+      "preco_m2_tabela": 11.9
+    },
+    {
+      "marca": "Premier",
+      "formato": "53x53",
+      "textura": "MAIOR RESISTÊNCIA AO ESCORREGAMENTO",
+      "produto": "PORTLAND OUT GRAY",
+      "preco_m2_tabela": 11.9
+    },
+    {
+      "marca": "Premier",
+      "formato": "31x59",
+      "textura": "BRILHO",
+      "produto": "MARMI CREMA",
+      "preco_m2_tabela": 12.9
+    },
+    {
+      "marca": "Premier",
+      "formato": "31x59",
+      "textura": "BRILHO",
+      "produto": "MARMI GRAY",
+      "preco_m2_tabela": 12.9
+    },
+    {
+      "marca": "Premier",
+      "formato": "31x59",
+      "textura": "BRILHO",
+      "produto": "CRISTAL BIANCO",
+      "preco_m2_tabela": 13.5
+    },
+    {
+      "marca": "Premier",
+      "formato": "31x59",
+      "textura": "ACETINADO",
+      "produto": "ALASKA BIANCO",
+      "preco_m2_tabela": 13.5
+    },
+    {
+      "marca": "Cejatel",
+      "formato": "50x50",
+      "textura": "BRILHO",
+      "produto": "ARENISCA BEIGE",
+      "preco_m2_tabela": 11.6413
+    },
+    {
+      "marca": "Cejatel",
+      "formato": "50x50",
+      "textura": "BRILHO",
+      "produto": "ARENISCA GRAY",
+      "preco_m2_tabela": 11.6413
+    },
+    {
+      "marca": "Cejatel",
+      "formato": "50x50",
+      "textura": "BRILHO",
+      "produto": "ANDIROBA",
+      "preco_m2_tabela": 13.5
+    },
+    {
+      "marca": "Cejatel",
+      "formato": "50x50",
+      "textura": "ACETINADO",
+      "produto": "CEMENTO GRIS",
+      "preco_m2_tabela": 11.6413
+    },
+    {
+      "marca": "Cejatel",
+      "formato": "50x50",
+      "textura": "ACETINADO",
+      "produto": "CEMENTO DARK",
+      "preco_m2_tabela": 11.6413
+    },
+    {
+      "marca": "Cejatel",
+      "formato": "50x50",
+      "textura": "ACETINADO",
+      "produto": "AMAZÔNIA BROWN",
+      "preco_m2_tabela": 13.5
+    },
+    {
+      "marca": "Cejatel",
+      "formato": "50x50",
+      "textura": "ACETINADO",
+      "produto": "AMAZÔNIA CARAMEL",
+      "preco_m2_tabela": 13.5
+    },
+    {
+      "marca": "Cejatel",
+      "formato": "50x50",
+      "textura": "MAIOR RESISTÊNCIA AO ESCORREGAMENTO",
+      "produto": "BASALTO BEIGE",
+      "preco_m2_tabela": 11.6413
+    },
+    {
+      "marca": "Cejatel",
+      "formato": "50x50",
+      "textura": "MAIOR RESISTÊNCIA AO ESCORREGAMENTO",
+      "produto": "BASALTO GRAY",
+      "preco_m2_tabela": 11.6413
+    },
+    {
+      "marca": "Cejatel",
+      "formato": "50x50",
+      "textura": "MAIOR RESISTÊNCIA AO ESCORREGAMENTO",
+      "produto": "COLISEUM BEIGE",
+      "preco_m2_tabela": 13.5
+    },
+    {
+      "marca": "Cejatel",
+      "formato": "50x50",
+      "textura": "MAIOR RESISTÊNCIA AO ESCORREGAMENTO",
+      "produto": "COLISEUM GRAY",
+      "preco_m2_tabela": 13.5
+    },
+    {
+      "marca": "Cejatel",
+      "formato": "31x59",
+      "textura": "BRILHO",
+      "produto": "ARENISCA BEIGE",
+      "preco_m2_tabela": 11.6413
+    },
+    {
+      "marca": "Cejatel",
+      "formato": "31x59",
+      "textura": "BRILHO",
+      "produto": "ARENISCA GRAY",
+      "preco_m2_tabela": 11.6413
+    },
+    {
+      "marca": "Cejatel",
+      "formato": "31x59",
+      "textura": "BRILHO",
+      "produto": "DREAN WHITE",
+      "preco_m2_tabela": 13.5
+    },
+    {
+      "marca": "Cejatel",
+      "formato": "31x59",
+      "textura": "ACETINADO",
+      "produto": "CONCRET GRAY",
+      "preco_m2_tabela": 11.6413
+    },
+    {
+      "marca": "Cejatel",
+      "formato": "31x59",
+      "textura": "ACETINADO",
+      "produto": "DOHA WHITE",
+      "preco_m2_tabela": 13.5
+    },
+    {
+      "marca": "Raffinato HD",
+      "formato": "50x50",
+      "textura": "MAIOR RESISTÊNCIA AO ESCORREGAMENTO",
+      "produto": "DECK",
+      "preco_m2_tabela": 14.2
+    },
+    {
+      "marca": "Raffinato HD",
+      "formato": "31x59",
+      "textura": "ACETINADO",
+      "produto": "AÇORES",
+      "preco_m2_tabela": 14.2
+    },
+    {
+      "marca": "Raffinato HD",
+      "formato": "31x59",
+      "textura": "ACETINADO",
+      "produto": "BEER",
+      "preco_m2_tabela": 54.8
+    },
+    {
+      "marca": "Raffinato HD",
+      "formato": "31x59",
+      "textura": "ACETINADO",
+      "produto": "CAR",
+      "preco_m2_tabela": 54.8
+    },
+    {
+      "marca": "Raffinato HD",
+      "formato": "31x59",
+      "textura": "ACETINADO",
+      "produto": "FOODS",
+      "preco_m2_tabela": 54.8
+    },
+    {
+      "marca": "Raffinato HD",
+      "formato": "31x59",
+      "textura": "ACETINADO",
+      "produto": "GAUCHO",
+      "preco_m2_tabela": 54.8
+    },
+    {
+      "marca": "Raffinato HD",
+      "formato": "31x59",
+      "textura": "ACETINADO",
+      "produto": "PET",
+      "preco_m2_tabela": 54.8
+    },
+    {
+      "marca": "Raffinato HD",
+      "formato": "31x59",
+      "textura": "ACETINADO",
+      "produto": "VINHO",
+      "preco_m2_tabela": 54.8
+    },
+    {
+      "marca": "Raffinato HD",
+      "formato": "31x59",
+      "textura": "BRILHO",
+      "produto": "ASTÚRIAS",
+      "preco_m2_tabela": 14.2
+    },
+    {
+      "marca": "Raffinato HD",
+      "formato": "30x58",
+      "textura": "ACETINADO",
+      "produto": "DOHA WHITE",
+      "preco_m2_tabela": 15.9
+    },
+    {
+      "marca": "Raffinato HD",
+      "formato": "30x58",
+      "textura": "BRILHO",
+      "produto": "DREAM WHITE",
+      "preco_m2_tabela": 15.9
+    },
+    {
+      "marca": "Raffinato HD",
+      "formato": "60x60",
+      "textura": "MAIOR RESISTÊNCIA AO ESCORREGAMENTO",
+      "produto": "ETNA",
+      "preco_m2_tabela": 13.2
+    },
+    {
+      "marca": "Raffinato HD",
+      "formato": "60x60",
+      "textura": "ACETINADO",
+      "produto": "AREZZO",
+      "preco_m2_tabela": 13.2
+    },
+    {
+      "marca": "Raffinato HD",
+      "formato": "60x60",
+      "textura": "BRILHO",
+      "produto": "LUCCA",
+      "preco_m2_tabela": 13.2
+    },
+    {
+      "marca": "Raffinato HD",
+      "formato": "68x68",
+      "textura": "ACETINADOS",
+      "produto": "PATMOS DARK",
+      "preco_m2_tabela": 16.9
+    },
+    {
+      "marca": "Raffinato HD",
+      "formato": "68x68",
+      "textura": "ACETINADOS",
+      "produto": "PATMOS GRAY",
+      "preco_m2_tabela": 16.9
+    },
+    {
+      "marca": "Raffinato HD",
+      "formato": "68x68",
+      "textura": "ACETINADOS",
+      "produto": "CONCRET DARK",
+      "preco_m2_tabela": 16.9
+    },
+    {
+      "marca": "Raffinato HD",
+      "formato": "68x68",
+      "textura": "ACETINADOS",
+      "produto": "CONCRET GRAY",
+      "preco_m2_tabela": 16.9
+    },
+    {
+      "marca": "Raffinato HD",
+      "formato": "68x68",
+      "textura": "ACETINADOS",
+      "produto": "CONCRET SAND",
+      "preco_m2_tabela": 16.9
+    },
+    {
+      "marca": "Raffinato HD",
+      "formato": "68x68",
+      "textura": "ACETINADOS",
+      "produto": "CONCRET SOFT",
+      "preco_m2_tabela": 16.9
+    },
+    {
+      "marca": "Raffinato HD",
+      "formato": "68x68",
+      "textura": "BRILHO",
+      "produto": "ACQUA MARINE SILVER",
+      "preco_m2_tabela": 16.9
+    },
+    {
+      "marca": "Raffinato HD",
+      "formato": "68x68",
+      "textura": "MAIOR RESISTÊNCIA AO ESCORREGAMENTO",
+      "produto": "PIETRA MIX",
+      "preco_m2_tabela": 16.9
+    },
+    {
+      "marca": "Raffinato HD",
+      "formato": "68x68",
+      "textura": "MAIOR RESISTÊNCIA AO ESCORREGAMENTO",
+      "produto": "SLATE BROWN",
+      "preco_m2_tabela": 16.9
+    },
+    {
+      "marca": "Raffinato HD",
+      "formato": "68x68",
+      "textura": "MAIOR RESISTÊNCIA AO ESCORREGAMENTO",
+      "produto": "SLATE GRAY",
+      "preco_m2_tabela": 16.9
+    },
+    {
+      "marca": "Raffinato HD",
+      "formato": "68x68",
+      "textura": "MAIOR RESISTÊNCIA AO ESCORREGAMENTO",
+      "produto": "SLATE SAND",
+      "preco_m2_tabela": 16.9
+    },
+    {
+      "marca": "Raffinato Prime",
+      "formato": "29x119",
+      "textura": "MADEIRA COM RELEVO",
+      "produto": "ADVENTURE PLUS",
+      "preco_m2_tabela": 25.9625
+    }
+  ],
+  "segmentos": [
+    {
+      "marca": "Premier",
+      "formato": "31x59",
+      "textura": "ACETINADO",
+      "preco_m2_tabela": 13.5
+    },
+    {
+      "marca": "Premier",
+      "formato": "31x59",
+      "textura": "BRILHO",
+      "preco_m2_tabela": 12.9
+    },
+    {
+      "marca": "Premier",
+      "formato": "53x53",
+      "textura": "ACETINADO",
+      "preco_m2_tabela": 10.78
+    },
+    {
+      "marca": "Premier",
+      "formato": "53x53",
+      "textura": "BRILHO",
+      "preco_m2_tabela": 10.9
+    },
+    {
+      "marca": "Premier",
+      "formato": "53x53",
+      "textura": "MAIOR RESISTÊNCIA AO ESCORREGAMENTO",
+      "preco_m2_tabela": 11.9
+    },
+    {
+      "marca": "Cejatel",
+      "formato": "31x59",
+      "textura": "ACETINADO",
+      "preco_m2_tabela": 11.6413
+    },
+    {
+      "marca": "Cejatel",
+      "formato": "31x59",
+      "textura": "BRILHO",
+      "preco_m2_tabela": 11.6413
+    },
+    {
+      "marca": "Cejatel",
+      "formato": "50x50",
+      "textura": "ACETINADO",
+      "preco_m2_tabela": 11.6413
+    },
+    {
+      "marca": "Cejatel",
+      "formato": "50x50",
+      "textura": "BRILHO",
+      "preco_m2_tabela": 11.6413
+    },
+    {
+      "marca": "Cejatel",
+      "formato": "50x50",
+      "textura": "MAIOR RESISTÊNCIA AO ESCORREGAMENTO",
+      "preco_m2_tabela": 11.6413
+    },
+    {
+      "marca": "Raffinato HD",
+      "formato": "30x58",
+      "textura": "123,60 M²",
+      "preco_m2_tabela": 14.3
+    },
+    {
+      "marca": "Raffinato HD",
+      "formato": "30x58",
+      "textura": "ACETINADO",
+      "preco_m2_tabela": 15.9
+    },
+    {
+      "marca": "Raffinato HD",
+      "formato": "30x58",
+      "textura": "BRILHO",
+      "preco_m2_tabela": 15.9
+    },
+    {
+      "marca": "Raffinato HD",
+      "formato": "31x59",
+      "textura": "131,40 M²",
+      "preco_m2_tabela": 14.25
+    },
+    {
+      "marca": "Raffinato HD",
+      "formato": "31x59",
+      "textura": "ACETINADO",
+      "preco_m2_tabela": 14.2
+    },
+    {
+      "marca": "Raffinato HD",
+      "formato": "31x59",
+      "textura": "BRILHO",
+      "preco_m2_tabela": 14.2
+    },
+    {
+      "marca": "Raffinato HD",
+      "formato": "50x50",
+      "textura": "140,56 M²",
+      "preco_m2_tabela": 14.4
+    },
+    {
+      "marca": "Raffinato HD",
+      "formato": "50x50",
+      "textura": "MAIOR RESISTÊNCIA AO ESCORREGAMENTO",
+      "preco_m2_tabela": 14.2
+    },
+    {
+      "marca": "Raffinato HD",
+      "formato": "60x60",
+      "textura": "75,60 M²",
+      "preco_m2_tabela": 14.65
+    },
+    {
+      "marca": "Raffinato HD",
+      "formato": "60x60",
+      "textura": "ACETINADO",
+      "preco_m2_tabela": 13.2
+    },
+    {
+      "marca": "Raffinato HD",
+      "formato": "60x60",
+      "textura": "BRILHO",
+      "preco_m2_tabela": 13.2
+    },
+    {
+      "marca": "Raffinato HD",
+      "formato": "60x60",
+      "textura": "MAIOR RESISTÊNCIA AO ESCORREGAMENTO",
+      "preco_m2_tabela": 13.2
+    },
+    {
+      "marca": "Raffinato HD",
+      "formato": "68x68",
+      "textura": "65,52 M²",
+      "preco_m2_tabela": 17.8
+    },
+    {
+      "marca": "Raffinato HD",
+      "formato": "68x68",
+      "textura": "ACETINADOS",
+      "preco_m2_tabela": 16.9
+    },
+    {
+      "marca": "Raffinato HD",
+      "formato": "68x68",
+      "textura": "BRILHO",
+      "preco_m2_tabela": 16.9
+    },
+    {
+      "marca": "Raffinato HD",
+      "formato": "68x68",
+      "textura": "MAIOR RESISTÊNCIA AO ESCORREGAMENTO",
+      "preco_m2_tabela": 16.9
+    },
+    {
+      "marca": "Raffinato Prime",
+      "formato": "29x119",
+      "textura": "54,08 M²",
+      "preco_m2_tabela": 20.54
+    },
+    {
+      "marca": "Raffinato Prime",
+      "formato": "29x119",
+      "textura": "MADEIRA COM RELEVO",
+      "preco_m2_tabela": 25.9625
+    }
+  ]
+}

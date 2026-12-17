@@ -40,7 +40,11 @@ for (const p of snapshot.produtos) {
 
 const total = snapshot.produtos.length;
 const comPreco = total - semPreco;
-const ok = comPreco >= 120 && semPreco <= 35 && TABELA_CEJATEL_META.tipo.includes('ficticio');
+const ok =
+  comPreco >= 120
+  && semPreco <= 35
+  && (TABELA_CEJATEL_META.tipo.includes('exportadora') || TABELA_CEJATEL_META.tipo.includes('ficticio'))
+  && TABELA_CEJATEL_META.markupCatalogoPct === 16.25;
 
 console.log(
   JSON.stringify(

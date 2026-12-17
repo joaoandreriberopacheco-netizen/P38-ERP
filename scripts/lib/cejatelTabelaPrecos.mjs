@@ -1,12 +1,17 @@
 /**
- * Preços fictícios Cejatel — derivados da tabela Formigres no mesmo espírito Carmelo Fior (~3% abaixo).
- * Demonstração B2B até existir tabela comercial real.
+ * Preços Cejatel — tabela comercial exportadora (+ markup catálogo) com fallback fictício Formigres.
  */
 import { normFmt } from './formigresCatalog.mjs';
 import { resolvePrecoFormigres, TABELA_FORMIGRES_META } from './formigresTabelaPrecos.mjs';
 import { classificarFormigres } from './formigresClassificar.mjs';
+import {
+  CEJATEL_MARKUP_CATALOGO_PCT,
+  cejatelMarkupFator,
+  loadTabelaExportadora,
+  lookupPrecoExportadora,
+} from './cejatelTabelaExportadora.mjs';
 
-/** Alias de formatos Cejatel → chave Formigres. */
+/** Alias de formatos Cejatel → chave Formigres (fallback). */
 const FORMATO_PRECO_ALIASES = {
   '53x53': '50x50',
   '59x59': '61x61',
@@ -23,10 +28,9 @@ const FORMATO_PRECO_ALIASES = {
   '50x50': '50x50',
 };
 
-/** Fator base (Carmelo Fior ≈ 97% Formigres). */
+/** Fator base fallback (Carmelo Fior ≈ 97% Formigres). */
 export const CEJATEL_BASE_FATOR = 0.97;
 
-/** Ajuste fino por linha Woo (fictício). */
 const MARCA_FATOR = {
   'raffinato prime': 1.06,
   'raffinato hd': 1.02,
@@ -34,14 +38,23 @@ const MARCA_FATOR = {
   cejatel: 0.97,
 };
 
-export const TABELA_CEJATEL_META = {
-  tipo: 'cejatel-ficticio-formigres-derivado',
-  aviso: 'Preços demonstrativos para catálogo B2B — não são valores comerciais.',
-  base: TABELA_FORMIGRES_META.tipo,
-  baseFator: CEJATEL_BASE_FATOR,
-  formatoAliases: FORMATO_PRECO_ALIASES,
-  marcaFator: MARCA_FATOR,
-};
+const exportadora = loadTabelaExportadora();
+
+export const TABELA_CEJATEL_META = exportadora
+  ? {
+      tipo: 'cejatel-exportadora-com-markup',
+      aviso: `Preços da tabela comercial exportadora (${exportadora.vigencia || '2024-02'}) + ${CEJATEL_MARKUP_CATALOGO_PCT}% no catálogo B2B.`,
+      fonte: exportadora.fonte,
+      markupCatalogoPct: CEJATEL_MARKUP_CATALOGO_PCT,
+      vigencia: exportadora.vigencia,
+    }
+  : {
+      tipo: 'cejatel-ficticio-formigres-derivado',
+      aviso: 'Preços demonstrativos (sem JSON exportadora) — derivados Formigres.',
+      base: TABELA_FORMIGRES_META.tipo,
+      baseFator: CEJATEL_BASE_FATOR,
+      markupCatalogoPct: CEJATEL_MARKUP_CATALOGO_PCT,
+    };
 
 function normFormato(raw) {
   let fmt = normFmt(raw);
@@ -65,7 +78,15 @@ function roundPreco(v) {
   return Math.round(v * 100) / 100;
 }
 
-/** Produto com acabamento mapeado para a tabela Formigres. */
+function aplicarMarkup(precoBase, motivoBase) {
+  const mult = cejatelMarkupFator();
+  return {
+    preco: roundPreco(precoBase * mult),
+    preco_base: precoBase,
+    motivo: `${motivoBase};markup+${CEJATEL_MARKUP_CATALOGO_PCT}pct`,
+  };
+}
+
 function produtoParaTabela(prod) {
   const acab = String(prod?.acabamento || '').toUpperCase();
   const tipo = String(prod?.tipo || '').toUpperCase();
@@ -79,10 +100,7 @@ function produtoParaTabela(prod) {
   };
 }
 
-/**
- * @returns {{ preco: number|null, faixa: string|null, motivo?: string, preco_base?: number|null }}
- */
-export function resolvePrecoCejatel(prod, classif, options = {}) {
+function resolvePrecoFicticio(prod, classif, options = {}) {
   const fmtOrig = normFmt(prod?.formato || prod?.titulo || '');
   const prodFg = produtoParaTabela(prod);
   const classifFg = classificarFormigres({
@@ -94,10 +112,7 @@ export function resolvePrecoCejatel(prod, classif, options = {}) {
     classifFg.linha = 'polida';
   }
 
-  const attempts = [
-    { prod: prodFg, classif: classifFg, tag: 'directo' },
-  ];
-
+  const attempts = [{ prod: prodFg, classif: classifFg, tag: 'directo' }];
   if (fmtOrig === '68x68' || fmtOrig === '67x67') {
     attempts.push({
       prod: { ...prodFg, formato: '66x66', acabamento: 'MATE' },
@@ -107,23 +122,49 @@ export function resolvePrecoCejatel(prod, classif, options = {}) {
   }
 
   const multMarca = marcaFator(options.marcaNome || prod.marca_nome);
-
   for (const attempt of attempts) {
     const base = resolvePrecoFormigres(attempt.prod, attempt.classif);
     if (base.preco == null) continue;
     const precoBruto = base.preco * CEJATEL_BASE_FATOR * multMarca;
-    const preco = roundPreco(precoBruto);
+    const motivo =
+      (fmtOrig !== prodFg.formato ? `alias-${fmtOrig}->${prodFg.formato};` : '')
+      + `fict-formigres-${Math.round(CEJATEL_BASE_FATOR * 100)}pct`
+      + `;marca-x${multMarca}`
+      + (attempt.tag !== 'directo' ? `;${attempt.tag}` : '');
+    return {
+      preco_base: roundPreco(precoBruto),
+      faixa: base.faixa ? `cejatel-fict-${base.faixa}` : 'cejatel-fict',
+      motivo,
+    };
+  }
+  return null;
+}
+
+/**
+ * @returns {{ preco: number|null, faixa: string|null, motivo?: string, preco_base?: number|null }}
+ */
+export function resolvePrecoCejatel(prod, classif, options = {}) {
+  const hit = lookupPrecoExportadora(prod, options);
+  if (hit?.preco_tabela != null) {
+    const { preco, preco_base, motivo } = aplicarMarkup(hit.preco_tabela, hit.motivo);
     return {
       preco,
-      preco_base: base.preco,
-      faixa: base.faixa ? `cejatel-fict-${base.faixa}` : 'cejatel-fict',
-      motivo:
-        (fmtOrig !== prodFg.formato ? `alias-${fmtOrig}->${prodFg.formato};` : '')
-        + `formigres-${Math.round(CEJATEL_BASE_FATOR * 100)}pct`
-        + `;marca-x${multMarca}`
-        + (attempt.tag !== 'directo' ? `;${attempt.tag}` : ''),
+      preco_base,
+      faixa: 'cejatel-exportadora',
+      motivo,
     };
   }
 
-  return { preco: null, faixa: null, preco_base: null, motivo: 'fora-tabela-ficticia' };
+  const fict = resolvePrecoFicticio(prod, classif, options);
+  if (fict) {
+    const { preco, preco_base, motivo } = aplicarMarkup(fict.preco_base, fict.motivo);
+    return {
+      preco,
+      preco_base,
+      faixa: fict.faixa,
+      motivo,
+    };
+  }
+
+  return { preco: null, faixa: null, preco_base: null, motivo: 'fora-tabela' };
 }

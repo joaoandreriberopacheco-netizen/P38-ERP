@@ -215,6 +215,7 @@
     "catalogo:snapshot-cejatel": "node scripts/catalogo/snapshot-cejatel.mjs",
     "catalogo:snapshot-gabriela": "node scripts/catalogo/snapshot-gabriela.mjs",
     "catalogo:classificar-cejatel": "node scripts/catalogo/classificar-cejatel-completo.mjs",
+    "catalogo:build-tabela-cejatel-exportadora": "python3 scripts/catalogo/build-cejatel-tabela-exportadora-json.py",
     "catalogo:classificar-gabriela": "node scripts/catalogo/classificar-gabriela-completo.mjs",
     "catalogo:html-gabriela": "node scripts/catalogo/gerar-html-gabriela-catalogo.mjs",
     "catalogo:publicar-gabriela": "npm run catalogo:snapshot-gabriela && npm run catalogo:classificar-gabriela && npm run catalogo:html-gabriela",
