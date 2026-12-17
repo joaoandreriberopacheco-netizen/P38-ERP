@@ -15,6 +15,7 @@ const TARGETS = [
   { label: 'Savane', dir: 'deploy/catalogo-savane', project: 'prj_5FnYYBxTOWRIHkF6QNux8A7v5Ykg', entry: 'index.html' },
   { label: 'Formigres', dir: 'deploy/catalogo-formigres', project: 'prj_FIL3vda5AshbjOZJOX39d9sQWs3b', entry: 'catalogo.html' },
   { label: 'Carmelo Fior', dir: 'deploy/catalogo-carmelo-fior', project: 'prj_CqmhkxAr7jG438YBk77f1KB2Koxl', entry: 'index.html' },
+  { label: 'Cejatel', dir: 'deploy/catalogo-cejatel', project: 'prj_yEaTA3PbTeRhniWAcTGQKOKgNgKQ', entry: 'index.html' },
 ];
 
 function log(line) {

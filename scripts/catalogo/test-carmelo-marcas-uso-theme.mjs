@@ -14,6 +14,9 @@ for (const marca of CARMELO_FIOR_MARCAS) {
     themeToggle: html.includes('id="theme-toggle"'),
     darkCss: html.includes('b2b-dark') || html.includes('data-theme="dark"'),
     withUsoInJson: (html.match(/"local_uso":"L[A-E]"/g) || []).length,
+    formatoGuide: marca.formatoGuideFile
+      ? html.includes('id="b2b-formato-guide"') && html.includes('B2B_FORMATO_GUIDE_SRC')
+      : true,
   };
 }
 const ok = Object.values(checks).every((c) => c.exists && c.usoBadge && c.themeToggle && c.darkCss);

@@ -52,6 +52,13 @@ export function buildSavaneMastheadMenuBtnHtml() {
   </button>`;
 }
 
+/** Mobile: reaparece ao rolar a lista (hambúrguer do masthead fora da tela). */
+export function buildB2bFacetFilterFabHtml() {
+  return `<button type="button" class="b2b-facet-filter-fab" id="b2b-facet-filter-fab" aria-expanded="false" aria-controls="savane-filter-sidebar" aria-label="Abrir menu de filtros" hidden>
+    <span class="savane-masthead-menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+  </button>`;
+}
+
 export function buildB2bFacetSidebarDescontoHtml() {
   return `<div class="site-desconto savane-sidebar-desconto">
         <label for="desconto-pct">Desc. comercial</label>
@@ -110,9 +117,9 @@ export function buildB2bFacetMastheadHtml({
     </div>`;
 }
 
-export const B2B_FACET_FILTER_SKINS_JS = ['savane', 'formigres', 'arielle'];
+export const B2B_FACET_FILTER_SKINS_JS = ['savane', 'formigres', 'arielle', 'cejatel'];
 
-/** Guia visual de formatos (Formigres / Fiorano) — painel «Formato» do menu de filtros. */
+/** Guia visual de formatos — painel do sidebar ao abrir o grupo «Formato» (Formigres + marcas Carmelo). */
 export function buildB2bFormatoGuideHtml(imgDataUri = '') {
   if (!imgDataUri) return '';
   return `<div class="b2b-formato-guide" id="b2b-formato-guide" hidden>
@@ -481,11 +488,13 @@ export function buildSavaneFilterClientJs(meta, copy) {
       if (clearBtn) clearBtn.classList.toggle('is-active', n > 0);
     }
     function savaneSyncSidebarTop() {
+      const block = document.getElementById('b2b-facet-masthead-block');
       const wrap =
         document.getElementById('b2b-facet-masthead-wrap') ||
         document.querySelector('.savane-masthead');
-      if (!wrap) return;
-      const h = Math.max(0, Math.round(wrap.getBoundingClientRect().height));
+      const el = block || wrap;
+      if (!el) return;
+      const h = Math.max(0, Math.round(el.getBoundingClientRect().height));
       document.documentElement.style.setProperty('--savane-masthead-h', h + 'px');
     }
     function savaneFilterCloseLevel2Panel() {
@@ -534,18 +543,144 @@ export function buildSavaneFilterClientJs(meta, copy) {
     function savaneFilterSyncMenuTriggers(open) {
       const btn = document.getElementById('savane-masthead-menu-btn');
       const edge = document.getElementById('savane-filter-edge-open');
+      const fab = document.getElementById('b2b-facet-filter-fab');
       btn?.setAttribute('aria-expanded', open ? 'true' : 'false');
       btn?.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu de filtros');
       btn?.classList.toggle('is-open', open);
       edge?.setAttribute('aria-expanded', open ? 'true' : 'false');
       edge?.classList.toggle('is-sidebar-open', open);
+      fab?.setAttribute('aria-expanded', open ? 'true' : 'false');
+      fab?.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu de filtros');
+      fab?.classList.toggle('is-menu-open', open);
       document.body.classList.toggle('savane-filter-menu-open', open && savaneFilterMediaMobile());
+    }
+    function initB2bFacetFilterFab() {
+      const fab = document.getElementById('b2b-facet-filter-fab');
+      const menuBtn = document.getElementById('savane-masthead-menu-btn');
+      if (!fab || !menuBtn || !b2bFacetFiltersEnabled()) return;
+      fab.hidden = false;
+      const syncFabVisibility = (visible) => {
+        if (!savaneFilterMediaMobile()) {
+          fab.classList.remove('is-visible');
+          return;
+        }
+        fab.classList.toggle('is-visible', visible);
+      };
+      if (typeof IntersectionObserver !== 'function') {
+        syncFabVisibility(true);
+      } else {
+        const obs = new IntersectionObserver(
+          (entries) => {
+            const entry = entries[0];
+            if (!entry) return;
+            syncFabVisibility(!entry.isIntersecting);
+          },
+          { threshold: 0, root: null, rootMargin: '0px' },
+        );
+        obs.observe(menuBtn);
+        window.addEventListener(
+          'resize',
+          () => {
+            if (!savaneFilterMediaMobile()) syncFabVisibility(false);
+            else syncFabVisibility(menuBtn.getBoundingClientRect().bottom < 0);
+          },
+          { passive: true },
+        );
+      }
+      fab.addEventListener('click', () => savaneToggleFilterMenu());
+    }
+    function initSavaneFilterSidebarSwipe() {
+      const side = document.getElementById('savane-filter-sidebar');
+      if (!side) return;
+      let startX = 0;
+      let startY = 0;
+      let startT = 0;
+      let tracking = false;
+      let dragging = false;
+      const SWIPE_MIN_PX = 56;
+      const SWIPE_MIN_VEL = 0.35;
+      const HORIZ_RATIO = 1.35;
+
+      side.addEventListener(
+        'touchstart',
+        (e) => {
+          if (!savaneFilterMediaMobile()) return;
+          if (!side.classList.contains('is-menu-open')) return;
+          if (e.touches.length !== 1) return;
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+          startT = Date.now();
+          tracking = true;
+          dragging = false;
+        },
+        { passive: true },
+      );
+
+      side.addEventListener(
+        'touchmove',
+        (e) => {
+          if (!tracking || !savaneFilterMediaMobile()) return;
+          const x = e.touches[0].clientX;
+          const y = e.touches[0].clientY;
+          const dx = x - startX;
+          const dy = y - startY;
+          if (!dragging) {
+            if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+            if (Math.abs(dx) < Math.abs(dy) * HORIZ_RATIO) {
+              tracking = false;
+              return;
+            }
+            if (dx > 4) {
+              tracking = false;
+              return;
+            }
+            dragging = true;
+            side.classList.add('is-swipe-dragging');
+          }
+          if (!dragging) return;
+          const tx = Math.min(0, Math.max(dx, -side.offsetWidth));
+          side.style.transform = 'translateX(' + tx + 'px)';
+          const fade = Math.max(0, 1 + tx / Math.max(side.offsetWidth, 1));
+          side.style.opacity = String(fade);
+          e.preventDefault();
+        },
+        { passive: false },
+      );
+
+      const endSwipe = (e) => {
+        if (!tracking && !dragging) return;
+        const wasDragging = dragging;
+        tracking = false;
+        dragging = false;
+        if (!wasDragging) return;
+        const x = e.changedTouches[0].clientX;
+        const dx = x - startX;
+        const dt = Math.max(Date.now() - startT, 1);
+        const vel = -dx / dt;
+        savaneFilterSidebarResetSwipeTransform();
+        if (dx < -SWIPE_MIN_PX || (dx < -24 && vel > SWIPE_MIN_VEL)) savaneCloseFilterMenu();
+      };
+
+      side.addEventListener('touchend', endSwipe, { passive: true });
+      side.addEventListener('touchcancel', () => {
+        tracking = false;
+        if (dragging) savaneFilterSidebarResetSwipeTransform();
+        dragging = false;
+      });
+    }
+    function savaneFilterSidebarResetSwipeTransform() {
+      const side = document.getElementById('savane-filter-sidebar');
+      if (!side) return;
+      side.style.transform = '';
+      side.style.opacity = '';
+      side.classList.remove('is-swipe-dragging');
     }
     function savaneToggleFilterMenu(forceOpen) {
       const side = document.getElementById('savane-filter-sidebar');
       const backdrop = document.getElementById('savane-filter-backdrop');
       if (!side) return;
       const open = forceOpen != null ? forceOpen : !side.classList.contains('is-menu-open');
+      if (!open) savaneFilterSidebarResetSwipeTransform();
       side.classList.toggle('is-menu-open', open);
       side.setAttribute('aria-hidden', open ? 'false' : 'true');
       savaneFilterSyncMenuTriggers(open);
@@ -641,6 +776,7 @@ export function buildSavaneFilterClientJs(meta, copy) {
         const t = e.target;
         if (side.contains(t)) return;
         if (menuBtn?.contains(t)) return;
+        if (document.getElementById('b2b-facet-filter-fab')?.contains(t)) return;
         savaneCloseFilterMenu();
       });
       document.addEventListener('keydown', (e) => {
@@ -718,6 +854,8 @@ export function buildSavaneFilterClientJs(meta, copy) {
       document.getElementById('savane-filter-sheet-backdrop')?.addEventListener('click', savaneFilterCloseSheet);
       document.getElementById('savane-filter-sheet-done')?.addEventListener('click', savaneFilterCloseSheet);
       document.getElementById('savane-filter-sheet-clear')?.addEventListener('click', savaneFilterClearGroup);
+      initB2bFacetFilterFab();
+      initSavaneFilterSidebarSwipe();
     }
   `;
 }

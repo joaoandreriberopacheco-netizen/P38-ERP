@@ -19,6 +19,13 @@ function checkHtml(name, html) {
     applyFacet: html.includes('savaneRowPassesFacetFilters'),
     clearRail: html.includes('savaneFilterClearFromRail'),
     appShellClass: html.includes('app-shell-b2b-facet'),
+    mastheadPinCss:
+      html.includes('.b2b-facet-masthead-wrap') &&
+      /b2b-facet-masthead-wrap[\s\S]{0,200}position:\s*sticky/.test(html),
+    mobileFilterFab:
+      html.includes('id="b2b-facet-filter-fab"') && html.includes('initB2bFacetFilterFab'),
+    sidebarSwipeDismiss:
+      html.includes('initSavaneFilterSidebarSwipe') && html.includes('is-swipe-dragging'),
     noOldSiteBarOnly: isCarmeloMarcaDeploy || name === 'formigres'
       ? html.indexOf('<header class="savane-masthead"') <
         html.indexOf('<div class="toolbar toolbar-carmelo-lean"')
@@ -40,6 +47,10 @@ function checkHtml(name, html) {
     checks.mobileSidebarClose = html.includes('id="savane-filter-mobile-close"');
     checks.formigresRichCard =
       html.includes('B2B_RICH_CARD = true') && html.includes('catalog-card-carmelo');
+    checks.lineItemTotalOnRichCard =
+      html.includes('catalog-card-spec-sub') &&
+      html.includes("label: 'Total'") &&
+      html.includes('renderCatalogCardCarmelo(rowData.item, cardOpts)');
     checks.formigresLeanToolbar =
       html.includes('toolbar-carmelo-lean') && !html.includes('id="clear-qty-main"');
     checks.formigresPdfLogo = html.includes('const PDF_BRAND_LOGO = "data:');
@@ -71,6 +82,10 @@ function checkHtml(name, html) {
       html.includes('function catalogFormatoAspectRatio') &&
       html.includes('catalog-card-thumb-formato') &&
       html.includes('object-fit: contain');
+    checks.b2bSearchBarCompact =
+      html.includes('min-height: 40px') &&
+      html.includes('max-height: 44px') &&
+      html.includes('#app-shell.app-shell-b2b-facet .toolbar .search');
   }
   if (name === 'arielle' || name === 'fiorano') {
     checks.carmeloCleanMasthead =
@@ -109,6 +124,10 @@ function checkHtml(name, html) {
     checks.tourInSidebar = html.includes('id="savane-filter-rail-tour"');
     checks.noHelpTourFab = !html.includes('id="help-tour-fab"');
     checks.carmeloTourKeyV2 = html.includes(`carmelo-${name}-catalog-tour-v2`);
+    checks.b2bSearchBarCompact =
+      html.includes('min-height: 40px') &&
+      html.includes('max-height: 44px') &&
+      html.includes('#app-shell.app-shell-b2b-facet .toolbar .search');
   }
   if (name === 'fiorano') {
     checks.fioranoMutedAccent = !html.includes('--accent: #2563eb');
@@ -118,7 +137,8 @@ function checkHtml(name, html) {
     checks.formatoGuideZoom = html.includes('openB2bFormatoGuideZoom');
   }
   if (name === 'arielle') {
-    checks.noFormatoGuidePanel = !html.includes('id="b2b-formato-guide"');
+    checks.formatoGuide = html.includes('id="b2b-formato-guide"');
+    checks.formatoGuideZoom = html.includes('openB2bFormatoGuideZoom');
   }
   return checks;
 }

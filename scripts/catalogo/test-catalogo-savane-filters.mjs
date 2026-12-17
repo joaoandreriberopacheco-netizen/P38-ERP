@@ -48,6 +48,8 @@ const checks = {
   tipologiaBadgeTitle:
     html.includes('function catalogFacetTextureBadgeTitle')
     && html.includes("CATALOG_SKIN === 'savane' ? 'Tipologia'"),
+  formatoGuide: html.includes('id="b2b-formato-guide"') && html.includes('B2B_FORMATO_GUIDE_SRC'),
+  formatoGuideZoom: html.includes('openB2bFormatoGuideZoom'),
   cardSpecStackedHead:
     html.includes('pedido-card-spec-stacked') && html.includes('<thead><tr>'),
   fabricanteCodigoOnly:
