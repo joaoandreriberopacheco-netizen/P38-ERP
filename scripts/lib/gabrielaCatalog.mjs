@@ -122,7 +122,7 @@ export function enrichProductFromHtml(raw, html) {
   const m2_por_caixa = parseNumPt(tech['M² por Caixa'] || tech['M2 por Caixa'] || '');
   const pecas_por_caixa = parseNumPt(tech['Peças por Caixa'] || '');
   const peso_kg_caixa = parseNumPt(tech['Peso por Caixa'] || '');
-  const acabamento = tech.Acabamento || tech.Superfície || '';
+  const acabamento = String(tech.Acabamento || '').trim();
   const { urls, imagem_url, imagem_amb_url } = pickImages(raw.images || []);
 
   return {

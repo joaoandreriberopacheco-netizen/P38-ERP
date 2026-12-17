@@ -490,13 +490,11 @@ export function buildSavaneFilterClientJs(meta, copy) {
       if (clearBtn) clearBtn.classList.toggle('is-active', n > 0);
     }
     function savaneSyncSidebarTop() {
-      const block = document.getElementById('b2b-facet-masthead-block');
       const wrap =
         document.getElementById('b2b-facet-masthead-wrap') ||
         document.querySelector('.savane-masthead');
-      const el = block || wrap;
-      if (!el) return;
-      const h = Math.max(0, Math.round(el.getBoundingClientRect().height));
+      if (!wrap) return;
+      const h = Math.max(0, Math.round(wrap.getBoundingClientRect().height));
       document.documentElement.style.setProperty('--savane-masthead-h', h + 'px');
     }
     function savaneFilterCloseLevel2Panel() {
@@ -562,10 +560,6 @@ export function buildSavaneFilterClientJs(meta, copy) {
       if (!fab || !menuBtn || !b2bFacetFiltersEnabled()) return;
       fab.hidden = false;
       const syncFabVisibility = (visible) => {
-        if (!savaneFilterMediaMobile()) {
-          fab.classList.remove('is-visible');
-          return;
-        }
         fab.classList.toggle('is-visible', visible);
       };
       if (typeof IntersectionObserver !== 'function') {
@@ -583,8 +577,14 @@ export function buildSavaneFilterClientJs(meta, copy) {
         window.addEventListener(
           'resize',
           () => {
-            if (!savaneFilterMediaMobile()) syncFabVisibility(false);
-            else syncFabVisibility(menuBtn.getBoundingClientRect().bottom < 0);
+            syncFabVisibility(menuBtn.getBoundingClientRect().bottom < 0);
+          },
+          { passive: true },
+        );
+        window.addEventListener(
+          'scroll',
+          () => {
+            syncFabVisibility(menuBtn.getBoundingClientRect().bottom < 0);
           },
           { passive: true },
         );
@@ -749,6 +749,10 @@ export function buildSavaneFilterClientJs(meta, copy) {
       if (!b2bFacetFiltersEnabled() || !SAVANE_FILTER_META) return;
       savaneSyncSidebarTop();
       window.addEventListener('resize', savaneSyncSidebarTop);
+      const mastheadWrap = document.getElementById('b2b-facet-masthead-wrap');
+      if (mastheadWrap && typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(() => savaneSyncSidebarTop()).observe(mastheadWrap);
+      }
       savaneFilterSyncPanelUi('formato');
       savaneFilterUpdateRailState();
       savaneFilterUpdateSidebarSummary();

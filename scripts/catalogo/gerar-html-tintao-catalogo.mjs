@@ -342,7 +342,7 @@ const CONFIGS = {
     qtyUnit: 'caixa',
     qtyLabel: 'Caixas',
     qtyLabelPl: 'caixas',
-    demoBanner: 'Preços demonstrativos para montagem de pedido — valores fictícios, não são tabela comercial.',
+    demoBanner: '',
     themeKey: 'gabriella-catalog-theme-v1',
     qtyKey: 'gabriella-catalog-qty-v1',
     descontoKey: 'gabriella-catalog-desconto-v1',
@@ -2288,10 +2288,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
             Como este produto já possui alíquota zero de IPI na tabela nacional, o preço não sofre alterações.
           </p>
         </div>
-        <p class="regime-dialog-summary" id="regime-dialog-summary" hidden></p>
-        <div class="regime-dialog-actions">
-          <button type="button" class="btn btn-primary" id="regime-dialog-apply">Concluir</button>
-        </div>`
+        <p class="regime-dialog-summary" id="regime-dialog-summary" hidden></p>`
     : '';
   const regimePanelHtml = isB2bSkin
     ? `<section class="regime-panel${carmeloMarcaLeanChrome ? ' regime-panel-offscreen' : ''}" id="regime-panel" aria-label="Regime especial Suframa"${carmeloMarcaLeanChrome ? ' hidden' : ''}>
@@ -4695,15 +4692,19 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       }
       document.getElementById('regime-overlay')?.classList.remove('open');
     }
-    function applyRegimeDialog() {
+    function persistRegimeFromDialog() {
       const draft = readRegimeDialogForm();
       const enabledEl = document.getElementById('regime-dialog-enabled');
       regimeState.compradorUf = draft.compradorUf;
       regimeState.destino = draft.destino;
       regimeState.tributario = draft.tributario;
       regimeState.enabled = !!enabledEl?.checked;
-      closeRegimeDialog();
       commitRegimeChange();
+      syncRegimeDialogPreview();
+    }
+    function applyRegimeDialog() {
+      persistRegimeFromDialog();
+      closeRegimeDialog();
     }
     function cancelRegimeDialog() {
       closeRegimeDialog();
@@ -4790,15 +4791,17 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         }
       });
       bindClick('regime-edit-btn', () => openRegimeDialog('edit'));
-      bindClick('regime-dialog-apply', applyRegimeDialog);
       bindClick('regime-dialog-close', cancelRegimeDialog);
-      document.getElementById('regime-dialog-enabled')?.addEventListener('change', syncRegimeDialogUi);
+      document.getElementById('regime-dialog-enabled')?.addEventListener('change', () => {
+        syncRegimeDialogUi();
+        persistRegimeFromDialog();
+      });
       document.getElementById('regime-overlay')?.addEventListener('click', (e) => {
         if (e.target.id === 'regime-overlay') cancelRegimeDialog();
       });
-      compradorEl?.addEventListener('change', syncRegimeDialogPreview);
-      destinoEl?.addEventListener('change', syncRegimeDialogPreview);
-      tributarioEl?.addEventListener('change', syncRegimeDialogPreview);
+      compradorEl?.addEventListener('change', persistRegimeFromDialog);
+      destinoEl?.addEventListener('change', persistRegimeFromDialog);
+      tributarioEl?.addEventListener('change', persistRegimeFromDialog);
     }
     let groupBy = CATALOG_SKIN === 'pagleve' ? 'acabamento-formato' : 'formato-acabamento';
     try {
@@ -5674,6 +5677,10 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         const tip = String(item.tipologia || item.textura_fabricante || '').trim();
         if (tip) return tip;
       }
+      if (CATALOG_SKIN === 'gabriela') {
+        const acab = String(item.acabamento_label || item.formigres_acabamento || '').trim();
+        if (acab) return acab;
+      }
       const lbl = String(item.textura_label || '').trim();
       if (lbl) return lbl;
       const fab = String(item.textura_fabricante || '').trim();
@@ -5714,8 +5721,14 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     function catalogFacetTextureBadgeTitle(item) {
       const raw = CATALOG_SKIN === 'savane'
         ? (item.tipologia || item.textura_fabricante || '')
-        : (item.textura_fabricante || item.textura_label || '');
-      const noun = CATALOG_SKIN === 'savane' ? 'Tipologia' : 'Textura / superfície';
+        : CATALOG_SKIN === 'gabriela'
+          ? (item.acabamento_label || item.formigres_acabamento || item.textura_label || '')
+          : (item.textura_fabricante || item.textura_label || '');
+      const noun = CATALOG_SKIN === 'savane'
+        ? 'Tipologia'
+        : CATALOG_SKIN === 'gabriela'
+          ? 'Acabamento'
+          : 'Textura / superfície';
       return raw ? (noun + ' — ' + raw) : (noun + ' — especificação de fábrica');
     }
     function renderTexturaBadge(item) {

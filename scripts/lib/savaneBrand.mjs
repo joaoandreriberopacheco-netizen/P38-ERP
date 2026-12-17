@@ -730,9 +730,12 @@ function carmeloMarcaLeanChromeCss(scope) {
     }
     ${scope} .savane-filter-regime-body {
       padding: 4px 14px 16px;
+      max-height: min(72vh, calc(100vh - var(--savane-masthead-h, 56px) - 48px));
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
     }
     ${scope} .savane-filter-regime-body .regime-dialog-actions {
-      margin-top: 12px;
+      display: none;
     }
     ${scope} .savane-filter-regime-body .regime-dialog-fields {
       margin-top: 8px;
@@ -1804,40 +1807,47 @@ export function buildB2bFacetMastheadPinCss() {
       max-height: 44px;
       box-sizing: border-box;
     }
+    ${f(' .b2b-facet-filter-fab')} {
+      position: fixed;
+      left: max(10px, env(safe-area-inset-left, 0px));
+      top: max(8px, env(safe-area-inset-top, 0px));
+      z-index: 96;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      height: 48px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 12px;
+      background: var(--accent, ${SAVANE_BRAND.terracotta});
+      color: #fff;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, .22);
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform .15s ease, opacity .15s ease;
+    }
+    ${f(' .b2b-facet-filter-fab.is-visible')} {
+      display: flex;
+    }
+    ${f(' .b2b-facet-filter-fab.is-menu-open')} {
+      display: none !important;
+    }
+    ${f(' .b2b-facet-filter-fab:active')} {
+      transform: scale(.96);
+    }
+    ${f(' .b2b-facet-filter-fab .savane-masthead-menu-icon')} {
+      align-items: center;
+    }
     @media ${B2B_MQ_MOBILE_LIKE} {
       ${f(' .b2b-facet-filter-fab')} {
-        position: fixed;
-        left: max(10px, env(safe-area-inset-left, 0px));
+        top: auto;
         bottom: calc(72px + env(safe-area-inset-bottom, 0px));
-        z-index: 96;
-        display: none;
-        align-items: center;
-        justify-content: center;
         width: 52px;
         height: 52px;
-        margin: 0;
-        padding: 0;
-        border: 0;
         border-radius: 14px;
-        background: var(--accent, ${SAVANE_BRAND.terracotta});
-        color: #fff;
-        box-shadow: 0 6px 24px rgba(0, 0, 0, .22);
-        cursor: pointer;
-        touch-action: manipulation;
-        -webkit-tap-highlight-color: transparent;
-        transition: transform .15s ease, opacity .15s ease;
-      }
-      ${f(' .b2b-facet-filter-fab.is-visible')} {
-        display: flex;
-      }
-      ${f(' .b2b-facet-filter-fab.is-menu-open')} {
-        display: none !important;
-      }
-      ${f(' .b2b-facet-filter-fab:active')} {
-        transform: scale(.96);
-      }
-      ${f(' .b2b-facet-filter-fab .savane-masthead-menu-icon')} {
-        align-items: center;
       }
     }
     @media (prefers-reduced-motion: reduce) {
