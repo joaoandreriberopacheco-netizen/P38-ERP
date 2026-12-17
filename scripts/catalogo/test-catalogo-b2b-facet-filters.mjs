@@ -24,6 +24,10 @@ function checkHtml(name, html) {
       /b2b-facet-masthead-wrap[\s\S]{0,200}position:\s*sticky/.test(html),
     mobileFilterFab:
       html.includes('id="b2b-facet-filter-fab"') && html.includes('initB2bFacetFilterFab'),
+    filterRailActiveChips:
+      html.includes('id="savane-filter-rail-active"') && html.includes('savaneFilterRenderRailActiveBadges'),
+    filterTagsGrid:
+      html.includes('savane-filter-tags--grid') && html.includes('savaneFilterSortFormatoList'),
     sidebarSwipeDismiss:
       html.includes('initSavaneFilterSidebarSwipe') && html.includes('is-swipe-dragging'),
     noOldSiteBarOnly: isCarmeloMarcaDeploy || name === 'formigres'

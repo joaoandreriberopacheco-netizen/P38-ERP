@@ -170,6 +170,7 @@ export function buildSavaneFilterRailHtml(extraFilterPanelHtml = '', options = {
       <nav class="savane-filter-rail" id="savane-filter-rail">
         ${railButtonsHtml({ regimeInSidebar, tourInSidebar, discountInSidebar, skin })}
       </nav>
+      <div class="savane-filter-rail-active" id="savane-filter-rail-active" hidden aria-label="Filtros selecionados"></div>
     </div>
     <div class="savane-filter-layer savane-filter-layer-2 savane-filter-panel" id="savane-filter-panel" aria-labelledby="savane-filter-panel-title" aria-label="Segundo nível — opções do filtro">
       <header class="savane-filter-panel-head">
@@ -291,6 +292,30 @@ export function buildSavaneFilterClientJs(meta, copy) {
       if (sec === 'retangular') return 'Retangular';
       return 'Outros formatos';
     }
+    function savaneFormatoSortMeta(id) {
+      const m = String(id || '').match(/^(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)$/i);
+      if (!m) return { minSide: Number.POSITIVE_INFINITY, maxSide: Number.POSITIVE_INFINITY, area: Number.POSITIVE_INFINITY };
+      const w = Number(m[1]);
+      const h = Number(m[2]);
+      return { minSide: Math.min(w, h), maxSide: Math.max(w, h), area: w * h };
+    }
+    function savaneFilterSortFormatoList(list) {
+      return [...list].sort((a, b) => {
+        const ka = savaneFormatoSortMeta(a.id);
+        const kb = savaneFormatoSortMeta(b.id);
+        if (ka.minSide !== kb.minSide) return ka.minSide - kb.minSide;
+        if (ka.maxSide !== kb.maxSide) return ka.maxSide - kb.maxSide;
+        if (ka.area !== kb.area) return ka.area - kb.area;
+        return String(a.label || '').localeCompare(String(b.label || ''), 'pt-BR');
+      });
+    }
+    function savaneFilterTagLabel(group, id) {
+      const list = savaneFilterMetaList(group);
+      const hit = list.find((e) => e.id === id);
+      if (!hit) return String(id || '');
+      if (group === 'uso') return hit.code || hit.badge || hit.label;
+      return hit.label || id;
+    }
     function savaneFilterUsoLegendTagHtml(entry, on) {
       const badge = entry.badge || entry.code || entry.id;
       const detail = entry.detail || entry.label || '';
@@ -299,11 +324,76 @@ export function buildSavaneFilterClientJs(meta, copy) {
         '<span class="savane-filter-tag-copy">' + esc(detail) + '</span>' +
         '</button>';
     }
+    function savaneFilterRenderRailActiveBadges() {
+      const el = document.getElementById('savane-filter-rail-active');
+      if (!el) return;
+      const chips = [];
+      for (const group of ['formato', 'linha', 'textura', 'uso']) {
+        const set = savaneFilterActiveSet(group);
+        for (const id of set) {
+          chips.push({ group, id, label: savaneFilterTagLabel(group, id) });
+        }
+      }
+      if (typeof regimeState !== 'undefined' && regimeState && regimeState.enabled) {
+        chips.push({ group: 'regime', id: 'on', label: 'Suframa' });
+      }
+      const com = typeof descontoComercialPct !== 'undefined' ? descontoComercialPct : 0;
+      const inc = typeof descontoIncentivoPct === 'function' ? descontoIncentivoPct() : 0;
+      if (com > 0) chips.push({ group: 'desconto', id: 'comercial', label: 'Desc. ' + fmtDecimal(com, 1) + '%' });
+      if (inc > 0) chips.push({ group: 'desconto', id: 'suframa', label: 'Suframa ' + fmtDecimal(inc, 1) + '%' });
+      el.hidden = chips.length === 0;
+      if (!chips.length) {
+        el.innerHTML = '';
+        return;
+      }
+      el.innerHTML = chips
+        .map(
+          (c) =>
+            '<button type="button" class="savane-filter-rail-chip" data-savane-rail-chip-group="' +
+            esc(c.group) +
+            '" data-savane-rail-chip-id="' +
+            esc(c.id) +
+            '" aria-label="Remover filtro ' +
+            esc(c.label) +
+            '">' +
+            '<span class="savane-filter-rail-chip-label">' +
+            esc(c.label) +
+            '</span>' +
+            '<span class="savane-filter-rail-chip-x" aria-hidden="true">×</span>' +
+            '</button>',
+        )
+        .join('');
+    }
+    function savaneFilterRemoveRailChip(group, id) {
+      if (group === 'regime') {
+        if (typeof regimeState !== 'undefined' && regimeState) {
+          regimeState.enabled = false;
+          if (typeof commitRegimeChange === 'function') commitRegimeChange();
+          if (typeof populateRegimeDialogForm === 'function') populateRegimeDialogForm();
+          if (typeof syncRegimeDialogUi === 'function') syncRegimeDialogUi();
+        }
+        savaneFilterUpdateSidebarSummary();
+        applySearch(document.getElementById('search')?.value || '');
+        return;
+      }
+      if (group === 'desconto') {
+        if (id === 'comercial' && typeof setDesconto === 'function') setDesconto(0);
+        savaneFilterUpdateSidebarSummary();
+        return;
+      }
+      const set = savaneFilterActiveSet(group);
+      if (set.has(id)) set.delete(id);
+      savaneFilterSyncPanelUi(savaneFilterOpenGroup || group);
+      savaneFilterUpdateSidebarSummary();
+      applySearch(document.getElementById('search')?.value || '');
+    }
     function savaneFilterRenderTags(container, group) {
       if (!container) return;
       container.classList.toggle('savane-filter-tags--uso-legend', group === 'uso');
+      container.classList.toggle('savane-filter-tags--grid', group !== 'uso');
       const selected = savaneFilterActiveSet(group);
-      const list = savaneFilterMetaList(group);
+      let list = savaneFilterMetaList(group);
+      if (group === 'formato') list = savaneFilterSortFormatoList(list);
       let lastSec = null;
       container.innerHTML = list.map((entry) => {
         let head = '';
@@ -488,6 +578,7 @@ export function buildSavaneFilterClientJs(meta, copy) {
         }
       }
       if (clearBtn) clearBtn.classList.toggle('is-active', n > 0);
+      savaneFilterRenderRailActiveBadges();
     }
     function savaneSyncSidebarTop() {
       const wrap =
@@ -798,6 +889,15 @@ export function buildSavaneFilterClientJs(meta, copy) {
         const btn = e.target.closest('[data-savane-filter-group]');
         if (!btn || savaneFilterMediaMobile()) return;
         savaneFilterHoverDesktopGroup(btn.getAttribute('data-savane-filter-group'));
+      });
+      document.getElementById('savane-filter-rail-active')?.addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-savane-rail-chip-group]');
+        if (!chip) return;
+        e.preventDefault();
+        savaneFilterRemoveRailChip(
+          chip.getAttribute('data-savane-rail-chip-group'),
+          chip.getAttribute('data-savane-rail-chip-id'),
+        );
       });
       rail?.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-savane-clear-all]');

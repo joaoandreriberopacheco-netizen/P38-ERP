@@ -1949,11 +1949,67 @@ export function buildSavaneFilterNavCss() {
     }
     ${f(' .savane-filter-rail')} {
       flex: 1 1 auto;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       gap: 4px;
-      padding: 18px 0 20px;
+      padding: 18px 0 12px;
       overflow: auto;
+    }
+    ${f(' .savane-filter-rail-active')} {
+      flex: 0 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-content: flex-start;
+      justify-content: space-between;
+      max-height: min(38vh, 220px);
+      overflow-y: auto;
+      padding: 10px 12px 14px;
+      border-top: 1px solid rgba(255, 255, 255, .14);
+      -webkit-overflow-scrolling: touch;
+    }
+    ${f(' .savane-filter-rail-active[hidden]')} {
+      display: none !important;
+    }
+    ${f(' .savane-filter-rail-chip')} {
+      flex: 1 1 calc(50% - 3px);
+      min-width: 0;
+      max-width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin: 0;
+      padding: 5px 8px;
+      border: 1px solid rgba(255, 255, 255, .28);
+      border-radius: 4px;
+      background: rgba(255, 255, 255, .1);
+      color: #fff;
+      font-family: "Montserrat", sans-serif;
+      font-size: .58rem;
+      font-weight: 600;
+      line-height: 1.25;
+      text-align: left;
+      cursor: pointer;
+      transition: background .12s, border-color .12s;
+    }
+    ${f(' .savane-filter-rail-chip:hover')} {
+      background: rgba(255, 255, 255, .18);
+      border-color: rgba(255, 255, 255, .4);
+    }
+    ${f(' .savane-filter-rail-chip-label')} {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    ${f(' .savane-filter-rail-chip-x')} {
+      flex: 0 0 auto;
+      font-size: .85rem;
+      line-height: 1;
+      opacity: .85;
     }
     ${f(' .savane-filter-rail-btn')} {
       display: block;
@@ -2039,6 +2095,21 @@ export function buildSavaneFilterNavCss() {
       flex: 1 1 auto;
       align-content: flex-start;
       padding-bottom: 8px;
+    }
+    ${f(' .savane-filter-tags--grid')} {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      align-content: start;
+      justify-items: stretch;
+    }
+    ${f(' .savane-filter-tags--grid .savane-filter-section-label')} {
+      grid-column: 1 / -1;
+    }
+    ${f(' .savane-filter-tags--grid .savane-filter-tag:not(.savane-filter-tag--legend)')} {
+      width: 100%;
+      text-align: center;
+      justify-content: center;
     }
     ${f(' .savane-filter-tags--uso-legend')} {
       flex-direction: column;
@@ -2373,6 +2444,12 @@ export function buildSavaneFilterNavCss() {
       }
       ${f(' .savane-filter-rail-btn')} { padding: 12px 14px; }
       ${f(' .savane-filter-rail-label')} { font-size: .66rem; }
+      ${f(' .savane-filter-tags--grid')} {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      ${f(' .savane-filter-rail-chip')} {
+        flex: 1 1 100%;
+      }
       ${f(' .wrap.savane-wrap-with-filters')} {
         padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
       }

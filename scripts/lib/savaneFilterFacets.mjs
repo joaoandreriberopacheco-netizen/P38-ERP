@@ -156,16 +156,14 @@ export function buildSavaneFilterMeta(itens = [], legendCtx = {}) {
     if (uk) usos.set(uk, savaneUsoDisplayLabel(item));
   }
 
-  const sectionOrder = { quadrado: 0, retangular: 1, outro: 2 };
+  /** Crescente por menor lado × maior lado (independente de quadrado/retangular). */
   const sortFmt = (a, b) => {
     const ka = formatoSortMeta(a[0]);
     const kb = formatoSortMeta(b[0]);
-    if (sectionOrder[ka.section] !== sectionOrder[kb.section]) {
-      return sectionOrder[ka.section] - sectionOrder[kb.section];
-    }
-    if (ka.area !== kb.area) return ka.area - kb.area;
     if (ka.minSide !== kb.minSide) return ka.minSide - kb.minSide;
-    return ka.maxSide - kb.maxSide || a[1].localeCompare(b[1], 'pt-BR');
+    if (ka.maxSide !== kb.maxSide) return ka.maxSide - kb.maxSide;
+    if (ka.area !== kb.area) return ka.area - kb.area;
+    return a[1].localeCompare(b[1], 'pt-BR');
   };
 
   return {
