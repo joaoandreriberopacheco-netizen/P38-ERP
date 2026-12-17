@@ -494,7 +494,7 @@ export function buildSavaneB2bLayoutCss(heroBgDataUri = '') {
 }
 
 /** Catálogos B2B com menu hambúrguer + facetas (Savane, Formigres, Carmelo Fior). */
-export const B2B_FACET_FILTER_SKINS = ['savane', 'formigres', 'arielle', 'cejatel'];
+export const B2B_FACET_FILTER_SKINS = ['savane', 'formigres', 'arielle', 'cejatel', 'gabriela'];
 
 /** Sufixo repete em cada skin (evita `html[data-skin=a], html[b] .x` que estiliza o `<html>`). */
 export function b2bFacetFilterSelector(suffix = '') {
@@ -1714,6 +1714,48 @@ export function buildB2bFacetMastheadCss(skin) {
     }
     `;
   }
+  if (skin === 'gabriela') {
+    const gb = base('gabriela');
+    return `
+    ${B2B_MASTHEAD_MENU_BTN_BASE(gb)}
+    ${gb} .savane-masthead {
+      display: flex;
+      align-items: stretch;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 4px 20px rgba(0,0,0,.08);
+    }
+    ${gb} .savane-masthead-logo {
+      flex: 1 1 52%;
+      min-width: 0;
+      display: flex;
+      align-items: stretch;
+      background: #fff;
+      border-bottom: 1px solid rgba(61,185,201,.15);
+    }
+    ${gb} .savane-masthead-menu-btn {
+      background: var(--accent);
+    }
+    ${gb} .savane-masthead-menu-btn:hover,
+    ${gb} .savane-masthead-menu-btn.is-open {
+      background: var(--accent-bright);
+    }
+    ${gb} .savane-masthead-lockup { max-height: 40px; }
+    ${gb} .savane-masthead-tools {
+      background: var(--accent);
+    }
+    ${gb} .savane-masthead-tools .site-hub-link,
+    ${gb} .savane-masthead-tools .site-desconto label,
+    ${gb} .savane-masthead-tools .site-stat { color: #fff; }
+    ${gb} .savane-masthead-tools .site-desconto input {
+      border-color: rgba(255,255,255,.35);
+      background: rgba(255,255,255,.12);
+      color: #fff;
+    }
+    ${buildB2bRichCatalogUiCss(gb)}
+    `;
+  }
   return '';
 }
 
@@ -2390,6 +2432,7 @@ export function buildB2bCatalogDarkCss() {
     }
     html[data-theme="dark"][data-skin="formigres"] .toolbar,
     html[data-theme="dark"][data-skin="arielle"] .toolbar,
+    html[data-theme="dark"][data-skin="gabriela"] .toolbar,
     html[data-theme="dark"][data-skin="savane"] .toolbar {
       background: rgba(24, 24, 28, 0.94);
       backdrop-filter: blur(10px);
