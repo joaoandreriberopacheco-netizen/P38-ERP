@@ -1946,6 +1946,16 @@ function buildBrandSkinCss(skin) {
       --surface-3: #e8f4f7;
     }
     html[data-skin="gabriela"] .acc-linha > summary .acc-title { text-transform: none; letter-spacing: .01em; }
+    html[data-skin="gabriela"] .lightbox-panel {
+      border-radius: 0;
+    }
+    html[data-skin="gabriela"] .lightbox-stage {
+      background: #f9fcfd;
+    }
+    html[data-skin="gabriela"] .lightbox-close,
+    html[data-skin="gabriela"] .lightbox-fabricante-link {
+      border-radius: 0;
+    }
     `;
   }
   return css;

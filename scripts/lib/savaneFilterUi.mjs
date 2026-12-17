@@ -1,6 +1,10 @@
 /**
  * HTML + JS cliente — filtros Savane (menu hambúrguer + sidebar; desktop hover / mobile toque).
  */
+import { B2B_FACET_FILTER_SKINS } from './savaneBrand.mjs';
+
+/** Mesma lista que o CSS facet (`b2bFacetFilterSelector` em savaneBrand.mjs). */
+export const B2B_FACET_FILTER_SKINS_JS = B2B_FACET_FILTER_SKINS;
 
 export function savaneFacetTextureUiLabel(skin = '') {
   return skin === 'savane' ? 'Tipologia' : 'Textura';
@@ -116,8 +120,6 @@ export function buildB2bFacetMastheadHtml({
       ${statBelowHtml}
     </div>`;
 }
-
-export const B2B_FACET_FILTER_SKINS_JS = ['savane', 'formigres', 'arielle', 'cejatel'];
 
 /** Guia visual de formatos — painel do sidebar ao abrir o grupo «Formato» (Formigres + marcas Carmelo). */
 export function buildB2bFormatoGuideHtml(imgDataUri = '') {
