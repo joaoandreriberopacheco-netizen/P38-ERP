@@ -342,7 +342,7 @@ const CONFIGS = {
     qtyUnit: 'caixa',
     qtyLabel: 'Caixas',
     qtyLabelPl: 'caixas',
-    demoBanner: '',
+    demoBanner: 'Preços demonstrativos para montagem de pedido — valores fictícios, não são tabela comercial.',
     themeKey: 'gabriella-catalog-theme-v1',
     qtyKey: 'gabriella-catalog-qty-v1',
     descontoKey: 'gabriella-catalog-desconto-v1',

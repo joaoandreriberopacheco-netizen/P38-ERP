@@ -8,6 +8,7 @@ import path from 'node:path';
 import { readJson, snapshotPath } from '../lib/catalogoPaths.mjs';
 import { loadSnapshotFromFile } from '../lib/gabrielaSnapshot.mjs';
 import { labelUsoGabriela } from '../lib/classificarGabriela.mjs';
+import { resolvePrecoGabriella, TABELA_GABRIELLA_META } from '../lib/gabriellaTabelaPrecos.mjs';
 
 const OUT_DIR = path.join(process.cwd(), 'docs', 'imports-local', 'gabriela', 'classificacao');
 
@@ -38,6 +39,7 @@ function main() {
     const emb = embalagemFromProd(p);
     const id = String(p.id);
     const linha = p.tipo_linha === 'retificada' ? 'retificada' : 'bold';
+    const { preco, faixa, motivo, preco_base: precoBase } = resolvePrecoGabriella(p, linha);
     const colecao = String(p.colecao || p.marca_nome || 'Gabriella').trim();
     colecoesLabel[p.colecao_slug || colecao] = colecao;
     const usoLabel = labelUsoGabriela(p.local_uso);
@@ -70,7 +72,10 @@ function main() {
       pei_uso_label: usoLabel.label,
       marca_nome: colecao,
       fabricante_grupo: 'Gabriella',
-      preco_m2: null,
+      preco_m2: preco,
+      preco_base_formigres: precoBase ?? null,
+      preco_faixa: faixa,
+      preco_motivo: motivo || null,
       m2_por_caixa: emb.m2_por_caixa,
       pecas_por_caixa: emb.pecas_por_caixa,
       caixas_por_palete: emb.caixas_por_palete,
@@ -94,6 +99,7 @@ function main() {
   fs.mkdirSync(OUT_DIR, { recursive: true });
   const stamp = new Date().toISOString().slice(0, 10);
   const jsonPath = path.join(OUT_DIR, `gabriela-completo-${stamp}.json`);
+  const comPreco = rows.filter((r) => r.preco_m2 != null).length;
   const payload = {
     geradoEm: new Date().toISOString(),
     modo: 'gabriela-completo',
@@ -101,6 +107,8 @@ function main() {
     grupo: 'Gabriella',
     snapshot: snapshotPath('gabriela'),
     snapshotCount: snapshot.count || rows.length,
+    tabelaPrecos: TABELA_GABRIELLA_META,
+    comPreco,
     colecoesLabel,
     itens: rows,
   };
@@ -110,6 +118,7 @@ function main() {
       {
         ok: true,
         total: rows.length,
+        comPreco,
         comEmbalagem: rows.filter((r) => r.m2_por_caixa != null).length,
         colecoes: Object.keys(colecoesLabel).length,
         json: jsonPath,
