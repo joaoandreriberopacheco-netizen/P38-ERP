@@ -8,22 +8,23 @@ import path from 'node:path';
 import { readJson, snapshotPath } from '../lib/catalogoPaths.mjs';
 import { loadSnapshotFromFile } from '../lib/gabrielaSnapshot.mjs';
 import { labelUsoGabriela } from '../lib/classificarGabriela.mjs';
+import { resolveEmbalagemGabriella } from '../lib/gabriellaEmbalagem.mjs';
+import { resolveGabriellaSuperficieAcabamento } from '../lib/gabrielaCatalog.mjs';
 import { resolvePrecoGabriella, TABELA_GABRIELLA_META } from '../lib/gabriellaTabelaPrecos.mjs';
 
 const OUT_DIR = path.join(process.cwd(), 'docs', 'imports-local', 'gabriela', 'classificacao');
 
 function embalagemFromProd(p) {
-  const m2 = p.m2_por_caixa;
-  const caixasPalete = null;
+  const emb = resolveEmbalagemGabriella(p);
   return {
-    m2_por_caixa: m2 ?? null,
-    caixas_por_palete: caixasPalete,
-    m2_por_palete: null,
-    peso_kg_caixa: p.peso_kg_caixa ?? null,
-    peso_kg_palete: null,
+    m2_por_caixa: emb.m2_por_caixa ?? null,
+    caixas_por_palete: emb.caixas_por_palete ?? null,
+    m2_por_palete: emb.m2_por_palete ?? null,
+    peso_kg_caixa: emb.peso_kg_caixa ?? null,
+    peso_kg_palete: emb.peso_kg_palete ?? null,
     pecas_por_caixa: p.pecas_por_caixa ?? null,
-    embalagem_marca: 'gabriella',
-    embalagem_fonte: 'site-ficha-tecnica',
+    embalagem_marca: emb.embalagem_marca,
+    embalagem_fonte: emb.embalagem_fonte,
   };
 }
 
@@ -43,6 +44,11 @@ function main() {
     const colecao = String(p.colecao || p.marca_nome || 'Gabriella').trim();
     colecoesLabel[p.colecao_slug || colecao] = colecao;
     const usoLabel = labelUsoGabriela(p.local_uso);
+    const superficieAcab = resolveGabriellaSuperficieAcabamento({
+      tech: p.tech || {},
+      titulo: p.titulo || '',
+      acabamentoField: p.acabamento_borda || p.tech?.Acabamento || '',
+    });
     return {
       codigo_tintao: id,
       descricao: p.titulo || '',
@@ -62,10 +68,11 @@ function main() {
       formigres_id: id,
       formigres_titulo: p.titulo || '',
       formigres_tipo: p.categoria || '',
-      formigres_acabamento: p.acabamento || '',
-      acabamento_label: p.acabamento || '',
-      textura_fabricante: p.acabamento || p.acabamento_info || '',
-      textura_label: p.acabamento || p.acabamento_info || '',
+      formigres_acabamento: superficieAcab,
+      acabamento_label: superficieAcab,
+      tipologia: superficieAcab,
+      textura_fabricante: superficieAcab || p.acabamento_info || '',
+      textura_label: superficieAcab || p.acabamento_info || '',
       referencia: p.codigo || id,
       local_uso: String(p.local_uso || '').trim(),
       pei_uso: usoLabel.codes,

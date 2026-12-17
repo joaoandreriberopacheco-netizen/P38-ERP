@@ -5,7 +5,7 @@ import { normFmt } from './formigresCatalog.mjs';
 import { resolvePrecoArielle, TABELA_ARIELLE_META } from './arielleTabelaPrecos.mjs';
 
 /** Formato Gabriella (revestimento) → formato na tabela Formigres mais próximo. */
-const GABRIELLA_FORMATO_ALIASES = {
+export const GABRIELLA_FORMATO_ALIASES = {
   '7.5x15': '34x60',
   '7.5x30.5': '34x60',
   '7.5x30': '34x60',

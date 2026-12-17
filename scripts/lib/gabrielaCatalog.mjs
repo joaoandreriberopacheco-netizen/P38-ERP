@@ -73,13 +73,70 @@ export function parseTechTableFromHtml(html = '') {
 export function parseLocalUsoFromDescription(html = '') {
   const text = stripTags(html);
   const codes = [];
-  const re = /\b(LA|LB|LC|LD|LE|LCI|LEI)\b/gi;
+  const re = /\b(LA|LB|LC|LD|LE|LF|LG|LR|LS|LV|LCI|LEI|LP)\b/gi;
   let m;
   while ((m = re.exec(text))) codes.push(m[1].toUpperCase());
-  return [...new Set(codes)].join(' ');
+  const usoBlock = text.match(/Locais?\s+de\s+[Uu]so([\s\S]{0,1200})/i);
+  if (usoBlock) {
+    let um;
+    const blockRe = /\b(LA|LB|LC|LD|LE|LF|LG|LR|LS|LV|LCI|LEI|LP)\b/gi;
+    while ((um = blockRe.exec(usoBlock[1]))) codes.push(um[1].toUpperCase());
+  }
+  if (/\bLP\b/i.test(text) === false && /\bpiscina/i.test(text)) codes.push('LP');
+  const order = ['LA', 'LB', 'LC', 'LD', 'LE', 'LF', 'LG', 'LR', 'LS', 'LV', 'LCI', 'LEI', 'LP'];
+  const uniq = [...new Set(codes)];
+  uniq.sort((a, b) => order.indexOf(a) - order.indexOf(b) || a.localeCompare(b));
+  return uniq.join(' ');
+}
+
+const GABRIELLA_BORDA_ACABAMENTO_RE = /^(bold|retificad[oa])$/i;
+const GABRIELLA_ESTILO_SUPERFICIE_RE = /^(brilho(?:\s+afundante)?|mate)$/i;
+
+function titleCaseFinish(raw = '') {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  const low = s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+  if (low === 'brilho afundante') return 'Brilho afundante';
+  if (low === 'brilho') return 'Brilho';
+  if (low === 'mate') return 'Mate';
+  if (/antiderrap/.test(low)) return 'Antiderrapante';
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+function inferSuperficieFromTitulo(titulo = '') {
+  const t = String(titulo || '');
+  if (/\bantiderrap|\bAD2\b|\bMRE\b/i.test(t)) return 'Antiderrapante';
+  if (/\bbrilho\b/i.test(t)) return 'Brilho';
+  if (/\bmate\b/i.test(t)) return 'Mate';
+  return '';
+}
+
+/**
+ * Gabriella mistura borda (ficha «Acabamento»: Bold/Retificado) com brilho/mate («Estilo» ou título).
+ * No catálogo P38, acabamento visível = superfície (Brilho/Mate), não a borda.
+ */
+export function resolveGabriellaSuperficieAcabamento({ tech = {}, titulo = '', acabamentoField = '' } = {}) {
+  const acabRaw = String(tech.Acabamento || acabamentoField || '').trim();
+  const estiloRaw = String(tech.Estilo || '').trim();
+
+  if (acabRaw && !GABRIELLA_BORDA_ACABAMENTO_RE.test(acabRaw)) {
+    return titleCaseFinish(acabRaw);
+  }
+  if (estiloRaw && GABRIELLA_ESTILO_SUPERFICIE_RE.test(estiloRaw)) {
+    return titleCaseFinish(estiloRaw);
+  }
+  const fromTitle = inferSuperficieFromTitulo(titulo);
+  if (fromTitle) return fromTitle;
+  return '';
 }
 
 export function mapLinhaCeramica({ titulo, categoriaNome, tech = {} }) {
+  const acabBorda = String(tech.Acabamento || '').trim();
+  if (/^retificad/i.test(acabBorda)) return 'retificada';
+  if (/^bold$/i.test(acabBorda)) return 'bold';
   const blob = `${titulo} ${categoriaNome} ${tech.Coleção || ''} ${tech['Tamanho de Fabricação'] || ''}`
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -122,7 +179,9 @@ export function enrichProductFromHtml(raw, html) {
   const m2_por_caixa = parseNumPt(tech['M² por Caixa'] || tech['M2 por Caixa'] || '');
   const pecas_por_caixa = parseNumPt(tech['Peças por Caixa'] || '');
   const peso_kg_caixa = parseNumPt(tech['Peso por Caixa'] || '');
-  const acabamento = String(tech.Acabamento || '').trim();
+  const acabamento_borda = String(tech.Acabamento || '').trim();
+  const estilo_fabricante = String(tech.Estilo || '').trim();
+  const acabamento = resolveGabriellaSuperficieAcabamento({ tech, titulo });
   const { urls, imagem_url, imagem_amb_url } = pickImages(raw.images || []);
 
   return {
@@ -142,6 +201,8 @@ export function enrichProductFromHtml(raw, html) {
     material: mapMaterialKey(categoria),
     tipo_linha: mapLinhaCeramica({ titulo, categoriaNome: cat, tech }),
     acabamento,
+    acabamento_borda,
+    estilo_fabricante,
     acabamento_info: tech.Superfície || '',
     cor: tech.Cor || '',
     espessura_mm: parseNumPt(tech.Espessura || ''),

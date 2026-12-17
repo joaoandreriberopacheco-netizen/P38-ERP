@@ -28,6 +28,23 @@ export const B2B_USO_LEGEND_CARMELO = {
   LEI: 'Classificação complementar de uso — consulte a ficha do produto.',
 };
 
+/** Gabriella — textos do site / ficha (filtro lista todos os códigos). */
+export const B2B_USO_LEGEND_GABRIELLA = {
+  LA: 'Indicado para áreas residenciais de baixo tráfego (PEI LA).',
+  LB: 'Indicado para áreas residenciais de tráfego médio (PEI LB).',
+  LC: 'Todos os ambientes residenciais exceto garagens e ambientes comerciais sem acesso a área externa (PEI LC).',
+  LD: 'Indicado para piso e parede em ambientes residenciais e comerciais internos (PEI LD).',
+  LE: 'Indicado para piso em ambientes comerciais de tráfego intenso (PEI LE).',
+  LF: 'Piso e parede para ambientes externos cobertos (PEI LF).',
+  LG: 'Piso para áreas externas descobertas, com tráfego intenso (PEI LG).',
+  LR: 'Revestimento para paredes internas de ambientes com pouco tráfego (PEI LR).',
+  LS: 'Piso e parede para áreas molhadas (PEI LS).',
+  LV: 'Piso para áreas de tráfego muito intenso (PEI LV).',
+  LCI: 'Classificação complementar de uso — consulte a ficha do produto.',
+  LEI: 'Classificação industrial — consulte a ficha do produto.',
+  LP: 'Indicado para uso em piscinas.',
+};
+
 /** Formigres — referência NBR / PEI no catálogo B2B. */
 export const B2B_USO_LEGEND_FORMIGRES = {
   LA: 'Uso LA — áreas secas, tráfego residencial leve.',
@@ -57,6 +74,7 @@ export function getB2bUsoLegendMap(ctx = {}) {
   const skin = String(ctx.skin || '').toLowerCase();
   if (skin === 'savane') return B2B_USO_LEGEND_SAVANE;
   if (skin === 'formigres') return B2B_USO_LEGEND_FORMIGRES;
+  if (skin === 'gabriela') return B2B_USO_LEGEND_GABRIELLA;
   return B2B_USO_LEGEND_CARMELO;
 }
 

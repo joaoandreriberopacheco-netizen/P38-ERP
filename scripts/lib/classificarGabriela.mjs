@@ -4,8 +4,14 @@ const USO_LABELS = {
   LC: 'Piso interno comum',
   LD: 'Piso externo residencial',
   LE: 'Piso externo comercial',
-  LCI: 'Piscina',
+  LF: 'Áreas externas cobertas',
+  LG: 'Áreas externas descobertas',
+  LR: 'Uso restrito (parede)',
+  LS: 'Áreas molhadas',
+  LV: 'Tráfego muito intenso',
+  LCI: 'Piscina (classificação)',
   LEI: 'Industrial',
+  LP: 'Piscina',
 };
 
 export function labelUsoGabriela(localUso = '') {

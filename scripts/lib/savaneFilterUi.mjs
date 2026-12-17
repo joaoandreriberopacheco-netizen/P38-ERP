@@ -268,7 +268,10 @@ export function buildSavaneFilterClientJs(meta, copy) {
       if (savaneFilterFormato.size && !savaneFilterFormato.has(fmt)) return false;
       if (savaneFilterLinha.size && !savaneFilterLinha.has(lin)) return false;
       if (savaneFilterTextura.size && !savaneFilterTextura.has(tex)) return false;
-      if (savaneFilterUso.size && !savaneFilterUso.has(uso)) return false;
+      if (savaneFilterUso.size) {
+        const rowCodes = String(uso || '').split(/\\s+/).filter(Boolean);
+        if (!rowCodes.length || !rowCodes.some((c) => savaneFilterUso.has(c))) return false;
+      }
       return true;
     }
     function savaneDataAttrs(item) {

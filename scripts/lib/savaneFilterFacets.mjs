@@ -4,6 +4,7 @@
 
 import {
   b2bUsoLegendBadge,
+  getB2bUsoLegendMap,
   resolveB2bUsoLegendDetail,
 } from './b2bUsoLegend.mjs';
 
@@ -18,11 +19,30 @@ const USO_NBR_LABEL = {
   LR: 'LR — uso restrito',
   LS: 'LS — áreas molhadas (NBR)',
   LV: 'LV — tráfego muito intenso',
+  LCI: 'LCI — classificação complementar',
+  LEI: 'LEI — uso industrial',
+  LP: 'LP — piscina',
 };
 
+const USO_CODE_RE = /\b(LA|LB|LC|LD|LE|LF|LG|LR|LS|LV|LCI|LEI|LP)\b/gi;
+
 export function savaneUsoCode(localUso = '') {
-  const m = String(localUso || '').trim().toUpperCase().match(/\b(LA|LB|LC|LD|LE|LF|LG|LR|LS|LV)\b/);
+  const m = String(localUso || '').trim().toUpperCase().match(/\b(LA|LB|LC|LD|LE|LF|LG|LR|LS|LV|LCI|LEI|LP)\b/);
   return m ? m[1] : '';
+}
+
+/** Todos os códigos de uso no item (ex.: LC + LP na Gabriella). */
+export function savaneUsoCodes(item = {}) {
+  const raw = String(item.pei_uso || item.local_uso || '').trim().toUpperCase();
+  const found = raw.match(USO_CODE_RE);
+  if (found?.length) {
+    const order = ['LA', 'LB', 'LC', 'LD', 'LE', 'LF', 'LG', 'LR', 'LS', 'LV', 'LCI', 'LEI', 'LP'];
+    const uniq = [...new Set(found.map((c) => c.toUpperCase()))];
+    uniq.sort((a, b) => order.indexOf(a) - order.indexOf(b) || a.localeCompare(b));
+    return uniq;
+  }
+  const single = savaneUsoCode(item.local_uso || item.pei_uso);
+  return single ? [single] : [];
 }
 
 function slugFacetKey(raw = '') {
@@ -37,8 +57,8 @@ function slugFacetKey(raw = '') {
 
 /** Chave de filtro — código NBR ou texto do fabricante (pei_uso / local_uso). */
 export function savaneUsoKey(item = {}) {
-  const code = savaneUsoCode(item.local_uso);
-  if (code) return code;
+  const codes = savaneUsoCodes(item);
+  if (codes.length) return codes.join(' ');
   const raw = String(item.local_uso || item.pei_uso || '').trim();
   return slugFacetKey(raw) || '';
 }
@@ -152,8 +172,17 @@ export function buildSavaneFilterMeta(itens = [], legendCtx = {}) {
     if (lk) linhas.set(lk, savaneLinhaLabel(lk));
     const tk = savaneTexturaKey(item);
     texturas.set(tk, savaneTexturaLabel(item));
+    for (const code of savaneUsoCodes(item)) {
+      usos.set(code, savaneUsoLabel(code));
+    }
     const uk = savaneUsoKey(item);
-    if (uk) usos.set(uk, savaneUsoDisplayLabel(item));
+    if (uk && !uk.includes(' ') && !usos.has(uk)) usos.set(uk, savaneUsoDisplayLabel(item));
+  }
+
+  if (legendCtx.skin === 'gabriela') {
+    for (const id of Object.keys(getB2bUsoLegendMap(legendCtx))) {
+      if (!usos.has(id)) usos.set(id, savaneUsoLabel(id));
+    }
   }
 
   /** Crescente por menor lado × maior lado (independente de quadrado/retangular). */
