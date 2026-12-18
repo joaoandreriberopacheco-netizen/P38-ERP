@@ -276,10 +276,15 @@ export function buildSavaneFilterClientJs(meta, copy) {
     }
     function savaneDataAttrs(item) {
       if (!b2bFacetFiltersEnabled()) return '';
+      const mat =
+        CATALOG_SKIN === 'rocha'
+          ? (item.material_portal || item.linha || 'ceramica')
+          : '';
       return ' data-savane-formato="' + esc(item.filter_fmt || '') + '"' +
         ' data-savane-linha="' + esc(item.filter_linha || '') + '"' +
         ' data-savane-textura="' + esc(item.filter_textura || '') + '"' +
-        ' data-savane-uso="' + esc(item.filter_uso || '') + '"';
+        ' data-savane-uso="' + esc(item.filter_uso || '') + '"' +
+        (mat ? ' data-rocha-material="' + esc(mat) + '"' : '');
     }
     function savaneFilterMetaList(group) {
       const key = group === 'linha' ? 'linhas' : group === 'uso' ? 'usos' : group === 'textura' ? 'texturas' : 'formatos';
@@ -976,9 +981,13 @@ export function savaneFilterGroupCopy(skin = '') {
       ? 'Tipologia Savane (ex.: Brilhante, Acetinado, Rústicos) — como no site oficial; não altera a ordem da lista.'
       : 'Rótulos do fabricante (não altera a ordem da lista).';
   const clearTextureWord = skin === 'savane' ? 'tipologia' : 'textura';
+  const linhaHint =
+    skin === 'rocha'
+      ? 'Bold ou Retificada dentro da secção (Cerâmica ou Porcelanato).'
+      : 'Bold ou Retificada — conforme classificação do catálogo.';
   return {
     formato: { title: 'Formato', hint: 'Marque um ou vários formatos (ex.: 90×90, 45×45).' },
-    linha: { title: 'Linha', hint: 'Bold ou Retificada — conforme classificação do catálogo.' },
+    linha: { title: 'Linha', hint: linhaHint },
     textura: { title: textureTitle, hint: textureHint },
     _clearHintTextureWord: clearTextureWord,
     uso: { title: 'Local de uso', hint: 'Código NBR ou texto do fabricante, quando existir.' },

@@ -127,6 +127,70 @@ export function rochaSlugCandidatesFromErp(desc) {
   return [...out];
 }
 
+/** Locais de uso (LU) na ficha SSR. */
+export function parseRochaLuFromHtml(html) {
+  const m =
+    String(html || '').match(
+      /Locais de Uso \(LU\):<\/span><span[^>]*>([A-Z]{2})\s*-\s*([^<]+)</i,
+    ) || String(html || '').match(/Locais de Uso \(LU\):([A-Z]{2})\s*-\s*([^<"\n]+)/i);
+  if (!m) return { codigo: '', texto: '' };
+  return { codigo: m[1].trim(), texto: m[2].trim() };
+}
+
+/** Embalagem padrão exibida na ficha (pode variar por formato no site). */
+export function parseRochaEmbalagemFromHtml(html) {
+  const raw = String(html || '');
+  const num = (label) => {
+    const m = raw.match(
+      new RegExp(
+        `${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}:<\\/span><span[^>]*>([^<]+)`,
+        'i',
+      ),
+    );
+    if (!m) return null;
+    const n = Number(String(m[1]).replace(',', '.').trim());
+    return Number.isFinite(n) && n > 0 ? n : null;
+  };
+  const m2 = num('M²/Caixa');
+  const cx = num('Caixas/Pallet');
+  const kg = num('Peso/Caixa \\(kg\\)');
+  const m2Pl = m2 && cx ? Math.round(m2 * cx * 100) / 100 : null;
+  return {
+    m2_caixa: m2,
+    cx_pallet: cx,
+    m2_pallet: m2Pl,
+    kg_caixa: kg,
+    kg_pallet: kg && cx ? Math.round(kg * cx * 100) / 100 : null,
+  };
+}
+
+/**
+ * Material oficial no payload Nuxt da ficha (como no portal: abas Cerâmica / Porcelanato).
+ * @returns {'ceramica'|'porcelanato'|''}
+ */
+export function parseRochaMaterialFromProductHtml(html, slug = '') {
+  const raw = String(html || '');
+  const s = String(slug || '').toLowerCase().replace(/\?.*$/, '');
+  if (s) {
+    const needle = `"${s}"`;
+    let pos = 0;
+    while ((pos = raw.indexOf(needle, pos)) >= 0) {
+      const window = raw.slice(pos, pos + 320);
+      if (/"ceramica","Cerâmica"/i.test(window)) return 'ceramica';
+      if (/"porcelanato","Porcelanato"/i.test(window)) return 'porcelanato';
+      pos += needle.length;
+    }
+  }
+  if (/"porcelanato","Porcelanato"/i.test(raw)) return 'porcelanato';
+  return 'ceramica';
+}
+
+export function rochaMaterialLabel(key = '') {
+  if (key === 'porcelanato') return 'Porcelanato';
+  if (key === 'ceramica') return 'Cerâmica';
+  return 'Cerâmica';
+}
+
 export function parseRochaCMapFromProdutosHtml(html) {
   const map = new Map();
   for (const m of String(html || '').matchAll(/produtos\/([a-z0-9-]+)\?c=(\d+)/gi)) {
@@ -255,7 +319,19 @@ export function isRochaProductHtmlValid(html) {
 /**
  * Busca HTML da ficha: muitos slugs (Fenix, Loft, Breccia) só respondem com ?c= do índice /produtos.
  */
-export function fetchRochaProductPage(slug, cMap, curlGet) {
+const ROCHA_FETCH_UA = 'P38-ERP-catalogo/1.0';
+
+async function defaultRochaCurlGet(url) {
+  const res = await fetch(url, {
+    headers: { 'User-Agent': ROCHA_FETCH_UA, Accept: 'text/html' },
+  });
+  return res.text();
+}
+
+/**
+ * @returns {Promise<{ html: string, url: string }>}
+ */
+export async function fetchRochaProductPage(slug, cMap = new Map(), curlGet = defaultRochaCurlGet) {
   const s = String(slug || '').toLowerCase().replace(/\?.*$/, '');
   if (!s || typeof curlGet !== 'function') return { html: '', url: '' };
   const urls = [];
@@ -264,11 +340,11 @@ export function fetchRochaProductPage(slug, cMap, curlGet) {
   const bare = `${ROCHA_PORTAL_BASE}/produtos/${s}`;
   if (!urls.includes(bare)) urls.push(bare);
   for (const url of urls) {
-    const html = curlGet(url);
+    const html = await curlGet(url);
     if (isRochaProductHtmlValid(html)) return { html, url };
   }
   const fallback = urls[0] || bare;
-  return { html: curlGet(fallback), url: fallback };
+  return { html: await curlGet(fallback), url: fallback };
 }
 
 /** Slugs por código Tintão / nome comercial (Rochamaxx 61×116, Loft 82×82). */

@@ -18,8 +18,10 @@ import {
 import { extractImagensFromProduto } from '../lib/carmeloFiorCatalog.mjs';
 import { extractImagensFromCejatel, cejatelProdutoPageUrl } from '../lib/cejatelCatalog.mjs';
 import { extractImagensFromSavane, savaneProdutoPageUrl } from '../lib/savaneCatalog.mjs';
+import { extractImagensFromRocha, rochaProdutoPageUrl } from '../lib/rochaCatalog.mjs';
 import { loadSnapshotFromFile } from '../lib/formigresSnapshot.mjs';
 import { loadSnapshotFromFile as loadSavaneSnapshotFromFile } from '../lib/savaneSnapshot.mjs';
+import { loadSnapshotFromFile as loadRochaSnapshotFromFile } from '../lib/rochaSnapshot.mjs';
 import { loadSnapshotFromFile as loadGabrielaSnapshotFromFile } from '../lib/gabrielaSnapshot.mjs';
 import { dedupeFormigresGemeas } from '../lib/formigresGemeas.mjs';
 import { REGIME_COMPRADOR_UF_LIST, buildSuframaClientJs, isRegimeCompradorUf } from '../lib/catalogoSuframa.mjs';
@@ -79,6 +81,15 @@ import {
   savaneLogoWhitePath,
 } from '../lib/savaneBrand.mjs';
 import {
+  buildRochaBrandAccentCss,
+  buildRochaB2bLayoutCss,
+  buildRochaMaterialAccordionCss,
+  buildRochaMaterialToggleCss,
+  buildRochaMaterialToggleHtml,
+  buildRochaMaterialToggleClientJs,
+  rochaLogoPath,
+} from '../lib/rochaBrand.mjs';
+import {
   buildSavaneFilterMeta,
   savaneFormatoKey,
   savaneCatalogFormato,
@@ -111,6 +122,10 @@ const MODO = argValue('--modo') || 'tintao';
 
 function b2bMultiMarcaSkin(skin) {
   return skin === 'arielle' || skin === 'cejatel';
+}
+
+function b2bSavaneFamilySkin(skin) {
+  return skin === 'savane' || skin === 'rocha';
 }
 
 const CONFIGS = {
@@ -330,6 +345,48 @@ const CONFIGS = {
     fabricanteNome: 'Savane Cerâmica',
     brandAccentCss: buildSavaneBrandAccentCss(),
     savaneMarcaSplash: true,
+  },
+  rocha: {
+    classifDir: path.join(ROOT, 'docs', 'imports-local', 'rocha', 'classificacao'),
+    classifPattern: /^rocha-completo-\d{4}-\d{2}-\d{2}\.json$/,
+    outHtml: path.join(ROOT, 'docs', 'imports-local', 'rocha', 'Catálogo Grupo Rocha — B2B.html'),
+    outDeploy: path.join(ROOT, 'deploy', 'catalogo-rocha', 'index.html'),
+    outPdfThumbs: path.join(ROOT, 'docs', 'imports-local', 'rocha', 'catalogo-rocha-pdf-thumbs.json'),
+    publicUrl: (process.env.CATALOGO_ROCHA_PUBLIC_URL || 'https://catalogo-grupo-rocha-p38.vercel.app/').replace(/\/?$/, '/'),
+    snapshotSlug: 'rocha',
+    skipApiEnrich: true,
+    skipPdfThumbs: false,
+    skipGemeasDedup: true,
+    title: 'Grupo Rocha — Catálogo B2B',
+    h1: 'Grupo Rocha · Cerâmica e Porcelanato',
+    hint: 'Alterne Cerâmica ou Porcelanato no topo — como no portal oficial',
+    qtyUnit: 'palete',
+    qtyLabel: 'Paletes',
+    qtyLabelPl: 'paletes',
+    themeKey: 'rocha-catalog-theme-v1',
+    qtyKey: 'rocha-catalog-qty-v1',
+    descontoKey: 'rocha-catalog-desconto-v1',
+    regimeKey: 'rocha-regime-especial-v1',
+    groupKey: 'rocha-catalog-group-v1',
+    tourKey: 'rocha-catalog-tour-v1',
+    tourMarcaLabel: 'Grupo Rocha',
+    classifError: 'JSON de classificação não encontrado. Rode: npm run catalogo:classificar-rocha',
+    skin: 'rocha',
+    siteSub: 'Portal Grupo Rocha · Catálogo B2B',
+    hideThemeToggle: true,
+    fontsUrl: 'https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap',
+    logoPath: rochaLogoPath(),
+    pdfFilenamePrefix: 'pedido-grupo-rocha',
+    pdfPrintTitle: 'Grupo Rocha — Pedido',
+    pdfBrandLogo: true,
+    fabricanteUf: 'SP',
+    fabricanteNome: 'Grupo Rocha',
+    brandSiteUrl: 'https://www.portalgruporocha.com.br/produtos',
+    brandSiteLabel: 'Grupo Rocha — portal oficial',
+    brandAccentCss:
+      buildRochaBrandAccentCss() + buildRochaMaterialAccordionCss() + buildRochaMaterialToggleCss(),
+    savaneMarcaSplash: true,
+    materialToggleKey: 'rocha-catalog-material-v1',
   },
   gabriela: {
     classifDir: path.join(ROOT, 'docs', 'imports-local', 'gabriela', 'classificacao'),
@@ -559,6 +616,16 @@ const PAGLEVE_TEXTURA_GRUPO_ORDER = [
 ];
 
 function getCatalogConfig(cfg = CFG) {
+  if (cfg.skin === 'rocha') {
+    return {
+      linhaOrder: ['ceramica', 'porcelanato'],
+      linhaLabel: { ceramica: 'Cerâmica', porcelanato: 'Porcelanato', desconhecida: 'Outros' },
+      tipoOrder: TIPO_ORDER,
+      tipoLabel: TIPO_LABEL,
+      acabOrder: FORMIGRES_ACAB_ORDER,
+      polidaDentroRetificada: true,
+    };
+  }
   if (cfg.skin === 'gabriela') {
     const order = cfg.colecoesOrder?.length
       ? cfg.colecoesOrder
@@ -718,6 +785,7 @@ function enrichItens(itens, snapshot, cfg = CFG) {
   const useCarmelo = cfg.skin === 'arielle';
   const useCejatel = cfg.skin === 'cejatel';
   const useSavane = cfg.skin === 'savane';
+  const useRocha = cfg.skin === 'rocha';
   const useGabriela = cfg.skin === 'gabriela';
   return itens.map((item) => {
     const prod = byId.get(String(item.formigres_id));
@@ -729,7 +797,9 @@ function enrichItens(itens, snapshot, cfg = CFG) {
         ? extractImagensFromCejatel(prod)
         : useSavane
           ? extractImagensFromSavane(prod)
-          : useGabriela && prod?.images?.length
+          : useRocha
+            ? extractImagensFromRocha(prod)
+            : useGabriela && prod?.images?.length
             ? prod.images.map((url, i) => ({
                 url: fixImageUrl(url),
                 tipo: /ambiente/i.test(url) ? 'ambiente' : i === 0 ? 'principal' : 'face',
@@ -745,6 +815,8 @@ function enrichItens(itens, snapshot, cfg = CFG) {
         ? formigresProdutoPageUrl(prod)
         : cfg.skin === 'savane'
           ? savaneProdutoPageUrl(prod)
+          : cfg.skin === 'rocha'
+            ? rochaProdutoPageUrl(prod)
           : cfg.skin === 'cejatel'
             ? cejatelProdutoPageUrl(prod)
             : (prod.produto_url || ''))
@@ -825,6 +897,8 @@ function slimItem(item) {
     filter_material: String(item.subtipo || '').toLowerCase(),
     filter_textura: savaneTexturaKey(item),
     filter_uso: savaneUsoCodes(item).join(' ') || savaneUsoKey(item),
+    material_portal: item.material_portal || item.linha || '',
+    linha_rt: item.linha_rt || '',
   };
 }
 
@@ -1416,7 +1490,7 @@ const FORMIGRES_SKIN_CSS = `
 `;
 
 function isB2bCatalogSkin(skin) {
-  return skin === 'formigres' || skin === 'savane' || skin === 'gabriela' || b2bMultiMarcaSkin(skin);
+  return skin === 'formigres' || skin === 'savane' || skin === 'rocha' || skin === 'gabriela' || b2bMultiMarcaSkin(skin);
 }
 
 const BRAND_SKIN_TOKENS = {
@@ -1424,6 +1498,7 @@ const BRAND_SKIN_TOKENS = {
   arielle: { accent: '#23674c', accentBright: '#1a5239', accentRgb: '35,103,76', demoBg: '#e8f3ee' },
   cejatel: { accent: '#c45c2e', accentBright: '#9a4520', accentRgb: '196,92,46', demoBg: '#faf0e8' },
   savane: { accent: '#b05b20', accentBright: '#7b3a00', accentRgb: '176,91,32', demoBg: '#f5f2ef' },
+  rocha: { accent: '#b02a1f', accentBright: '#8f1f16', accentRgb: '176,42,31', demoBg: '#f9ebe9' },
   gabriela: { accent: '#3db9c9', accentBright: '#2a8f9c', accentRgb: '61,185,201', demoBg: '#e8f6f8' },
 };
 
@@ -2092,7 +2167,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   const pdfFontCssSafe = String(pdfFontCss).replace(/<\/style/gi, '<\\/style');
 
   const carmeloMarcaSplash = Boolean(cfg.carmeloMarcaSplash && cfg.marcaSlug);
-  const savaneMarcaSplash = Boolean(cfg.savaneMarcaSplash && cfg.skin === 'savane');
+  const savaneMarcaSplash = Boolean(cfg.savaneMarcaSplash && b2bSavaneFamilySkin(cfg.skin));
   const brandMarcaSplash = carmeloMarcaSplash || savaneMarcaSplash;
   const girafaIconDataUri = cfg.girafaIconPath ? loadImageDataUri(cfg.girafaIconPath) : '';
   const faviconDataUri = cfg.faviconPath ? loadImageDataUri(cfg.faviconPath) : girafaIconDataUri;
@@ -2162,12 +2237,14 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       ? 'Arielle'
       : cfg.skin === 'savane'
         ? 'Savane'
+        : cfg.skin === 'rocha'
+          ? 'Grupo Rocha'
         : cfg.skin === 'gabriela'
           ? 'Gabriella Revestimentos'
           : cfg.skin === 'pagleve'
             ? 'Pague Leve'
             : 'Formigres');
-  const savaneHeaderLayout = cfg.skin === 'savane';
+  const savaneHeaderLayout = b2bSavaneFamilySkin(cfg.skin);
   const b2bFacetFilterLayout = savaneHeaderLayout || cfg.skin === 'formigres' || cfg.skin === 'gabriela' || b2bMultiMarcaSkin(cfg.skin);
   const pageHeadBrandHtml = !b2bFacetFilterLayout && (isB2bSkin || isPagleveSkin) && pageHeadLogo
     ? `<a class="page-head-brand-lockup" href="${escTpl(cfg.brandSiteUrl || (cfg.skin === 'arielle' ? 'https://www.carmelofior.com.br/produtos?category=4' : cfg.skin === 'pagleve' ? 'https://www.instagram.com/paguelevepisoseporcelanatos/' : 'https://www.formigres.com.br/'))}" target="_blank" rel="noopener noreferrer" aria-label="${escTpl(cfg.brandSiteLabel || headBrandName)}">
@@ -2196,12 +2273,15 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   const b2bFacetLeanChrome = Boolean(b2bFacetFilterLayout && isB2bSkin);
   const carmeloMarcaLeanChrome = b2bFacetLeanChrome;
   const b2bFacetMenuBtnHtml = b2bFacetFilterLayout ? buildSavaneMastheadMenuBtnHtml() : '';
-  const b2bFacetMastheadLogoSrc = savaneHeaderLayout ? savaneMastheadLogoDataUri : headerLogo;
+  const b2bFacetMastheadLogoSrc =
+    cfg.skin === 'savane' ? savaneMastheadLogoDataUri : headerLogo;
   const b2bFacetMastheadToolsHtml = b2bFacetLeanChrome
     ? (siteHubHtml || '')
     : `${siteHubHtml}${siteDescontoHtml}${siteStatHtml}`;
   const b2bFacetStatBelowHtml = b2bFacetLeanChrome
-    ? `<div class="b2b-facet-masthead-stat" aria-live="polite">${siteStatHtml}</div>`
+    ? cfg.skin === 'rocha'
+      ? `<div class="b2b-facet-masthead-stat rocha-masthead-below" aria-live="polite">${buildRochaMaterialToggleHtml()}${siteStatHtml}</div>`
+      : `<div class="b2b-facet-masthead-stat" aria-live="polite">${siteStatHtml}</div>`
     : '';
   const b2bFacetMastheadHtml =
     b2bFacetFilterLayout && b2bFacetMastheadLogoSrc
@@ -2217,11 +2297,13 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
                 ? 'https://www.formigres.com.br/'
                 : cfg.skin === 'gabriela'
                   ? 'https://gabcer.com.br/'
+                  : cfg.skin === 'rocha'
+                    ? 'https://www.portalgruporocha.com.br/produtos'
                   : 'https://www.savane.com.br/'),
         ),
         brandLabel: escTpl(cfg.brandSiteLabel || headBrandName),
         toolsHtml: b2bFacetMastheadToolsHtml,
-        logoWhite: savaneHeaderLayout,
+        logoWhite: cfg.skin === 'savane',
         leanChrome: b2bFacetLeanChrome,
         brandDarkBar: savaneHeaderLayout && b2bFacetLeanChrome,
         statBelowHtml: b2bFacetStatBelowHtml,
@@ -2425,9 +2507,13 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   const savaneFilterClientJs = b2bFacetFilterLayout
     ? buildSavaneFilterClientJs(savaneFilterMeta, savaneFilterGroupCopy(cfg.skin || ''))
   : '';
+  const rochaToggleClientJs =
+    cfg.skin === 'rocha' ? buildRochaMaterialToggleClientJs(cfg.materialToggleKey) : '';
   const b2bFacetLayoutCss = b2bFacetFilterLayout
     ? (cfg.skin === 'savane'
       ? buildSavaneB2bLayoutCss(savaneHeroBgDataUri)
+      : cfg.skin === 'rocha'
+        ? buildRochaB2bLayoutCss()
       : buildB2bFacetMastheadCss(cfg.skin)
         + (cfg.skin === 'cejatel'
           ? buildCejatelMarcaFacetCss(cfg.marcaSlug || '', hubMarcaMeta)
@@ -2439,7 +2525,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     : `data-carmelo-marca="${escTpl(cfg.marcaSlug || '')}"`;
 
   return `<!DOCTYPE html>
-<html lang="pt-BR" data-theme="light" data-skin="${escTpl(cfg.skin || 'default')}" ${b2bMarcaDataAttr} data-savane-splash="${savaneMarcaSplash ? '1' : ''}">
+<html lang="pt-BR" data-theme="light" data-skin="${escTpl(cfg.skin || 'default')}" ${b2bMarcaDataAttr} data-savane-splash="${savaneMarcaSplash ? '1' : ''}"${cfg.skin === 'rocha' ? ' data-rocha-material="ceramica"' : ''}>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -4848,6 +4934,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     let gabriellaFilterFormato = '';
     ${b2bViewportClientJs}
     ${savaneFilterClientJs}
+    ${rochaToggleClientJs}
     let precoCatalogBounds = { min: 0, max: 0, step: 1 };
     let filterPrecoMin = 0;
     let filterPrecoMax = 0;
@@ -5665,6 +5752,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       return (
         CATALOG_SKIN === 'arielle' ||
         CATALOG_SKIN === 'savane' ||
+        CATALOG_SKIN === 'rocha' ||
         CATALOG_SKIN === 'formigres' ||
         CATALOG_SKIN === 'cejatel' ||
         CATALOG_SKIN === 'gabriela'
@@ -5712,7 +5800,9 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       return String(item.acabamento_label || item.formigres_acabamento || '').trim();
     }
     function catalogLinhaBadgeLabel(item) {
-      const l = String(item.linha || '').toLowerCase();
+      const l = CATALOG_SKIN === 'rocha'
+        ? String(item.linha_rt || '').toLowerCase()
+        : String(item.linha || '').toLowerCase();
       if (l === 'bold') return 'BOLD';
       if (l === 'retificada' || l === 'polida') return 'RET';
       return '';
@@ -8015,6 +8105,8 @@ async function mainAsync() {
   const snapshotRaw = readJson(snapshotPath(snapshotSlug));
   const snapshot = snapshotSlug === 'savane'
     ? loadSavaneSnapshotFromFile(snapshotRaw)
+    : snapshotSlug === 'rocha'
+      ? loadRochaSnapshotFromFile(snapshotRaw)
     : snapshotSlug === 'cejatel'
       ? loadCejatelSnapshotFromFile(snapshotRaw)
       : snapshotSlug === 'gabriela'
@@ -8033,8 +8125,8 @@ async function mainAsync() {
       concurrency: 16,
       onProgress: (done, total) => console.error(`  galerias ${done}/${total}`),
     });
-  } else if (CFG.skin === 'savane') {
-    console.error('Savane — galerias do snapshot (sem API individual).');
+  } else if (CFG.skin === 'savane' || CFG.skin === 'rocha') {
+    console.error(`${CFG.skin === 'rocha' ? 'Grupo Rocha' : 'Savane'} — galerias do snapshot (sem API individual).`);
   } else {
     console.error('Modo snapshot — a saltar chamadas API individuais (só foto principal). Use CATALOGO_FORMIGRES_SKIP_API_ENRICH=1 para publicação rápida.');
   }

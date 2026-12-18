@@ -93,7 +93,11 @@ export function savaneTexturaLabel(item = {}) {
 }
 
 export function savaneLinhaKey(item = {}) {
+  const rt = String(item.linha_rt || '').toLowerCase();
+  if (rt === 'retificada' || rt === 'polida') return 'retificada';
+  if (rt === 'bold') return 'bold';
   const l = String(item.linha || '').toLowerCase();
+  if (l === 'ceramica' || l === 'porcelanato') return String(item.linha_rt || 'bold').toLowerCase() || 'bold';
   if (l === 'retificada' || l === 'polida') return 'retificada';
   if (l === 'bold') return 'bold';
   return l || 'outro';
