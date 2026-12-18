@@ -1521,7 +1521,7 @@ const BRAND_SKIN_TOKENS = {
   arielle: { accent: '#23674c', accentBright: '#1a5239', accentRgb: '35,103,76', demoBg: '#e8f3ee' },
   cejatel: { accent: '#c45c2e', accentBright: '#9a4520', accentRgb: '196,92,46', demoBg: '#faf0e8' },
   savane: { accent: '#b05b20', accentBright: '#7b3a00', accentRgb: '176,91,32', demoBg: '#f5f2ef' },
-  rocha: { accent: '#cd131d', accentBright: '#a80f18', accentRgb: '205,19,29', demoBg: '#fafafa' },
+  rocha: { accent: '#b83226', accentBright: '#8f261c', accentRgb: '184,50,38', demoBg: '#f7f3ef' },
   gabriela: { accent: '#3db9c9', accentBright: '#2a8f9c', accentRgb: '61,185,201', demoBg: '#e8f6f8' },
 };
 

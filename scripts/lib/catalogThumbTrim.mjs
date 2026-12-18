@@ -8,7 +8,8 @@ import sharp from 'sharp';
 
 export function firstCatalogImageUrl(item) {
   const imgs = (item?.imagens || []).filter((img) => img?.url);
-  const url = imgs[0]?.url || item?.imagem_url || '';
+  const principal = imgs.find((i) => String(i.tipo || '').toLowerCase() === 'principal');
+  const url = principal?.url || item?.imagem_url || imgs[0]?.url || '';
   return String(url || '').trim();
 }
 

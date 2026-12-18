@@ -40,6 +40,13 @@ function texturaSuperficie(textura = '', tipologiaGeral = '') {
   return t ? t.toUpperCase() : '';
 }
 
+function ambienteSortKey(url = '') {
+  const file = String(url).split('/').pop() || '';
+  if (!/-f\d+-/i.test(file)) return `0:${file}`;
+  const n = file.match(/-f(\d+)-/i)?.[1] || '9';
+  return `1:${n.padStart(2, '0')}:${file}`;
+}
+
 export function expandRochaHtmlToProdutos(html, slug, url) {
   const title = rochaTitleFromHtml(html) || slug;
   const material_portal =
@@ -100,6 +107,10 @@ export function expandRochaHtmlToProdutos(html, slug, url) {
   });
 }
 
+/**
+ * Galeria catálogo: **peça (f1)** primeiro, depois **ambientes**.
+ * O card usa só a peça (`principal`).
+ */
 export function extractImagensFromRocha(prod) {
   const out = [];
   const seen = new Set();
@@ -109,28 +120,31 @@ export function extractImagensFromRocha(prod) {
     seen.add(u);
     out.push({ url: u, tipo });
   };
-  let ambUrl = '';
-  const faces = [];
+  const principal = [];
+  const ambientes = [];
   const detalhes = [];
   for (const img of prod?.images || []) {
     const tipo = String(img.tipo || 'principal').toLowerCase();
     const url = img.url || img.image;
-    if (tipo === 'ambiente') ambUrl = url;
-    else if (tipo === 'principal') faces.push(url);
+    if (tipo === 'principal') principal.push(url);
+    else if (tipo === 'ambiente') ambientes.push(url);
     else detalhes.push(url);
   }
-  if (!ambUrl && prod?.imagem_amb_url) ambUrl = prod.imagem_amb_url;
-  if (ambUrl) push(ambUrl, 'ambiente');
-  if (faces[0]) push(faces[0], 'principal');
+  if (prod?.imagem_amb_url) ambientes.push(prod.imagem_amb_url);
+  if (principal[0]) push(principal[0], 'principal');
   else if (prod?.imagem_url) push(prod.imagem_url, 'principal');
+  [...new Set(ambientes)]
+    .sort((a, b) => ambienteSortKey(a).localeCompare(ambienteSortKey(b)))
+    .forEach((u) => push(u, 'ambiente'));
   for (const u of detalhes) push(u, 'detalhe');
-  if (out.length <= 1) {
-    for (const img of prod?.images || []) {
-      const u = img.url || img.image;
-      if (u) push(u, img.tipo || 'detalhe');
-    }
-  }
   return out;
+}
+
+/** Capa do card — sempre foto da peça. */
+export function rochaCatalogCardImageUrl(prod = {}) {
+  const imgs = extractImagensFromRocha(prod);
+  const peca = imgs.find((i) => i.tipo === 'principal');
+  return peca?.url || prod?.imagem_url || '';
 }
 
 async function mapPool(list, fn, concurrency = 6) {
@@ -188,3 +202,6 @@ export async function fetchAllProdutos({ onProgress, limit } = {}) {
 
   return produtos;
 }
+
+// re-export for pagleve / scripts
+export { pickRochaImagesFromHtml };

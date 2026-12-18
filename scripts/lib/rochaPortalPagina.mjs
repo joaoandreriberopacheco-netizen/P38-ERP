@@ -258,8 +258,15 @@ function rochaImageFileRole(fileName = '', slug = '') {
   const file = String(fileName || '').toLowerCase();
   const s = String(slug || '').toLowerCase().replace(/\?.*$/, '');
   if (/-f1-/i.test(file)) return 'principal';
-  if (/-f\d+-/i.test(file)) return 'detalhe';
-  if (s && new RegExp(`^${s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}-\\d+`).test(file)) return 'ambiente';
+  if (/-f[2-9]-/i.test(file)) return 'ambiente';
+  const slugVariants = rochaSlugVariants(s);
+  for (const v of slugVariants) {
+    if (!v) continue;
+    const core = v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (new RegExp(`^${core}-\\d{9,}\\.(webp|jpg|jpeg|png)$`).test(file) && !/-f\d+-/i.test(file)) {
+      return 'ambiente';
+    }
+  }
   return 'detalhe';
 }
 
@@ -272,14 +279,13 @@ export function pickRochaImagesStructured(html, slug = '') {
     const tipo = rochaImageFileRole(file, s);
     return { url, tipo };
   });
-  const ambiente = structured.find((i) => i.tipo === 'ambiente');
   const principal = structured.find((i) => i.tipo === 'principal') || structured[0];
+  const ambientes = structured.filter((i) => i.tipo === 'ambiente');
+  const dedicatedAmb =
+    ambientes.find((i) => !/-f\d+-/i.test(i.url)) ||
+    ambientes[0];
   const imagem_url = principal?.url || '';
-  const imagem_amb_url =
-    ambiente?.url ||
-    structured.find((i) => i.tipo === 'detalhe' && /-f2-/i.test(i.url))?.url ||
-    structured.find((i) => i.tipo === 'detalhe')?.url ||
-    '';
+  const imagem_amb_url = dedicatedAmb?.url || ambientes[0]?.url || '';
   return { structured, imagem_url, imagem_amb_url };
 }
 
@@ -348,6 +354,8 @@ function rochaSlugVariants(slug = '') {
     slugVariants.add('loft-beg-ext');
     slugVariants.add('loft-bege-ext');
   }
+  /** Ficha `loft-cinza-ext` → ambiente em CDN `loft-cinza-{ts}.webp`. */
+  if (/-ext$/i.test(s)) slugVariants.add(s.replace(/-ext$/i, ''));
   return slugVariants;
 }
 
@@ -379,11 +387,9 @@ export function pickRochaImagesFromHtml(html, slug = '') {
     );
     for (const m of raw.matchAll(re)) found.add(m[0]);
   }
-  if (!found.size && s) {
-    const reLoose = /https:\/\/api\.portalgruporocha\.com\.br\/storage\/images\/[^"'\\s]+\.(webp|jpg|jpeg|png)/gi;
-    for (const m of raw.matchAll(reLoose)) {
-      if (rochaStorageFileMatchesSlug(m[0], slugVariants)) found.add(m[0]);
-    }
+  const reLoose = /https:\/\/api\.portalgruporocha\.com\.br\/storage\/images\/[^"'\\s]+\.(webp|jpg|jpeg|png)/gi;
+  for (const m of raw.matchAll(reLoose)) {
+    if (rochaStorageFileMatchesSlug(m[0], slugVariants)) found.add(m[0]);
   }
   const og = raw.match(/<meta property="og:image" content="([^"]+)"/i)?.[1]?.trim();
   if (og && !isRochaOgPlaceholder(og) && rochaStorageFileMatchesSlug(og, slugVariants)) found.add(og);

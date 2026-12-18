@@ -1,6 +1,5 @@
 /**
- * Identidade Grupo Rocha — portal oficial portalgruporocha.com.br
- * Vermelho #cd131d, logotipos em /img/logos/, favicon do portal.
+ * Identidade Grupo Rocha — vermelho queimado + carvão, toque aquarela.
  */
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,19 +8,24 @@ import { buildSavaneB2bLayoutCss } from './savaneBrand.mjs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ASSETS = path.join(__dirname, '..', 'catalogo', 'assets');
 
-/** Cores e tipografia extraídas do CSS do portal (primária #cd131d). */
 export const ROCHA_BRAND = {
-  primary: '#cd131d',
-  primaryDark: '#a80f18',
-  primaryRgb: '205,19,29',
-  text: '#111111',
-  muted: '#666666',
-  mutedLight: '#999999',
-  border: '#e8e8e8',
+  /** Vermelho queimado (aquarela) */
+  primary: '#b83226',
+  primaryDark: '#8f261c',
+  primaryRgb: '184,50,38',
+  /** Carvão */
+  charcoal: '#2c2c2c',
+  charcoalDeep: '#1a1a1a',
+  charcoalRgb: '44,44,44',
+  text: '#1f1f1f',
+  muted: '#5c5c5c',
+  mutedLight: '#8a8a8a',
+  border: '#e5e0dc',
   surface: '#ffffff',
-  surfaceMuted: '#f0f0f0',
-  demoBg: '#fafafa',
-  splashBg: 'linear-gradient(165deg, #ffffff 0%, #f5f5f5 55%, #f0f0f0 100%)',
+  surfaceMuted: '#f4f0ec',
+  demoBg: '#f7f3ef',
+  splashBg:
+    'radial-gradient(ellipse 120% 80% at 12% 0%, rgba(184,50,38,.14) 0%, transparent 55%), radial-gradient(ellipse 90% 70% at 88% 100%, rgba(44,44,44,.1) 0%, transparent 50%), linear-gradient(165deg, #faf8f6 0%, #f3efeb 100%)',
   logoVermelhoFile: 'rocha-logo-vermelho.svg',
   logoFile: 'rocha-logo.svg',
   logoCeramicaFile: 'rocha-logo-ceramica.png',
@@ -70,29 +74,40 @@ export function buildRochaBrandAccentCss() {
   --accent: ${b.primary};
   --accent-bright: ${b.primaryDark};
   --accent-dim: ${b.primary};
-  --accent-deep: ${b.primaryDark};
+  --accent-deep: ${b.charcoalDeep};
   --accent-hover: ${b.primaryDark};
-  --accent-muted: rgba(${b.primaryRgb}, .1);
-  --accent-soft: rgba(${b.primaryRgb}, .16);
-  --accent-glow: rgba(${b.primaryRgb}, .22);
-  --accent-border: rgba(${b.primaryRgb}, .32);
+  --accent-muted: rgba(${b.primaryRgb}, .11);
+  --accent-soft: rgba(${b.primaryRgb}, .17);
+  --accent-glow: rgba(${b.primaryRgb}, .2);
+  --accent-border: rgba(${b.primaryRgb}, .28);
   --text-strong: ${b.text};
   --muted: ${b.muted};
+  --bg: ${b.demoBg};
+  --surface: ${b.surface};
+  --surface-2: ${b.surfaceMuted};
+}
+html[data-skin="rocha"] body {
+  background: ${b.demoBg};
+  background-image: radial-gradient(ellipse 85% 55% at 5% 10%, rgba(${b.primaryRgb},.07), transparent 60%), radial-gradient(ellipse 70% 50% at 95% 90%, rgba(${b.charcoalRgb},.06), transparent 55%);
 }
 html[data-skin="rocha"] .acc-title,
 html[data-skin="rocha"] .b2b-facet-masthead-logo,
 html[data-skin="rocha"] .savane-filter-group-title {
   font-family: "Montserrat", "Inter", sans-serif;
   letter-spacing: .02em;
+}
+html[data-skin="rocha"] .catalog-textura-badge,
+html[data-skin="rocha"] .b2b-filter-tag.is-on {
+  background: rgba(${b.primaryRgb}, .12);
+  color: ${b.primaryDark};
+  border-color: rgba(${b.primaryRgb}, .22);
 }`;
 }
 
-/** Mesmo chrome facet da Savane, seletor data-skin rocha. */
 export function buildRochaB2bLayoutCss(heroBgDataUri = '') {
   return buildSavaneB2bLayoutCss(heroBgDataUri).replaceAll('data-skin="savane"', 'data-skin="rocha"');
 }
 
-/** Lista única por formato; filtro «Linha» na sidebar. */
 export function buildRochaCatalogLayoutCss() {
   const b = ROCHA_BRAND;
   const s = 'html[data-skin="rocha"]';
@@ -101,10 +116,14 @@ export function buildRochaCatalogLayoutCss() {
       display: none;
     }
     ${s} .savane-masthead-tools {
-      background: ${b.primary};
+      background: linear-gradient(135deg, ${b.primary} 0%, ${b.primaryDark} 55%, ${b.charcoal} 100%);
     }
     ${s} .savane-masthead-menu-btn {
-      background: ${b.primaryDark};
+      background: rgba(0,0,0,.22);
+    }
+    ${s} .savane-masthead-menu-btn:hover,
+    ${s} .savane-masthead-menu-btn.is-open {
+      background: ${b.charcoalDeep};
     }
     ${s} .b2b-facet-masthead-logo img {
       max-height: 40px;
@@ -117,6 +136,10 @@ export function buildRochaCatalogLayoutCss() {
     ${s} .load-logo-rocha img {
       max-width: min(280px, 72vw);
       height: auto;
+    }
+    ${s} .catalog-card-thumb-btn img.catalog-thumb-trim {
+      border-radius: 12px;
+      box-shadow: 0 10px 28px rgba(${b.charcoalRgb}, .12);
     }
   `;
 }

@@ -10,12 +10,13 @@ if (!fs.existsSync(htmlPath)) {
 const html = fs.readFileSync(htmlPath, 'utf8');
 const checks = {
   skinRocha: html.includes('data-skin="rocha"'),
-  materialToggle: html.includes('id="rocha-material-toggle"'),
-  toggleCeramica: html.includes('data-rocha-material="ceramica"'),
-  togglePorcelanato: html.includes('data-rocha-material="porcelanato"'),
-  toggleJs: html.includes('initRochaMaterialToggle'),
-  linhaCeramica: html.includes('linha-ceramica'),
-  linhaPorcelanato: html.includes('linha-porcelanato'),
+  noMaterialToggle: !html.includes('id="rocha-material-toggle"'),
+  noToggleJs: !html.includes('initRochaMaterialToggle'),
+  formatoGuide: html.includes('Referência de tamanhos') && html.includes('B2B_FORMATO_GUIDE_SRC'),
+  linhaFacet: html.includes('data-savane-linha') && /Mármore|marmore/.test(html),
+  galeriaAmbiente: /"tipo":"ambiente"|tipo: 'ambiente'/.test(html),
+  cardUsaPeca: /loft-cinza-ext-f1/.test(html),
+  singleCatalogSection: html.includes('linha-catalogo') || html.includes('acc-linha'),
 };
 const ok = Object.values(checks).every(Boolean);
 console.log(JSON.stringify({ ok, htmlPath, checks }, null, 2));
