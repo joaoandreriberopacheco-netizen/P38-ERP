@@ -1756,6 +1756,8 @@ export function buildB2bFacetMastheadCss(skin) {
       background: rgba(255,255,255,.12);
       color: #fff;
     }
+    ${gb} { --savane-filter-layer2-w: 300px; }
+    ${b2bFormatoGuidePanelCss(gb)}
     ${buildB2bRichCatalogUiCss(gb)}
     `;
   }

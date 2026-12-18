@@ -438,6 +438,13 @@ function filterItensByMarcaHub(itens) {
 const ANT_LOGO_PATH = path.join(ROOT, 'scripts', 'catalogo', 'assets', 'formigres-ant.png');
 const FORMIGRES_FORMATO_GUIDE_PATH = path.join(ROOT, 'scripts', 'catalogo', 'assets', 'formigres-referencia-formatos.jpg');
 const SAVANE_FORMATO_GUIDE_PATH = path.join(ROOT, 'scripts', 'catalogo', 'assets', 'savane-referencia-formatos.jpg');
+const GABRIELLA_FORMATO_GUIDE_PATH = path.join(
+  ROOT,
+  'scripts',
+  'catalogo',
+  'assets',
+  'gabriella-referencia-formatos.png',
+);
 const PDF_FONT_WOFF2 = path.join(ROOT, 'scripts', 'catalogo', 'assets', 'fonts', 'libre-franklin-latin.woff2');
 // Silhueta vermelha Formigres (recorte do logo vertical da marca); fundo transparente.
 
@@ -2373,9 +2380,11 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       ? loadImageDataUri(FORMIGRES_FORMATO_GUIDE_PATH)
       : cfg.skin === 'savane'
         ? loadImageDataUri(SAVANE_FORMATO_GUIDE_PATH)
-        : formatoGuidePath
-          ? loadImageDataUri(formatoGuidePath)
-          : '';
+        : cfg.skin === 'gabriela'
+          ? loadImageDataUri(GABRIELLA_FORMATO_GUIDE_PATH)
+          : formatoGuidePath
+            ? loadImageDataUri(formatoGuidePath)
+            : '';
   const b2bFormatoGuideHtml = b2bFormatoGuideDataUri ? buildB2bFormatoGuideHtml(b2bFormatoGuideDataUri) : '';
   const savaneFilterRailHtml = b2bFacetFilterLayout
     ? buildSavaneFilterRailHtml(b2bFormatoGuideHtml, {
