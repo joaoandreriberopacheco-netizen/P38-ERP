@@ -69,19 +69,32 @@ export const loadB2bFacetRailIconDataUris = loadRochaRailIconDataUris;
 
 export function buildB2bFacetFilterRailIconCss(iconUris = {}, opts = {}) {
   if (!Object.keys(iconUris).length) return '';
-  const s = b2bFacetFilterSelector('');
+  const root = b2bFacetFilterSelector('');
+  const rail = b2bFacetFilterSelector(' .savane-filter-rail');
+  const railBtn = b2bFacetFilterSelector(' .savane-filter-rail-btn');
+  const railIco = b2bFacetFilterSelector(' .savane-filter-rail-ico-img');
+  const railLabel = b2bFacetFilterSelector(' .savane-filter-rail-label');
+  const railDivider = b2bFacetFilterSelector(' .savane-filter-rail-divider');
+  const railBtnActive = b2bFacetFilterSelector(' .savane-filter-rail-btn.is-active');
   const activeAccent = opts.activeAccent || 'var(--accent)';
+  const icoHover = [
+    ' .savane-filter-rail-btn:hover .savane-filter-rail-ico-img',
+    ' .savane-filter-rail-btn.is-open .savane-filter-rail-ico-img',
+    ' .savane-filter-rail-btn.is-active .savane-filter-rail-ico-img',
+  ]
+    .map((suffix) => b2bFacetFilterSelector(suffix))
+    .join(',\n    ');
   return `
-    ${s} {
+    ${root} {
       --savane-filter-layer1-w: 208px;
       --savane-graphite-menu: ${'#141414'};
       --savane-graphite-panel: ${'#1f1f1f'};
     }
-    ${s} .savane-filter-rail {
+    ${rail} {
       gap: 2px;
       padding: 14px 0 16px;
     }
-    ${s} .savane-filter-rail-btn {
+    ${railBtn} {
       display: flex;
       flex-direction: row;
       flex-wrap: nowrap;
@@ -93,7 +106,7 @@ export function buildB2bFacetFilterRailIconCss(iconUris = {}, opts = {}) {
       box-sizing: border-box;
       text-align: left;
     }
-    ${s} .savane-filter-rail-ico-img {
+    ${railIco} {
       flex: 0 0 24px;
       width: 24px;
       height: 24px;
@@ -102,12 +115,10 @@ export function buildB2bFacetFilterRailIconCss(iconUris = {}, opts = {}) {
       opacity: .88;
       filter: brightness(0) invert(1);
     }
-    ${s} .savane-filter-rail-btn:hover .savane-filter-rail-ico-img,
-    ${s} .savane-filter-rail-btn.is-open .savane-filter-rail-ico-img,
-    ${s} .savane-filter-rail-btn.is-active .savane-filter-rail-ico-img {
+    ${icoHover} {
       opacity: 1;
     }
-    ${s} .savane-filter-rail-label {
+    ${railLabel} {
       display: block;
       flex: 1 1 auto;
       min-width: 0;
@@ -116,10 +127,10 @@ export function buildB2bFacetFilterRailIconCss(iconUris = {}, opts = {}) {
       letter-spacing: .05em;
       text-align: left;
     }
-    ${s} .savane-filter-rail-divider {
+    ${railDivider} {
       margin: 8px 12px;
     }
-    ${s} .savane-filter-rail-btn.is-active {
+    ${railBtnActive} {
       box-shadow: inset 3px 0 0 ${activeAccent};
     }
   `;
