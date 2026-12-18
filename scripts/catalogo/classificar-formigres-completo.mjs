@@ -11,6 +11,7 @@ import { readJson, snapshotPath } from '../lib/catalogoPaths.mjs';
 import { loadSnapshotFromFile } from '../lib/formigresSnapshot.mjs';
 import { resolvePrecoFormigres, TABELA_FORMIGRES_META } from '../lib/formigresTabelaPrecos.mjs';
 import { resolveEmbalagemFormigres } from '../lib/formigresEmbalagem.mjs';
+import { formigresLocalUsoFromProduto } from '../lib/formigresCatalog.mjs';
 
 const OUT_DIR = path.join(process.cwd(), 'docs', 'imports-local', 'formigres', 'classificacao');
 
@@ -31,6 +32,7 @@ function main() {
     const id = String(p.id);
     const { preco, faixa, motivo } = resolvePrecoFormigres(p, classif);
     const emb = resolveEmbalagemFormigres(p);
+    const uso = formigresLocalUsoFromProduto(p);
     if (faixa) faixaCount[faixa] = (faixaCount[faixa] || 0) + 1;
     else faixaCount.sem_preco = (faixaCount.sem_preco || 0) + 1;
 
@@ -53,6 +55,9 @@ function main() {
       formigres_acabamento: p.acabamento || '',
       marca_nome: p.marca_nome || '',
       referencia: p.referencia || '',
+      local_uso: uso.local_uso,
+      pei_uso: uso.pei_uso,
+      pei_uso_label: uso.pei_uso_label,
       preco_m2: preco,
       preco_faixa: faixa,
       preco_motivo: motivo || null,

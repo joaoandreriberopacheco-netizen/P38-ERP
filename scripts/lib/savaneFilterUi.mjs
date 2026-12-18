@@ -196,7 +196,6 @@ export function buildSavaneFilterRailHtml(extraFilterPanelHtml = '', options = {
       <header class="savane-filter-panel-head">
         <button type="button" class="savane-filter-panel-back" id="savane-filter-panel-back" aria-label="Voltar ao menu principal">
           <span class="savane-filter-panel-back-icon" aria-hidden="true">‹</span>
-          <span class="savane-filter-panel-back-label">Menu</span>
         </button>
         <h2 class="savane-filter-panel-title" id="savane-filter-panel-title">Filtros</h2>
       </header>

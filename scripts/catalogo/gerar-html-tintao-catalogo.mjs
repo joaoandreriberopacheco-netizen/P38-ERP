@@ -5880,12 +5880,17 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       ) {
         return CARMELO_LOCAL_USO_LABELS[code];
       }
+      if (typeof SAVANE_FILTER_META !== 'undefined' && SAVANE_FILTER_META?.usos) {
+        const hit = SAVANE_FILTER_META.usos.find((u) => String(u.id).toUpperCase() === String(code).toUpperCase());
+        if (hit?.detail) return hit.detail;
+        if (hit?.label) return hit.label;
+      }
       return 'Local de uso ' + code;
     }
     function renderUsoCodeSquare(item) {
       if (!b2bFacetCardSkins()) return '';
       const codes =
-        CATALOG_SKIN === 'gabriela' || CATALOG_SKIN === 'rocha'
+        CATALOG_SKIN === 'gabriela' || CATALOG_SKIN === 'rocha' || CATALOG_SKIN === 'formigres'
           ? catalogUsoCodesFromItem(item)
           : catalogUsoCodeFromItem(item)
             ? [catalogUsoCodeFromItem(item)]
