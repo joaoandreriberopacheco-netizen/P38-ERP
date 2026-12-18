@@ -8,7 +8,19 @@ import { fileURLToPath } from 'node:url';
 
 const ASSETS_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'catalogo', 'assets', 'rocha-rail');
 
-/** Ordem alinhada ao rail: regime, desconto, formato, linha, textura, uso, clear, tour */
+/**
+ * Menu lateral — dicionário oficial (8 ícones, fundo #181A1B):
+ * | grupo    | rótulo no catálogo   | ficheiro fonte (SVG)                    |
+ * |----------|----------------------|-----------------------------------------|
+ * | regime   | Regime especial      | icone-incentivo-fiscal-branco           |
+ * | desconto | Desc. comercial      | icone-desconto-comercial-branco         |
+ * | formato  | Formato              | icone-formatos-branco                   |
+ * | linha    | Linha                | icone-acabamento-mao-branco             |
+ * | textura  | Textura              | icone-textura-ceramica-branco           |
+ * | uso      | Local de uso         | icone-local-uso-branco-v2               |
+ * | clear    | Limpar filtros       | icone-limpar-filtros-branco-v2          |
+ * | tour     | Tour guiado          | icone-tutorial-journey-branco           |
+ */
 export const ROCHA_RAIL_ICON_FILES = {
   regime: 'rocha-rail-regime.png',
   desconto: 'rocha-rail-desconto.png',
@@ -18,6 +30,18 @@ export const ROCHA_RAIL_ICON_FILES = {
   uso: 'rocha-rail-uso.png',
   clear: 'rocha-rail-clear.png',
   tour: 'rocha-rail-tour.png',
+};
+
+/** MD5 dos PNG (64×64) — teste de regressão do dicionário. */
+export const ROCHA_RAIL_ICON_MD5 = {
+  regime: 'd9ee190d298be99a084447bf762d8040',
+  desconto: '64f46e1ec58b5f631a8632eadfcab8f4',
+  formato: 'bfbe0cc154b97c8fadb06d84772835e3',
+  linha: '92a6bcb126fa737c99a3c8c920a5336c',
+  textura: 'b2553f382f6e39013375182fee718a2f',
+  uso: '78b57185f946b0e30e7518bf5e3ab0cb',
+  clear: 'c1827f459007ccabbd62cb30866529e1',
+  tour: '17cf99341b00dd1c9989406705db5b78',
 };
 
 function pngToDataUri(filePath) {
