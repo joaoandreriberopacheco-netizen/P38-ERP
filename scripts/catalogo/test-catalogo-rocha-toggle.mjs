@@ -17,6 +17,7 @@ const checks = {
   galeriaAmbiente: /"tipo":"ambiente"|tipo: 'ambiente'/.test(html),
   cardUsaPeca: /loft-cinza-ext-f1/.test(html),
   singleCatalogSection: html.includes('linha-catalogo') || html.includes('acc-linha'),
+  railIcons: html.includes('savane-filter-rail-ico') && html.includes('data-savane-filter-group="formato"'),
 };
 const ok = Object.values(checks).every(Boolean);
 console.log(JSON.stringify({ ok, htmlPath, checks }, null, 2));

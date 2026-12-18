@@ -23,14 +23,27 @@ function railItemsForSkin(skin = '') {
 
 const FILTER_LIST_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></svg>`;
 
-function railButtonsHtml({ regimeInSidebar = false, tourInSidebar = false, discountInSidebar = false, skin = '' } = {}) {
+function railIconHtml(group, railIcons) {
+  if (!railIcons?.[group]) return '';
+  return '<span class="savane-filter-rail-ico" aria-hidden="true"></span>';
+}
+
+function railButtonsHtml({
+  regimeInSidebar = false,
+  tourInSidebar = false,
+  discountInSidebar = false,
+  skin = '',
+  railIcons = null,
+} = {}) {
   const regimeBtn = regimeInSidebar
     ? `<button type="button" class="savane-filter-rail-btn savane-filter-rail-regime" data-savane-filter-group="regime" id="savane-filter-rail-regime" title="Regime especial Suframa" aria-label="Regime especial Suframa">
+        ${railIconHtml('regime', railIcons)}
         <span class="savane-filter-rail-label">Regime especial</span>
       </button>`
     : '';
   const descontoBtn = discountInSidebar
     ? `<button type="button" class="savane-filter-rail-btn savane-filter-rail-desconto" data-savane-filter-group="desconto" id="savane-filter-rail-desconto" title="Desconto comercial" aria-label="Desconto comercial">
+        ${railIconHtml('desconto', railIcons)}
         <span class="savane-filter-rail-label">Desc. comercial</span>
       </button>`
     : '';
@@ -40,11 +53,13 @@ function railButtonsHtml({ regimeInSidebar = false, tourInSidebar = false, disco
   const body = railItemsForSkin(skin).map(
     (it) =>
       `<button type="button" class="savane-filter-rail-btn" data-savane-filter-group="${it.group}" title="${it.label}" aria-label="${it.label}">` +
+      railIconHtml(it.group, railIcons) +
       `<span class="savane-filter-rail-label">${it.label}</span></button>`,
   ).join('');
   const tourFooter = tourInSidebar
     ? `<div class="savane-filter-rail-divider" role="separator" aria-hidden="true"></div>` +
       `<button type="button" class="savane-filter-rail-btn savane-filter-rail-tour" data-savane-filter-group="tour" id="savane-filter-rail-tour" title="Tour guiado do catálogo" aria-label="Tour guiado do catálogo">` +
+      railIconHtml('tour', railIcons) +
       `<span class="savane-filter-rail-label">Tour guiado</span></button>`
     : '';
   return head + body + tourFooter;
@@ -152,6 +167,7 @@ export function buildSavaneFilterRailHtml(extraFilterPanelHtml = '', options = {
     discountInSidebar = false,
     regimePanelHtml = '',
     skin = '',
+    railIcons = null,
   } = options;
   const descontoPanelHtml = discountInSidebar
     ? `<div class="savane-filter-desconto-body" id="savane-filter-desconto-body" hidden>
@@ -168,7 +184,7 @@ export function buildSavaneFilterRailHtml(extraFilterPanelHtml = '', options = {
     <div class="savane-filter-layer savane-filter-layer-1" id="savane-filter-layer-1" aria-label="Menu principal">
       <button type="button" class="savane-filter-mobile-close" id="savane-filter-mobile-close" aria-label="Fechar menu">×</button>
       <nav class="savane-filter-rail" id="savane-filter-rail">
-        ${railButtonsHtml({ regimeInSidebar, tourInSidebar, discountInSidebar, skin })}
+        ${railButtonsHtml({ regimeInSidebar, tourInSidebar, discountInSidebar, skin, railIcons })}
       </nav>
       <div class="savane-filter-rail-active" id="savane-filter-rail-active" hidden aria-label="Filtros selecionados"></div>
     </div>
