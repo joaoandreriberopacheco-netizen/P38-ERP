@@ -276,15 +276,10 @@ export function buildSavaneFilterClientJs(meta, copy) {
     }
     function savaneDataAttrs(item) {
       if (!b2bFacetFiltersEnabled()) return '';
-      const mat =
-        CATALOG_SKIN === 'rocha'
-          ? (item.material_portal || item.linha || 'ceramica')
-          : '';
       return ' data-savane-formato="' + esc(item.filter_fmt || '') + '"' +
         ' data-savane-linha="' + esc(item.filter_linha || '') + '"' +
         ' data-savane-textura="' + esc(item.filter_textura || '') + '"' +
-        ' data-savane-uso="' + esc(item.filter_uso || '') + '"' +
-        (mat ? ' data-rocha-material="' + esc(mat) + '"' : '');
+        ' data-savane-uso="' + esc(item.filter_uso || '') + '"';
     }
     function savaneFilterMetaList(group) {
       const key = group === 'linha' ? 'linhas' : group === 'uso' ? 'usos' : group === 'textura' ? 'texturas' : 'formatos';
@@ -983,7 +978,7 @@ export function savaneFilterGroupCopy(skin = '') {
   const clearTextureWord = skin === 'savane' ? 'tipologia' : 'textura';
   const linhaHint =
     skin === 'rocha'
-      ? 'Bold ou Retificada dentro da secção (Cerâmica ou Porcelanato).'
+      ? 'Linhas de design do portal (Cimento, Mármore, Madeira, …) — como em portalgruporocha.com.br.'
       : 'Bold ou Retificada — conforme classificação do catálogo.';
   return {
     formato: { title: 'Formato', hint: 'Marque um ou vários formatos (ex.: 90×90, 45×45).' },

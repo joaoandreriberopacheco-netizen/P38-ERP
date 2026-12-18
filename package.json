@@ -239,6 +239,7 @@
     "catalogo:snapshot-rocha": "node scripts/catalogo/snapshot-rocha.mjs",
     "catalogo:classificar-rocha": "node scripts/catalogo/classificar-rocha-completo.mjs",
     "catalogo:html-rocha": "node scripts/catalogo/gerar-html-rocha-catalogo.mjs",
+    "catalogo:rocha-brand-assets": "node scripts/catalogo/download-rocha-brand-assets.mjs",
     "catalogo:publicar-rocha": "node scripts/catalogo/publicar-rocha-catalogo.mjs",
     "catalogo:preview-local": "node scripts/catalogo/serve-catalogo-local.mjs",
     "catalogo:preview-savane": "node scripts/catalogo/serve-catalogo-local.mjs savane",

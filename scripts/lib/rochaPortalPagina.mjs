@@ -191,6 +191,98 @@ export function rochaMaterialLabel(key = '') {
   return 'Cerâmica';
 }
 
+/** Linhas de design no portal (filtro «Linha»: Cimento, Mármore, …). */
+export const ROCHA_LINHA_LABELS = {
+  cimento: 'Cimento',
+  decorado: 'Decorado',
+  essencial: 'Essencial',
+  madeira: 'Madeira',
+  marmore: 'Mármore',
+  pedra: 'Pedra',
+};
+
+export const ROCHA_LINHA_ORDER = [
+  'cimento',
+  'decorado',
+  'essencial',
+  'madeira',
+  'marmore',
+  'pedra',
+  'outro',
+];
+
+function rochaLinhaSlugFromLabel(label = '') {
+  const n = String(label || '')
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .trim();
+  if (/marmore/.test(n)) return 'marmore';
+  for (const slug of ROCHA_LINHA_ORDER) {
+    if (n === slug || n.includes(slug)) return slug;
+  }
+  if (!n) return '';
+  return n.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'outro';
+}
+
+/** Ex.: «Mármore» na ficha SSR / payload Nuxt. */
+export function parseRochaLinhaFromHtml(html, slug = '') {
+  const raw = String(html || '');
+  const span = raw.match(/Linha:<\/span><span[^>]*>([^<]+)</i)?.[1]?.trim();
+  if (span && !/^linha$/i.test(span)) {
+    return { label: span, slug: rochaLinhaSlugFromLabel(span) };
+  }
+  const s = String(slug || '').toLowerCase().replace(/\?.*$/, '');
+  if (s) {
+    const needle = `"${s}"`;
+    let pos = 0;
+    while ((pos = raw.indexOf(needle, pos)) >= 0) {
+      const window = raw.slice(pos, pos + 420);
+      const m = window.match(/"linha","Linha","([^"]+)"/i);
+      if (m?.[1]) {
+        const label = m[1].trim();
+        return { label, slug: rochaLinhaSlugFromLabel(label) };
+      }
+      pos += needle.length;
+    }
+  }
+  const m = raw.match(/"linha","Linha","([^"]+)"/i);
+  if (m?.[1]) {
+    const label = m[1].trim();
+    return { label, slug: rochaLinhaSlugFromLabel(label) };
+  }
+  return { label: '', slug: '' };
+}
+
+function rochaImageFileRole(fileName = '', slug = '') {
+  const file = String(fileName || '').toLowerCase();
+  const s = String(slug || '').toLowerCase().replace(/\?.*$/, '');
+  if (/-f1-/i.test(file)) return 'principal';
+  if (/-f\d+-/i.test(file)) return 'detalhe';
+  if (s && new RegExp(`^${s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}-\\d+`).test(file)) return 'ambiente';
+  return 'detalhe';
+}
+
+/** Separa faces do ambiente (ficha completa como em portalgruporocha.com.br). */
+export function pickRochaImagesStructured(html, slug = '') {
+  const urls = pickRochaImagesFromHtml(html, slug);
+  const s = String(slug || '').toLowerCase().replace(/\?.*$/, '');
+  const structured = urls.map((url) => {
+    const file = url.split('/').pop()?.split('?')[0] || '';
+    const tipo = rochaImageFileRole(file, s);
+    return { url, tipo };
+  });
+  const ambiente = structured.find((i) => i.tipo === 'ambiente');
+  const principal = structured.find((i) => i.tipo === 'principal') || structured[0];
+  const imagem_url = principal?.url || '';
+  const imagem_amb_url =
+    ambiente?.url ||
+    structured.find((i) => i.tipo === 'detalhe' && /-f2-/i.test(i.url))?.url ||
+    structured.find((i) => i.tipo === 'detalhe')?.url ||
+    '';
+  return { structured, imagem_url, imagem_amb_url };
+}
+
 export function parseRochaCMapFromProdutosHtml(html) {
   const map = new Map();
   for (const m of String(html || '').matchAll(/produtos\/([a-z0-9-]+)\?c=(\d+)/gi)) {

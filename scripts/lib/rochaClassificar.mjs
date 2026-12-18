@@ -1,7 +1,7 @@
 /**
- * Classificação B2B Grupo Rocha — agrupamento como no portal (Cerâmica / Porcelanato).
+ * Classificação B2B Grupo Rocha — lista única; filtro «Linha» = Cimento, Mármore, … (portal).
  */
-import { rochaMaterialLabel } from './rochaPortalPagina.mjs';
+import { ROCHA_LINHA_LABELS, rochaMaterialLabel } from './rochaPortalPagina.mjs';
 
 function norm(s) {
   return String(s || '').trim().toUpperCase();
@@ -9,6 +9,12 @@ function norm(s) {
 
 export function classificarRocha(prod = {}) {
   const material = prod.material_portal === 'porcelanato' ? 'porcelanato' : 'ceramica';
+  const linha_colecao = String(prod.linha_colecao || 'outro').toLowerCase() || 'outro';
+  const linha_label =
+    String(prod.linha_label || '').trim() ||
+    ROCHA_LINHA_LABELS[linha_colecao] ||
+    (linha_colecao === 'outro' ? 'Outros' : linha_colecao);
+
   const sup = norm(prod.superficie || prod.acabamento || prod.tipologia);
   const titulo = norm(prod.titulo);
   const isRetificada =
@@ -27,27 +33,34 @@ export function classificarRocha(prod = {}) {
   else if (prod.tipologia) acabamento_label = prod.tipologia;
 
   const subtipo = isPolida ? 'polida' : 'lisa';
-  const linhaLabel = rochaMaterialLabel(material);
+  const materialLabel = rochaMaterialLabel(material);
 
   return {
-    linha: material,
+    linha: 'catalogo',
+    linha_colecao,
+    linha_label,
+    material_portal: material,
     linha_rt,
     subtipo,
     variante_lisa: /MATE|ACETIN/.test(sup) ? 'mate' : null,
-    rotulo: `${linhaLabel} · ${linha_rt === 'retificada' ? (isPolida ? 'Retificada Polida' : 'Retificada') : 'Bold'}`,
+    rotulo: `${linha_label} · ${materialLabel} · ${linha_rt === 'retificada' ? (isPolida ? 'Retificada Polida' : 'Retificada') : 'Bold'}`,
     acabamento_label,
     textura_label: acabamento_label,
-    confianca: 'alta',
-    motivo: `portal:${material}`,
+    confianca: linha_colecao === 'outro' ? 'media' : 'alta',
+    motivo: `portal:linha:${linha_colecao}`,
   };
 }
 
 export function resumirClassificacoesRocha(rows) {
+  const porLinha = {};
   const porMaterial = {};
   const porFormato = {};
   for (const r of rows) {
-    porMaterial[r.linha || '?'] = (porMaterial[r.linha || '?'] || 0) + 1;
+    const lk = r.linha_colecao || r.linha || '?';
+    porLinha[lk] = (porLinha[lk] || 0) + 1;
+    const mat = r.material_portal || '?';
+    porMaterial[mat] = (porMaterial[mat] || 0) + 1;
     porFormato[r.formato || '?'] = (porFormato[r.formato || '?'] || 0) + 1;
   }
-  return { porMaterial, porFormato, total: rows.length };
+  return { porLinha, porMaterial, porFormato, total: rows.length };
 }

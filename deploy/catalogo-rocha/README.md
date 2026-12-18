@@ -12,7 +12,16 @@ Layout facet (mesma pegada Savane) com **toggle Cerâmica / Porcelanato** como n
 npm run catalogo:publicar-rocha
 ```
 
-Teste do toggle: `node scripts/catalogo/test-catalogo-rocha-toggle.mjs`
+Teste: `node scripts/catalogo/test-catalogo-rocha-toggle.mjs`
+
+## Marca (portal oficial)
+
+Assets em `scripts/catalogo/assets/` — `npm run catalogo:rocha-brand-assets` para atualizar do portal:
+
+- `rocha-logo-vermelho.svg` / `rocha-logo.svg` (masthead)
+- `rocha-logo-ceramica.png`, `rocha-logo-porcelanato.png`
+- `rocha-favicon-32.png`, `rocha-favicon-64.png`
+- Cor primária: **#cd131d** · guia de formatos: `rocha-referencia-formatos.png`
 
 ## Deploy Vercel
 

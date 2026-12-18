@@ -9,6 +9,8 @@ import {
   parseRochaEmbalagemFromHtml,
   parseRochaLuFromHtml,
   parseRochaMaterialFromProductHtml,
+  parseRochaLinhaFromHtml,
+  pickRochaImagesStructured,
   parseRochaTexturasPorFormato,
   parseRochaTipologiaFromHtml,
   pickRochaImagesFromHtml,
@@ -47,13 +49,13 @@ export function expandRochaHtmlToProdutos(html, slug, url) {
   const emb = parseRochaEmbalagemFromHtml(html);
   const lu = parseRochaLuFromHtml(html);
   const local_uso = lu.codigo ? `${lu.codigo} — ${lu.texto}` : lu.texto;
-  const imageUrls = pickRochaImagesFromHtml(html, slug);
-  const imagem_url = imageUrls[0] || '';
-  const images = imageUrls.map((url, i) => ({
-    image: url,
-    thumb: url,
-    url,
-    tipo: i === 0 ? 'principal' : 'detalhe',
+  const linhaPortal = parseRochaLinhaFromHtml(html, slug);
+  const { structured, imagem_url, imagem_amb_url } = pickRochaImagesStructured(html, slug);
+  const images = structured.map((row) => ({
+    image: row.url,
+    thumb: row.url,
+    url: row.url,
+    tipo: row.tipo,
   }));
 
   const variants =
@@ -87,7 +89,9 @@ export function expandRochaHtmlToProdutos(html, slug, url) {
       kg_caixa: emb.kg_caixa,
       kg_pallet: emb.kg_pallet,
       imagem_url,
-      imagem_amb_url: '',
+      imagem_amb_url,
+      linha_label: linhaPortal.label,
+      linha_colecao: linhaPortal.slug,
       produto_url: url,
       images,
       marca_nome: 'Grupo Rocha',
@@ -105,10 +109,27 @@ export function extractImagensFromRocha(prod) {
     seen.add(u);
     out.push({ url: u, tipo });
   };
+  let ambUrl = '';
+  const faces = [];
+  const detalhes = [];
   for (const img of prod?.images || []) {
-    push(img.url || img.image, img.tipo || 'principal');
+    const tipo = String(img.tipo || 'principal').toLowerCase();
+    const url = img.url || img.image;
+    if (tipo === 'ambiente') ambUrl = url;
+    else if (tipo === 'principal') faces.push(url);
+    else detalhes.push(url);
   }
-  if (!out.length && prod?.imagem_url) push(prod.imagem_url, 'principal');
+  if (!ambUrl && prod?.imagem_amb_url) ambUrl = prod.imagem_amb_url;
+  if (ambUrl) push(ambUrl, 'ambiente');
+  if (faces[0]) push(faces[0], 'principal');
+  else if (prod?.imagem_url) push(prod.imagem_url, 'principal');
+  for (const u of detalhes) push(u, 'detalhe');
+  if (out.length <= 1) {
+    for (const img of prod?.images || []) {
+      const u = img.url || img.image;
+      if (u) push(u, img.tipo || 'detalhe');
+    }
+  }
   return out;
 }
 

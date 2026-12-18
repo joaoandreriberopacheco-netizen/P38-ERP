@@ -83,10 +83,12 @@ import {
 import {
   buildRochaBrandAccentCss,
   buildRochaB2bLayoutCss,
-  buildRochaMaterialAccordionCss,
-  buildRochaMaterialToggleCss,
-  buildRochaMaterialToggleHtml,
-  buildRochaMaterialToggleClientJs,
+  buildRochaCatalogLayoutCss,
+  buildRochaFaviconLinksHtml,
+  rochaFaviconLgPath,
+  rochaFaviconPath,
+  rochaFormatoGuidePath,
+  rochaLogoMastheadPath,
   rochaLogoPath,
 } from '../lib/rochaBrand.mjs';
 import {
@@ -358,8 +360,8 @@ const CONFIGS = {
     skipPdfThumbs: false,
     skipGemeasDedup: true,
     title: 'Grupo Rocha — Catálogo B2B',
-    h1: 'Grupo Rocha · Cerâmica e Porcelanato',
-    hint: 'Alterne Cerâmica ou Porcelanato no topo — como no portal oficial',
+    h1: 'Grupo Rocha · Catálogo',
+    hint: 'Cerâmica e porcelanato juntos · filtre por linha (Mármore, Cimento, …) como no portal',
     qtyUnit: 'palete',
     qtyLabel: 'Paletes',
     qtyLabelPl: 'paletes',
@@ -368,14 +370,17 @@ const CONFIGS = {
     descontoKey: 'rocha-catalog-desconto-v1',
     regimeKey: 'rocha-regime-especial-v1',
     groupKey: 'rocha-catalog-group-v1',
-    tourKey: 'rocha-catalog-tour-v1',
+    tourKey: 'rocha-catalog-tour-v2',
     tourMarcaLabel: 'Grupo Rocha',
     classifError: 'JSON de classificação não encontrado. Rode: npm run catalogo:classificar-rocha',
     skin: 'rocha',
     siteSub: 'Portal Grupo Rocha · Catálogo B2B',
     hideThemeToggle: true,
-    fontsUrl: 'https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap',
+    fontsUrl:
+      'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Montserrat:wght@400;500;600;700;800&display=swap',
     logoPath: rochaLogoPath(),
+    faviconPath: rochaFaviconPath(),
+    pageHeadLogoPath: rochaLogoMastheadPath(),
     pdfFilenamePrefix: 'pedido-grupo-rocha',
     pdfPrintTitle: 'Grupo Rocha — Pedido',
     pdfBrandLogo: true,
@@ -383,10 +388,8 @@ const CONFIGS = {
     fabricanteNome: 'Grupo Rocha',
     brandSiteUrl: 'https://www.portalgruporocha.com.br/produtos',
     brandSiteLabel: 'Grupo Rocha — portal oficial',
-    brandAccentCss:
-      buildRochaBrandAccentCss() + buildRochaMaterialAccordionCss() + buildRochaMaterialToggleCss(),
+    brandAccentCss: buildRochaBrandAccentCss() + buildRochaCatalogLayoutCss(),
     savaneMarcaSplash: true,
-    materialToggleKey: 'rocha-catalog-material-v1',
   },
   gabriela: {
     classifDir: path.join(ROOT, 'docs', 'imports-local', 'gabriela', 'classificacao'),
@@ -501,6 +504,13 @@ const GABRIELLA_FORMATO_GUIDE_PATH = path.join(
   'catalogo',
   'assets',
   'gabriella-referencia-formatos.png',
+);
+const ROCHA_FORMATO_GUIDE_PATH = path.join(
+  ROOT,
+  'scripts',
+  'catalogo',
+  'assets',
+  'rocha-referencia-formatos.png',
 );
 const PDF_FONT_WOFF2 = path.join(ROOT, 'scripts', 'catalogo', 'assets', 'fonts', 'libre-franklin-latin.woff2');
 // Silhueta vermelha Formigres (recorte do logo vertical da marca); fundo transparente.
@@ -618,8 +628,8 @@ const PAGLEVE_TEXTURA_GRUPO_ORDER = [
 function getCatalogConfig(cfg = CFG) {
   if (cfg.skin === 'rocha') {
     return {
-      linhaOrder: ['ceramica', 'porcelanato'],
-      linhaLabel: { ceramica: 'Cerâmica', porcelanato: 'Porcelanato', desconhecida: 'Outros' },
+      linhaOrder: ['catalogo'],
+      linhaLabel: { catalogo: 'Catálogo' },
       tipoOrder: TIPO_ORDER,
       tipoLabel: TIPO_LABEL,
       acabOrder: FORMIGRES_ACAB_ORDER,
@@ -738,7 +748,13 @@ async function fetchPdfThumbDataUri(url) {
 }
 
 function b2bThumbShadowEnabled(cfg = CFG) {
-  return cfg.skin === 'savane' || cfg.skin === 'formigres' || cfg.skin === 'gabriela' || b2bMultiMarcaSkin(cfg.skin);
+  return (
+    cfg.skin === 'savane' ||
+    cfg.skin === 'rocha' ||
+    cfg.skin === 'formigres' ||
+    cfg.skin === 'gabriela' ||
+    b2bMultiMarcaSkin(cfg.skin)
+  );
 }
 
 async function enrichItensThumbTrim(itens, deployDir, cfg = CFG) {
@@ -829,6 +845,9 @@ function enrichItens(itens, snapshot, cfg = CFG) {
       marca_nome: prod?.marca_nome || item.marca_nome || '',
       referencia: prod?.referencia || item.referencia || '',
       local_uso: String(item.local_uso || prod?.local_uso || '').trim(),
+      linha_colecao: item.linha_colecao || prod?.linha_colecao || '',
+      linha_label: item.linha_label || prod?.linha_label || '',
+      material_portal: item.material_portal || prod?.material_portal || '',
       imagens: imagens.length ? imagens : (imagem_url ? [{ url: imagem_url, tipo: 'principal' }] : []),
     };
   });
@@ -849,7 +868,9 @@ function slimItem(item) {
   const formatoCatalogo =
     CFG.skin === 'savane'
       ? (savaneCatalogFormato(item) || item.formato || '—')
-      : (item.formato || '—');
+      : CFG.skin === 'rocha'
+        ? (item.formato || '—')
+        : (item.formato || '—');
   return {
     codigo_tintao: item.codigo_tintao,
     descricao: item.descricao,
@@ -897,7 +918,9 @@ function slimItem(item) {
     filter_material: String(item.subtipo || '').toLowerCase(),
     filter_textura: savaneTexturaKey(item),
     filter_uso: savaneUsoCodes(item).join(' ') || savaneUsoKey(item),
-    material_portal: item.material_portal || item.linha || '',
+    material_portal: item.material_portal || '',
+    linha_colecao: item.linha_colecao || '',
+    linha_label: item.linha_label || '',
     linha_rt: item.linha_rt || '',
   };
 }
@@ -1498,7 +1521,7 @@ const BRAND_SKIN_TOKENS = {
   arielle: { accent: '#23674c', accentBright: '#1a5239', accentRgb: '35,103,76', demoBg: '#e8f3ee' },
   cejatel: { accent: '#c45c2e', accentBright: '#9a4520', accentRgb: '196,92,46', demoBg: '#faf0e8' },
   savane: { accent: '#b05b20', accentBright: '#7b3a00', accentRgb: '176,91,32', demoBg: '#f5f2ef' },
-  rocha: { accent: '#b02a1f', accentBright: '#8f1f16', accentRgb: '176,42,31', demoBg: '#f9ebe9' },
+  rocha: { accent: '#cd131d', accentBright: '#a80f18', accentRgb: '205,19,29', demoBg: '#fafafa' },
   gabriela: { accent: '#3db9c9', accentBright: '#2a8f9c', accentRgb: '61,185,201', demoBg: '#e8f6f8' },
 };
 
@@ -2174,10 +2197,16 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   const savaneFaviconLgDataUri = cfg.skin === 'savane'
     ? (loadImageDataUri(savaneFaviconLgPath()) || faviconDataUri)
     : '';
+  const rochaFaviconLgDataUri =
+    cfg.skin === 'rocha' ? (loadImageDataUri(rochaFaviconLgPath()) || faviconDataUri) : '';
   const headerLogo = brandLogoDataUri || antLogoDataUri;
   const savaneMastheadLogoDataUri = cfg.skin === 'savane'
     ? (loadImageDataUri(savaneLogoWhitePath()) || headerLogo)
     : headerLogo;
+  const rochaMastheadLogoDataUri =
+    cfg.skin === 'rocha'
+      ? loadImageDataUri(rochaLogoMastheadPath()) || loadImageDataUri(rochaLogoPath()) || headerLogo
+      : headerLogo;
   const pageHeadLogoExtra = cfg.pageHeadLogoPath ? loadImageDataUri(cfg.pageHeadLogoPath) : '';
   const pageHeadLogo = pageHeadLogoExtra || headerLogo;
   const hubMarcaMeta = cfg.marcaSlug
@@ -2219,7 +2248,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     : savaneMarcaSplash
     ? `<div class="load-logo-savane load-brand-lockup" aria-hidden="true"><img src="${savaneMastheadLogoDataUri}" alt="" width="300" height="64" /></div>`
     : isB2bSkin
-    ? `<div class="load-logo-${escTpl(cfg.skin)}" aria-hidden="true"><img src="${headerLogo}" alt="" width="240" height="41" /></div>`
+    ? `<div class="load-logo-${escTpl(cfg.skin)}" aria-hidden="true"><img src="${cfg.skin === 'rocha' ? rochaMastheadLogoDataUri : headerLogo}" alt="" width="${cfg.skin === 'rocha' ? '215' : '240'}" height="${cfg.skin === 'rocha' ? '44' : '41'}" /></div>`
     : `<div class="load-logo-ant" aria-hidden="true">
         <img class="load-ant-ghost" src="${antLogoDataUri || ''}" alt="" width="200" height="120" />
         <div class="load-ant-fill-wrap" id="load-ant-fill-wrap">
@@ -2274,14 +2303,16 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   const carmeloMarcaLeanChrome = b2bFacetLeanChrome;
   const b2bFacetMenuBtnHtml = b2bFacetFilterLayout ? buildSavaneMastheadMenuBtnHtml() : '';
   const b2bFacetMastheadLogoSrc =
-    cfg.skin === 'savane' ? savaneMastheadLogoDataUri : headerLogo;
+    cfg.skin === 'savane'
+      ? savaneMastheadLogoDataUri
+      : cfg.skin === 'rocha'
+        ? rochaMastheadLogoDataUri
+        : headerLogo;
   const b2bFacetMastheadToolsHtml = b2bFacetLeanChrome
     ? (siteHubHtml || '')
     : `${siteHubHtml}${siteDescontoHtml}${siteStatHtml}`;
   const b2bFacetStatBelowHtml = b2bFacetLeanChrome
-    ? cfg.skin === 'rocha'
-      ? `<div class="b2b-facet-masthead-stat rocha-masthead-below" aria-live="polite">${buildRochaMaterialToggleHtml()}${siteStatHtml}</div>`
-      : `<div class="b2b-facet-masthead-stat" aria-live="polite">${siteStatHtml}</div>`
+    ? `<div class="b2b-facet-masthead-stat" aria-live="polite">${siteStatHtml}</div>`
     : '';
   const b2bFacetMastheadHtml =
     b2bFacetFilterLayout && b2bFacetMastheadLogoSrc
@@ -2336,9 +2367,12 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       ${siteStatHtml}
     </div>
   </header>`;
-  const faviconHtml = cfg.skin === 'savane' && (faviconDataUri || savaneFaviconLgDataUri)
-    ? buildSavaneFaviconLinksHtml(faviconDataUri, savaneFaviconLgDataUri)
-    : faviconDataUri
+  const faviconHtml =
+    cfg.skin === 'savane' && (faviconDataUri || savaneFaviconLgDataUri)
+      ? buildSavaneFaviconLinksHtml(faviconDataUri, savaneFaviconLgDataUri)
+      : cfg.skin === 'rocha' && (faviconDataUri || rochaFaviconLgDataUri)
+        ? buildRochaFaviconLinksHtml(faviconDataUri, rochaFaviconLgDataUri)
+        : faviconDataUri
       ? `<link rel="icon" type="image/png" sizes="32x32" href="${faviconDataUri}" />
   <link rel="apple-touch-icon" href="${girafaIconDataUri || faviconDataUri}" />`
       : '';
@@ -2464,9 +2498,11 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         ? loadImageDataUri(SAVANE_FORMATO_GUIDE_PATH)
         : cfg.skin === 'gabriela'
           ? loadImageDataUri(GABRIELLA_FORMATO_GUIDE_PATH)
-          : formatoGuidePath
-            ? loadImageDataUri(formatoGuidePath)
-            : '';
+          : cfg.skin === 'rocha'
+            ? loadImageDataUri(rochaFormatoGuidePath())
+            : formatoGuidePath
+              ? loadImageDataUri(formatoGuidePath)
+              : '';
   const b2bFormatoGuideHtml = b2bFormatoGuideDataUri ? buildB2bFormatoGuideHtml(b2bFormatoGuideDataUri) : '';
   const savaneFilterRailHtml = b2bFacetFilterLayout
     ? buildSavaneFilterRailHtml(b2bFormatoGuideHtml, {
@@ -2507,8 +2543,6 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   const savaneFilterClientJs = b2bFacetFilterLayout
     ? buildSavaneFilterClientJs(savaneFilterMeta, savaneFilterGroupCopy(cfg.skin || ''))
   : '';
-  const rochaToggleClientJs =
-    cfg.skin === 'rocha' ? buildRochaMaterialToggleClientJs(cfg.materialToggleKey) : '';
   const b2bFacetLayoutCss = b2bFacetFilterLayout
     ? (cfg.skin === 'savane'
       ? buildSavaneB2bLayoutCss(savaneHeroBgDataUri)
@@ -2525,7 +2559,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     : `data-carmelo-marca="${escTpl(cfg.marcaSlug || '')}"`;
 
   return `<!DOCTYPE html>
-<html lang="pt-BR" data-theme="light" data-skin="${escTpl(cfg.skin || 'default')}" ${b2bMarcaDataAttr} data-savane-splash="${savaneMarcaSplash ? '1' : ''}"${cfg.skin === 'rocha' ? ' data-rocha-material="ceramica"' : ''}>
+<html lang="pt-BR" data-theme="light" data-skin="${escTpl(cfg.skin || 'default')}" ${b2bMarcaDataAttr} data-savane-splash="${savaneMarcaSplash ? '1' : ''}">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -4934,7 +4968,6 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     let gabriellaFilterFormato = '';
     ${b2bViewportClientJs}
     ${savaneFilterClientJs}
-    ${rochaToggleClientJs}
     let precoCatalogBounds = { min: 0, max: 0, step: 1 };
     let filterPrecoMin = 0;
     let filterPrecoMax = 0;
@@ -6445,6 +6478,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
           || CATALOG_SKIN === 'formigres'
           || CATALOG_SKIN === 'arielle'
           || CATALOG_SKIN === 'cejatel'
+          || CATALOG_SKIN === 'rocha'
           || (typeof CARMELO_MARCA_CATALOG !== 'undefined' && CARMELO_MARCA_CATALOG)
         ) {
           return true;
