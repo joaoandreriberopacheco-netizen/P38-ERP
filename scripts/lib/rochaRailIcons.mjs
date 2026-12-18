@@ -34,13 +34,13 @@ export const ROCHA_RAIL_ICON_FILES = {
 
 /** MD5 dos PNG (64×64) — teste de regressão do dicionário. */
 export const ROCHA_RAIL_ICON_MD5 = {
-  regime: 'd9ee190d298be99a084447bf762d8040',
-  desconto: '64f46e1ec58b5f631a8632eadfcab8f4',
-  formato: 'bfbe0cc154b97c8fadb06d84772835e3',
-  linha: '92a6bcb126fa737c99a3c8c920a5336c',
-  textura: 'b2553f382f6e39013375182fee718a2f',
-  uso: '78b57185f946b0e30e7518bf5e3ab0cb',
-  clear: 'c1827f459007ccabbd62cb30866529e1',
+  regime: '64f46e1ec58b5f631a8632eadfcab8f4',
+  desconto: '92a6bcb126fa737c99a3c8c920a5336c',
+  formato: 'b2553f382f6e39013375182fee718a2f',
+  linha: 'bfbe0cc154b97c8fadb06d84772835e3',
+  textura: 'd9ee190d298be99a084447bf762d8040',
+  uso: 'c1827f459007ccabbd62cb30866529e1',
+  clear: '78b57185f946b0e30e7518bf5e3ab0cb',
   tour: '17cf99341b00dd1c9989406705db5b78',
 };
 
@@ -79,11 +79,15 @@ export function buildRochaFilterRailIconCss(iconUris = {}) {
     }
     ${s} .savane-filter-rail-btn {
       display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
       align-items: center;
+      justify-content: flex-start;
       gap: 12px;
       padding: 11px 14px 11px 12px;
       min-height: 46px;
       box-sizing: border-box;
+      text-align: left;
     }
     ${s} .savane-filter-rail-ico-img {
       flex: 0 0 24px;
@@ -100,11 +104,13 @@ export function buildRochaFilterRailIconCss(iconUris = {}) {
       opacity: 1;
     }
     ${s} .savane-filter-rail-label {
+      display: block;
       flex: 1 1 auto;
       min-width: 0;
       font-size: .68rem;
       line-height: 1.25;
       letter-spacing: .05em;
+      text-align: left;
     }
     ${s} .savane-filter-rail-divider {
       margin: 8px 12px;

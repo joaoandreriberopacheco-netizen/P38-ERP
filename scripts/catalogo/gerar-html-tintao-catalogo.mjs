@@ -2551,12 +2551,12 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     ? (cfg.skin === 'savane'
       ? buildSavaneB2bLayoutCss(savaneHeroBgDataUri)
       : cfg.skin === 'rocha'
-        ? buildRochaB2bLayoutCss() + buildRochaFilterRailIconCss(rochaRailIcons)
+        ? buildRochaB2bLayoutCss() + buildSavaneFilterNavCss() + buildRochaFilterRailIconCss(rochaRailIcons)
       : buildB2bFacetMastheadCss(cfg.skin)
         + (cfg.skin === 'cejatel'
           ? buildCejatelMarcaFacetCss(cfg.marcaSlug || '', hubMarcaMeta)
           : buildCarmeloMarcaFacetCss(cfg.marcaSlug || '', hubMarcaMeta)))
-      + buildSavaneFilterNavCss()
+      + (cfg.skin === 'rocha' ? '' : buildSavaneFilterNavCss())
     : '';
   const b2bMarcaDataAttr = cfg.skin === 'cejatel'
     ? `data-cejatel-marca="${escTpl(cfg.marcaSlug || '')}"`
