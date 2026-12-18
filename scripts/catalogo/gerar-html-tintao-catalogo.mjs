@@ -5084,6 +5084,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     }
     function pedidoPdfUsesMobileLayout() {
       if (PAGLEVE_PDF_LAYOUT) return getPedidoPdfLayout() === 'mobile';
+      if (typeof B2B_RICH_CARD !== 'undefined' && B2B_RICH_CARD) return false;
       return prefersPdfMobileCanvas();
     }
     function pdfCanvasScale() {
@@ -6278,6 +6279,21 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       }
       return renderResistenciaBold(item) + parts.join(' · ');
     }
+    function renderCatalogCardThumbPdf(img, thumbs, item) {
+      const imgSrc = pdfImgSrcForPrint(img, thumbs, item);
+      if (!imgSrc) {
+        return '<span class="pedido-card-thumb pedido-card-thumb-empty" aria-hidden="true">—</span>';
+      }
+      return (
+        '<img class="pedido-card-thumb" src="' +
+        esc(imgSrc) +
+        '" alt="" width="' +
+        PDF_PRINT_THUMB_PX +
+        '" height="' +
+        PDF_PRINT_THUMB_PX +
+        '" />'
+      );
+    }
     function renderCatalogCardCarmelo(item, opts) {
       opts = opts || {};
       const imgs = getGaleria(item);
@@ -6290,10 +6306,12 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const cxTot = qty ? itemCaixasTotal(item, qty) : null;
       const sub =
         opts.sub != null ? opts.sub : qty ? itemSubtotal(item, qty) : null;
-      const gemeasTrigger = renderGemeasTrigger(item, cod);
+      const gemeasTrigger = opts.pdf ? '' : renderGemeasTrigger(item, cod);
       const searchExtra = gemeasSearchText(item);
       const warn = item.match_status !== 'encontrado' ? ' <span class="badge warn">sem match</span>' : '';
-      const thumb = renderCatalogCardThumb(item, cod, titulo, imgs, img);
+      const thumb = opts.pdf
+        ? renderCatalogCardThumbPdf(img, opts.thumbs, item)
+        : renderCatalogCardThumb(item, cod, titulo, imgs, img);
       const titleCls = 'pedido-card-title pedido-card-hero catalog-title-versalete';
       const titleLine = gemeasTrigger
         ? '<span class="pedido-row-title-line"><span class="' + titleCls + '">' + esc(titulo) + '</span>' + gemeasTrigger + '</span>' + warn
@@ -6716,6 +6734,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       if (IS_B2B_CATALOG && typeof B2B_RICH_CARD !== 'undefined' && B2B_RICH_CARD) {
         const cardOpts = {
           pdf: opts && opts.pdf,
+          thumbs: opts && opts.thumbs,
           qty: rowData.qty,
           sub: rowData.sub,
         };
@@ -7083,6 +7102,13 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         '.print-cards .catalog-card-print .pedido-card-spec-stacked tbody td { padding: 5px 2px; vertical-align: middle; }' +
         '.print-cards .catalog-card-print .pedido-card-spec-stacked .pedido-card-spec-v { display: flex; align-items: center; justify-content: center; margin-top: 0; min-height: 0; padding-top: 3px; font-size: ' + Math.max(8, specValPx - 1) + 'px; }' +
         '.print-cards .catalog-card-print .catalog-card-spec-sub { font-weight: 700; color: ' + accent + '; }' +
+        '.print-cards .catalog-card-print .catalog-card-head-carmelo { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; align-items: start; }' +
+        '.print-cards .catalog-card-print .catalog-card-desc-carmelo { min-width: 0; }' +
+        '.print-cards .catalog-card-print .catalog-card-text-col { min-width: 0; }' +
+        '.print-cards .catalog-card-print .catalog-card-emb-hint { margin: 4px 0 0; font-size: 9px; color: #767676; line-height: 1.25; }' +
+        '.print-cards .catalog-card-print .catalog-card-spec-block .catalog-textura-badge { font-size: 8px; padding: 2px 5px; }' +
+        '.print-cards .catalog-card-print .pedido-card-spec-stacked td { width: 20%; }' +
+        '.print-cards .catalog-card-print .catalog-card-thumb-btn, .print-cards .catalog-card-print button.thumb-btn { display: none !important; }' +
         '.print-footer { margin-top: 12px; padding-top: 10px; border-top: 1px solid ' + rowLine + '; text-align: right; break-inside: avoid; page-break-inside: avoid; }' +
         '.print-peso { margin: 6px 0 0; font-size: 11px; color: #767676; text-align: right; }' +
         '.print-peso strong { color: #2f2f2f; font-weight: 600; }' +
@@ -7166,6 +7192,19 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         '.pedido-card-hero, .print-totals strong { color: ' + accent + ' !important; }';
       clonedDoc.head.appendChild(style);
     }
+    function stripUnsafePrintImages(root) {
+      if (!root) return;
+      root.querySelectorAll('img').forEach((img) => {
+        const src = img.getAttribute('src') || '';
+        if (src && !isPdfDataUri(src)) {
+          const empty = root.ownerDocument.createElement('span');
+          empty.className = 'pedido-card-thumb pedido-card-thumb-empty';
+          empty.setAttribute('aria-hidden', 'true');
+          empty.textContent = '—';
+          img.replaceWith(empty);
+        }
+      });
+    }
     async function waitPrintImagesRoot(root) {
       const imgs = [...root.querySelectorAll('img')];
       if (!imgs.length) return;
@@ -7227,6 +7266,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         doc.close();
         await loadHtml2PdfInWindow(win, doc);
         await waitPrintFontsRoot(doc);
+        stripUnsafePrintImages(doc.body);
         await waitPrintImagesRoot(doc.body);
         await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
         const sheet = doc.querySelector('.print-sheet');

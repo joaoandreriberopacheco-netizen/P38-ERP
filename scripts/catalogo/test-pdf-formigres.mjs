@@ -46,21 +46,23 @@ async function main() {
 
   const layoutProbe = await page.evaluate(() => {
     const src = [...document.scripts].map((s) => s.textContent || '').join('\n');
-    const portraitWidth = src.includes('const PDF_PAGE_WIDTH_PX = 390');
+    const b2bPdfA4 = src.includes('B2B_RICH_CARD') && src.includes('return false');
+    const desktopPdfWidth = src.includes('PDF_PAGE_WIDTH_DESKTOP_PX');
     const cardPdf = src.includes('pedido-card-pdf');
     const printCards = src.includes('<div class="print-cards">');
     const portrait = src.includes("orientation: 'portrait'");
-    const dynamicPage = src.includes('format: [pageWmm, pageHmm]');
-    const scale2 = src.includes('const PDF_CANVAS_SCALE = 2');
+    const a4Format = src.includes("format: useA4Pages ? 'a4'");
+    const stripUnsafe = src.includes('stripUnsafePrintImages');
     const printFooter = src.includes('print-footer');
     const fmtResumo = src.includes('print-fmt-resumo-table');
     return {
-      portraitWidth,
+      b2bPdfA4,
+      desktopPdfWidth,
       cardPdf,
       printCards,
       portrait,
-      dynamicPage,
-      scale2,
+      a4Format,
+      stripUnsafe,
       printFooter,
       fmtResumo,
     };
@@ -81,12 +83,13 @@ async function main() {
   const pdfText = pdfBuf.toString('latin1');
   const pageMatches = pdfText.match(/\/Type\s*\/Page[^s]/g) || [];
   const hasImages = pdfText.includes('/Subtype /Image') || pdfText.includes('/DCTDecode');
-  const ok = layoutProbe.portraitWidth
+  const ok = layoutProbe.b2bPdfA4
+    && layoutProbe.desktopPdfWidth
     && layoutProbe.cardPdf
     && layoutProbe.printCards
     && layoutProbe.portrait
-    && layoutProbe.dynamicPage
-    && layoutProbe.scale2
+    && layoutProbe.a4Format
+    && layoutProbe.stripUnsafe
     && layoutProbe.printFooter
     && layoutProbe.fmtResumo
     && pdfBuf.length > 20000
