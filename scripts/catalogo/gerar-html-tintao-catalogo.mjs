@@ -846,6 +846,7 @@ function enrichItens(itens, snapshot, cfg = CFG) {
       marca_nome: prod?.marca_nome || item.marca_nome || '',
       referencia: prod?.referencia || item.referencia || '',
       local_uso: String(item.local_uso || prod?.local_uso || '').trim(),
+      pei_uso: String(item.pei_uso || prod?.pei_uso || '').trim(),
       linha_colecao: item.linha_colecao || prod?.linha_colecao || '',
       linha_label: item.linha_label || prod?.linha_label || '',
       material_portal: item.material_portal || prod?.material_portal || '',
@@ -3489,6 +3490,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     }
     html[data-skin="arielle"] .pedido-meta-uso-sq,
     html[data-skin="savane"] .pedido-meta-uso-sq,
+    html[data-skin="rocha"] .pedido-meta-uso-sq,
     html[data-skin="formigres"] .pedido-meta-uso-sq {
       display: inline-flex;
       align-items: center;
@@ -3552,6 +3554,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     }
     html[data-skin="arielle"] .catalog-card-badge-row,
     html[data-skin="savane"] .catalog-card-badge-row,
+    html[data-skin="rocha"] .catalog-card-badge-row,
     html[data-skin="formigres"] .catalog-card-badge-row {
       display: flex;
       flex-wrap: wrap;
@@ -5453,6 +5456,11 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       if (CATALOG_SKIN === 'pagleve') {
         return item.formigres_titulo || item.catalogo_nome_modelo || item.modelo || item.descricao || '';
       }
+      if (CATALOG_SKIN === 'rocha') {
+        const raw =
+          item.catalogo_nome_modelo || item.formigres_titulo || item.descricao || '';
+        return String(raw).replace(/\s*·\s*\d+\s*[x×]\s*\d+\s*$/i, '').trim() || raw;
+      }
       return item.formigres_titulo || item.descricao || '';
     }
     function referenciaRochaprimeErpCliente(descricao) {
@@ -5836,9 +5844,11 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       return String(item.acabamento_label || item.formigres_acabamento || '').trim();
     }
     function catalogLinhaBadgeLabel(item) {
-      const l = CATALOG_SKIN === 'rocha'
-        ? String(item.linha_rt || '').toLowerCase()
-        : String(item.linha || '').toLowerCase();
+      if (CATALOG_SKIN === 'rocha') {
+        const lbl = String(item.linha_label || '').trim();
+        return lbl && lbl.toLowerCase() !== 'outros' ? lbl : '';
+      }
+      const l = String(item.linha || '').toLowerCase();
       if (l === 'bold') return 'BOLD';
       if (l === 'retificada' || l === 'polida') return 'RET';
       return '';
@@ -5864,7 +5874,12 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     }
     function renderUsoCodeSquare(item) {
       if (!b2bFacetCardSkins()) return '';
-      const codes = CATALOG_SKIN === 'gabriela' ? catalogUsoCodesFromItem(item) : catalogUsoCodeFromItem(item) ? [catalogUsoCodeFromItem(item)] : [];
+      const codes =
+        CATALOG_SKIN === 'gabriela' || CATALOG_SKIN === 'rocha'
+          ? catalogUsoCodesFromItem(item)
+          : catalogUsoCodeFromItem(item)
+            ? [catalogUsoCodeFromItem(item)]
+            : [];
       if (!codes.length) return '';
       return codes
         .map(
@@ -5924,6 +5939,12 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       if (CATALOG_SKIN === 'savane') {
         return String(item.referencia || '').trim();
       }
+      if (CATALOG_SKIN === 'rocha') {
+        const ref = String(item.referencia || '').trim();
+        if (/^\d{5,}$/.test(ref)) return ref;
+        const fromUrl = String(item.produto_url || '').match(/[?&]c=(\d{5,})/)?.[1] || '';
+        return fromUrl;
+      }
       if (CATALOG_SKIN === 'formigres') {
         return String(item.formigres_id || '').trim();
       }
@@ -5942,6 +5963,15 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     }
     function renderFabricanteCatalogMeta(item) {
       if (CATALOG_SKIN === 'gabriela') return renderGabriellaCatalogMeta(item);
+      if (CATALOG_SKIN === 'rocha') {
+        const ref = catalogCodigoFabricante(item);
+        if (!ref) return '';
+        return (
+          '<span class="catalog-meta-fabricante catalog-meta-ref-rocha" title="Referência Grupo Rocha (pedido / PDF)">Ref. ' +
+          esc(ref) +
+          '</span>'
+        );
+      }
       const code = catalogCodigoFabricante(item);
       if (!code) return '';
       const titulo = itemTitulo(item);

@@ -52,7 +52,7 @@ export function parseRochaTipologiaFromHtml(html) {
   return m?.[1]?.trim() || '';
 }
 
-/** Variantes por formato (ex. "Acetinado | 70x70cm"). */
+/** Variantes por formato (legado: "Acetinado | 70x70cm" no HTML antigo). */
 export function parseRochaTexturasPorFormato(html) {
   const map = new Map();
   for (const m of String(html || '').matchAll(
@@ -62,6 +62,58 @@ export function parseRochaTexturasPorFormato(html) {
     if (!map.has(fmt)) map.set(fmt, m[1]);
   }
   return map;
+}
+
+/** Botões «82×82cm» na ficha Nuxt — formatos reais do produto (não dimensões soltas na página). */
+export function parseRochaFormatosFromHtml(html) {
+  const raw = String(html || '');
+  const map = new Map();
+  const tipologia = parseRochaTipologiaFromHtml(raw) || '';
+  for (const m of raw.matchAll(/(\d{1,3})\s*x\s*(\d{1,3})\s*cm\s*<\/button>/gi)) {
+    const fmt = `${m[1]}x${m[2]}`.toLowerCase();
+    if (!map.has(fmt)) map.set(fmt, tipologia);
+  }
+  if (map.size) return map;
+  return parseRochaTexturasPorFormato(raw);
+}
+
+/** Todos os códigos LU visíveis na ficha (pode haver mais de um). */
+export function parseRochaLuListFromHtml(html) {
+  const raw = String(html || '');
+  const byCode = new Map();
+  const ingest = (chunk) => {
+    const text = String(chunk || '').trim();
+    const m = text.match(/\b(LA|LB|LC|LD|LE|LF|LG|LR|LS|LV|LCI|LEI|LP)\s*-\s*(.+)$/i);
+    if (!m) return;
+    const codigo = m[1].toUpperCase();
+    const texto = m[2].replace(/["\\].*$/, '').trim();
+    if (!byCode.has(codigo)) byCode.set(codigo, { codigo, texto });
+  };
+  for (const m of raw.matchAll(/text-muted-foreground">((?:LA|LB|LC|LD|LE|LF|LG|LR|LS|LV|LCI|LEI|LP)\s*-\s*[^<]+)/gi)) {
+    ingest(m[1]);
+  }
+  for (const m of raw.matchAll(
+    /Locais de Uso(?:\s*\(LU\))?:<\/span><span[^>]*>((?:LA|LB|LC|LD|LE|LF|LG|LR|LS|LV|LCI|LEI|LP)\s*-\s*[^<]+)/gi,
+  )) {
+    ingest(m[1]);
+  }
+  const order = ['LA', 'LB', 'LC', 'LD', 'LE', 'LF', 'LG', 'LR', 'LS', 'LV', 'LCI', 'LEI', 'LP'];
+  return [...byCode.values()].sort(
+    (a, b) => order.indexOf(a.codigo) - order.indexOf(b.codigo) || a.codigo.localeCompare(b.codigo),
+  );
+}
+
+export function formatRochaLocalUsoField(luList = []) {
+  return luList.map((lu) => (lu.codigo ? `${lu.codigo} — ${lu.texto}` : lu.texto)).filter(Boolean).join(' | ');
+}
+
+export function rochaPeiUsoFromLuList(luList = []) {
+  return luList.map((lu) => lu.codigo).filter(Boolean).join(' ');
+}
+
+/** Código comercial no portal (`?c=820861` na URL da ficha). */
+export function parseRochaRefFromUrl(url = '') {
+  return String(url || '').match(/[?&]c=(\d{5,})/)?.[1] || '';
 }
 
 /**
@@ -127,14 +179,11 @@ export function rochaSlugCandidatesFromErp(desc) {
   return [...out];
 }
 
-/** Locais de uso (LU) na ficha SSR. */
+/** Primeiro LU (compat). */
 export function parseRochaLuFromHtml(html) {
-  const m =
-    String(html || '').match(
-      /Locais de Uso \(LU\):<\/span><span[^>]*>([A-Z]{2})\s*-\s*([^<]+)</i,
-    ) || String(html || '').match(/Locais de Uso \(LU\):([A-Z]{2})\s*-\s*([^<"\n]+)/i);
-  if (!m) return { codigo: '', texto: '' };
-  return { codigo: m[1].trim(), texto: m[2].trim() };
+  const list = parseRochaLuListFromHtml(html);
+  if (!list.length) return { codigo: '', texto: '' };
+  return list[0];
 }
 
 /** Embalagem padrão exibida na ficha (pode variar por formato no site). */

@@ -10,6 +10,11 @@ import {
   parseRochaLuFromHtml,
   parseRochaMaterialFromProductHtml,
   parseRochaLinhaFromHtml,
+  parseRochaFormatosFromHtml,
+  parseRochaLuListFromHtml,
+  formatRochaLocalUsoField,
+  rochaPeiUsoFromLuList,
+  parseRochaRefFromUrl,
   pickRochaImagesStructured,
   parseRochaTexturasPorFormato,
   parseRochaTipologiaFromHtml,
@@ -52,10 +57,11 @@ export function expandRochaHtmlToProdutos(html, slug, url) {
   const material_portal =
     parseRochaMaterialFromProductHtml(html, slug) || inferMaterialFallback(title, slug);
   const tipologiaGeral = parseRochaTipologiaFromHtml(html);
-  const byFmt = parseRochaTexturasPorFormato(html);
+  const byFmt = parseRochaFormatosFromHtml(html);
   const emb = parseRochaEmbalagemFromHtml(html);
-  const lu = parseRochaLuFromHtml(html);
-  const local_uso = lu.codigo ? `${lu.codigo} — ${lu.texto}` : lu.texto;
+  const luList = parseRochaLuListFromHtml(html);
+  const local_uso = formatRochaLocalUsoField(luList);
+  const pei_uso = rochaPeiUsoFromLuList(luList);
   const linhaPortal = parseRochaLinhaFromHtml(html, slug);
   const { structured, imagem_url, imagem_amb_url } = pickRochaImagesStructured(html, slug);
   const images = structured.map((row) => ({
@@ -81,6 +87,7 @@ export function expandRochaHtmlToProdutos(html, slug, url) {
     return {
       id,
       titulo,
+      nome_modelo: tituloBase,
       slug,
       formato,
       tipologia: textura || tipologiaGeral,
@@ -90,6 +97,7 @@ export function expandRochaHtmlToProdutos(html, slug, url) {
       material_portal,
       retificada_hint: /\bRT\b|RETIFICAD|PORCELANATO|HD\b/i.test(`${tituloBase} ${formato}`),
       local_uso,
+      pei_uso,
       m2_caixa: emb.m2_caixa,
       cx_pallet: emb.cx_pallet,
       m2_pallet: emb.m2_pallet,
@@ -102,7 +110,7 @@ export function expandRochaHtmlToProdutos(html, slug, url) {
       produto_url: url,
       images,
       marca_nome: 'Grupo Rocha',
-      referencia: id,
+      referencia: parseRochaRefFromUrl(url) || '',
     };
   });
 }

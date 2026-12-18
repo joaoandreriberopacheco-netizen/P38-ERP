@@ -43,17 +43,11 @@ export function rochaRailIconsComplete(icons = {}) {
 export function buildRochaFilterRailIconCss(iconUris = {}) {
   if (!Object.keys(iconUris).length) return '';
   const s = 'html[data-skin="rocha"]';
-  const perGroup = Object.entries(iconUris)
-    .map(([group, uri]) => {
-      const safe = String(uri).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
-      return `${s} .savane-filter-rail-btn[data-savane-filter-group="${group}"] .savane-filter-rail-ico {
-      --rail-ico: url("${safe}");
-    }`;
-    })
-    .join('\n');
   return `
     ${s} {
       --savane-filter-layer1-w: 208px;
+      --savane-graphite-menu: ${'#141414'};
+      --savane-graphite-panel: ${'#1f1f1f'};
     }
     ${s} .savane-filter-rail {
       gap: 2px;
@@ -67,24 +61,18 @@ export function buildRochaFilterRailIconCss(iconUris = {}) {
       min-height: 46px;
       box-sizing: border-box;
     }
-    ${s} .savane-filter-rail-ico {
+    ${s} .savane-filter-rail-ico-img {
       flex: 0 0 24px;
       width: 24px;
       height: 24px;
-      background-color: currentColor;
-      opacity: .92;
-      -webkit-mask-image: var(--rail-ico);
-      mask-image: var(--rail-ico);
-      -webkit-mask-repeat: no-repeat;
-      mask-repeat: no-repeat;
-      -webkit-mask-position: center;
-      mask-position: center;
-      -webkit-mask-size: contain;
-      mask-size: contain;
+      display: block;
+      object-fit: contain;
+      opacity: .88;
+      filter: brightness(0) invert(1);
     }
-    ${s} .savane-filter-rail-btn:hover .savane-filter-rail-ico,
-    ${s} .savane-filter-rail-btn.is-open .savane-filter-rail-ico,
-    ${s} .savane-filter-rail-btn.is-active .savane-filter-rail-ico {
+    ${s} .savane-filter-rail-btn:hover .savane-filter-rail-ico-img,
+    ${s} .savane-filter-rail-btn.is-open .savane-filter-rail-ico-img,
+    ${s} .savane-filter-rail-btn.is-active .savane-filter-rail-ico-img {
       opacity: 1;
     }
     ${s} .savane-filter-rail-label {
@@ -97,6 +85,8 @@ export function buildRochaFilterRailIconCss(iconUris = {}) {
     ${s} .savane-filter-rail-divider {
       margin: 8px 12px;
     }
-    ${perGroup}
+    ${s} .savane-filter-rail-btn.is-active {
+      box-shadow: inset 3px 0 0 ${'#b83226'};
+    }
   `;
 }

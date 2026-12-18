@@ -24,8 +24,12 @@ function railItemsForSkin(skin = '') {
 const FILTER_LIST_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></svg>`;
 
 function railIconHtml(group, railIcons) {
-  if (!railIcons?.[group]) return '';
-  return '<span class="savane-filter-rail-ico" aria-hidden="true"></span>';
+  const uri = railIcons?.[group];
+  if (!uri) return '';
+  return (
+    `<img class="savane-filter-rail-ico-img" src="${uri}" width="24" height="24" alt="" decoding="async" ` +
+    'aria-hidden="true" />'
+  );
 }
 
 function railButtonsHtml({

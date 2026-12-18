@@ -116,7 +116,16 @@ export function buildRochaCatalogLayoutCss() {
       display: none;
     }
     ${s} .savane-masthead-tools {
-      background: linear-gradient(135deg, ${b.primary} 0%, ${b.primaryDark} 55%, ${b.charcoal} 100%);
+      background: ${b.charcoalDeep};
+    }
+    ${s} .btn-primary {
+      background: ${b.primary};
+      border-color: ${b.primary};
+      color: #fff;
+    }
+    ${s} .btn-primary:hover {
+      background: ${b.primaryDark};
+      border-color: ${b.primaryDark};
     }
     ${s} .savane-masthead-menu-btn {
       background: rgba(0,0,0,.22);
