@@ -136,7 +136,7 @@ function agregarPartesDoMes(salesByDay, daysInMonth, monthKey, apenasDias = null
   return { parts, total: roundMoney(total), pctPartes: pct };
 }
 
-async function loadSalesByMonth(supabase, monthKeys) {
+export async function loadSalesByMonth(supabase, monthKeys) {
   const { data: mensal } = await supabase
     .from('dashboard_kpi_mensal')
     .select('month_key,payload')
