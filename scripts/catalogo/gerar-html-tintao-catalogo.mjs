@@ -91,7 +91,10 @@ import {
   rochaLogoMastheadPath,
   rochaLogoPath,
 } from '../lib/rochaBrand.mjs';
-import { buildRochaFilterRailIconCss, loadRochaRailIconDataUris } from '../lib/rochaRailIcons.mjs';
+import {
+  buildB2bFacetFilterRailIconCss,
+  loadB2bFacetRailIconDataUris,
+} from '../lib/rochaRailIcons.mjs';
 import {
   buildSavaneFilterMeta,
   savaneFormatoKey,
@@ -2506,7 +2509,12 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
               ? loadImageDataUri(formatoGuidePath)
               : '';
   const b2bFormatoGuideHtml = b2bFormatoGuideDataUri ? buildB2bFormatoGuideHtml(b2bFormatoGuideDataUri) : '';
-  const rochaRailIcons = cfg.skin === 'rocha' ? loadRochaRailIconDataUris() : null;
+  const b2bFacetRailIcons = b2bFacetFilterLayout ? loadB2bFacetRailIconDataUris() : null;
+  const b2bFacetRailIconCss = b2bFacetFilterLayout
+    ? buildB2bFacetFilterRailIconCss(b2bFacetRailIcons, {
+      activeAccent: cfg.skin === 'rocha' ? '#b83226' : 'var(--accent)',
+    })
+    : '';
   const savaneFilterRailHtml = b2bFacetFilterLayout
     ? buildSavaneFilterRailHtml(b2bFormatoGuideHtml, {
       regimeInSidebar: b2bFacetLeanChrome,
@@ -2514,7 +2522,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       discountInSidebar: b2bFacetLeanChrome,
       regimePanelHtml: b2bFacetLeanChrome ? regimeEditorFieldsHtml : '',
       skin: cfg.skin || '',
-      railIcons: rochaRailIcons,
+      railIcons: b2bFacetRailIcons,
     })
     : '';
   const savaneToolbarFiltersHtml = b2bFacetFilterLayout ? buildSavaneFilterToolbarMobileHtml() : '';
@@ -2549,14 +2557,15 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   : '';
   const b2bFacetLayoutCss = b2bFacetFilterLayout
     ? (cfg.skin === 'savane'
-      ? buildSavaneB2bLayoutCss(savaneHeroBgDataUri)
-      : cfg.skin === 'rocha'
-        ? buildRochaB2bLayoutCss() + buildSavaneFilterNavCss() + buildRochaFilterRailIconCss(rochaRailIcons)
-      : buildB2bFacetMastheadCss(cfg.skin)
-        + (cfg.skin === 'cejatel'
-          ? buildCejatelMarcaFacetCss(cfg.marcaSlug || '', hubMarcaMeta)
-          : buildCarmeloMarcaFacetCss(cfg.marcaSlug || '', hubMarcaMeta)))
-      + (cfg.skin === 'rocha' ? '' : buildSavaneFilterNavCss())
+        ? buildSavaneB2bLayoutCss(savaneHeroBgDataUri)
+        : cfg.skin === 'rocha'
+          ? buildRochaB2bLayoutCss()
+          : buildB2bFacetMastheadCss(cfg.skin)
+            + (cfg.skin === 'cejatel'
+              ? buildCejatelMarcaFacetCss(cfg.marcaSlug || '', hubMarcaMeta)
+              : buildCarmeloMarcaFacetCss(cfg.marcaSlug || '', hubMarcaMeta)))
+      + buildSavaneFilterNavCss()
+      + b2bFacetRailIconCss
     : '';
   const b2bMarcaDataAttr = cfg.skin === 'cejatel'
     ? `data-cejatel-marca="${escTpl(cfg.marcaSlug || '')}"`

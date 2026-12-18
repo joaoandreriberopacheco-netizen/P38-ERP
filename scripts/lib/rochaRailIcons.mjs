@@ -1,10 +1,11 @@
 /**
- * Ícones do menu lateral (rail) — catálogo Grupo Rocha.
+ * Ícones do menu lateral (rail) — catálogos B2B facet (Savane, Formigres, Rocha, …).
  * PNG preto/transparente → máscara CSS com currentColor (= cor do texto).
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { b2bFacetFilterSelector } from './savaneBrand.mjs';
 
 const ASSETS_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'catalogo', 'assets', 'rocha-rail');
 
@@ -64,9 +65,12 @@ export function rochaRailIconsComplete(icons = {}) {
   return need.every((k) => Boolean(icons[k]));
 }
 
-export function buildRochaFilterRailIconCss(iconUris = {}) {
+export const loadB2bFacetRailIconDataUris = loadRochaRailIconDataUris;
+
+export function buildB2bFacetFilterRailIconCss(iconUris = {}, opts = {}) {
   if (!Object.keys(iconUris).length) return '';
-  const s = 'html[data-skin="rocha"]';
+  const s = b2bFacetFilterSelector('');
+  const activeAccent = opts.activeAccent || 'var(--accent)';
   return `
     ${s} {
       --savane-filter-layer1-w: 208px;
@@ -116,7 +120,12 @@ export function buildRochaFilterRailIconCss(iconUris = {}) {
       margin: 8px 12px;
     }
     ${s} .savane-filter-rail-btn.is-active {
-      box-shadow: inset 3px 0 0 ${'#b83226'};
+      box-shadow: inset 3px 0 0 ${activeAccent};
     }
   `;
+}
+
+/** @deprecated use buildB2bFacetFilterRailIconCss */
+export function buildRochaFilterRailIconCss(iconUris = {}) {
+  return buildB2bFacetFilterRailIconCss(iconUris, { activeAccent: '#b83226' });
 }

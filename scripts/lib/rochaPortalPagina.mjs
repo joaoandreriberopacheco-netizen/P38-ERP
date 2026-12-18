@@ -225,8 +225,8 @@ export function parseRochaMaterialFromProductHtml(html, slug = '') {
     let pos = 0;
     while ((pos = raw.indexOf(needle, pos)) >= 0) {
       const window = raw.slice(pos, pos + 320);
-      if (/"ceramica","Cerâmica"/i.test(window)) return 'ceramica';
       if (/"porcelanato","Porcelanato"/i.test(window)) return 'porcelanato';
+      if (/"ceramica","Cerâmica"/i.test(window)) return 'ceramica';
       pos += needle.length;
     }
   }
