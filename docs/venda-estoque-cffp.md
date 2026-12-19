@@ -7,6 +7,7 @@ Alguns produtos são comprados fora do estoque da loja (CFFP), ficam na loja e s
 ## Cadastro (Produto)
 
 - Campo booleano: **`estoque_cffp`** (padrão `false`).
+- **Onde marcar:** Produtos → editar → aba **Avançado** → seção **Comportamento no PDV** → **Estoque CFFP**.
 - Não reutilizar **`ativo`**: `ativo` continua a significar produto ativo/inativo no catálogo.
 
 ## Totais e margem
