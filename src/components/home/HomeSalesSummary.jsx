@@ -66,58 +66,49 @@ export default function HomeSalesSummary() {
           <p className="text-sm text-muted-foreground">
             {kpis.vendasHoje} {kpis.vendasHoje === 1 ? 'venda realizada' : 'vendas realizadas'}
           </p>
-          <p className="text-[10px] text-muted-foreground/80 mt-1 uppercase tracking-wide">
-            Total da loja (sem produtos CFFP)
-          </p>
+
+          {cffpExpanded && temCffp ? (
+            <div className="mt-4 pt-4 border-t border-border/40 space-y-2">
+              <p className="text-xs text-muted-foreground uppercase tracking-wide">Vendas CFFP</p>
+              <p className="text-2xl font-bold text-foreground">
+                R$ {formatValor(valorCffp)}
+              </p>
+              {resumoCffp.length > 0 ? (
+                <ul className="space-y-1.5 text-xs text-muted-foreground pt-1">
+                  {resumoCffp.map((row) => (
+                    <li
+                      key={row.produto_id || row.produto_nome}
+                      className="flex justify-between gap-2"
+                    >
+                      <span className="truncate">{row.produto_nome}</span>
+                      <span className="shrink-0 text-right font-mono">
+                        {formatQty(row.quantidade)} un. · R$ {formatValor(row.valor)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+          ) : null}
 
           {temCffp ? (
-            <div className="mt-4 pt-3 border-t border-border/40">
+            <div className={cn('flex justify-center', cffpExpanded ? 'mt-3' : 'mt-4')}>
               <button
                 type="button"
                 onClick={() => setCffpExpanded((v) => !v)}
                 className={cn(
-                  'w-full flex items-center justify-center gap-2 py-2 rounded-xl',
-                  'text-xs font-medium uppercase tracking-wide text-amber-800 dark:text-amber-300',
-                  'hover:bg-amber-500/10 transition-colors touch-manipulation',
+                  'p-2 rounded-full text-muted-foreground',
+                  'hover:bg-muted hover:text-foreground transition-colors touch-manipulation',
                 )}
                 aria-expanded={cffpExpanded}
-                aria-label={cffpExpanded ? 'Ocultar vendas CFFP' : 'Mostrar vendas CFFP'}
+                aria-label={cffpExpanded ? 'Recolher vendas CFFP' : 'Expandir vendas CFFP'}
               >
                 {cffpExpanded ? (
-                  <ChevronUp className="w-4 h-4 shrink-0" />
+                  <ChevronUp className="w-5 h-5" aria-hidden />
                 ) : (
-                  <ChevronDown className="w-4 h-4 shrink-0" />
+                  <ChevronDown className="w-5 h-5" aria-hidden />
                 )}
-                <span>{cffpExpanded ? 'Ocultar vendas CFFP' : 'Vendas CFFP do dia'}</span>
               </button>
-
-              {cffpExpanded ? (
-                <div className="mt-3 space-y-2 animate-in fade-in slide-in-from-top-1 duration-200">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span className="text-sm text-muted-foreground">Vendas CFFP</span>
-                    <span className="text-lg font-semibold font-mono text-amber-800 dark:text-amber-300">
-                      R$ {formatValor(valorCffp)}
-                    </span>
-                  </div>
-                  {resumoCffp.length > 0 ? (
-                    <ul className="space-y-1.5 text-xs text-foreground/90">
-                      {resumoCffp.map((row) => (
-                        <li
-                          key={row.produto_id || row.produto_nome}
-                          className="flex justify-between gap-2"
-                        >
-                          <span className="truncate">{row.produto_nome}</span>
-                          <span className="shrink-0 text-right font-mono text-muted-foreground">
-                            {formatQty(row.quantidade)} un.
-                            <br />
-                            R$ {formatValor(row.valor)}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : null}
-                </div>
-              ) : null}
             </div>
           ) : null}
         </>
