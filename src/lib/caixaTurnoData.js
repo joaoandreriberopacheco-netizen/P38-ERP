@@ -8,7 +8,7 @@ import {
   STATUS_PEDIDO_CONTA_NO_TURNO_CAIXA,
 } from '@/lib/pdvCaixaTurnoVendas';
 import { buildSubstituicoesVendaCaixa } from '@/lib/substituicoesVendaCaixa';
-import { fetchCffpVendasContext } from '@/lib/fetchProdutosAtivos';
+import { fetchCffpVendasContextForPedidos } from '@/lib/fetchProdutosAtivos';
 import {
   isMovimentoRepasseCffp,
   isMovimentoRecolhimentoTurnoPDV,
@@ -475,7 +475,7 @@ export async function fetchCaixaTurnoSnapshot({
   return withRateLimitRetry(async () => {
     const raw = await fetchCaixaTurnoRawData({ turno, caixa, incluirRascunhos });
     const pedidos = await hydratePedidosVendaItensFromSql(base44, raw.pedidos || []);
-    const cffpVendasCtx = await fetchCffpVendasContext().catch(() => null);
+    const cffpVendasCtx = await fetchCffpVendasContextForPedidos(pedidos).catch(() => null);
     return buildCaixaTurnoSnapshot(
       { ...raw, pedidos },
       { incluirRascunhos, rascunhoExigirItens, cffpVendasCtx },

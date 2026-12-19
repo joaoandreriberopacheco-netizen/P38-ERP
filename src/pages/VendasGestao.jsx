@@ -55,6 +55,7 @@ import { formatarDataHora, formatarSoData, toLocalDateKey } from '@/components/u
 import { filterPedidosVendaElegiblesKpi, isPedidoOrcamento } from '@/lib/pedidoVendaEligibility';
 import { resolveValorPedidoVendaGestao } from '@/lib/financialUtils';
 import { buildCffpVendasContextFromProdutos } from '@/lib/produtoEstoqueCffpFlags';
+import { fetchCffpVendasContextForPedidos } from '@/lib/fetchProdutosAtivos';
 import {
   resumoVendasEstoqueCffpPorProduto,
   somarEstoqueCffpNasVendas,
@@ -823,16 +824,30 @@ function VendasGestaoPage() {
     [pedidosFonteMargemKpi, produtosMargem, devolucoesConsulta, devolucoesMargem, activeTab, pedidosOrigemTrocaMargem],
   );
 
-  const cffpVendasCtx = useMemo(
-    () => buildCffpVendasContextFromProdutos(produtosMargem || []),
-    [produtosMargem],
-  );
+  const [cffpVendasCtx, setCffpVendasCtx] = useState(() => buildCffpVendasContextFromProdutos([]));
 
   const pedidosParaSubtotalLoja = activeTab === 'pedidos'
     ? pedidosTabComItens
     : activeTab === 'consulta'
       ? pedidosConsultaComItens
       : [];
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const ctx = await fetchCffpVendasContextForPedidos(pedidosParaSubtotalLoja);
+        if (!cancelled) setCffpVendasCtx(ctx);
+      } catch {
+        if (!cancelled) {
+          setCffpVendasCtx(buildCffpVendasContextFromProdutos(produtosMargem || []));
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [pedidosParaSubtotalLoja, produtosMargem]);
 
   const subtotalEstoqueCffpFiltrado = useMemo(() => {
     if (!pedidosParaSubtotalLoja.length) return 0;

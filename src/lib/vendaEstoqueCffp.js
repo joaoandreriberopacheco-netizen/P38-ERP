@@ -43,9 +43,26 @@ export function isMovimentoRepasseCffp(tipo) {
   return tipo === TIPO_MOVIMENTO_RECOLHIMENTO_ESTOQUE_CFFP || tipo === 'Recolhimento Estoque Terceiro';
 }
 
-function resolveLinhaProdutoId(item) {
+export function resolveLinhaProdutoId(item) {
   if (!item) return '';
-  return String(item.produto_id || item.dados?.produto_id || '').trim();
+  return String(
+    item.produto_id
+    || item.produtoId
+    || item.dados?.produto_id
+    || '',
+  ).trim();
+}
+
+/** IDs de produto presentes nas linhas (para consultar `estoque_cffp` item a item). */
+export function coletarProdutoIdsDosPedidos(pedidos = []) {
+  const ids = new Set();
+  for (const pedido of pedidos || []) {
+    for (const item of itensPedidoValidos(pedido)) {
+      const id = resolveLinhaProdutoId(item);
+      if (id) ids.add(id);
+    }
+  }
+  return [...ids];
 }
 
 function linhaProdutoNome(item) {

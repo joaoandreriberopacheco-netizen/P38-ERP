@@ -3,7 +3,7 @@ import { inicioDiaSistemaISO, fimDiaSistemaISO, dataHoje } from '@/components/ut
 import { roundToTwoDecimals } from '@/lib/financialUtils';
 import { filterPedidosVendaElegiblesKpi } from '@/lib/pedidoVendaEligibility';
 import { readHomeKpi } from '@/lib/p38AnotacaoApi';
-import { fetchCffpVendasContext } from '@/lib/fetchProdutosAtivos';
+import { fetchCffpVendasContextForPedidos } from '@/lib/fetchProdutosAtivos';
 import { buildCffpVendasContextFromProdutos } from '@/lib/produtoEstoqueCffpFlags';
 import { hydratePedidosVendaItensFromSql } from '@/lib/fetchPedidoVendaItens';
 import {
@@ -26,10 +26,10 @@ async function somarVendasHojeComCffp(pedidos = []) {
     };
   }
 
-  const [hydrated, ctx] = await Promise.all([
-    hydratePedidosVendaItensFromSql(base44, vendasHoje),
-    fetchCffpVendasContext().catch(() => buildCffpVendasContextFromProdutos([])),
-  ]);
+  const hydrated = await hydratePedidosVendaItensFromSql(base44, vendasHoje);
+  const ctx = await fetchCffpVendasContextForPedidos(hydrated).catch(
+    () => buildCffpVendasContextFromProdutos([]),
+  );
 
   return {
     vendasHoje: vendasHoje.length,

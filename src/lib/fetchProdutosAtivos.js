@@ -1,6 +1,9 @@
 import { base44 } from '@/api/base44Client';
 import { buildCffpVendasContextFromProdutos, isProdutoEstoqueCffp } from '@/lib/produtoEstoqueCffpFlags';
 import { getSupabaseBrowserClient, isSupabaseBrowserConfigured } from '@/lib/supabaseBrowserClient';
+import { coletarProdutoIdsDosPedidos } from '@/lib/vendaEstoqueCffp';
+
+const PRODUTO_IDS_CHUNK = 80;
 
 export function isProdutoAtivoCompra(produto) {
   if (!produto || typeof produto !== 'object') return false;
@@ -99,18 +102,86 @@ async function fetchProdutosEstoqueCffpSupabase() {
   }
 }
 
-function mergeCatalogoComCffpSupabase(catalogo = [], cffpRows = []) {
+function mergeProdutosPorId(batches = []) {
   const byId = new Map();
-  for (const p of catalogo) {
-    if (p?.id) byId.set(String(p.id), p);
-  }
-  for (const p of cffpRows) {
-    if (!p?.id) continue;
-    const id = String(p.id);
-    const prev = byId.get(id) || {};
-    byId.set(id, { ...prev, ...p, estoque_cffp: true });
+  for (const list of batches) {
+    for (const p of list || []) {
+      if (!p?.id) continue;
+      const id = String(p.id);
+      const prev = byId.get(id) || {};
+      const merged = { ...prev, ...p };
+      if (isProdutoEstoqueCffp(p) || isProdutoEstoqueCffp(prev)) {
+        merged.estoque_cffp = true;
+      }
+      byId.set(id, merged);
+    }
   }
   return [...byId.values()];
+}
+
+function mergeCatalogoComCffpSupabase(catalogo = [], cffpRows = []) {
+  return mergeProdutosPorId([catalogo, cffpRows.map((p) => ({ ...p, estoque_cffp: true }))]);
+}
+
+/** Flags frescas só dos produtos que aparecem nas vendas (id → estoque_cffp no Postgres). */
+export async function fetchProdutosByIdsForCffp(produtoIds = []) {
+  const unique = [...new Set((produtoIds || []).map((id) => String(id).trim()).filter(Boolean))];
+  if (!unique.length) return [];
+
+  const rows = [];
+  if (isSupabaseBrowserConfigured()) {
+    try {
+      const sb = getSupabaseBrowserClient();
+      for (let i = 0; i < unique.length; i += PRODUTO_IDS_CHUNK) {
+        const chunk = unique.slice(i, i + PRODUTO_IDS_CHUNK);
+        const { data, error } = await sb
+          .from('produto')
+          .select('id,nome,estoque_cffp,dados')
+          .in('id', chunk);
+        if (!error && data?.length) rows.push(...data);
+      }
+    } catch {
+      /* fallback base44 */
+    }
+  }
+
+  const found = new Set(rows.map((r) => String(r.id)));
+  const missing = unique.filter((id) => !found.has(id));
+  if (missing.length && base44?.entities?.Produto?.filter) {
+    for (let i = 0; i < missing.length; i += 40) {
+      const chunk = missing.slice(i, i + 40);
+      try {
+        const batch = await base44.entities.Produto.filter({ id: { $in: chunk } });
+        const list = Array.isArray(batch) ? batch : batch?.data ?? [];
+        if (list.length) rows.push(...list);
+      } catch {
+        await Promise.all(
+          chunk.map((id) => base44.entities.Produto.get(id).catch(() => null)),
+        ).then((gets) => {
+          gets.filter(Boolean).forEach((p) => rows.push(p));
+        });
+      }
+    }
+  }
+
+  return rows;
+}
+
+/**
+ * Contexto CFFP olhando item a item: para cada linha de venda, carrega o cadastro do produto
+ * e usa `estoque_cffp` (e nome legado) antes de somar.
+ */
+export async function fetchCffpVendasContextForPedidos(pedidos = []) {
+  const idsNasVendas = coletarProdutoIdsDosPedidos(pedidos);
+  const [catalogo, cffpRows, vendidos] = await Promise.all([
+    fetchAllProdutosCatalogo().catch(() => []),
+    fetchProdutosEstoqueCffpSupabase(),
+    fetchProdutosByIdsForCffp(idsNasVendas),
+  ]);
+  const merged = mergeProdutosPorId([catalogo, cffpRows, vendidos]);
+  const ctx = buildCffpVendasContextFromProdutos(merged);
+  const temCatalogoCffp = merged.some(isProdutoEstoqueCffp) || cffpRows.length > 0;
+  return { ...ctx, temCatalogoCffp };
 }
 
 /** Catálogo + mapa CFFP (id e nome) para totais de venda. */

@@ -8,6 +8,7 @@ Alguns produtos são comprados fora do estoque da loja (CFFP), ficam na loja e s
 
 - Campo booleano: **`estoque_cffp`** (padrão `false`).
 - **Onde marcar:** Produtos → editar → aba **Avançado** → seção **Comportamento no PDV** → **Estoque CFFP**.
+- Cada **linha de venda** usa o cadastro do **produto daquela linha** (id no `pedido_venda_item`). Se o tijolo vendido for outro SKU no catálogo, é preciso marcar **esse** produto — não outro com nome parecido.
 - Não reutilizar **`ativo`**: `ativo` continua a significar produto ativo/inativo no catálogo.
 
 ## Totais e margem
