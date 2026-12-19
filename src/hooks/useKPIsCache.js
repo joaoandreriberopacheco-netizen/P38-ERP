@@ -5,6 +5,8 @@ import { p38Keys } from '@/lib/p38QueryConfig';
 const DEFAULT_VENDAS_HOJE = {
   vendasHoje: 0,
   valorVendasHoje: 0,
+  valorVendasCffp: 0,
+  resumoVendasCffp: [],
 };
 
 /**
