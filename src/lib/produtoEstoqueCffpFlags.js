@@ -12,11 +12,31 @@ export function isProdutoEstoqueCffp(produto) {
   return truthyFlag(produto.dados?.estoque_terceiro);
 }
 
+export function normalizeNomeProdutoCffp(nome) {
+  return String(nome || '').trim().toLowerCase();
+}
+
 export function buildMapProdutoEstoqueCffp(produtos = []) {
-  const map = new Map();
+  return buildCffpVendasContextFromProdutos(produtos).produtoMap;
+}
+
+/** Mapa + nomes para casar linhas de venda (id ou nome do produto). */
+export function buildCffpVendasContextFromProdutos(produtos = []) {
+  const produtoMap = new Map();
+  const produtosById = {};
+  const nomesCffp = new Set();
+
   for (const p of produtos) {
     if (!p?.id) continue;
-    map.set(String(p.id), isProdutoEstoqueCffp(p));
+    const id = String(p.id);
+    const flag = isProdutoEstoqueCffp(p);
+    produtoMap.set(id, flag);
+    produtosById[id] = p;
+    if (flag) {
+      const nome = normalizeNomeProdutoCffp(p.nome);
+      if (nome) nomesCffp.add(nome);
+    }
   }
-  return map;
+
+  return { produtoMap, produtosById, nomesCffp };
 }

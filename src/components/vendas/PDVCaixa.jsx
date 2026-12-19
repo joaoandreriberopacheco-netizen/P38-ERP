@@ -389,7 +389,7 @@ export default function PDVCaixa({
   const [atualizandoSilencioso, setAtualizandoSilencioso] = useState(false);
 
   // Renamed stats to caixaData and updated structure based on outline
-  const [produtoEstoqueCffpMap, setProdutoEstoqueCffpMap] = useState(null);
+  const [cffpVendasCtx, setCffpVendasCtx] = useState(null);
   const [caixaData, setCaixaData] = useState({
     saldoAtual: 0,
     liquidez: 0,
@@ -456,7 +456,12 @@ export default function PDVCaixa({
     setVendasFinalizadas(snapshot.vendasFinalizadas);
     setMovimentos(snapshot.movimentos);
     setCaixaData(snapshot.caixaData);
-    setProdutoEstoqueCffpMap(snapshot.produtoEstoqueCffpMap || null);
+    setCffpVendasCtx(
+      snapshot.cffpVendasCtx
+        || (snapshot.produtoEstoqueCffpMap
+          ? { produtoMap: snapshot.produtoEstoqueCffpMap }
+          : null),
+    );
   }, []);
 
   // Subscription em tempo real para novos rascunhos (debounce evita rajadas)
@@ -1845,7 +1850,7 @@ export default function PDVCaixa({
                       <ConsultaVendasCaixa
                         vendasFinalizadas={vendasFinalizadas}
                         metaPorPedidoId={substituicoesCtx?.metaPorPedidoId}
-                        produtoEstoqueCffpMap={produtoEstoqueCffpMap}
+                        cffpVendasCtx={cffpVendasCtx}
                       />
                     ) : rascunhosAguardando.length === 0 ? (
                       <div className="flex flex-col items-center justify-center py-16">
@@ -2102,6 +2107,7 @@ export default function PDVCaixa({
           caixaData={caixaData} formatValor={formatValor}
           metaPorPedidoId={substituicoesCtx?.metaPorPedidoId}
           onVerDetalhes={setVendaDetalhada}
+          cffpVendasCtx={cffpVendasCtx}
         />
         <VendaDetalheDialog
           venda={vendaDetalhada} onClose={() => setVendaDetalhada(null)}

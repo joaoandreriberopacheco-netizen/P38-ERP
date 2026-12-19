@@ -54,8 +54,8 @@ import {
 import { formatarDataHora, formatarSoData, toLocalDateKey } from '@/components/utils/dateUtils';
 import { filterPedidosVendaElegiblesKpi, isPedidoOrcamento } from '@/lib/pedidoVendaEligibility';
 import { resolveValorPedidoVendaGestao } from '@/lib/financialUtils';
+import { buildCffpVendasContextFromProdutos } from '@/lib/produtoEstoqueCffpFlags';
 import {
-  buildMapProdutoEstoqueCffp,
   resumoVendasEstoqueCffpPorProduto,
   somarEstoqueCffpNasVendas,
   somarReceitaLojaNasVendas,
@@ -823,8 +823,8 @@ function VendasGestaoPage() {
     [pedidosFonteMargemKpi, produtosMargem, devolucoesConsulta, devolucoesMargem, activeTab, pedidosOrigemTrocaMargem],
   );
 
-  const produtoEstoqueCffpMap = useMemo(
-    () => buildMapProdutoEstoqueCffp(produtosMargem || []),
+  const cffpVendasCtx = useMemo(
+    () => buildCffpVendasContextFromProdutos(produtosMargem || []),
     [produtosMargem],
   );
 
@@ -836,23 +836,19 @@ function VendasGestaoPage() {
 
   const subtotalEstoqueCffpFiltrado = useMemo(() => {
     if (!pedidosParaSubtotalLoja.length) return 0;
-    return somarEstoqueCffpNasVendas(pedidosParaSubtotalLoja, {
-      produtoMap: produtoEstoqueCffpMap,
-    });
-  }, [pedidosParaSubtotalLoja, produtoEstoqueCffpMap]);
+    return somarEstoqueCffpNasVendas(pedidosParaSubtotalLoja, cffpVendasCtx);
+  }, [pedidosParaSubtotalLoja, cffpVendasCtx]);
 
   const resumoCffpFiltrado = useMemo(() => {
     if (!pedidosParaSubtotalLoja.length) return [];
-    return resumoVendasEstoqueCffpPorProduto(pedidosParaSubtotalLoja, {
-      produtoMap: produtoEstoqueCffpMap,
-    });
-  }, [pedidosParaSubtotalLoja, produtoEstoqueCffpMap]);
+    return resumoVendasEstoqueCffpPorProduto(pedidosParaSubtotalLoja, cffpVendasCtx);
+  }, [pedidosParaSubtotalLoja, cffpVendasCtx]);
 
   // Calcular subtotal dos pedidos filtrados (orçamentos listados mas não somam)
   const subtotalFiltrado = activeTab === 'orcamentos'
     ? orcamentosFiltrados.reduce((acc, p) => acc + resolveValorPedidoVendaGestao(p), 0)
     : activeTab === 'pedidos' || activeTab === 'consulta'
-      ? somarReceitaLojaNasVendas(pedidosParaSubtotalLoja, { produtoMap: produtoEstoqueCffpMap })
+      ? somarReceitaLojaNasVendas(pedidosParaSubtotalLoja, cffpVendasCtx)
     : rascunhosFiltrados.reduce((acc, r) => acc + (r.valor_total || 0), 0);
   const quantidadeFiltrada = activeTab === 'orcamentos'
     ? orcamentosFiltrados.length
@@ -1343,7 +1339,7 @@ function VendasGestaoPage() {
               vendasFinalizadas={pedidosConsultaComItens}
               indiceDevolucoes={indiceDevolucoesConsulta}
               margemKpi={margemKpiFiltrado}
-              produtoEstoqueCffpMap={produtoEstoqueCffpMap}
+              cffpVendasCtx={cffpVendasCtx}
               contextLabel="Consulta de vendas"
               emptyMessage="Nenhuma venda finalizada no período selecionado"
             />

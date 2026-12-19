@@ -3,10 +3,9 @@ import { inicioDiaSistemaISO, fimDiaSistemaISO, dataHoje } from '@/components/ut
 import { roundToTwoDecimals } from '@/lib/financialUtils';
 import { filterPedidosVendaElegiblesKpi } from '@/lib/pedidoVendaEligibility';
 import { readHomeKpi } from '@/lib/p38AnotacaoApi';
-import { fetchAllProdutosCatalogo } from '@/lib/fetchProdutosAtivos';
+import { fetchCffpVendasContext } from '@/lib/fetchProdutosAtivos';
 import { hydratePedidosVendaItensFromSql } from '@/lib/fetchPedidoVendaItens';
 import {
-  buildMapProdutoEstoqueCffp,
   resumoVendasEstoqueCffpPorProduto,
   somarEstoqueCffpNasVendas,
   somarReceitaLojaNasVendas,
@@ -25,12 +24,10 @@ async function somarVendasHojeComCffp(pedidos = []) {
     };
   }
 
-  const [hydrated, produtos] = await Promise.all([
+  const [hydrated, ctx] = await Promise.all([
     hydratePedidosVendaItensFromSql(base44, vendasHoje),
-    fetchAllProdutosCatalogo(),
+    fetchCffpVendasContext(),
   ]);
-  const produtoMap = buildMapProdutoEstoqueCffp(produtos);
-  const ctx = { produtoMap };
 
   return {
     vendasHoje: vendasHoje.length,

@@ -8,9 +8,8 @@ import {
   STATUS_PEDIDO_CONTA_NO_TURNO_CAIXA,
 } from '@/lib/pdvCaixaTurnoVendas';
 import { buildSubstituicoesVendaCaixa } from '@/lib/substituicoesVendaCaixa';
-import { fetchAllProdutosCatalogo } from '@/lib/fetchProdutosAtivos';
+import { fetchCffpVendasContext } from '@/lib/fetchProdutosAtivos';
 import {
-  buildMapProdutoEstoqueCffp,
   isMovimentoRepasseCffp,
   isMovimentoRecolhimentoTurnoPDV,
   isMovimentoSaidaGavetaPDV,
@@ -331,7 +330,7 @@ export function buildPainelCaixaResumo(snapshot, { rascunhosPendentesCaixa = [] 
  */
 export function buildCaixaTurnoSnapshot(
   raw,
-  { incluirRascunhos = true, rascunhoExigirItens = true, produtoEstoqueCffpMap = null } = {},
+  { incluirRascunhos = true, rascunhoExigirItens = true, cffpVendasCtx = null } = {},
 ) {
   const { turno, caixa, pedidos, rascunhosRaw, movimentos, despesas, receitasTurno, vales, devolucoes } =
     raw;
@@ -403,7 +402,7 @@ export function buildCaixaTurnoSnapshot(
   const fiados = (receitasTurno || []).filter((l) => l.forma_pagamento === 'Conta a Pagar');
 
   const vendasExibicao = subCtx.vendasParaExibicao;
-  const ctxCffp = produtoEstoqueCffpMap ? { produtoMap: produtoEstoqueCffpMap } : null;
+  const ctxCffp = cffpVendasCtx?.produtoMap ? cffpVendasCtx : null;
   const totalVendasEstoqueCffp = ctxCffp
     ? somarEstoqueCffpNasVendas(vendasExibicao, ctxCffp)
     : 0;
@@ -417,7 +416,8 @@ export function buildCaixaTurnoSnapshot(
   return {
     turno,
     caixa,
-    produtoEstoqueCffpMap,
+    cffpVendasCtx,
+    produtoEstoqueCffpMap: ctxCffp?.produtoMap ?? null,
     pedidosAguardando,
     rascunhosAguardando,
     vendasTurno,
@@ -475,11 +475,10 @@ export async function fetchCaixaTurnoSnapshot({
   return withRateLimitRetry(async () => {
     const raw = await fetchCaixaTurnoRawData({ turno, caixa, incluirRascunhos });
     const pedidos = await hydratePedidosVendaItensFromSql(base44, raw.pedidos || []);
-    const produtos = await fetchAllProdutosCatalogo(base44).catch(() => []);
-    const produtoEstoqueCffpMap = buildMapProdutoEstoqueCffp(produtos);
+    const cffpVendasCtx = await fetchCffpVendasContext().catch(() => null);
     return buildCaixaTurnoSnapshot(
       { ...raw, pedidos },
-      { incluirRascunhos, rascunhoExigirItens, produtoEstoqueCffpMap },
+      { incluirRascunhos, rascunhoExigirItens, cffpVendasCtx },
     );
   });
 }

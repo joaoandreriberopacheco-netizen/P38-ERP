@@ -86,9 +86,12 @@ export function ConsultaProdutoRow({
   detalheCustos = null,
   exportPdf = false,
   borderClass: borderClassProp,
+  /** Linha de produto CFFP — esmaecida, fora do total da loja. */
+  linhaCffp = false,
 }) {
   const precoListaEff = precoLista ?? precoUnitario;
-  const borderClass = borderClassProp ?? resolveConsultaAccentBorder(accent);
+  const accentEff = linhaCffp ? 'warning' : accent;
+  const borderClass = borderClassProp ?? resolveConsultaAccentBorder(accentEff);
   const valorNum = Number(valorTotal) || 0;
   const precoEfetivo = resolvePrecoUnitarioEfetivo({
     quantidade,
@@ -98,7 +101,9 @@ export function ConsultaProdutoRow({
   });
   const precoTabela = Number(precoListaEff) || 0;
   const temDesconto = precoTabela > precoEfetivo + 0.009;
-  const valorTone = valorToneProp ?? (valorNum < 0
+  const valorTone = valorToneProp ?? (linhaCffp
+    ? 'neutral'
+    : valorNum < 0
     ? 'danger'
     : accent === 'muted'
       ? 'neutral'
@@ -128,9 +133,10 @@ export function ConsultaProdutoRow({
         'flex min-w-0 w-full max-w-full',
         exportPdf ? 'overflow-visible' : 'overflow-hidden',
         striped && !exportPdf && 'bg-secondary/15 dark:bg-secondary/20',
+        linhaCffp && 'opacity-[0.52] bg-amber-500/[0.06] dark:bg-amber-500/[0.08]',
       )}
     >
-      <ConsultaQtdUnCol qtd={quantidade} unidade={unidade} accent={accent} compact={compact} exportPdf={exportPdf} />
+      <ConsultaQtdUnCol qtd={quantidade} unidade={unidade} accent={accentEff} compact={compact} exportPdf={exportPdf} />
       <div className={cn(
         'flex-1 min-w-0',
         exportPdf ? 'overflow-visible py-2.5 pr-1 pl-1.5' : 'overflow-hidden',
@@ -139,9 +145,18 @@ export function ConsultaProdutoRow({
         <div className="flex items-start justify-between gap-2 min-w-0">
           <p className={titleClass}>
             {nomePrefix}
-            {nome}
+            <span className={linhaCffp ? 'text-muted-foreground' : undefined}>{nome}</span>
           </p>
-          {nomeSuffix ? <div className="shrink-0 pt-0.5">{nomeSuffix}</div> : null}
+          {(linhaCffp || nomeSuffix) ? (
+            <div className="shrink-0 pt-0.5 flex items-center gap-1">
+              {linhaCffp ? (
+                <span className="text-[9px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-900 dark:text-amber-200">
+                  CFFP
+                </span>
+              ) : null}
+              {nomeSuffix}
+            </div>
+          ) : null}
         </div>
         <div className={cn(
           'mt-1 min-w-0',

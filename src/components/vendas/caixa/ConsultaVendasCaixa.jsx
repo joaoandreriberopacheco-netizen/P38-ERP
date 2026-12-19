@@ -22,6 +22,7 @@ import {
   valorFormaPagamentoNoPedido,
 } from '@/lib/formasPagamentoCaixa';
 import {
+  linhaVendaEhCffp,
   resumoVendasEstoqueCffpPorProduto,
   somarEstoqueCffpNasVendas,
   somarReceitaLojaNasVendas,
@@ -62,8 +63,14 @@ export default function ConsultaVendasCaixa({
   totalFormaPagamento = null,
   forcarModoComprovante = false,
   margemKpi = null,
+  cffpVendasCtx = null,
   produtoEstoqueCffpMap = null,
 }) {
+  const ctxCffp = cffpVendasCtx?.produtoMap
+    ? cffpVendasCtx
+    : produtoEstoqueCffpMap
+      ? { produtoMap: produtoEstoqueCffpMap }
+      : null;
   const [modo, setModo] = useState('comprovante');
   const modoEfetivo = forcarModoComprovante || formaPagamentoKey ? 'comprovante' : modo;
 
@@ -83,27 +90,21 @@ export default function ConsultaVendasCaixa({
     if (formaPagamentoKey && totalFormaPagamento != null) {
       return roundToTwoDecimals(totalFormaPagamento);
     }
-    if (produtoEstoqueCffpMap) {
-      return somarReceitaLojaNasVendas(vendasFinalizadas, {
-        produtoMap: produtoEstoqueCffpMap,
-      });
+    if (ctxCffp) {
+      return somarReceitaLojaNasVendas(vendasFinalizadas, ctxCffp);
     }
     return roundToTwoDecimals(vendasFinalizadas.reduce((acc, v) => acc + (Number(v.valor_total) || 0), 0));
-  }, [vendasFinalizadas, formaPagamentoKey, totalFormaPagamento, produtoEstoqueCffpMap]);
+  }, [vendasFinalizadas, formaPagamentoKey, totalFormaPagamento, ctxCffp]);
 
   const totalEstoqueCffp = useMemo(() => {
-    if (!produtoEstoqueCffpMap) return 0;
-    return somarEstoqueCffpNasVendas(vendasFinalizadas, {
-      produtoMap: produtoEstoqueCffpMap,
-    });
-  }, [vendasFinalizadas, produtoEstoqueCffpMap]);
+    if (!ctxCffp) return 0;
+    return somarEstoqueCffpNasVendas(vendasFinalizadas, ctxCffp);
+  }, [vendasFinalizadas, ctxCffp]);
 
   const resumoCffp = useMemo(() => {
-    if (!produtoEstoqueCffpMap) return [];
-    return resumoVendasEstoqueCffpPorProduto(vendasFinalizadas, {
-      produtoMap: produtoEstoqueCffpMap,
-    });
-  }, [vendasFinalizadas, produtoEstoqueCffpMap]);
+    if (!ctxCffp) return [];
+    return resumoVendasEstoqueCffpPorProduto(vendasFinalizadas, ctxCffp);
+  }, [vendasFinalizadas, ctxCffp]);
 
   const totalTrocas = useMemo(
     () => roundToTwoDecimals(trocas.reduce((acc, v) => acc + (Number(v.valor_total) || 0), 0)),
@@ -258,6 +259,7 @@ export default function ConsultaVendasCaixa({
                       valorDestaque={valorForma}
                       formaPagamentoLabel={formaPagamentoLabel}
                       pagamentoMisto={pagamentoMisto}
+                      cffpVendasCtx={ctxCffp}
                     />
                   </div>
                   <P38MobileLineList allViewports className="rounded-none border-0 overflow-hidden">
@@ -272,6 +274,7 @@ export default function ConsultaVendasCaixa({
                         descontoUnitario={item.desconto_unitario}
                         striped={idx % 2 === 1}
                         accent={posMovimentacao ? 'info' : 'muted'}
+                        linhaCffp={ctxCffp ? linhaVendaEhCffp(item, ctxCffp) : false}
                       />
                     ))}
                   </P38MobileLineList>

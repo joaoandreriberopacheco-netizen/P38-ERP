@@ -11,6 +11,12 @@ import TrocaCaixaCard from '@/components/vendas/caixa/TrocaCaixaCard';
 import { CAIXA_PRINT, caixaClasses } from '@/lib/caixaP38Theme';
 import FormaPagamentoBadges from '@/components/vendas/FormaPagamentoBadges';
 import CaixaVendasTurnoKpiDuplo from '@/components/vendas/caixa/CaixaVendasTurnoKpiDuplo';
+import {
+  linhaVendaEhCffp,
+  valorEstoqueCffpNoPedido,
+  valorReceitaLojaNoPedido,
+} from '@/lib/vendaEstoqueCffp';
+import { cn } from '@/lib/utils';
 
 const fmtHora = (d) => {
   const dataHora = formatarDataHora(d);
@@ -38,9 +44,52 @@ function BlocoSubstituicao({ meta, formatValor }) {
   );
 }
 
-function VendaTurnoCard({ venda, meta, formatValor, onVerDetalhes, compact }) {
+function ListaItensVendaCffp({ venda, cffpVendasCtx, formatValor }) {
+  const itens = venda?.itens || [];
+  if (!itens.length || !cffpVendasCtx?.produtoMap) return null;
+  return (
+    <ul className="space-y-1.5 mb-2">
+      {itens.map((item, idx) => {
+        const cffp = linhaVendaEhCffp(item, cffpVendasCtx);
+        const total = item.total
+          || (Number(item.preco_unitario_praticado) || 0) * (Number(item.quantidade) || 0);
+        return (
+          <li
+            key={`${item.produto_id || idx}`}
+            className={cn(
+              'flex justify-between gap-2 text-xs rounded-md px-1 -mx-1',
+              cffp && 'opacity-[0.52] text-muted-foreground bg-amber-500/[0.06] dark:bg-amber-500/[0.08]',
+            )}
+          >
+            <span className="truncate min-w-0">
+              {item.quantidade} {item.unidade_medida || 'UN'} · {item.produto_nome}
+              {cffp ? (
+                <span className="ml-1 text-[9px] font-semibold uppercase text-amber-800 dark:text-amber-300">
+                  CFFP
+                </span>
+              ) : null}
+            </span>
+            <span className="shrink-0 font-mono tabular-nums">{formatValor(total)}</span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function totalExibirVendaTurno(venda, cffpVendasCtx) {
+  if (!cffpVendasCtx?.produtoMap) return Number(venda?.valor_total) || 0;
+  const cffp = valorEstoqueCffpNoPedido(venda, cffpVendasCtx);
+  if (cffp > 0.009) return valorReceitaLojaNoPedido(venda, cffpVendasCtx);
+  return Number(venda?.valor_total) || 0;
+}
+
+function VendaTurnoCard({ venda, meta, formatValor, onVerDetalhes, compact, cffpVendasCtx }) {
   const isSubstituto = meta?.papel === 'substituto';
   const padding = compact ? 'p-4' : 'p-5';
+  const totalCard = totalExibirVendaTurno(venda, cffpVendasCtx);
+  const temCffpNoPedido = cffpVendasCtx?.produtoMap
+    && valorEstoqueCffpNoPedido(venda, cffpVendasCtx) > 0.009;
 
   if (compact) {
     return (
@@ -73,9 +122,17 @@ function VendaTurnoCard({ venda, meta, formatValor, onVerDetalhes, compact }) {
         <div className="text-sm text-foreground/90 mb-1">{venda.cliente_nome}</div>
         <div className="text-xs text-muted-foreground mb-2">{venda.vendedor_nome}</div>
         <BlocoSubstituicao meta={meta} formatValor={formatValor} />
+        <ListaItensVendaCffp venda={venda} cffpVendasCtx={cffpVendasCtx} formatValor={formatValor} />
         <div className="flex justify-between items-center pt-3 border-t border-border/40">
           <span className="text-xs text-muted-foreground">{venda.itens?.length || 0} itens</span>
-          <span className="text-xl font-bold text-foreground font-glacial">{formatValor(venda.valor_total)}</span>
+          <div className="text-right">
+            <span className="text-xl font-bold text-foreground font-glacial block">{formatValor(totalCard)}</span>
+            {temCffpNoPedido ? (
+              <span className="text-[10px] text-muted-foreground block">
+                Pedido {formatValor(venda.valor_total)}
+              </span>
+            ) : null}
+          </div>
         </div>
       </div>
     );
@@ -102,9 +159,15 @@ function VendaTurnoCard({ venda, meta, formatValor, onVerDetalhes, compact }) {
           <div className="text-sm text-foreground/90 mb-1">{venda.cliente_nome}</div>
           <div className="text-xs text-muted-foreground">{venda.vendedor_nome}</div>
           <BlocoSubstituicao meta={meta} formatValor={formatValor} />
+          <ListaItensVendaCffp venda={venda} cffpVendasCtx={cffpVendasCtx} formatValor={formatValor} />
         </div>
         <div className="text-right flex-shrink-0">
-          <div className="text-2xl font-bold text-foreground font-glacial mb-1">{formatValor(venda.valor_total)}</div>
+          <div className="text-2xl font-bold text-foreground font-glacial mb-1">{formatValor(totalCard)}</div>
+          {temCffpNoPedido ? (
+            <div className="text-[10px] text-muted-foreground mb-1">
+              Pedido {formatValor(venda.valor_total)}
+            </div>
+          ) : null}
           <div className="text-xs text-muted-foreground mb-2">{venda.itens?.length || 0} itens</div>
           <button
             onClick={() => onVerDetalhes(venda)}
@@ -138,6 +201,7 @@ export default function VendasTurnoDialog({
   formatValor,
   metaPorPedidoId = {},
   onVerDetalhes,
+  cffpVendasCtx = null,
 }) {
   const qtdSub = caixaData?.qtdSubstituicoes || 0;
   const valorNaoSoma = caixaData?.valorSubstituidoNaoSoma || 0;
@@ -287,6 +351,7 @@ export default function VendasTurnoDialog({
                       formatValor={formatValor}
                       onVerDetalhes={onVerDetalhes}
                       compact={false}
+                      cffpVendasCtx={cffpVendasCtx}
                     />
                 )}
               />
@@ -323,6 +388,7 @@ export default function VendasTurnoDialog({
                       formatValor={formatValor}
                       onVerDetalhes={onVerDetalhes}
                       compact
+                      cffpVendasCtx={cffpVendasCtx}
                     />
                 )}
               />

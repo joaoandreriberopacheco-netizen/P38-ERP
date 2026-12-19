@@ -12,6 +12,7 @@ import {
 import {
   buildMapProdutoEstoqueCffp,
   isProdutoEstoqueCffp,
+  normalizeNomeProdutoCffp,
 } from '@/lib/produtoEstoqueCffpFlags';
 
 export { buildMapProdutoEstoqueCffp, isProdutoEstoqueCffp };
@@ -42,18 +43,34 @@ export function isMovimentoRepasseCffp(tipo) {
   return tipo === TIPO_MOVIMENTO_RECOLHIMENTO_ESTOQUE_CFFP || tipo === 'Recolhimento Estoque Terceiro';
 }
 
-function produtoEhCffp(produtoId, produtoMap, produtosById) {
-  if (produtoId == null || produtoId === '') return false;
-  const key = String(produtoId);
-  if (produtoMap instanceof Map && produtoMap.has(key)) return produtoMap.get(key);
-  if (produtosById && produtosById[key]) return isProdutoEstoqueCffp(produtosById[key]);
+function resolveLinhaProdutoId(item) {
+  if (!item) return '';
+  return String(item.produto_id || item.dados?.produto_id || '').trim();
+}
+
+function linhaProdutoNome(item) {
+  return item?.produto_nome || item?.dados?.produto_nome || '';
+}
+
+export function linhaVendaEhCffp(item, ctx = {}) {
+  return produtoEhCffpLinha(item, ctx);
+}
+
+function produtoEhCffpLinha(item, { produtoMap, produtosById, nomesCffp } = {}) {
+  const key = resolveLinhaProdutoId(item);
+  if (key) {
+    if (produtoMap instanceof Map && produtoMap.has(key)) return produtoMap.get(key);
+    if (produtosById?.[key]) return isProdutoEstoqueCffp(produtosById[key]);
+  }
+  const nome = normalizeNomeProdutoCffp(linhaProdutoNome(item));
+  if (nome && nomesCffp instanceof Set && nomesCffp.has(nome)) return true;
   return false;
 }
 
 /**
  * Valor do pedido que pertence a linhas de estoque CFFP (desconto rateado).
  */
-export function valorEstoqueCffpNoPedido(pedido, { produtoMap, produtosById } = {}) {
+export function valorEstoqueCffpNoPedido(pedido, ctx = {}) {
   const itens = itensPedidoValidos(pedido);
   if (!itens.length) return 0;
 
@@ -61,7 +78,7 @@ export function valorEstoqueCffpNoPedido(pedido, { produtoMap, produtosById } = 
   let total = 0;
   for (let i = 0; i < itens.length; i += 1) {
     const item = itens[i];
-    if (!produtoEhCffp(item.produto_id, produtoMap, produtosById)) continue;
+    if (!produtoEhCffpLinha(item, ctx)) continue;
     total += Number(alocacoes[i]?.receita_liquida ?? alocacoes[i]?.total_recebido ?? 0) || 0;
   }
   return roundToTwoDecimals(total);
@@ -88,11 +105,13 @@ export function somarReceitaLojaNasVendas(vendas = [], ctx = {}) {
 /**
  * Quantidade e valor por produto (estoque CFFP) no turno/período.
  */
-export function resumoVendasEstoqueCffpPorProduto(vendas = [], { produtoMap, produtosById, produtos = [] } = {}) {
+export function resumoVendasEstoqueCffpPorProduto(vendas = [], ctx = {}) {
+  const { produtoMap, produtosById, produtos = [], nomesCffp } = ctx;
   const byId = { ...(produtosById || {}) };
-  for (const p of produtos || []) {
+  for (const p of produtos) {
     if (p?.id) byId[String(p.id)] = p;
   }
+  const lineCtx = { produtoMap, produtosById: byId, nomesCffp };
 
   const acc = new Map();
 
@@ -101,7 +120,7 @@ export function resumoVendasEstoqueCffpPorProduto(vendas = [], { produtoMap, pro
     const alocacoes = alocarReceitaPedidoNasLinhas(pedido);
     for (let i = 0; i < itens.length; i += 1) {
       const item = itens[i];
-      if (!produtoEhCffp(item.produto_id, produtoMap, byId)) continue;
+      if (!produtoEhCffpLinha(item, lineCtx)) continue;
       const key = resolveMargemProdutoKey(item);
       const nome =
         item.produto_nome

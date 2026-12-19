@@ -1,4 +1,5 @@
 import { base44 } from '@/api/base44Client';
+import { buildCffpVendasContextFromProdutos } from '@/lib/produtoEstoqueCffpFlags';
 
 export function isProdutoAtivoCompra(produto) {
   if (!produto || typeof produto !== 'object') return false;
@@ -74,4 +75,10 @@ export async function fetchAllProdutosCatalogo(options = {}) {
   }
 
   return [...byId.values()];
+}
+
+/** Catálogo + mapa CFFP (id e nome) para totais de venda. */
+export async function fetchCffpVendasContext() {
+  const produtos = await fetchAllProdutosCatalogo();
+  return buildCffpVendasContextFromProdutos(produtos);
 }
