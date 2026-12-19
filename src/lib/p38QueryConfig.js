@@ -19,7 +19,7 @@ export const p38Keys = {
   rascunhosPedidoVenda: (sort = '-created_date') => [...p38Keys.all, 'rascunho-pedido-venda', 'list', sort],
   rascunhosPedidoVendaGestao: (dataInicio, dataFim) => [...p38Keys.all, 'rascunho-pedido-venda', 'gestao', dataInicio, dataFim],
   homeKpis: (dateKey) => [...p38Keys.all, 'home-kpis', dateKey],
-  homeVendasHoje: (dateKey) => [...p38Keys.all, 'home-vendas-hoje', 'cffp-v3', dateKey],
+  homeVendasHoje: (dateKey) => [...p38Keys.all, 'home-vendas-hoje', 'cffp-v4', dateKey],
   homePedidosPendentes: () => [...p38Keys.all, 'home-pedidos-pendentes'],
   dashboardVendas: (monthKey) => [...p38Keys.all, 'dashboard', 'vendas', monthKey],
   dashboardVendasPedidosSegment: (segmentKey) => [...p38Keys.all, 'dashboard', 'vendas', 'segment', segmentKey],

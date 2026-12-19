@@ -16,13 +16,15 @@ const DEFAULT_VENDAS_HOJE = {
  */
 export function useKPIsCache(options = {}) {
   const queryClient = useQueryClient();
-  const { data, isLoading, isFetching, refetch } = useHomeVendasHojeQuery(options);
+  const { data, isLoading, isFetching, isError, isSuccess, refetch } = useHomeVendasHojeQuery(options);
 
   return {
     kpis: data ?? DEFAULT_VENDAS_HOJE,
     isLoading,
     isFetching,
     isPending: isLoading,
+    isError,
+    isSuccess,
     hasData: data != null,
     loadKPIs: refetch,
     clearCache: () => {

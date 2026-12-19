@@ -56,6 +56,25 @@ export async function fetchPedidoVendaItensPorPedidos(base44, pedidoIds = []) {
   return byPedido;
 }
 
+/** IDs de produto nas linhas hidratadas (para consultar estoque_cffp item a item). */
+export function coletarProdutoIdsDosPedidos(pedidos = []) {
+  const ids = new Set();
+  for (const pedido of pedidos || []) {
+    if (!Array.isArray(pedido?.itens)) continue;
+    for (const item of pedido.itens) {
+      if (!item || typeof item !== 'object') continue;
+      const id = String(
+        item.produto_id
+          || item.produtoId
+          || item.dados?.produto_id
+          || '',
+      ).trim();
+      if (id) ids.add(id);
+    }
+  }
+  return [...ids];
+}
+
 export function linhasPedidoVendaToLegacyItens(linhas = []) {
   return (linhas || []).map(pedidoVendaItemToLegacyMirror).filter(
     (item) => item?.produto_id || String(item?.produto_nome || '').trim(),

@@ -14,6 +14,20 @@ import {
 
 const PEDIDO_VENDA = () => base44.entities.PedidoVenda;
 
+function somarVendasHojeSemCffp(pedidos = []) {
+  const vendasHoje = filterPedidosVendaElegiblesKpi(pedidos);
+  const valorVendasHoje = roundToTwoDecimals(
+    vendasHoje.reduce((s, p) => s + (Number(p.valor_total ?? p.total ?? 0) || 0), 0),
+  );
+  return {
+    vendasHoje: vendasHoje.length,
+    valorVendasHoje,
+    valorVendasCffp: 0,
+    resumoVendasCffp: [],
+    temCatalogoCffp: false,
+  };
+}
+
 async function somarVendasHojeComCffp(pedidos = []) {
   const vendasHoje = filterPedidosVendaElegiblesKpi(pedidos);
   if (!vendasHoje.length) {
@@ -40,36 +54,57 @@ async function somarVendasHojeComCffp(pedidos = []) {
   };
 }
 
+async function loadPedidosVendasDoDia(dateKey) {
+  return PEDIDO_VENDA().filter({
+    created_date: {
+      $gte: inicioDiaSistemaISO(dateKey),
+      $lte: fimDiaSistemaISO(dateKey),
+    },
+  });
+}
+
 /** Vendas do dia civil (Tabatinga) — totais da loja sem CFFP (itens rateados). */
 export async function fetchHomeVendasHoje(dateKey) {
   const key = dateKey || dataHoje();
   const hoje = dataHoje();
+  let pedidosHoje = [];
 
-  const pedidosHoje = await PEDIDO_VENDA().filter({
-    created_date: {
-      $gte: inicioDiaSistemaISO(key),
-      $lte: fimDiaSistemaISO(key),
-    },
-  });
-  const totais = await somarVendasHojeComCffp(pedidosHoje);
+  try {
+    pedidosHoje = await loadPedidosVendasDoDia(key);
+    const totais = await somarVendasHojeComCffp(pedidosHoje);
 
-  if (key !== hoje) {
-    const fromSupabase = await readHomeKpi(key);
-    if (fromSupabase) {
-      return {
-        dateKey: key,
-        ...fromSupabase,
-        ...totais,
-        source: fromSupabase.source || 'anotacao',
-      };
+    if (key !== hoje) {
+      const fromSupabase = await readHomeKpi(key);
+      if (fromSupabase) {
+        return {
+          dateKey: key,
+          ...fromSupabase,
+          ...totais,
+          source: fromSupabase.source || 'anotacao',
+        };
+      }
     }
-  }
 
-  return {
-    dateKey: key,
-    ...totais,
-    source: 'live_cffp',
-  };
+    return {
+      dateKey: key,
+      ...totais,
+      source: 'live_cffp',
+    };
+  } catch (err) {
+    console.error('[fetchHomeVendasHoje]', err);
+    if (!Array.isArray(pedidosHoje) || !pedidosHoje.length) {
+      try {
+        pedidosHoje = await loadPedidosVendasDoDia(key);
+      } catch {
+        pedidosHoje = [];
+      }
+    }
+    return {
+      dateKey: key,
+      ...somarVendasHojeSemCffp(pedidosHoje),
+      source: 'live_fallback',
+    };
+  }
 }
 
 /** Contagem de vendas aguardando pagamento no caixa (aviso opcional na Home). */

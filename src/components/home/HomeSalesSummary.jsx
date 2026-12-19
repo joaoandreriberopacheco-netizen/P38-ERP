@@ -30,7 +30,8 @@ function SalesSummarySkeleton() {
 export default function HomeSalesSummary() {
   const [showBalance, setShowBalance] = React.useState(false);
   const [cffpExpanded, setCffpExpanded] = React.useState(false);
-  const { kpis, isPending } = useKPIsCache({ enabled: true });
+  const { kpis, isPending, isError, isSuccess, loadKPIs } = useKPIsCache({ enabled: true });
+  const mostrarZeradoSuspeito = isSuccess && !isPending && (Number(kpis.vendasHoje) || 0) === 0;
 
   const valorCffp = Number(kpis.valorVendasCffp) || 0;
   const resumoCffp = Array.isArray(kpis.resumoVendasCffp) ? kpis.resumoVendasCffp : [];
@@ -60,6 +61,17 @@ export default function HomeSalesSummary() {
       </div>
       {isPending ? (
         <SalesSummarySkeleton />
+      ) : isError ? (
+        <div className="space-y-2">
+          <p className="text-sm text-destructive">Não foi possível carregar as vendas de hoje.</p>
+          <button
+            type="button"
+            onClick={() => loadKPIs()}
+            className="text-sm font-medium text-primary underline touch-manipulation"
+          >
+            Tentar novamente
+          </button>
+        </div>
       ) : showBalance ? (
         <>
           <p className="text-3xl font-bold text-foreground mb-1">
@@ -71,6 +83,18 @@ export default function HomeSalesSummary() {
           <p className="text-xs text-muted-foreground/80 mt-0.5">
             {kpis.vendasHoje} {kpis.vendasHoje === 1 ? 'venda realizada' : 'vendas realizadas'}
           </p>
+          {mostrarZeradoSuspeito ? (
+            <p className="text-xs text-amber-700 dark:text-amber-300 mt-2">
+              Nenhuma venda encontrada para o dia. Puxe a tela para atualizar ou toque em tentar de novo.
+              <button
+                type="button"
+                onClick={() => loadKPIs()}
+                className="ml-1 underline font-medium touch-manipulation"
+              >
+                Atualizar
+              </button>
+            </p>
+          ) : null}
 
           {cffpExpanded && podeExpandirCffp ? (
             <div className="mt-4 pt-4 border-t border-border/40 space-y-2">

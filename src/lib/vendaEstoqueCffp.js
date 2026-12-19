@@ -53,18 +53,6 @@ export function resolveLinhaProdutoId(item) {
   ).trim();
 }
 
-/** IDs de produto presentes nas linhas (para consultar `estoque_cffp` item a item). */
-export function coletarProdutoIdsDosPedidos(pedidos = []) {
-  const ids = new Set();
-  for (const pedido of pedidos || []) {
-    for (const item of itensPedidoValidos(pedido)) {
-      const id = resolveLinhaProdutoId(item);
-      if (id) ids.add(id);
-    }
-  }
-  return [...ids];
-}
-
 function linhaProdutoNome(item) {
   return item?.produto_nome || item?.dados?.produto_nome || '';
 }

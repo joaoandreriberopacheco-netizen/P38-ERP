@@ -1,7 +1,7 @@
 import { base44 } from '@/api/base44Client';
 import { buildCffpVendasContextFromProdutos, isProdutoEstoqueCffp } from '@/lib/produtoEstoqueCffpFlags';
 import { getSupabaseBrowserClient, isSupabaseBrowserConfigured } from '@/lib/supabaseBrowserClient';
-import { coletarProdutoIdsDosPedidos } from '@/lib/vendaEstoqueCffp';
+import { coletarProdutoIdsDosPedidos } from '@/lib/fetchPedidoVendaItens';
 
 const PRODUTO_IDS_CHUNK = 80;
 
@@ -173,12 +173,11 @@ export async function fetchProdutosByIdsForCffp(produtoIds = []) {
  */
 export async function fetchCffpVendasContextForPedidos(pedidos = []) {
   const idsNasVendas = coletarProdutoIdsDosPedidos(pedidos);
-  const [catalogo, cffpRows, vendidos] = await Promise.all([
-    fetchAllProdutosCatalogo().catch(() => []),
-    fetchProdutosEstoqueCffpSupabase(),
-    fetchProdutosByIdsForCffp(idsNasVendas),
+  const [cffpRows, vendidos] = await Promise.all([
+    fetchProdutosEstoqueCffpSupabase().catch(() => []),
+    fetchProdutosByIdsForCffp(idsNasVendas).catch(() => []),
   ]);
-  const merged = mergeProdutosPorId([catalogo, cffpRows, vendidos]);
+  const merged = mergeProdutosPorId([cffpRows, vendidos]);
   const ctx = buildCffpVendasContextFromProdutos(merged);
   const temCatalogoCffp = merged.some(isProdutoEstoqueCffp) || cffpRows.length > 0;
   return { ...ctx, temCatalogoCffp };
