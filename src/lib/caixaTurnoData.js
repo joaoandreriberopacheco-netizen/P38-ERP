@@ -9,6 +9,7 @@ import {
 } from '@/lib/pdvCaixaTurnoVendas';
 import { buildSubstituicoesVendaCaixa } from '@/lib/substituicoesVendaCaixa';
 import { fetchCffpVendasContextForPedidos } from '@/lib/fetchProdutosAtivos';
+import { cffpContextoAtivoParaTotais } from '@/lib/produtoEstoqueCffpFlags';
 import {
   isMovimentoRepasseCffp,
   isMovimentoRecolhimentoTurnoPDV,
@@ -21,7 +22,7 @@ import {
 export const CAIXA_TURNO_QUERY_KEY = 'caixa-turno-snapshot';
 
 export function caixaTurnoQueryKey(turnoId, caixaId) {
-  return [CAIXA_TURNO_QUERY_KEY, String(turnoId ?? ''), String(caixaId ?? '')];
+  return [CAIXA_TURNO_QUERY_KEY, 'cffp-v2', String(turnoId ?? ''), String(caixaId ?? '')];
 }
 
 const LIST_LIMIT = 500;
@@ -402,16 +403,24 @@ export function buildCaixaTurnoSnapshot(
   const fiados = (receitasTurno || []).filter((l) => l.forma_pagamento === 'Conta a Pagar');
 
   const vendasExibicao = subCtx.vendasParaExibicao;
-  const ctxCffp = cffpVendasCtx?.produtoMap ? cffpVendasCtx : null;
-  const totalVendasEstoqueCffp = ctxCffp
-    ? somarEstoqueCffpNasVendas(vendasExibicao, ctxCffp)
-    : 0;
-  const totalVendasLoja = ctxCffp
-    ? somarReceitaLojaNasVendas(vendasExibicao, ctxCffp)
-    : roundToTwoDecimals(subCtx.totalVendasUtil);
-  const resumoEstoqueCffp = ctxCffp
-    ? resumoVendasEstoqueCffpPorProduto(vendasExibicao, ctxCffp)
-    : [];
+  const totalVendasBrutoTurno = roundToTwoDecimals(subCtx.totalVendasUtil);
+  const ctxAtivo = cffpContextoAtivoParaTotais(cffpVendasCtx);
+  let totalVendasEstoqueCffp = 0;
+  let totalVendasLoja = totalVendasBrutoTurno;
+  let resumoEstoqueCffp = [];
+  if (ctxAtivo && cffpVendasCtx) {
+    totalVendasEstoqueCffp = somarEstoqueCffpNasVendas(vendasExibicao, cffpVendasCtx);
+    totalVendasLoja = somarReceitaLojaNasVendas(vendasExibicao, cffpVendasCtx);
+    resumoEstoqueCffp = resumoVendasEstoqueCffpPorProduto(vendasExibicao, cffpVendasCtx);
+    if (
+      totalVendasBrutoTurno > 0.009
+      && totalVendasLoja < 0.009
+      && totalVendasEstoqueCffp < 0.009
+    ) {
+      totalVendasLoja = totalVendasBrutoTurno;
+    }
+  }
+  const ctxCffp = ctxAtivo ? cffpVendasCtx : null;
 
   return {
     turno,
@@ -429,7 +438,7 @@ export function buildCaixaTurnoSnapshot(
       saldoAtual: saldoCaixaCalculado,
       liquidez: liquidezTurno,
       totalVendas: totalVendasLoja,
-      totalVendasBrutoTurno: roundToTwoDecimals(subCtx.totalVendasUtil),
+      totalVendasBrutoTurno,
       totalVendasEstoqueCffp,
       resumoEstoqueCffp,
       qtdSubstituicoes: subCtx.qtdSubstituicoes,
@@ -474,8 +483,42 @@ export async function fetchCaixaTurnoSnapshot({
 }) {
   return withRateLimitRetry(async () => {
     const raw = await fetchCaixaTurnoRawData({ turno, caixa, incluirRascunhos });
-    const pedidos = await hydratePedidosVendaItensFromSql(base44, raw.pedidos || []);
-    const cffpVendasCtx = await fetchCffpVendasContextForPedidos(pedidos).catch(() => null);
+    let pedidos = raw.pedidos || [];
+
+    const prelim = buildCaixaTurnoSnapshot(
+      { ...raw, pedidos },
+      { incluirRascunhos, rascunhoExigirItens, cffpVendasCtx: null },
+    );
+    const idsVendasTurno = new Set(
+      (prelim.vendasFinalizadas || []).map((p) => String(p?.id ?? '')).filter(Boolean),
+    );
+    const pedidosParaHidratar = idsVendasTurno.size
+      ? pedidos.filter((p) => idsVendasTurno.has(String(p.id)))
+      : [];
+
+    try {
+      if (pedidosParaHidratar.length) {
+        const hidratados = await hydratePedidosVendaItensFromSql(base44, pedidosParaHidratar);
+        const byId = new Map(pedidos.map((p) => [String(p.id), p]));
+        for (const h of hidratados) {
+          if (h?.id) byId.set(String(h.id), h);
+        }
+        pedidos = [...byId.values()];
+      }
+    } catch (err) {
+      console.warn('[fetchCaixaTurnoSnapshot] hydrate itens', err);
+    }
+
+    let cffpVendasCtx = null;
+    try {
+      const vendasComItens = (prelim.vendasFinalizadas || []).map(
+        (v) => pedidos.find((p) => String(p.id) === String(v.id)) || v,
+      );
+      cffpVendasCtx = await fetchCffpVendasContextForPedidos(vendasComItens);
+    } catch (err) {
+      console.warn('[fetchCaixaTurnoSnapshot] contexto CFFP', err);
+    }
+
     return buildCaixaTurnoSnapshot(
       { ...raw, pedidos },
       { incluirRascunhos, rascunhoExigirItens, cffpVendasCtx },

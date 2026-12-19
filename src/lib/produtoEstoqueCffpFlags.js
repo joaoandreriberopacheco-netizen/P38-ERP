@@ -40,3 +40,15 @@ export function buildCffpVendasContextFromProdutos(produtos = []) {
 
   return { produtoMap, produtosById, nomesCffp };
 }
+
+/** Há pelo menos um produto CFFP no contexto para ratear totais (evita mapa vazio zerar a loja). */
+export function cffpContextoAtivoParaTotais(ctx) {
+  if (!ctx) return false;
+  if (ctx.temCatalogoCffp) return true;
+  if (ctx.nomesCffp instanceof Set && ctx.nomesCffp.size > 0) return true;
+  if (!(ctx.produtoMap instanceof Map) || ctx.produtoMap.size === 0) return false;
+  for (const flag of ctx.produtoMap.values()) {
+    if (flag) return true;
+  }
+  return false;
+}

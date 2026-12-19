@@ -132,13 +132,15 @@ export async function fetchProdutosByIdsForCffp(produtoIds = []) {
   if (isSupabaseBrowserConfigured()) {
     try {
       const sb = getSupabaseBrowserClient();
-      for (let i = 0; i < unique.length; i += PRODUTO_IDS_CHUNK) {
-        const chunk = unique.slice(i, i + PRODUTO_IDS_CHUNK);
-        const { data, error } = await sb
-          .from('produto')
-          .select('id,nome,estoque_cffp,dados')
-          .in('id', chunk);
-        if (!error && data?.length) rows.push(...data);
+      if (sb) {
+        for (let i = 0; i < unique.length; i += PRODUTO_IDS_CHUNK) {
+          const chunk = unique.slice(i, i + PRODUTO_IDS_CHUNK);
+          const { data, error } = await sb
+            .from('produto')
+            .select('id,nome,estoque_cffp,dados')
+            .in('id', chunk);
+          if (!error && data?.length) rows.push(...data);
+        }
       }
     } catch {
       /* fallback base44 */

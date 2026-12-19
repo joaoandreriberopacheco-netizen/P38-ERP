@@ -154,6 +154,7 @@ export default function VisualizadorCaixa({
   const [loading, setLoading] = useState(true);
   const [ultimaAtualizacao, setUltimaAtualizacao] = useState(null);
   const [rascunhosAguardando, setRascunhosAguardando] = useState([]);
+  const [cffpVendasCtx, setCffpVendasCtx] = useState(null);
   const [vendasView, setVendasView] = useState(modoFechado ? 'consulta' : 'aguardando');
   const [rascunhoDetalhesTab, setRascunhoDetalhesTab] = useState(null);
 
@@ -183,6 +184,12 @@ export default function VisualizadorCaixa({
     setCaixaData(snapshot.caixaData);
     setMovimentos(snapshot.movimentos);
     setRascunhosAguardando(modoFechado ? [] : snapshot.rascunhosAguardando);
+    setCffpVendasCtx(
+      snapshot.cffpVendasCtx
+        || (snapshot.produtoEstoqueCffpMap
+          ? { produtoMap: snapshot.produtoEstoqueCffpMap }
+          : null),
+    );
 
     const liquidez = snapshot.caixaData.liquidez || 0;
     const { pix = 0, credito = 0, debito = 0, vale = 0 } = snapshot.caixaData.recebimentos || {};
@@ -570,6 +577,7 @@ export default function VisualizadorCaixa({
                 <ConsultaVendasCaixa
                   vendasFinalizadas={vendasFinalizadas}
                   metaPorPedidoId={substituicoesCtx?.metaPorPedidoId}
+                  cffpVendasCtx={cffpVendasCtx}
                 />
               ) : rascunhosAguardando.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-16">
@@ -635,6 +643,7 @@ export default function VisualizadorCaixa({
         formatValor={formatValor}
         metaPorPedidoId={substituicoesCtx?.metaPorPedidoId}
         onVerDetalhes={setVendaDetalhada}
+        cffpVendasCtx={cffpVendasCtx}
       />
       <VendaDetalheDialog venda={vendaDetalhada} onClose={() => setVendaDetalhada(null)} formatValor={formatValor} />
       <ListaMovimentosDialog open={showReforcosDialog} onOpenChange={setShowReforcosDialog} tipo="reforcos" movimentos={movimentos} despesasLista={caixaData.despesasLista} totalReforcos={caixaData.reforcos} totalSangrias={caixaData.sangrias} totalDespesas={caixaData.despesas} formatValor={formatValor} onRefresh={refreshCaixa} />

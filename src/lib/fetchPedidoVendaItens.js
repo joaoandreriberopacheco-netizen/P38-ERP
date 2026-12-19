@@ -87,6 +87,8 @@ async function fetchPedidoVendaItensPorPedidosSupabase(pedidoIds = []) {
   if (!ids.length || !isSupabaseBrowserConfigured()) return byPedido;
 
   const sb = getSupabaseBrowserClient();
+  if (!sb) return byPedido;
+
   const CHUNK = 60;
   for (let i = 0; i < ids.length; i += CHUNK) {
     const chunk = ids.slice(i, i + CHUNK);
