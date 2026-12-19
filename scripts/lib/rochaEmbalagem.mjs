@@ -10,7 +10,19 @@ export function resolveEmbalagemRocha(prod = {}) {
     peso_kg_palete: prod.kg_pallet > 0 ? prod.kg_pallet : null,
   };
   if (fromPage.m2_por_caixa) {
-    return { ...fromPage, embalagem_marca: 'rocha', embalagem_fonte: 'portal_ficha' };
+    const ref = resolveEmbalagemSavane({
+      formato: normFmt(prod.formato),
+      categoria: prod.categoria,
+      titulo: prod.titulo,
+    });
+    return {
+      ...fromPage,
+      peso_kg_caixa: fromPage.peso_kg_caixa || ref.peso_kg_caixa,
+      peso_kg_palete: fromPage.peso_kg_palete || ref.peso_kg_palete,
+      embalagem_marca: 'rocha',
+      embalagem_fonte: 'portal_ficha',
+      embalagem_peso_fonte: fromPage.peso_kg_palete ? 'portal_ficha' : ref.embalagem_fonte || 'formato-ref',
+    };
   }
   const ref = resolveEmbalagemSavane({
     formato: normFmt(prod.formato),

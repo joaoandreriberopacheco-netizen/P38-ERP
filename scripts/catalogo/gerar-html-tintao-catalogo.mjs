@@ -5415,6 +5415,13 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       if (!pesoPl && pesoCx && cxpl) {
         pesoPl = Math.round(pesoCx * cxpl * 10) / 10;
       }
+      const KG_ESTIMADO_POR_M2 = 19;
+      if (!pesoCx && m2cx) {
+        pesoCx = Math.round(m2cx * KG_ESTIMADO_POR_M2 * 10) / 10;
+      }
+      if (!pesoPl && m2pl) {
+        pesoPl = Math.round(m2pl * KG_ESTIMADO_POR_M2 * 10) / 10;
+      }
       return { m2cx, cxpl, m2pl, pesoPl, pesoCx };
     }
     function itemM2Unit(item) {
@@ -6663,18 +6670,50 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       }
     }
 
-    function pedidoSpecValueHtml(c) {
+    function pedidoSpecValueHtml(c, pdfGrid) {
+      const val = c.html != null ? c.html : esc(c.text ?? '—');
+      if (pdfGrid) {
+        const cls = [
+          c.preco ? ' pedido-pdf-spec-v-preco' + (hasDescontoAtivo() ? ' has-desc' : '') : '',
+          c.valueClass ? ' ' + c.valueClass : '',
+        ].join('');
+        return '<span class="pedido-pdf-spec-v' + cls + '">' + val + '</span>';
+      }
       const cls = [
         c.preco ? ' pedido-card-spec-preco' + (hasDescontoAtivo() ? ' has-desc' : '') : '',
         c.palete ? ' pedido-card-spec-palete' : '',
         c.qty ? ' pedido-card-spec-qty' : '',
         c.extraClass ? ' ' + c.extraClass : '',
       ].join('');
-      const val = c.html != null ? c.html : esc(c.text ?? '—');
       const vCls = c.valueClass ? ' ' + c.valueClass : '';
       return '<span class="pedido-card-spec-v' + cls + vCls + '">' + val + '</span>';
     }
+    function renderPedidoPdfSpecGrid(cells) {
+      const n = cells.length;
+      const colCls = n >= 6 ? 'pedido-pdf-spec-cols-6' : n === 5 ? 'pedido-pdf-spec-cols-5' : 'pedido-pdf-spec-cols-4';
+      return (
+        '<div class="pedido-pdf-spec ' +
+        colCls +
+        '" role="group">' +
+        cells
+          .map(
+            (c) =>
+              '<div class="pedido-pdf-spec-cell' +
+              (c.qty ? ' pedido-pdf-spec-cell-qty' : '') +
+              '"><span class="pedido-pdf-spec-l">' +
+              esc(c.label) +
+              '</span>' +
+              pedidoSpecValueHtml(c, true) +
+              '</div>',
+          )
+          .join('') +
+        '</div>'
+      );
+    }
     function renderPedidoSpecTable(cells, opts) {
+      if (opts && opts.pdf) {
+        return renderPedidoPdfSpecGrid(cells);
+      }
       const pdfFlat = opts && opts.pdf;
       if (typeof B2B_RICH_CARD !== 'undefined' && B2B_RICH_CARD && !pdfFlat) {
         return (
@@ -7136,6 +7175,14 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         '.pedido-card-pdf .pedido-card-spec-v { display: block; font-size: ' + specValPx + 'px; font-weight: 500; color: #2f2f2f; font-variant-numeric: tabular-nums; line-height: 1.25; margin-top: 4px; padding-top: 4px; border-top: 1px solid ' + rowLine + '; word-break: break-word; }' +
         '.pedido-card-pdf .pedido-card-spec-v.pedido-card-spec-preco .preco-orig { display: block; font-size: 8px; text-decoration: line-through; color: #767676; line-height: 1.1; }' +
         '.pedido-card-pdf .pedido-card-spec-v.pedido-card-spec-preco .preco-desc { display: block; font-size: 9px; font-weight: 600; color: #2f2f2f; }' +
+        '.print-cards .pedido-pdf-spec { display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; align-items: stretch !important; width: 100% !important; max-width: 100% !important; margin-top: 10px; padding-top: 10px; border-top: 1px solid ' + rowLine + '; box-sizing: border-box; }' +
+        '.print-cards .pedido-pdf-spec-cell { flex: 1 1 0 !important; min-width: 0 !important; max-width: 100% !important; padding: 6px 4px; box-sizing: border-box; }' +
+        '.print-cards .pedido-pdf-spec-cell + .pedido-pdf-spec-cell { border-left: 1px solid ' + rowLine + '; }' +
+        '.print-cards .pedido-pdf-spec-l { display: block !important; font-size: 8px; font-weight: 500; color: #767676; margin: 0 0 4px; line-height: 1.2; text-align: left; }' +
+        '.print-cards .pedido-pdf-spec-v { display: block !important; font-size: ' + specValPx + 'px; font-weight: 500; color: #2f2f2f; font-variant-numeric: tabular-nums; line-height: 1.25; word-break: break-word; text-align: left; }' +
+        '.print-cards .pedido-pdf-spec-v.pedido-pdf-spec-v-preco .preco-orig { display: block; font-size: 8px; text-decoration: line-through; color: #767676; }' +
+        '.print-cards .pedido-pdf-spec-v.pedido-pdf-spec-v-preco .preco-desc { display: block; font-size: 9px; font-weight: 600; color: #2f2f2f; }' +
+        '.print-cards .pedido-pdf-spec-v.catalog-card-spec-sub { font-weight: 700; color: ' + accent + '; }' +
         '.print-cards .catalog-card-print .pedido-card-spec-stacked thead th { font-size: 7px; font-weight: 600; padding: 4px 2px; line-height: 1.15; white-space: normal; vertical-align: bottom; }' +
         '.print-cards .catalog-card-print .pedido-card-spec-stacked tbody td { padding: 5px 2px; vertical-align: middle; }' +
         '.print-cards .catalog-card-print .pedido-card-spec-stacked .pedido-card-spec-v { display: flex; align-items: center; justify-content: center; margin-top: 0; min-height: 0; padding-top: 3px; font-size: ' + Math.max(8, specValPx - 1) + 'px; }' +
@@ -7233,9 +7280,13 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const style = clonedDoc.createElement('style');
       style.textContent =
         'html, body, .print-render-root, .print-sheet, .pedido-card-pdf { background: #ffffff !important; color: #5a5a5a !important; color-scheme: only light !important; }' +
-        '.pedido-card-title, .pedido-card-qty-main, .pedido-card-spec-v, .print-fmt-resumo-fmt { color: ' + headColor + ' !important; }' +
+        '.pedido-card-title, .pedido-card-qty-main, .pedido-card-spec-v, .pedido-pdf-spec-v, .print-fmt-resumo-fmt { color: ' + headColor + ' !important; }' +
         '.preco-stack, .preco-stack strong, .preco-desc { color: ' + headColor + ' !important; }' +
-        '.pedido-card-hero, .print-totals strong { color: ' + accent + ' !important; }';
+        '.pedido-card-hero, .print-totals strong, .pedido-pdf-spec-v.catalog-card-spec-sub { color: ' + accent + ' !important; }' +
+        '.pedido-pdf-spec { display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; width: 100% !important; }' +
+        '.pedido-pdf-spec-cell { flex: 1 1 0 !important; min-width: 0 !important; }' +
+        '.pedido-pdf-spec-l, .pedido-pdf-spec-v { display: block !important; }' +
+        '.pedido-card-spec, .pedido-card-spec-stacked { display: none !important; }';
       clonedDoc.head.appendChild(style);
     }
     function stripUnsafePrintImages(root) {

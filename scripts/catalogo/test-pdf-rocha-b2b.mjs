@@ -44,9 +44,9 @@ async function main() {
   const sourceProbe = await page.evaluate(() => {
     const src = [...document.scripts].map((s) => s.textContent || '').join('\n');
     return {
-      pdfFlatSpec: src.includes('const pdfFlat = opts && opts.pdf'),
+      pdfSpecGrid: src.includes('renderPedidoPdfSpecGrid'),
       pesoInB2bCard: src.includes("label: 'Peso'") && src.includes('catalog-card-spec-peso'),
-      cols6Css: src.includes('pedido-card-spec-cols-6'),
+      pdfSpecCss: src.includes('.print-cards .pedido-pdf-spec'),
       badgeRowPrintCss: src.includes('.print-cards .catalog-card-print .catalog-card-badge-row'),
     };
   });
@@ -56,8 +56,8 @@ async function main() {
     const html = buildPedidoPrintHtml({});
     return {
       hasStacked: html.includes('pedido-card-spec-stacked'),
+      hasPdfSpecGrid: html.includes('pedido-pdf-spec'),
       hasPesoCol: html.includes('>Peso<'),
-      hasCols6: html.includes('pedido-card-spec-cols-6'),
       cardCount: (html.match(/catalog-card-print/g) || []).length,
       htmlLen: html.length,
     };
@@ -76,15 +76,15 @@ async function main() {
   const htmlOk =
     !printHtmlProbe.error &&
     printHtmlProbe.htmlLen > 500 &&
-    !printHtmlProbe.hasStacked &&
+    printHtmlProbe.hasPdfSpecGrid &&
     printHtmlProbe.hasPesoCol &&
-    printHtmlProbe.hasCols6 &&
+    !printHtmlProbe.hasStacked &&
     printHtmlProbe.cardCount >= 1;
 
   const ok =
-    sourceProbe.pdfFlatSpec &&
+    sourceProbe.pdfSpecGrid &&
     sourceProbe.pesoInB2bCard &&
-    sourceProbe.cols6Css &&
+    sourceProbe.pdfSpecCss &&
     htmlOk &&
     pdfBuf.length > 15000 &&
     pdfMentionsPeso;
