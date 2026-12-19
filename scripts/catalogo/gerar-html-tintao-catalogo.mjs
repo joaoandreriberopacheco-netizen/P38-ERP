@@ -5411,7 +5411,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const cxpl = item.caixas_por_palete ? Number(item.caixas_por_palete) : null;
       const m2pl = item.m2_por_palete ? Number(item.m2_por_palete) : (m2cx && cxpl ? Math.round(m2cx * cxpl * 100) / 100 : null);
       let pesoPl = item.peso_kg_palete ? Number(item.peso_kg_palete) : null;
-      const pesoCx = item.peso_kg_caixa ? Number(item.peso_kg_caixa) : null;
+      let pesoCx = item.peso_kg_caixa ? Number(item.peso_kg_caixa) : null;
       if (!pesoPl && pesoCx && cxpl) {
         pesoPl = Math.round(pesoCx * cxpl * 10) / 10;
       }
