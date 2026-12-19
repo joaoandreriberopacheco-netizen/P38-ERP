@@ -14,7 +14,7 @@ import {
   toLocalDateKey,
 } from '@/components/utils/dateUtils';
 import { STATUS_PEDIDO_CONTA_NO_TURNO_CAIXA } from '@/lib/pdvCaixaTurnoVendas';
-import { isProdutoEstoqueCffp } from '@/lib/vendaEstoqueCffp';
+import { isProdutoEstoqueCffp } from '@/lib/produtoEstoqueCffpFlags';
 import {
   resolveAvariaCompraFator1,
   resolveCustoTotalUnitBaseProduto,

@@ -9,6 +9,12 @@ import {
   resolverMargemProdutoKey,
   resolverValorTotalPedido,
 } from '@/lib/relatorioMargemCalculos';
+import {
+  buildMapProdutoEstoqueCffp,
+  isProdutoEstoqueCffp,
+} from '@/lib/produtoEstoqueCffpFlags';
+
+export { buildMapProdutoEstoqueCffp, isProdutoEstoqueCffp };
 
 export const TIPO_MOVIMENTO_RECOLHIMENTO_ESTOQUE_CFFP = 'Recolhimento Estoque CFFP';
 
@@ -24,27 +30,6 @@ export function isMovimentoSaidaGavetaPDV(tipo) {
 
 export function isMovimentoRecolhimentoFinanceiroPDV(tipo) {
   return tipo === 'Sangria' || tipo === 'Recolhimento de Caixa';
-}
-
-function truthyFlag(value) {
-  return value === true || value === 'true' || value === 1 || value === '1';
-}
-
-export function isProdutoEstoqueCffp(produto) {
-  if (!produto) return false;
-  if (truthyFlag(produto.estoque_cffp)) return true;
-  if (truthyFlag(produto.dados?.estoque_cffp)) return true;
-  if (truthyFlag(produto.estoque_terceiro)) return true;
-  return truthyFlag(produto.dados?.estoque_terceiro);
-}
-
-export function buildMapProdutoEstoqueCffp(produtos = []) {
-  const map = new Map();
-  for (const p of produtos) {
-    if (!p?.id) continue;
-    map.set(String(p.id), isProdutoEstoqueCffp(p));
-  }
-  return map;
 }
 
 function produtoEhCffp(produtoId, produtoMap, produtosById) {
