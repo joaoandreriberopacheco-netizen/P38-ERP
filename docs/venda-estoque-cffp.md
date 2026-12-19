@@ -16,6 +16,7 @@ Alguns produtos são comprados fora do estoque da loja (CFFP), ficam na loja e s
 - **Gestão de Vendas / Consulta / Caixa (total útil):** soma só a parte da loja; o valor das linhas com `estoque_cffp` aparece à parte.
 - **Relatório de Margem / KPI do dashboard:** linhas desses produtos são ignoradas (`relatorioMargemCalculos`).
 - Pedidos mistos: desconto rateado por linha (mesma lógica da margem).
+- O KPI **Vendas CFFP** usa o **valor pago** no pedido (com desconto), não a soma bruta das linhas antes do desconto.
 
 ## Caixa PDV
 

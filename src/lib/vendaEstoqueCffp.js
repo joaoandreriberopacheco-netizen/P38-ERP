@@ -2,7 +2,8 @@
  * Produtos com estoque CFFP (ex.: comprados pelo sócio, vendidos na loja):
  * aparecem nas vendas, mas não entram no faturamento/margem da empresa.
  */
-import { roundToTwoDecimals } from '@/lib/financialUtils';
+import { roundToTwoDecimals, resolveValorPedidoVenda } from '@/lib/financialUtils';
+import { resolvePedidoVendaTotais } from '@/lib/pedidoVendaValores';
 import {
   alocarReceitaPedidoNasLinhas,
   itensPedidoValidos,
@@ -57,6 +58,21 @@ function linhaProdutoNome(item) {
   return item?.produto_nome || item?.dados?.produto_nome || '';
 }
 
+/** Garante `valor_total` = valor pago (com desconto) para ratear CFFP como na margem/consulta. */
+function pedidoParaRateioCffp(pedido) {
+  if (!pedido) return pedido;
+  const totalPago = roundToTwoDecimals(resolveValorPedidoVenda(pedido));
+  if (totalPago <= 0) return pedido;
+  const { subtotal, desconto } = resolvePedidoVendaTotais(pedido);
+  return {
+    ...pedido,
+    valor_total: totalPago,
+    total: totalPago,
+    ...(subtotal > 0 ? { subtotal } : {}),
+    ...(desconto > 0 ? { valor_desconto: desconto } : {}),
+  };
+}
+
 export function linhaVendaEhCffp(item, ctx = {}) {
   return produtoEhCffpLinha(item, ctx);
 }
@@ -76,10 +92,11 @@ function produtoEhCffpLinha(item, { produtoMap, produtosById, nomesCffp } = {}) 
  * Valor do pedido que pertence a linhas de estoque CFFP (desconto rateado).
  */
 export function valorEstoqueCffpNoPedido(pedido, ctx = {}) {
-  const itens = itensPedidoValidos(pedido);
+  const pedidoRateio = pedidoParaRateioCffp(pedido);
+  const itens = itensPedidoValidos(pedidoRateio);
   if (!itens.length) return 0;
 
-  const alocacoes = alocarReceitaPedidoNasLinhas(pedido);
+  const alocacoes = alocarReceitaPedidoNasLinhas(pedidoRateio);
   let total = 0;
   for (let i = 0; i < itens.length; i += 1) {
     const item = itens[i];
@@ -90,7 +107,8 @@ export function valorEstoqueCffpNoPedido(pedido, ctx = {}) {
 }
 
 export function valorReceitaLojaNoPedido(pedido, ctx) {
-  const bruto = resolverValorTotalPedido(pedido);
+  const pedidoRateio = pedidoParaRateioCffp(pedido);
+  const bruto = resolverValorTotalPedido(pedidoRateio);
   const cffp = valorEstoqueCffpNoPedido(pedido, ctx);
   return roundToTwoDecimals(Math.max(0, bruto - cffp));
 }
@@ -121,8 +139,9 @@ export function resumoVendasEstoqueCffpPorProduto(vendas = [], ctx = {}) {
   const acc = new Map();
 
   for (const pedido of vendas || []) {
-    const itens = itensPedidoValidos(pedido);
-    const alocacoes = alocarReceitaPedidoNasLinhas(pedido);
+    const pedidoRateio = pedidoParaRateioCffp(pedido);
+    const itens = itensPedidoValidos(pedidoRateio);
+    const alocacoes = alocarReceitaPedidoNasLinhas(pedidoRateio);
     for (let i = 0; i < itens.length; i += 1) {
       const item = itens[i];
       if (!produtoEhCffpLinha(item, lineCtx)) continue;
