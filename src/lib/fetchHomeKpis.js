@@ -45,11 +45,25 @@ async function somarVendasHojeComCffp(pedidos = []) {
     () => buildCffpVendasContextFromProdutos([]),
   );
 
+  let valorVendasHoje = somarReceitaLojaNasVendas(hydrated, ctx);
+  let valorVendasCffp = somarEstoqueCffpNasVendas(hydrated, ctx);
+  const resumoVendasCffp = resumoVendasEstoqueCffpPorProduto(hydrated, ctx);
+
+  const brutoHoje = somarVendasHojeSemCffp(pedidos).valorVendasHoje;
+  if (
+    vendasHoje.length > 0
+    && brutoHoje > 0.009
+    && valorVendasHoje < 0.009
+    && valorVendasCffp < 0.009
+  ) {
+    valorVendasHoje = brutoHoje;
+  }
+
   return {
     vendasHoje: vendasHoje.length,
-    valorVendasHoje: somarReceitaLojaNasVendas(hydrated, ctx),
-    valorVendasCffp: somarEstoqueCffpNasVendas(hydrated, ctx),
-    resumoVendasCffp: resumoVendasEstoqueCffpPorProduto(hydrated, ctx),
+    valorVendasHoje,
+    valorVendasCffp,
+    resumoVendasCffp,
     temCatalogoCffp: Boolean(ctx?.temCatalogoCffp || ctx?.nomesCffp?.size > 0),
   };
 }
