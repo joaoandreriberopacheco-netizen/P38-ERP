@@ -4,6 +4,7 @@ import { roundToTwoDecimals } from '@/lib/financialUtils';
 import { filterPedidosVendaElegiblesKpi } from '@/lib/pedidoVendaEligibility';
 import { readHomeKpi } from '@/lib/p38AnotacaoApi';
 import { fetchCffpVendasContext } from '@/lib/fetchProdutosAtivos';
+import { buildCffpVendasContextFromProdutos } from '@/lib/produtoEstoqueCffpFlags';
 import { hydratePedidosVendaItensFromSql } from '@/lib/fetchPedidoVendaItens';
 import {
   resumoVendasEstoqueCffpPorProduto,
@@ -21,12 +22,13 @@ async function somarVendasHojeComCffp(pedidos = []) {
       valorVendasHoje: 0,
       valorVendasCffp: 0,
       resumoVendasCffp: [],
+      temCatalogoCffp: false,
     };
   }
 
   const [hydrated, ctx] = await Promise.all([
     hydratePedidosVendaItensFromSql(base44, vendasHoje),
-    fetchCffpVendasContext(),
+    fetchCffpVendasContext().catch(() => buildCffpVendasContextFromProdutos([])),
   ]);
 
   return {
@@ -34,6 +36,7 @@ async function somarVendasHojeComCffp(pedidos = []) {
     valorVendasHoje: somarReceitaLojaNasVendas(hydrated, ctx),
     valorVendasCffp: somarEstoqueCffpNasVendas(hydrated, ctx),
     resumoVendasCffp: resumoVendasEstoqueCffpPorProduto(hydrated, ctx),
+    temCatalogoCffp: Boolean(ctx?.temCatalogoCffp || ctx?.nomesCffp?.size > 0),
   };
 }
 
@@ -50,15 +53,22 @@ export async function fetchHomeVendasHoje(dateKey) {
   });
   const totais = await somarVendasHojeComCffp(pedidosHoje);
 
-  const fromSupabase = await readHomeKpi(key);
-  if (fromSupabase && key !== hoje) {
-    return { ...fromSupabase, ...totais, source: fromSupabase.source || 'anotacao' };
+  if (key !== hoje) {
+    const fromSupabase = await readHomeKpi(key);
+    if (fromSupabase) {
+      return {
+        dateKey: key,
+        ...fromSupabase,
+        ...totais,
+        source: fromSupabase.source || 'anotacao',
+      };
+    }
   }
 
   return {
     dateKey: key,
     ...totais,
-    source: fromSupabase?.source || 'live_cffp',
+    source: 'live_cffp',
   };
 }
 

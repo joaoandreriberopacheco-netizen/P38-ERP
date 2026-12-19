@@ -1,4 +1,6 @@
 import { pedidoVendaItemToLegacyMirror } from '@/lib/pedidoVendaItemContract';
+import { getSupabaseBrowserClient, isSupabaseBrowserConfigured } from '@/lib/supabaseBrowserClient';
+import { normalizeMargemPedidoVendaItem } from '@/lib/margemKpiNormalize';
 
 const CHUNK_SIZE = 40;
 
@@ -55,7 +57,45 @@ export async function fetchPedidoVendaItensPorPedidos(base44, pedidoIds = []) {
 }
 
 export function linhasPedidoVendaToLegacyItens(linhas = []) {
-  return (linhas || []).map(pedidoVendaItemToLegacyMirror).filter((item) => item?.produto_id);
+  return (linhas || []).map(pedidoVendaItemToLegacyMirror).filter(
+    (item) => item?.produto_id || String(item?.produto_nome || '').trim(),
+  );
+}
+
+async function fetchPedidoVendaItensPorPedidosSupabase(pedidoIds = []) {
+  const ids = [...new Set((pedidoIds || []).filter(Boolean))];
+  const byPedido = new Map();
+  if (!ids.length || !isSupabaseBrowserConfigured()) return byPedido;
+
+  const sb = getSupabaseBrowserClient();
+  const CHUNK = 60;
+  for (let i = 0; i < ids.length; i += CHUNK) {
+    const chunk = ids.slice(i, i + CHUNK);
+    try {
+      const { data, error } = await sb
+        .from('pedido_venda_item')
+        .select(
+          'id,pedido_venda_id,produto_id,produto_nome,ordem,quantidade_comercial,quantidade_base,'
+          + 'total,preco_unitario_fator1,preco_unitario_comercial,unidade_sigla,fator_aplicado,'
+          + 'desconto_unitario_fator1,produto_unidade_id',
+        )
+        .in('pedido_venda_id', chunk);
+      if (error || !data?.length) continue;
+      for (const row of data) {
+        const pid = String(row?.pedido_venda_id ?? '').trim();
+        if (!pid) continue;
+        if (!byPedido.has(pid)) byPedido.set(pid, []);
+        byPedido.get(pid).push(normalizeMargemPedidoVendaItem(row));
+      }
+    } catch {
+      /* fallback silencioso */
+    }
+  }
+
+  for (const rows of byPedido.values()) {
+    rows.sort((a, b) => (Number(a.ordem) || 0) - (Number(b.ordem) || 0));
+  }
+  return byPedido;
 }
 
 function attachItensPedido(pedido, itens, fonte) {
@@ -89,10 +129,15 @@ export async function hydratePedidoVendaParaDevolucao(base44, pedido) {
 export async function hydratePedidosVendaItensFromSql(base44, pedidos = []) {
   if (!Array.isArray(pedidos) || !pedidos.length) return pedidos || [];
 
-  const byPedido = await fetchPedidoVendaItensPorPedidos(
-    base44,
-    pedidos.map((p) => p.id).filter(Boolean),
-  );
+  const pedidoIds = pedidos.map((p) => p.id).filter(Boolean);
+  const byPedido = await fetchPedidoVendaItensPorPedidos(base44, pedidoIds);
+  const missingIds = pedidoIds.filter((id) => !byPedido.get(String(id))?.length);
+  if (missingIds.length) {
+    const supa = await fetchPedidoVendaItensPorPedidosSupabase(missingIds);
+    for (const [pid, rows] of supa.entries()) {
+      if (rows?.length) byPedido.set(pid, rows);
+    }
+  }
 
   return pedidos.map((pedido) => {
     const pid = String(pedido?.id ?? '').trim();

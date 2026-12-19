@@ -7,6 +7,7 @@ const DEFAULT_VENDAS_HOJE = {
   valorVendasHoje: 0,
   valorVendasCffp: 0,
   resumoVendasCffp: [],
+  temCatalogoCffp: false,
 };
 
 /**

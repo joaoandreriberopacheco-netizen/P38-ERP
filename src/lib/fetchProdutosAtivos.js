@@ -1,5 +1,6 @@
 import { base44 } from '@/api/base44Client';
-import { buildCffpVendasContextFromProdutos } from '@/lib/produtoEstoqueCffpFlags';
+import { buildCffpVendasContextFromProdutos, isProdutoEstoqueCffp } from '@/lib/produtoEstoqueCffpFlags';
+import { getSupabaseBrowserClient, isSupabaseBrowserConfigured } from '@/lib/supabaseBrowserClient';
 
 export function isProdutoAtivoCompra(produto) {
   if (!produto || typeof produto !== 'object') return false;
@@ -77,8 +78,54 @@ export async function fetchAllProdutosCatalogo(options = {}) {
   return [...byId.values()];
 }
 
+/** Produtos com `estoque_cffp` direto no Postgres (garante flag mesmo se o list API omitir coluna). */
+async function fetchProdutosEstoqueCffpSupabase() {
+  if (!isSupabaseBrowserConfigured()) return [];
+  try {
+    const sb = getSupabaseBrowserClient();
+    const { data, error } = await sb
+      .from('produto')
+      .select('id,nome,estoque_cffp,dados')
+      .eq('estoque_cffp', true);
+    if (error || !Array.isArray(data)) return [];
+    return data.map((row) => ({
+      id: row.id,
+      nome: row.nome,
+      estoque_cffp: true,
+      dados: row.dados,
+    }));
+  } catch {
+    return [];
+  }
+}
+
+function mergeCatalogoComCffpSupabase(catalogo = [], cffpRows = []) {
+  const byId = new Map();
+  for (const p of catalogo) {
+    if (p?.id) byId.set(String(p.id), p);
+  }
+  for (const p of cffpRows) {
+    if (!p?.id) continue;
+    const id = String(p.id);
+    const prev = byId.get(id) || {};
+    byId.set(id, { ...prev, ...p, estoque_cffp: true });
+  }
+  return [...byId.values()];
+}
+
 /** Catálogo + mapa CFFP (id e nome) para totais de venda. */
 export async function fetchCffpVendasContext() {
-  const produtos = await fetchAllProdutosCatalogo();
-  return buildCffpVendasContextFromProdutos(produtos);
+  const [catalogo, cffpRows] = await Promise.all([
+    fetchAllProdutosCatalogo().catch(() => []),
+    fetchProdutosEstoqueCffpSupabase(),
+  ]);
+  const merged = mergeCatalogoComCffpSupabase(catalogo, cffpRows);
+  const ctx = buildCffpVendasContextFromProdutos(merged);
+  const temCatalogoCffp = merged.some(isProdutoEstoqueCffp) || cffpRows.length > 0;
+  return { ...ctx, temCatalogoCffp };
+}
+
+export async function fetchTemCatalogoCffp() {
+  const ctx = await fetchCffpVendasContext().catch(() => null);
+  return Boolean(ctx?.temCatalogoCffp || ctx?.nomesCffp?.size > 0);
 }

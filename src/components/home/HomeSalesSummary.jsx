@@ -35,6 +35,8 @@ export default function HomeSalesSummary() {
   const valorCffp = Number(kpis.valorVendasCffp) || 0;
   const resumoCffp = Array.isArray(kpis.resumoVendasCffp) ? kpis.resumoVendasCffp : [];
   const temCffp = valorCffp > 0.009;
+  const temCatalogoCffp = Boolean(kpis.temCatalogoCffp);
+  const podeExpandirCffp = temCffp || temCatalogoCffp;
 
   return (
     <div className="bg-card rounded-3xl p-6 shadow-sm border border-border/40">
@@ -64,15 +66,23 @@ export default function HomeSalesSummary() {
             R$ {formatValor(kpis.valorVendasHoje)}
           </p>
           <p className="text-sm text-muted-foreground">
+            Total da loja (sem CFFP)
+          </p>
+          <p className="text-xs text-muted-foreground/80 mt-0.5">
             {kpis.vendasHoje} {kpis.vendasHoje === 1 ? 'venda realizada' : 'vendas realizadas'}
           </p>
 
-          {cffpExpanded && temCffp ? (
+          {cffpExpanded && podeExpandirCffp ? (
             <div className="mt-4 pt-4 border-t border-border/40 space-y-2">
               <p className="text-xs text-muted-foreground uppercase tracking-wide">Vendas CFFP</p>
               <p className="text-2xl font-bold text-foreground">
                 R$ {formatValor(valorCffp)}
               </p>
+              {!temCffp && temCatalogoCffp ? (
+                <p className="text-xs text-muted-foreground">
+                  Nenhuma venda CFFP no dia ainda.
+                </p>
+              ) : null}
               {resumoCffp.length > 0 ? (
                 <ul className="space-y-1.5 text-xs text-muted-foreground pt-1">
                   {resumoCffp.map((row) => (
@@ -91,7 +101,7 @@ export default function HomeSalesSummary() {
             </div>
           ) : null}
 
-          {temCffp ? (
+          {podeExpandirCffp ? (
             <div className={cn('flex justify-center', cffpExpanded ? 'mt-3' : 'mt-4')}>
               <button
                 type="button"
@@ -99,6 +109,7 @@ export default function HomeSalesSummary() {
                 className={cn(
                   'p-2 rounded-full text-muted-foreground',
                   'hover:bg-muted hover:text-foreground transition-colors touch-manipulation',
+                  temCffp && 'ring-1 ring-amber-300/50 dark:ring-amber-700/40',
                 )}
                 aria-expanded={cffpExpanded}
                 aria-label={cffpExpanded ? 'Recolher vendas CFFP' : 'Expandir vendas CFFP'}
