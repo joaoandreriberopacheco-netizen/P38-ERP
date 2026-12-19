@@ -115,6 +115,12 @@ import {
   buildB2bFacetFilterFabHtml,
   savaneFilterGroupCopy,
 } from '../lib/savaneFilterUi.mjs';
+import {
+  buildYotzerimB2bFacetFilterFabHtml,
+  buildYotzerimChromeCss,
+  buildYotzerimDualSplashLoaderHtml,
+  buildYotzerimMastheadMenuBtnHtml,
+} from '../lib/yotzerimBrand.mjs';
 import { buildB2bCatalogViewportClientJs, B2B_MQ_MOBILE_LIKE } from '../lib/b2bCatalogViewport.mjs';
 
 const ROOT = process.cwd();
@@ -2197,6 +2203,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   const carmeloMarcaSplash = Boolean(cfg.carmeloMarcaSplash && cfg.marcaSlug);
   const savaneMarcaSplash = Boolean(cfg.savaneMarcaSplash && b2bSavaneFamilySkin(cfg.skin));
   const brandMarcaSplash = carmeloMarcaSplash || savaneMarcaSplash;
+  const yotzerimChrome = cfg.skin === 'cejatel';
   const girafaIconDataUri = cfg.girafaIconPath ? loadImageDataUri(cfg.girafaIconPath) : '';
   const faviconDataUri = cfg.faviconPath ? loadImageDataUri(cfg.faviconPath) : girafaIconDataUri;
   const savaneFaviconLgDataUri = cfg.skin === 'savane'
@@ -2250,6 +2257,11 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     : null;
   const loaderHtml = isPagleveSkin
     ? `<div class="load-logo-pagleve" aria-hidden="true"><img src="${headerLogo}" alt="" width="220" height="220" /></div>`
+    : yotzerimChrome
+    ? buildYotzerimDualSplashLoaderHtml({
+        clientLogo: headerLogo,
+        clientName: cfg.pageHeadLogoAlt || cfg.h1 || cfg.title || '',
+      })
     : savaneMarcaSplash
     ? `<div class="load-logo-savane load-brand-lockup" aria-hidden="true"><img src="${savaneMastheadLogoDataUri}" alt="" width="300" height="64" /></div>`
     : isB2bSkin
@@ -2306,7 +2318,9 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   const siteStatHtml = `<span class="site-stat" id="stat-modelos"><strong id="stat-modelos-count">${total}</strong> <span id="stat-modelos-label">modelos</span></span>`;
   const b2bFacetLeanChrome = Boolean(b2bFacetFilterLayout && isB2bSkin);
   const carmeloMarcaLeanChrome = b2bFacetLeanChrome;
-  const b2bFacetMenuBtnHtml = b2bFacetFilterLayout ? buildSavaneMastheadMenuBtnHtml() : '';
+  const b2bFacetMenuBtnHtml = b2bFacetFilterLayout
+    ? (yotzerimChrome ? buildYotzerimMastheadMenuBtnHtml() : buildSavaneMastheadMenuBtnHtml())
+    : '';
   const b2bFacetMastheadLogoSrc =
     cfg.skin === 'savane'
       ? savaneMastheadLogoDataUri
@@ -2527,7 +2541,9 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     : '';
   const savaneToolbarFiltersHtml = b2bFacetFilterLayout ? buildSavaneFilterToolbarMobileHtml() : '';
   const savaneFilterSheetHtml = b2bFacetFilterLayout ? buildSavaneFilterSheetHtml(cfg.skin || '') : '';
-  const b2bFacetFilterFabHtml = b2bFacetFilterLayout ? buildB2bFacetFilterFabHtml() : '';
+  const b2bFacetFilterFabHtml = b2bFacetFilterLayout
+    ? (yotzerimChrome ? buildYotzerimB2bFacetFilterFabHtml() : buildB2bFacetFilterFabHtml())
+    : '';
   const savaneMobileQtyBarHtml = b2bFacetFilterLayout && !carmeloMarcaLeanChrome
     ? `<div class="savane-mobile-qty-bar toolbar-mobile-only" aria-label="Ações de paletes">
         <button type="button" class="btn btn-primary savane-mobile-fill-qty" id="start-qty-savane-m">Preencher ${escTpl(qtyLabelPl)}</button>
@@ -2566,13 +2582,14 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
               : buildCarmeloMarcaFacetCss(cfg.marcaSlug || '', hubMarcaMeta)))
       + buildSavaneFilterNavCss()
       + b2bFacetRailIconCss
+      + (yotzerimChrome ? buildYotzerimChromeCss() : '')
     : '';
   const b2bMarcaDataAttr = cfg.skin === 'cejatel'
     ? `data-cejatel-marca="${escTpl(cfg.marcaSlug || '')}"`
     : `data-carmelo-marca="${escTpl(cfg.marcaSlug || '')}"`;
 
   return `<!DOCTYPE html>
-<html lang="pt-BR" data-theme="light" data-skin="${escTpl(cfg.skin || 'default')}" ${b2bMarcaDataAttr} data-savane-splash="${savaneMarcaSplash ? '1' : ''}">
+<html lang="pt-BR" data-theme="light" data-skin="${escTpl(cfg.skin || 'default')}" ${b2bMarcaDataAttr} data-savane-splash="${savaneMarcaSplash ? '1' : ''}" data-yotzerim-chrome="${yotzerimChrome ? '1' : ''}">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -4433,7 +4450,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         }
       }
       window.__tintaoForceReveal = forceReveal;
-      var revealMs = ${isB2bSkin ? 500 : brandMarcaSplash ? 9000 : 2800};
+      var revealMs = ${yotzerimChrome ? 2400 : isB2bSkin ? 500 : brandMarcaSplash ? 9000 : 2800};
       if (location.protocol === 'file:') revealMs = 150;
       setTimeout(forceReveal, revealMs);
       document.addEventListener('DOMContentLoaded', function () {
