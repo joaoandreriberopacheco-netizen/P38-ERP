@@ -48,12 +48,11 @@ export async function createFechamentoCaixaPdf({ turno, caixaData }) {
   y += 2;
 
   row('Saldo Inicial:', fmt(turno.saldo_inicial));
-  row('+ Vendas (loja):', fmt(caixaData.totalVendas));
-  if ((caixaData.totalVendasEstoqueCffp || 0) > 0.009) {
-    row('+ Vendas CFFP:', fmt(caixaData.totalVendasEstoqueCffp));
-  }
+  row('+ Total Vendas:', fmt(caixaData.totalVendas));
+  row('+ Vendas CFFP:', fmt(caixaData.totalVendasEstoqueCffp ?? 0));
   row('+ Reforços:', fmt(caixaData.reforcos));
-  row('- Sangrias:', fmt(caixaData.sangrias));
+  row('− Recolhimentos:', fmt(caixaData.recolhimentos ?? caixaData.sangrias));
+  row('− Repasses CFFP:', fmt(caixaData.repassesCffp ?? 0));
   row('Saldo do Turno:', fmt(caixaData.saldoAtual), true);
   y += 2;
 

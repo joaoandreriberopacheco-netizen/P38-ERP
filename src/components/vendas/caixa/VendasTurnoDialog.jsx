@@ -10,6 +10,7 @@ import { formatarDiferencaSubstituicao, partitionVendasConsultaCaixa } from '@/l
 import TrocaCaixaCard from '@/components/vendas/caixa/TrocaCaixaCard';
 import { CAIXA_PRINT, caixaClasses } from '@/lib/caixaP38Theme';
 import FormaPagamentoBadges from '@/components/vendas/FormaPagamentoBadges';
+import CaixaVendasTurnoKpiDuplo from '@/components/vendas/caixa/CaixaVendasTurnoKpiDuplo';
 
 const fmtHora = (d) => {
   const dataHora = formatarDataHora(d);
@@ -332,23 +333,14 @@ export default function VendasTurnoDialog({
         {vendasFinalizadas.length > 0 && (
           <div className="flex-shrink-0 bg-card border-t border-border/40 p-4">
             <div className="max-w-4xl mx-auto">
-              <div className="flex justify-between items-center">
-                <span className="text-sm font-medium text-muted-foreground">Total útil do turno</span>
-                <span className="text-2xl font-bold text-foreground font-glacial">
-                  {formatValor(caixaData.totalVendas)}
-                </span>
-              </div>
+              <CaixaVendasTurnoKpiDuplo
+                totalLoja={caixaData.totalVendas}
+                totalCffp={caixaData.totalVendasEstoqueCffp || 0}
+                resumoCffp={caixaData.resumoEstoqueCffp || []}
+              />
               {qtdSub > 0 && (
-                <p className="text-xs text-muted-foreground mt-1 text-right">
-                  {qtdSub} substituição{qtdSub > 1 ? 'ões' : ''} — {formatValor(valorNaoSoma)} não somam
-                </p>
-              )}
-              {(caixaData.totalVendasEstoqueCffp || 0) > 0.009 && (
-                <p className="text-xs text-amber-700 dark:text-amber-400 mt-1 text-right">
-                  Estoque CFFP: {formatValor(caixaData.totalVendasEstoqueCffp)} (fora do total da loja)
-                  {(caixaData.totalVendasBrutoTurno || 0) > (caixaData.totalVendas || 0) + 0.009
-                    ? ` · bruto turno ${formatValor(caixaData.totalVendasBrutoTurno)}`
-                    : ''}
+                <p className="text-xs text-muted-foreground mt-2">
+                  {qtdSub} substituição{qtdSub > 1 ? 'ões' : ''} — {formatValor(valorNaoSoma)} não somam no total da loja
                 </p>
               )}
             </div>

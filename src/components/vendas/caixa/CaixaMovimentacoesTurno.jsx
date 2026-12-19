@@ -57,13 +57,15 @@ export default function CaixaMovimentacoesTurno({
   totalVendasCffp = 0,
   resumoVendasCffp = [],
   reforcos = 0,
-  sangrias = 0,
+  recolhimentos = 0,
+  repassesCffp = 0,
   despesas = 0,
   liquidez = 0,
   fiado = 0,
   onVendas,
   onReforcos,
   onSangrias,
+  onRepassesCffp,
   onDespesas,
   onLiquidez,
 }) {
@@ -77,19 +79,23 @@ export default function CaixaMovimentacoesTurno({
 
         <MovimentoRow label="Saldo Inicial" valor={saldoInicial} />
         <MovimentoRow
-          label="Total Vendas (loja)"
+          label="Total Vendas"
           valor={totalVendas}
           tone="success"
           signed
           onEye={onVendas}
-          labelSuffix={
-            totalVendasCffp > 0.009 ? (
-              <CffpVendasResumoEye
-                resumo={resumoVendasCffp}
-                valorTotal={totalVendasCffp}
-              />
-            ) : null
-          }
+        />
+        <MovimentoRow
+          label="Vendas CFFP"
+          valor={totalVendasCffp}
+          tone="success"
+          signed
+          labelSuffix={(
+            <CffpVendasResumoEye
+              resumo={resumoVendasCffp}
+              valorTotal={totalVendasCffp}
+            />
+          )}
         />
         <MovimentoRow
           label="Reforços"
@@ -100,10 +106,17 @@ export default function CaixaMovimentacoesTurno({
         />
         <MovimentoRow
           label="Recolhimentos"
-          valor={sangrias}
+          valor={recolhimentos}
           tone="info"
           signed
           onEye={onSangrias}
+        />
+        <MovimentoRow
+          label="Repasses CFFP"
+          valor={repassesCffp}
+          tone="info"
+          signed
+          onEye={onRepassesCffp}
         />
         <MovimentoRow
           label="Despesas"
@@ -150,7 +163,7 @@ export default function CaixaMovimentacoesTurno({
             </div>
           </div>
           <p className={`${caixaTypo.meta} mt-1 text-right col-span-3`}>
-            Inicial + vendas + reforços − recolhimentos
+            Inicial + vendas (loja + CFFP) + reforços − recolhimentos − repasses CFFP
           </p>
         </div>
       </div>

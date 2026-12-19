@@ -32,6 +32,16 @@ export function isMovimentoRecolhimentoFinanceiroPDV(tipo) {
   return tipo === 'Sangria' || tipo === 'Recolhimento de Caixa';
 }
 
+/** Recolhimento normal do turno (vai para o financeiro / conta destino). */
+export function isMovimentoRecolhimentoTurnoPDV(tipo) {
+  return tipo === 'Sangria' || tipo === 'Recolhimento de Caixa';
+}
+
+/** Repasse do valor CFFP — só sai da gaveta, sem lançamento financeiro. */
+export function isMovimentoRepasseCffp(tipo) {
+  return tipo === TIPO_MOVIMENTO_RECOLHIMENTO_ESTOQUE_CFFP || tipo === 'Recolhimento Estoque Terceiro';
+}
+
 function produtoEhCffp(produtoId, produtoMap, produtosById) {
   if (produtoId == null || produtoId === '') return false;
   const key = String(produtoId);

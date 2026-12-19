@@ -5,29 +5,47 @@ import { ArrowLeft, Plus, Minus, DollarSign, Pencil, RefreshCw } from 'lucide-re
 import { formatarDataHora } from '@/components/utils/dateUtils';
 import { caixaClasses } from '@/lib/caixaP38Theme';
 import { codigoDespesaTurno } from '@/lib/codigoDespesaTurno';
-import { isMovimentoSaidaGavetaPDV } from '@/lib/vendaEstoqueCffp';
+import {
+  isMovimentoRecolhimentoTurnoPDV,
+  isMovimentoRepasseCffp,
+} from '@/lib/vendaEstoqueCffp';
 
 export default function ListaMovimentosDialog({ open, onOpenChange, tipo, movimentos, despesasLista, formatValor, onSelectMovimento, onRefresh }) {
 
   const isReforcos = tipo === 'reforcos';
   const isSangrias = tipo === 'sangrias';
+  const isRepassesCffp = tipo === 'repasses-cffp';
   const isDespesas = tipo === 'despesas';
 
-  const titulo = isReforcos ? 'Reforços do Turno' : isSangrias ? 'Recolhimentos do Turno' : isDespesas ? 'Despesas do Turno' : 'Movimentações';
+  const titulo = isReforcos
+    ? 'Reforços do Turno'
+    : isSangrias
+      ? 'Recolhimentos do Turno'
+      : isRepassesCffp
+        ? 'Repasses CFFP'
+        : isDespesas
+          ? 'Despesas do Turno'
+          : 'Movimentações';
 
   const listaFiltrada = isReforcos
     ? movimentos.filter(m => m.tipo === 'Reforço')
     : isSangrias
-    ? movimentos.filter((m) => isMovimentoSaidaGavetaPDV(m.tipo))
+    ? movimentos.filter((m) => isMovimentoRecolhimentoTurnoPDV(m.tipo))
+    : isRepassesCffp
+    ? movimentos.filter((m) => isMovimentoRepasseCffp(m.tipo))
     : isDespesas
     ? (despesasLista || [])
     : [];
 
-  const corTotal = isReforcos ? caixaClasses('success').text : isSangrias ? caixaClasses('info').text : caixaClasses('danger').text;
+  const corTotal = isReforcos
+    ? caixaClasses('success').text
+    : (isSangrias || isRepassesCffp)
+      ? caixaClasses('info').text
+      : caixaClasses('danger').text;
   const toneDanger = caixaClasses('danger');
   const sinal = isReforcos ? '+' : '−';
 
-  const EmptyIcon = isReforcos ? Plus : isSangrias ? Minus : DollarSign;
+  const EmptyIcon = isReforcos ? Plus : (isSangrias || isRepassesCffp) ? Minus : DollarSign;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

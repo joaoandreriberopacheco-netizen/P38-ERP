@@ -11,6 +11,8 @@ import { buildSubstituicoesVendaCaixa } from '@/lib/substituicoesVendaCaixa';
 import { fetchAllProdutosCatalogo } from '@/lib/fetchProdutosAtivos';
 import {
   buildMapProdutoEstoqueCffp,
+  isMovimentoRepasseCffp,
+  isMovimentoRecolhimentoTurnoPDV,
   isMovimentoSaidaGavetaPDV,
   resumoVendasEstoqueCffpPorProduto,
   somarEstoqueCffpNasVendas,
@@ -298,7 +300,11 @@ export function buildRecebimentosTurnoResumo(caixaData = {}) {
 /** Resumo de liquidez no formato de CaixasAtivos / SeletorCaixaPDV (totalVendasUtil). */
 export function buildPainelCaixaResumo(snapshot, { rascunhosPendentesCaixa = [] } = {}) {
   const { turno, substituicoesCtx, caixaData } = snapshot;
-  const totalVendas = substituicoesCtx.totalVendasUtil;
+  const totalVendas = roundToTwoDecimals(
+    caixaData.totalVendas ?? substituicoesCtx.totalVendasUtil ?? 0,
+  );
+  const totalVendasCffp = roundToTwoDecimals(caixaData.totalVendasEstoqueCffp ?? 0);
+  const resumoVendasCffp = caixaData.resumoEstoqueCffp ?? [];
   // Usar liquidez já calculada no snapshot (soma real dos pagamentos), não totalVendasUtil.
   const liquidezTurno = roundToTwoDecimals(caixaData.liquidez ?? 0);
   const recebimentos = buildRecebimentosTurnoResumo(caixaData);
@@ -309,6 +315,8 @@ export function buildPainelCaixaResumo(snapshot, { rascunhosPendentesCaixa = [] 
     turnoAberto: true,
     saldoInicial: turno.saldo_inicial || 0,
     totalVendas,
+    totalVendasCffp,
+    resumoVendasCffp,
     liquidez: liquidezTurno,
     dinheiroNaGaveta,
     recebimentos,
@@ -374,9 +382,14 @@ export function buildCaixaTurnoSnapshot(
   const totalReforcos = movimentos
     .filter((m) => m.tipo === 'Reforço' && m.status_registro !== 'Pendente' && m.status_registro !== 'Cancelado')
     .reduce((sum, m) => sum + movimentoValor(m), 0);
-  const totalSangrias = movimentos
-    .filter((m) => isMovimentoSaidaGavetaPDV(m.tipo))
+  const movimentoSaidaAtivo = (m) => m.status_registro !== 'Cancelado';
+  const totalRecolhimentos = movimentos
+    .filter((m) => isMovimentoRecolhimentoTurnoPDV(m.tipo) && movimentoSaidaAtivo(m))
     .reduce((sum, m) => sum + movimentoValor(m), 0);
+  const totalRepassesCffp = movimentos
+    .filter((m) => isMovimentoRepasseCffp(m.tipo) && movimentoSaidaAtivo(m))
+    .reduce((sum, m) => sum + movimentoValor(m), 0);
+  const totalSangrias = roundToTwoDecimals(totalRecolhimentos + totalRepassesCffp);
   const totalDespesas = despesas.reduce((sum, d) => sum + (Number(d.valor ?? 0) || 0), 0);
 
   const saldoInicial = roundToTwoDecimals(turno.saldo_inicial || 0);
@@ -430,7 +443,9 @@ export function buildCaixaTurnoSnapshot(
         fiado: roundToTwoDecimals(totalFiado),
       },
       reforcos: roundToTwoDecimals(totalReforcos),
-      sangrias: roundToTwoDecimals(totalSangrias),
+      recolhimentos: roundToTwoDecimals(totalRecolhimentos),
+      repassesCffp: roundToTwoDecimals(totalRepassesCffp),
+      sangrias: totalSangrias,
       despesas: roundToTwoDecimals(totalDespesas),
       despesasLista: despesas,
       fiado: roundToTwoDecimals(totalFiado),

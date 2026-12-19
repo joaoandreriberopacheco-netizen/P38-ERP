@@ -87,21 +87,27 @@ export default function RelatorioFechamentoCaixa({ turno, caixaData, open, onClo
               <span className="text-muted-foreground">+ Vendas (loja):</span>
               <span className="font-mono font-medium text-foreground">{fmt(caixaData.totalVendas)}</span>
             </div>
-            {(caixaData.totalVendasEstoqueCffp || 0) > 0.009 && (
-              <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">+ Vendas estoque CFFP:</span>
-                <span className="font-mono font-medium text-amber-700 dark:text-amber-400">
-                  {fmt(caixaData.totalVendasEstoqueCffp)}
-                </span>
-              </div>
-            )}
+            <div className="flex justify-between text-sm">
+              <span className="text-muted-foreground">+ Vendas CFFP:</span>
+              <span className="font-mono font-medium text-amber-700 dark:text-amber-400">
+                {fmt(caixaData.totalVendasEstoqueCffp)}
+              </span>
+            </div>
             <div className="flex justify-between text-sm">
               <span className="text-muted-foreground">+ Reforços:</span>
               <span className="font-mono font-medium text-foreground">{fmt(caixaData.reforcos)}</span>
             </div>
             <div className="flex justify-between text-sm">
-              <span className="text-muted-foreground">- Sangrias:</span>
-              <span className="font-mono font-medium text-foreground">{fmt(caixaData.sangrias)}</span>
+              <span className="text-muted-foreground">− Recolhimentos:</span>
+              <span className="font-mono font-medium text-foreground">
+                {fmt(caixaData.recolhimentos ?? caixaData.sangrias)}
+              </span>
+            </div>
+            <div className="flex justify-between text-sm">
+              <span className="text-muted-foreground">− Repasses CFFP:</span>
+              <span className="font-mono font-medium text-amber-700 dark:text-amber-400">
+                {fmt(caixaData.repassesCffp ?? 0)}
+              </span>
             </div>
             <div className="flex justify-between text-base font-bold border-t border-border/40 dark:border-border/40 pt-2">
               <span className="text-foreground">Saldo do Turno:</span>

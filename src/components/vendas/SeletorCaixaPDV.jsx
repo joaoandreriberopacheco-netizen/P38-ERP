@@ -21,6 +21,7 @@ import { QUICK_ACCESS_NESTED_DIALOG_CLASS } from '@/lib/quickAccessOverlay';
 import CaixaRecebimentosResumoLinhas, {
   CaixaRecebimentosResumoSkeleton,
 } from '@/components/vendas/caixa/CaixaRecebimentosResumoLinhas';
+import CaixaVendasTurnoKpiDuplo from '@/components/vendas/caixa/CaixaVendasTurnoKpiDuplo';
 import {
   ensureReforcosPendentesCaixaPDV,
   listarReforcosPendentesCaixaPDV,
@@ -134,6 +135,8 @@ export default function SeletorCaixaPDV({ open, onSelect, currentUser, onClose, 
               turnoAberto: true,
               saldoInicial: resumo.saldoInicial,
               totalVendas: resumo.totalVendas,
+              totalVendasCffp: resumo.totalVendasCffp,
+              resumoVendasCffp: resumo.resumoVendasCffp,
               liquidez: resumo.liquidez,
               recebimentos: resumo.recebimentos,
               reforcosPendentes: reforcosPendentes.length,
@@ -378,11 +381,20 @@ export default function SeletorCaixaPDV({ open, onSelect, currentUser, onClose, 
                             {resumo.loadingDetalhes ? (
                               <CaixaRecebimentosResumoSkeleton rows={4} />
                             ) : (
-                              <CaixaRecebimentosResumoLinhas
-                                recebimentos={resumo.recebimentos}
-                                compact
-                                variant="seletor"
-                              />
+                              <>
+                                <CaixaVendasTurnoKpiDuplo
+                                  compact
+                                  className="mb-2 rounded-xl border border-border/40 bg-muted/20 dark:bg-card/40 p-2.5"
+                                  totalLoja={resumo.totalVendas}
+                                  totalCffp={resumo.totalVendasCffp}
+                                  resumoCffp={resumo.resumoVendasCffp}
+                                />
+                                <CaixaRecebimentosResumoLinhas
+                                  recebimentos={resumo.recebimentos}
+                                  compact
+                                  variant="seletor"
+                                />
+                              </>
                             )}
                           </div>
                         ) : (

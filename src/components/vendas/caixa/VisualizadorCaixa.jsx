@@ -145,6 +145,7 @@ export default function VisualizadorCaixa({
   const [showVendasDialog, setShowVendasDialog] = useState(false);
   const [showReforcosDialog, setShowReforcosDialog] = useState(false);
   const [showSangriasDialog, setShowSangriasDialog] = useState(false);
+  const [showRepassesCffpDialog, setShowRepassesCffpDialog] = useState(false);
   const [showDespesasDialog, setShowDespesasDialog] = useState(false);
   const [vendaDetalhada, setVendaDetalhada] = useState(null);
   const [showSaldoConsolidadoDialog, setShowSaldoConsolidadoDialog] = useState(false);
@@ -296,6 +297,12 @@ export default function VisualizadorCaixa({
       `<div style="display:flex;justify-content:space-between;padding:3px 0;font-size:12px"><span>${m.numero} · ${format(new Date(m.created_date), 'HH:mm')}${m.observacao ? ' · ' + m.observacao : ''}</span><span style="color:${CAIXA_PRINT.info}">-R$ ${(m.valor || 0).toFixed(2)}</span></div>`
     ).join('') || '<p style="color:#9ca3af;font-size:11px;margin:4px 0">Nenhum recolhimento</p>';
 
+    const linhasRepassesCffp = movimentos.filter(
+      (m) => m.tipo === 'Recolhimento Estoque CFFP' || m.tipo === 'Recolhimento Estoque Terceiro',
+    ).map(m =>
+      `<div style="display:flex;justify-content:space-between;padding:3px 0;font-size:12px"><span>${m.numero} · ${format(new Date(m.created_date), 'HH:mm')}${m.observacao ? ' · ' + m.observacao : ''}</span><span style="color:${CAIXA_PRINT.info}">-R$ ${(m.valor || 0).toFixed(2)}</span></div>`
+    ).join('') || '<p style="color:#9ca3af;font-size:11px;margin:4px 0">Nenhum repasse CFFP</p>';
+
     const linhasDespesas = (caixaData.despesasLista || []).map((d) => {
       const cod = codigoDespesaTurno(d);
       return `<div style="display:flex;justify-content:space-between;padding:3px 0;font-size:12px"><span>${cod ? `${cod} · ` : ''}${d.descricao} · ${d.created_date ? format(new Date(d.created_date), 'HH:mm') : ''}</span><span style="color:${CAIXA_PRINT.danger}">-R$ ${(d.valor || 0).toFixed(2)}</span></div>`;
@@ -320,7 +327,8 @@ export default function VisualizadorCaixa({
       <div class="row"><span>Saldo Inicial:</span><span>R$ ${(caixaData.saldoInicial || 0).toFixed(2)}</span></div>
       <div class="row"><span>+ Total Vendas:</span><span>R$ ${(caixaData.totalVendas || 0).toFixed(2)}</span></div>
       <div class="row"><span>+ Reforços:</span><span>R$ ${(caixaData.reforcos || 0).toFixed(2)}</span></div>
-      <div class="row"><span>− Recolhimentos:</span><span>R$ ${(caixaData.sangrias || 0).toFixed(2)}</span></div>
+      <div class="row"><span>− Recolhimentos:</span><span>R$ ${((caixaData.recolhimentos ?? caixaData.sangrias) || 0).toFixed(2)}</span></div>
+      <div class="row"><span>− Repasses CFFP:</span><span>R$ ${(caixaData.repassesCffp || 0).toFixed(2)}</span></div>
       <div class="row"><span>− Despesas:</span><span>R$ ${(caixaData.despesas || 0).toFixed(2)}</span></div>
       <div class="dashed"></div>
       <div class="row total"><span>Liquidez do Turno:</span><span>R$ ${(caixaData.liquidez || 0).toFixed(2)}</span></div>
@@ -336,6 +344,9 @@ export default function VisualizadorCaixa({
       <div class="dashed"></div>
       <h2>Recolhimentos do Turno</h2>
       ${linhasRecolhimentos}
+      <div class="dashed"></div>
+      <h2>Repasses CFFP</h2>
+      ${linhasRepassesCffp}
       <div class="dashed"></div>
       <h2>Despesas do Turno</h2>
       ${linhasDespesas}
@@ -472,13 +483,15 @@ export default function VisualizadorCaixa({
                   totalVendasCffp={caixaData.totalVendasEstoqueCffp || 0}
                   resumoVendasCffp={caixaData.resumoEstoqueCffp || []}
                   reforcos={caixaData.reforcos}
-                  sangrias={caixaData.sangrias}
+                  recolhimentos={caixaData.recolhimentos ?? caixaData.sangrias}
+                  repassesCffp={caixaData.repassesCffp ?? 0}
                   despesas={caixaData.despesas}
                   liquidez={caixaData.liquidez}
                   fiado={caixaData.fiado || 0}
                   onVendas={() => setShowVendasDialog(true)}
                   onReforcos={() => setShowReforcosDialog(true)}
                   onSangrias={() => setShowSangriasDialog(true)}
+                  onRepassesCffp={() => setShowRepassesCffpDialog(true)}
                   onDespesas={() => setShowDespesasDialog(true)}
                   onLiquidez={() => setShowSaldoConsolidadoDialog(true)}
                 />
@@ -626,6 +639,7 @@ export default function VisualizadorCaixa({
       <VendaDetalheDialog venda={vendaDetalhada} onClose={() => setVendaDetalhada(null)} formatValor={formatValor} />
       <ListaMovimentosDialog open={showReforcosDialog} onOpenChange={setShowReforcosDialog} tipo="reforcos" movimentos={movimentos} despesasLista={caixaData.despesasLista} totalReforcos={caixaData.reforcos} totalSangrias={caixaData.sangrias} totalDespesas={caixaData.despesas} formatValor={formatValor} onRefresh={refreshCaixa} />
       <ListaMovimentosDialog open={showSangriasDialog} onOpenChange={setShowSangriasDialog} tipo="sangrias" movimentos={movimentos} despesasLista={caixaData.despesasLista} totalReforcos={caixaData.reforcos} totalSangrias={caixaData.sangrias} totalDespesas={caixaData.despesas} formatValor={formatValor} onRefresh={refreshCaixa} />
+      <ListaMovimentosDialog open={showRepassesCffpDialog} onOpenChange={setShowRepassesCffpDialog} tipo="repasses-cffp" movimentos={movimentos} despesasLista={caixaData.despesasLista} totalReforcos={caixaData.reforcos} totalSangrias={caixaData.repassesCffp} totalDespesas={caixaData.despesas} formatValor={formatValor} onRefresh={refreshCaixa} />
       <ListaMovimentosDialog open={showDespesasDialog} onOpenChange={setShowDespesasDialog} tipo="despesas" movimentos={movimentos} despesasLista={caixaData.despesasLista} totalReforcos={caixaData.reforcos} totalSangrias={caixaData.sangrias} totalDespesas={caixaData.despesas} formatValor={formatValor} onRefresh={refreshCaixa} />
       <SaldoConsolidadoDialog
         open={showSaldoConsolidadoDialog}

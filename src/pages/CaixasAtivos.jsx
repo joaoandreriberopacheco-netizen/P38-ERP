@@ -13,6 +13,7 @@ import {
 import { P38MobileLine, P38MobileLineList, P38StatusLabel } from '@/components/ui/p38-mobile-line';
 import { caixaTypo, caixaSpinner, caixaIconBtn, caixaEyeBtn } from '@/lib/caixaP38Theme';
 import CaixaValorDisplay from '@/components/vendas/caixa/CaixaValorDisplay';
+import CaixaVendasTurnoKpiDuplo from '@/components/vendas/caixa/CaixaVendasTurnoKpiDuplo';
 
 export default function CaixasAtivosPage() {
   const [turnosAtivos, setTurnosAtivos] = useState([]);
@@ -252,8 +253,15 @@ export default function CaixasAtivosPage() {
                         <P38StatusLabel tone="muted">Sem dados</P38StatusLabel>
                       )
                     }
-                    value={liq ? <CaixaValorDisplay valor={liq.totalVendas} tone="success" signed size="sm" /> : '—'}
-                    valueSub="vendas"
+                    value={liq ? (
+                      <CaixaVendasTurnoKpiDuplo
+                        compact
+                        align="right"
+                        totalLoja={liq.totalVendas}
+                        totalCffp={liq.totalVendasCffp}
+                        resumoCffp={liq.resumoVendasCffp}
+                      />
+                    ) : '—'}
                   />
                 );
               })}
