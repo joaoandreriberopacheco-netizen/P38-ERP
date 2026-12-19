@@ -1,27 +1,49 @@
 import { base44 } from '@/api/base44Client';
 import { inicioDiaSistemaISO, fimDiaSistemaISO, dataHoje } from '@/components/utils/dateUtils';
-import { resolveValorPedidoVenda, roundToTwoDecimals } from '@/lib/financialUtils';
+import { roundToTwoDecimals } from '@/lib/financialUtils';
 import { filterPedidosVendaElegiblesKpi } from '@/lib/pedidoVendaEligibility';
 import { readHomeKpi } from '@/lib/p38AnotacaoApi';
+import { fetchAllProdutosCatalogo } from '@/lib/fetchProdutosAtivos';
+import { hydratePedidosVendaItensFromSql } from '@/lib/fetchPedidoVendaItens';
+import {
+  buildMapProdutoEstoqueCffp,
+  resumoVendasEstoqueCffpPorProduto,
+  somarEstoqueCffpNasVendas,
+  somarReceitaLojaNasVendas,
+} from '@/lib/vendaEstoqueCffp';
 
 const PEDIDO_VENDA = () => base44.entities.PedidoVenda;
 
-function somarVendasHoje(pedidos = []) {
+async function somarVendasHojeComCffp(pedidos = []) {
   const vendasHoje = filterPedidosVendaElegiblesKpi(pedidos);
+  if (!vendasHoje.length) {
+    return {
+      vendasHoje: 0,
+      valorVendasHoje: 0,
+      valorVendasCffp: 0,
+      resumoVendasCffp: [],
+    };
+  }
+
+  const [hydrated, produtos] = await Promise.all([
+    hydratePedidosVendaItensFromSql(base44, vendasHoje),
+    fetchAllProdutosCatalogo(),
+  ]);
+  const produtoMap = buildMapProdutoEstoqueCffp(produtos);
+  const ctx = { produtoMap };
+
   return {
     vendasHoje: vendasHoje.length,
-    valorVendasHoje: roundToTwoDecimals(
-      vendasHoje.reduce((sum, pedido) => sum + resolveValorPedidoVenda(pedido), 0)
-    ),
+    valorVendasHoje: somarReceitaLojaNasVendas(hydrated, ctx),
+    valorVendasCffp: somarEstoqueCffpNasVendas(hydrated, ctx),
+    resumoVendasCffp: resumoVendasEstoqueCffpPorProduto(hydrated, ctx),
   };
 }
 
-/** Vendas do dia civil (Tabatinga) — Supabase SQL (Fase 6) com fallback Base44. */
+/** Vendas do dia civil (Tabatinga) — totais da loja sem CFFP (itens rateados). */
 export async function fetchHomeVendasHoje(dateKey) {
   const key = dateKey || dataHoje();
-
-  const fromSupabase = await readHomeKpi(key);
-  if (fromSupabase) return fromSupabase;
+  const hoje = dataHoje();
 
   const pedidosHoje = await PEDIDO_VENDA().filter({
     created_date: {
@@ -29,7 +51,18 @@ export async function fetchHomeVendasHoje(dateKey) {
       $lte: fimDiaSistemaISO(key),
     },
   });
-  return somarVendasHoje(pedidosHoje);
+  const totais = await somarVendasHojeComCffp(pedidosHoje);
+
+  const fromSupabase = await readHomeKpi(key);
+  if (fromSupabase && key !== hoje) {
+    return { ...fromSupabase, ...totais, source: fromSupabase.source || 'anotacao' };
+  }
+
+  return {
+    dateKey: key,
+    ...totais,
+    source: fromSupabase?.source || 'live_cffp',
+  };
 }
 
 /** Contagem de vendas aguardando pagamento no caixa (aviso opcional na Home). */

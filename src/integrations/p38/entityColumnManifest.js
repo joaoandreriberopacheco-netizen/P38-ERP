@@ -76,7 +76,7 @@ export const MOVIMENTACAO_ESTOQUE_COLUMNS = [
 export const TURNO_CAIXA_COLUMNS = [
   'numero', 'status', 'data_abertura', 'data_fechamento', 'usuario_abertura_id',
   'usuario_abertura_nome', 'usuario_fechamento_id', 'usuario_fechamento_nome',
-  'conta_caixa_pdv_id', 'conta_caixa_pdv_nome', 'saldo_inicial', 'saldo_final', 'total_vendas',
+  'conta_caixa_pdv_id', 'conta_caixa_pdv_nome', 'saldo_inicial', 'saldo_final', 'total_vendas', 'total_vendas_cffp',
   'total_despesas', 'total_reforcos', 'total_sangrias', 'recebimentos_dinheiro',
   'recebimentos_pix', 'recebimentos_credito', 'recebimentos_debito', 'recebimentos_vale_troca',
   'dinheiro_conferido', 'diferenca', 'vendas_ids', 'movimentos_ids', 'despesas_ids',

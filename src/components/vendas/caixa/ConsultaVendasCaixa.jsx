@@ -22,9 +22,11 @@ import {
   valorFormaPagamentoNoPedido,
 } from '@/lib/formasPagamentoCaixa';
 import {
+  resumoVendasEstoqueCffpPorProduto,
   somarEstoqueCffpNasVendas,
   somarReceitaLojaNasVendas,
 } from '@/lib/vendaEstoqueCffp';
+import CffpVendasResumoEye from '@/components/vendas/CffpVendasResumoEye';
 
 function horaDaVenda(venda) {
   if (!venda?.created_date) return '';
@@ -96,6 +98,13 @@ export default function ConsultaVendasCaixa({
     });
   }, [vendasFinalizadas, produtoEstoqueCffpMap]);
 
+  const resumoCffp = useMemo(() => {
+    if (!produtoEstoqueCffpMap) return [];
+    return resumoVendasEstoqueCffpPorProduto(vendasFinalizadas, {
+      produtoMap: produtoEstoqueCffpMap,
+    });
+  }, [vendasFinalizadas, produtoEstoqueCffpMap]);
+
   const totalTrocas = useMemo(
     () => roundToTwoDecimals(trocas.reduce((acc, v) => acc + (Number(v.valor_total) || 0), 0)),
     [trocas]
@@ -117,6 +126,9 @@ export default function ConsultaVendasCaixa({
           <p className={caixaTypo.labelSm}>{contextLabel}</p>
           <div className="flex flex-wrap items-baseline gap-x-1 gap-y-0.5">
             <CaixaValorDisplay valor={totalGeral} tone="success" size="lg" />
+            {totalEstoqueCffp > 0.009 ? (
+              <CffpVendasResumoEye resumo={resumoCffp} valorTotal={totalEstoqueCffp} />
+            ) : null}
             <VendasGestaoMargemKpiSuffix kpi={margemKpi} className="text-sm sm:text-base" />
           </div>
           <p className={`${caixaTypo.meta} mt-1`}>

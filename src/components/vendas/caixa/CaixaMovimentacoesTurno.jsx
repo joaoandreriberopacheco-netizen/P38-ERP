@@ -2,6 +2,7 @@ import React from 'react';
 import { Eye } from 'lucide-react';
 import { caixaPanel, caixaPanelBody, caixaTypo } from '@/lib/caixaP38Theme';
 import CaixaValorDisplay from '@/components/vendas/caixa/CaixaValorDisplay';
+import CffpVendasResumoEye from '@/components/vendas/CffpVendasResumoEye';
 
 const ROW_GRID = 'grid grid-cols-[28px_minmax(0,1fr)_minmax(8.5rem,auto)] items-center gap-x-2';
 
@@ -11,6 +12,7 @@ function MovimentoRow({
   tone = 'neutral',
   signed = false,
   onEye,
+  labelSuffix = null,
 }) {
   return (
     <div className={`${ROW_GRID} py-1.5`}>
@@ -29,7 +31,10 @@ function MovimentoRow({
           <span className="w-7" aria-hidden />
         )}
       </div>
-      <span className={`${caixaTypo.label} truncate`}>{label}</span>
+      <span className={`${caixaTypo.label} truncate inline-flex items-center gap-0.5 min-w-0`}>
+        <span className="truncate">{label}</span>
+        {labelSuffix}
+      </span>
       <div className="text-right">
         <CaixaValorDisplay
           valor={valor}
@@ -49,6 +54,8 @@ function MovimentoRow({
 export default function CaixaMovimentacoesTurno({
   saldoInicial = 0,
   totalVendas = 0,
+  totalVendasCffp = 0,
+  resumoVendasCffp = [],
   reforcos = 0,
   sangrias = 0,
   despesas = 0,
@@ -70,11 +77,19 @@ export default function CaixaMovimentacoesTurno({
 
         <MovimentoRow label="Saldo Inicial" valor={saldoInicial} />
         <MovimentoRow
-          label="Total Vendas"
+          label="Total Vendas (loja)"
           valor={totalVendas}
           tone="success"
           signed
           onEye={onVendas}
+          labelSuffix={
+            totalVendasCffp > 0.009 ? (
+              <CffpVendasResumoEye
+                resumo={resumoVendasCffp}
+                valorTotal={totalVendasCffp}
+              />
+            ) : null
+          }
         />
         <MovimentoRow
           label="Reforços"

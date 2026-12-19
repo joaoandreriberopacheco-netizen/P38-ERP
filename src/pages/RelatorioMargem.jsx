@@ -19,6 +19,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import CalendarPopup from '@/components/relatorios/CalendarPopup';
 import { resolveCommercialDisplay, formatCommercialQuantity } from '@/lib/productUnits';
 import { fetchPedidosVendaParaMargem, fetchPedidosOrigemTrocaMargem } from '@/lib/fetchPedidosVenda90d';
+import { isProdutoEstoqueCffp } from '@/lib/vendaEstoqueCffp';
 import { base44 } from '@/api/base44Client';
 import { fetchAllProdutosCatalogo } from '@/lib/fetchProdutosAtivos';
 import { margemCustoModeParaIntervalo, margemCustoModeParaVenda } from '@/lib/margemCustoMode';
@@ -853,6 +854,7 @@ export default function RelatorioMargemVendas() {
          const prodKey = resolveMargemProdutoKey(item);
          const prodId = item.produto_id;
          const product = prodId ? prodMap[prodId] : null;
+         if (isProdutoEstoqueCffp(product)) return;
          const costMode = margemCustoModeParaVenda(sale);
          const custoCalculado = resolveCustoUnitarioMargem(item, product, { costMode });
 

@@ -103,6 +103,7 @@ export default function FechamentoCaixaButton({
         usuario_fechamento_nome: currentUser.full_name,
         saldo_final: caixaData.saldoAtual,
         total_vendas: caixaData.totalVendas,
+        total_vendas_cffp: caixaData.totalVendasEstoqueCffp || 0,
         total_reforcos: caixaData.reforcos,
         total_sangrias: caixaData.sangrias,
         recebimentos_dinheiro: caixaData.recebimentos.dinheiro,

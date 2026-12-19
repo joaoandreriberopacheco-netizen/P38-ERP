@@ -3,6 +3,7 @@ import { Eye, EyeOff } from 'lucide-react';
 import { roundToTwoDecimals, formatCurrency } from '@/lib/financialUtils';
 import { useKPIsCache } from '@/hooks/useKPIsCache';
 import { Skeleton } from '@/components/ui/skeleton';
+import CffpVendasResumoEye from '@/components/vendas/CffpVendasResumoEye';
 
 function formatValor(valor) {
   return formatCurrency(roundToTwoDecimals(valor || 0));
@@ -46,8 +47,17 @@ export default function HomeSalesSummary() {
         <SalesSummarySkeleton />
       ) : showBalance ? (
         <>
-          <div className="text-3xl font-bold text-foreground mb-1">
-            R$ {formatValor(kpis.valorVendasHoje)}
+          <div className="flex items-baseline gap-2 mb-1">
+            <p className="text-3xl font-bold text-foreground">
+              R$ {formatValor(kpis.valorVendasHoje)}
+            </p>
+            {(kpis.valorVendasCffp || 0) > 0.009 ? (
+              <CffpVendasResumoEye
+                size="lg"
+                valorTotal={kpis.valorVendasCffp}
+                resumo={kpis.resumoVendasCffp}
+              />
+            ) : null}
           </div>
           <p className="text-sm text-muted-foreground">
             {kpis.vendasHoje} {kpis.vendasHoje === 1 ? 'venda realizada' : 'vendas realizadas'}

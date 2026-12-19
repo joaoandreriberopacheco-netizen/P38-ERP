@@ -469,6 +469,8 @@ export default function VisualizadorCaixa({
                 <CaixaMovimentacoesTurno
                   saldoInicial={caixaData.saldoInicial}
                   totalVendas={caixaData.totalVendas}
+                  totalVendasCffp={caixaData.totalVendasEstoqueCffp || 0}
+                  resumoVendasCffp={caixaData.resumoEstoqueCffp || []}
                   reforcos={caixaData.reforcos}
                   sangrias={caixaData.sangrias}
                   despesas={caixaData.despesas}

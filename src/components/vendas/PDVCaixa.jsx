@@ -1378,6 +1378,7 @@ export default function PDVCaixa({
         usuario_fechamento_nome: currentUser?.full_name,
         saldo_final: caixaData.liquidez,
         total_vendas: caixaData.totalVendas,
+        total_vendas_cffp: caixaData.totalVendasEstoqueCffp || 0,
         total_reforcos: caixaData.reforcos,
         total_sangrias: caixaData.sangrias,
         total_despesas: caixaData.despesas,
@@ -1634,6 +1635,8 @@ export default function PDVCaixa({
                 <CaixaMovimentacoesTurno
                   saldoInicial={caixaData.saldoInicial ?? turnoAtivo?.saldo_inicial ?? 0}
                   totalVendas={caixaData.totalVendas}
+                  totalVendasCffp={caixaData.totalVendasEstoqueCffp || 0}
+                  resumoVendasCffp={caixaData.resumoEstoqueCffp || []}
                   reforcos={caixaData.reforcos}
                   sangrias={caixaData.sangrias}
                   despesas={caixaData.despesas}

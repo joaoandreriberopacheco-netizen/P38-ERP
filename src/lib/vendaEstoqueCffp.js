@@ -26,12 +26,16 @@ export function isMovimentoRecolhimentoFinanceiroPDV(tipo) {
   return tipo === 'Sangria' || tipo === 'Recolhimento de Caixa';
 }
 
+function truthyFlag(value) {
+  return value === true || value === 'true' || value === 1 || value === '1';
+}
+
 export function isProdutoEstoqueCffp(produto) {
   if (!produto) return false;
-  if (produto.estoque_cffp === true) return true;
-  if (produto.dados?.estoque_cffp === true) return true;
-  if (produto.estoque_terceiro === true) return true;
-  return produto.dados?.estoque_terceiro === true;
+  if (truthyFlag(produto.estoque_cffp)) return true;
+  if (truthyFlag(produto.dados?.estoque_cffp)) return true;
+  if (truthyFlag(produto.estoque_terceiro)) return true;
+  return truthyFlag(produto.dados?.estoque_terceiro);
 }
 
 export function buildMapProdutoEstoqueCffp(produtos = []) {

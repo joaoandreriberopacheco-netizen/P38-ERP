@@ -56,9 +56,11 @@ import { filterPedidosVendaElegiblesKpi, isPedidoOrcamento } from '@/lib/pedidoV
 import { resolveValorPedidoVendaGestao } from '@/lib/financialUtils';
 import {
   buildMapProdutoEstoqueCffp,
+  resumoVendasEstoqueCffpPorProduto,
   somarEstoqueCffpNasVendas,
   somarReceitaLojaNasVendas,
 } from '@/lib/vendaEstoqueCffp';
+import CffpVendasResumoEye from '@/components/vendas/CffpVendasResumoEye';
 import { buildIndiceDevolucaoPorPedido } from '@/lib/consultaVendaPosMovimentacao';
 const fmtDtHora = (d) => d ? formatarDataHora(d) : '-';
 const fmtDataCurta = (d) => d ? formatarSoData(d) : '';
@@ -787,8 +789,8 @@ function VendasGestaoPage() {
     const precisaHidratar = pedidosFiltradosParaSoma.some(
       (pedido) => !Array.isArray(pedido.itens) || pedido.itens.length === 0,
     );
+    setPedidosTabComItens(pedidosFiltradosParaSoma);
     if (!precisaHidratar) {
-      setPedidosTabComItens(pedidosFiltradosParaSoma);
       return undefined;
     }
     let cancelled = false;
@@ -827,7 +829,7 @@ function VendasGestaoPage() {
   );
 
   const pedidosParaSubtotalLoja = activeTab === 'pedidos'
-    ? pedidosFiltradosParaSoma
+    ? pedidosTabComItens
     : activeTab === 'consulta'
       ? pedidosConsultaComItens
       : [];
@@ -835,6 +837,13 @@ function VendasGestaoPage() {
   const subtotalEstoqueCffpFiltrado = useMemo(() => {
     if (!pedidosParaSubtotalLoja.length) return 0;
     return somarEstoqueCffpNasVendas(pedidosParaSubtotalLoja, {
+      produtoMap: produtoEstoqueCffpMap,
+    });
+  }, [pedidosParaSubtotalLoja, produtoEstoqueCffpMap]);
+
+  const resumoCffpFiltrado = useMemo(() => {
+    if (!pedidosParaSubtotalLoja.length) return [];
+    return resumoVendasEstoqueCffpPorProduto(pedidosParaSubtotalLoja, {
       produtoMap: produtoEstoqueCffpMap,
     });
   }, [pedidosParaSubtotalLoja, produtoEstoqueCffpMap]);
@@ -1226,18 +1235,19 @@ function VendasGestaoPage() {
           {/* Total no topo */}
           <div className="flex items-start justify-between gap-3 text-sm min-w-0">
             <span className="text-muted-foreground min-w-0">{quantidadeFiltrada} pedido(s)</span>
-            <span className="text-base sm:text-lg font-semibold text-foreground text-right break-words leading-tight">
-              R$ {formatValor(subtotalFiltrado)}
+            <span className="text-base sm:text-lg font-semibold text-foreground text-right break-words leading-tight inline-flex items-baseline justify-end gap-1 flex-wrap">
+              <span>R$ {formatValor(subtotalFiltrado)}</span>
+              {(activeTab === 'pedidos' || activeTab === 'consulta') && subtotalEstoqueCffpFiltrado > 0.009 ? (
+                <CffpVendasResumoEye
+                  resumo={resumoCffpFiltrado}
+                  valorTotal={subtotalEstoqueCffpFiltrado}
+                />
+              ) : null}
               {(activeTab === 'pedidos' || activeTab === 'consulta') ? (
                 <VendasGestaoMargemKpiSuffix kpi={margemKpiFiltrado} className="text-sm sm:text-base" />
               ) : null}
             </span>
           </div>
-          {activeTab === 'pedidos' && subtotalEstoqueCffpFiltrado > 0.009 && (
-            <p className="text-xs text-amber-700 dark:text-amber-400 -mt-2">
-              Fora do total: estoque CFFP R$ {formatValor(subtotalEstoqueCffpFiltrado)}
-            </p>
-          )}
 
           {/* Lista de Pedidos */}
           <div>
