@@ -16,7 +16,7 @@ export const PRODUTO_COLUMNS = [
   'volume_cm3', 'dimensoes_cm', 'ativo', 'tempo_reposicao_dias', 'venda_media_dia',
   'metas_estoque_atualizado_em', 'metas_estoque_dias_com_estoque', 'metas_estoque_unidade_compra',
   'metas_estoque_outliers_descartados', 'metas_estoque_quantidade_limpa_90d', 'estoque_trava_manual',
-  'metas_estoque_versao', 'metas_estoque_lead_time_dias',
+  'metas_estoque_versao', 'metas_estoque_lead_time_dias', 'estoque_cffp',
 ];
 
 export const TERCEIRO_COLUMNS = [

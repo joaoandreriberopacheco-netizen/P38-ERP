@@ -119,6 +119,16 @@ export async function creditarContaDestinoCaixaPDV(base44, contaDestino, valor) 
   });
 }
 
+/** Saída da gaveta sem lançamento financeiro (ex.: repasse de vendas de estoque CFFP). */
+export async function debitarSaidaCaixaPDVSemFinanceiro(base44, contaCaixaPDV, valor) {
+  const amount = roundToTwoDecimals(valor);
+  if (!contaCaixaPDV?.id || amount <= 0) return;
+  const origemFresh = (await carregarContaFinanceira(base44, contaCaixaPDV.id)) ?? contaCaixaPDV;
+  await base44.entities.ContasFinanceiras.update(contaCaixaPDV.id, {
+    saldo_atual: roundToTwoDecimals(Math.max(0, (origemFresh.saldo_atual || 0) - amount)),
+  });
+}
+
 /** Recolhimento durante o turno: debita PDV, credita destino e registra no fluxo de caixa. */
 export async function transferirRecolhimentoCaixaPDV({
   base44,

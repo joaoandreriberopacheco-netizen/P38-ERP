@@ -5,6 +5,7 @@ import { ArrowLeft, Plus, Minus, DollarSign, Pencil, RefreshCw } from 'lucide-re
 import { formatarDataHora } from '@/components/utils/dateUtils';
 import { caixaClasses } from '@/lib/caixaP38Theme';
 import { codigoDespesaTurno } from '@/lib/codigoDespesaTurno';
+import { isMovimentoSaidaGavetaPDV } from '@/lib/vendaEstoqueCffp';
 
 export default function ListaMovimentosDialog({ open, onOpenChange, tipo, movimentos, despesasLista, formatValor, onSelectMovimento, onRefresh }) {
 
@@ -17,7 +18,7 @@ export default function ListaMovimentosDialog({ open, onOpenChange, tipo, movime
   const listaFiltrada = isReforcos
     ? movimentos.filter(m => m.tipo === 'Reforço')
     : isSangrias
-    ? movimentos.filter(m => m.tipo === 'Sangria' || m.tipo === 'Recolhimento de Caixa')
+    ? movimentos.filter((m) => isMovimentoSaidaGavetaPDV(m.tipo))
     : isDespesas
     ? (despesasLista || [])
     : [];

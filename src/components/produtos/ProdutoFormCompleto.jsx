@@ -2118,10 +2118,26 @@ export default function ProdutoFormCompleto({ produto, onSave, onClose, produtoS
               <Label htmlFor="ativo" className="cursor-pointer text-sm text-foreground/90">Produto Ativo</Label>
             </div>
 
-            {/* Preço Livre e Casas Decimais */}
+            {/* Preço Livre, CFFP e Casas Decimais */}
             <div className="border-t pt-6 dark:border-border/15">
               <h3 className="text-base font-semibold mb-4 text-foreground">Comportamento no PDV</h3>
               <div className="space-y-4">
+                <div className="flex items-start gap-3">
+                  <Checkbox
+                    checked={formData.estoque_cffp || false}
+                    onCheckedChange={(v) => handleChange('estoque_cffp', v)}
+                    id="estoque_cffp"
+                    className="dark:border-border/15 h-5 w-5 mt-0.5"
+                  />
+                  <div>
+                    <Label htmlFor="estoque_cffp" className="cursor-pointer text-sm text-foreground/90">
+                      Estoque CFFP
+                    </Label>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      Vende no caixa, mas não entra no total de faturamento nem na margem da loja.
+                    </p>
+                  </div>
+                </div>
                 <div className="flex items-center gap-3">
                   <Checkbox
                     checked={formData.preco_livre || false}

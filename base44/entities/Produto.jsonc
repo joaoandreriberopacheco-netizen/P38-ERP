@@ -294,6 +294,11 @@
       "type": "boolean",
       "default": true,
       "description": "Status ativo/inativo"
+    },
+    "estoque_cffp": {
+      "type": "boolean",
+      "default": false,
+      "description": "Estoque CFFP: vendido na loja mas fora do faturamento/margem da empresa"
     }
   },
   "required": [

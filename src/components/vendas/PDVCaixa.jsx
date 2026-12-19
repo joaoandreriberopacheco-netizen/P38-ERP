@@ -20,9 +20,11 @@ import ConfirmarPagamentoDialog from './caixa/ConfirmarPagamentoDialog.jsx';
 import PromissoriaDialog from './caixa/PromissoriaDialog';
 import FechamentoCaixaButton from '@/components/vendas/FechamentoCaixaButton';
 import {
+  debitarSaidaCaixaPDVSemFinanceiro,
   resolveContaDestinoCaixaPDV,
   transferirRecolhimentoCaixaPDV,
 } from '@/lib/contaDestinoCaixaPDV';
+import { TIPO_MOVIMENTO_RECOLHIMENTO_ESTOQUE_CFFP } from '@/lib/vendaEstoqueCffp';
 import { VirtualizedList } from '@/components/ui/virtualized-list';
 import { openPrintWindowOrShareHtml } from '@/lib/mobilePrintAndShare';
 import {
@@ -386,6 +388,7 @@ export default function PDVCaixa({
   const [atualizandoSilencioso, setAtualizandoSilencioso] = useState(false);
 
   // Renamed stats to caixaData and updated structure based on outline
+  const [produtoEstoqueCffpMap, setProdutoEstoqueCffpMap] = useState(null);
   const [caixaData, setCaixaData] = useState({
     saldoAtual: 0,
     liquidez: 0,
@@ -452,6 +455,7 @@ export default function PDVCaixa({
     setVendasFinalizadas(snapshot.vendasFinalizadas);
     setMovimentos(snapshot.movimentos);
     setCaixaData(snapshot.caixaData);
+    setProdutoEstoqueCffpMap(snapshot.produtoEstoqueCffpMap || null);
   }, []);
 
   // Subscription em tempo real para novos rascunhos (debounce evita rajadas)
@@ -1196,8 +1200,29 @@ export default function PDVCaixa({
       const nextNumber = (todosMovimentos.length > 0 ? Math.max(...todosMovimentos.map((m) => parseInt(m.numero?.split('-')[1] || 0) || 0)) : 0) + 1;
       const numeroMovimento = `MCX-${String(nextNumber).padStart(5, '0')}`;
 
+      if (tipoMovimento === TIPO_MOVIMENTO_RECOLHIMENTO_ESTOQUE_CFFP) {
+        const movimento = await base44.entities.MovimentosCaixa.create({
+          numero: numeroMovimento,
+          tipo: tipoMovimento,
+          valor: valorFloat,
+          observacao:
+            observacaoMovimento
+            || 'Repasse de vendas de estoque CFFP — não entra no financeiro da loja',
+          conta_id: contaCaixaPDV.id,
+          turno_caixa_id: turnoAtivo?.id,
+          usuario_responsavel_id: currentUser.id,
+          usuario_responsavel_nome: currentUser.full_name,
+        });
+
+        await debitarSaidaCaixaPDVSemFinanceiro(base44, contaCaixaPDV, valorFloat);
+
+        if (turnoAtivo) {
+          await appendTurnoArrayId(base44, turnoAtivo.id, 'movimentos_ids', movimento.id);
+        }
+
+        setMovimentoCriado(movimento);
+      } else if (tipoMovimento === 'Recolhimento de Caixa') {
       // Recolhimento: saída no caixa PDV (MovimentosCaixa) + entrada na conta destino configurada
-      if (tipoMovimento === 'Recolhimento de Caixa') {
       const todasContas = await base44.entities.ContasFinanceiras.list();
       const contaDestino = resolveContaDestinoCaixaPDV(todasContas);
 
@@ -1812,6 +1837,7 @@ export default function PDVCaixa({
                       <ConsultaVendasCaixa
                         vendasFinalizadas={vendasFinalizadas}
                         metaPorPedidoId={substituicoesCtx?.metaPorPedidoId}
+                        produtoEstoqueCffpMap={produtoEstoqueCffpMap}
                       />
                     ) : rascunhosAguardando.length === 0 ? (
                       <div className="flex flex-col items-center justify-center py-16">
@@ -1844,7 +1870,7 @@ export default function PDVCaixa({
                 <TabsContent value="movimentos" data-caixa-tab-scroll className={`${tabPanelClassName} ${tabPanelPad} space-y-3`}>
                   <div className="max-w-4xl mx-auto space-y-3">
                     {/* Botões de ação */}
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                       <button onClick={() => handleAbrirMovimento('Reforço')} disabled={modoVisualizacao}
                         className="h-16 bg-card dark:bg-card rounded-2xl shadow-sm flex flex-col items-center justify-center gap-1 disabled:opacity-40">
                         <div className={`w-8 h-8 rounded-full flex items-center justify-center ${caixaClasses('success').well}`}>
@@ -1858,6 +1884,16 @@ export default function PDVCaixa({
                           <Minus className={`w-4 h-4 ${caixaClasses('info').icon}`} />
                         </div>
                         <div className={caixaTypo.labelSm}>Recolhimento</div>
+                      </button>
+                      <button
+                        onClick={() => handleAbrirMovimento(TIPO_MOVIMENTO_RECOLHIMENTO_ESTOQUE_CFFP)}
+                        disabled={modoVisualizacao}
+                        className="h-16 bg-card dark:bg-card rounded-2xl shadow-sm flex flex-col items-center justify-center gap-1 disabled:opacity-40"
+                      >
+                        <div className={`w-8 h-8 rounded-full flex items-center justify-center ${caixaClasses('warning').well}`}>
+                          <Minus className={`w-4 h-4 ${caixaClasses('warning').icon}`} />
+                        </div>
+                        <div className={`${caixaTypo.labelSm} text-center leading-tight px-1`}>Repasse CFFP</div>
                       </button>
                       <button onClick={() => setShowDespesaDialog(true)} disabled={modoVisualizacao}
                         className="h-16 bg-card dark:bg-card rounded-2xl shadow-sm flex flex-col items-center justify-center gap-1 disabled:opacity-40">

@@ -1,0 +1,34 @@
+# Vendas com estoque CFFP
+
+## Negócio
+
+Alguns produtos são comprados fora do estoque da loja (CFFP), ficam na loja e são vendidos no mesmo PDV, mas **não são faturamento nem margem da empresa** (ex.: tijolo, cesto). O dinheiro pode transitar na gaveta e ser repassado sem entrar no financeiro da loja.
+
+## Cadastro (Produto)
+
+- Campo booleano: **`estoque_cffp`** (padrão `false`).
+- **Onde marcar:** Produtos → editar → aba **Avançado** → seção **Comportamento no PDV** → **Estoque CFFP**.
+- Não reutilizar **`ativo`**: `ativo` continua a significar produto ativo/inativo no catálogo.
+
+## Totais e margem
+
+- **Gestão de Vendas / Consulta / Caixa (total útil):** soma só a parte da loja; o valor das linhas com `estoque_cffp` aparece à parte.
+- **Relatório de Margem / KPI do dashboard:** linhas desses produtos são ignoradas (`relatorioMargemCalculos`).
+- Pedidos mistos: desconto rateado por linha (mesma lógica da margem).
+
+## Caixa PDV
+
+- **Recolhimento de Caixa** (existente): sai da gaveta e entra na conta financeira configurada (Caixa Geral).
+- **Recolhimento Estoque CFFP** (novo): só debita a conta do caixa PDV; **sem** lançamento financeiro nem crédito em outra conta.
+
+## Fechamento
+
+O relatório de fechamento mostra:
+
+- Vendas (loja)
+- Vendas estoque CFFP (quando houver)
+- Lista por produto (quantidade e valor líquido)
+
+## Migração
+
+`supabase/migrations/121_produto_estoque_cffp.sql` — coluna `produto.estoque_cffp`.

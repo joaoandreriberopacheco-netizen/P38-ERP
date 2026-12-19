@@ -8,6 +8,14 @@ import {
   STATUS_PEDIDO_CONTA_NO_TURNO_CAIXA,
 } from '@/lib/pdvCaixaTurnoVendas';
 import { buildSubstituicoesVendaCaixa } from '@/lib/substituicoesVendaCaixa';
+import { fetchAllProdutosCatalogo } from '@/lib/fetchProdutosAtivos';
+import {
+  buildMapProdutoEstoqueCffp,
+  isMovimentoSaidaGavetaPDV,
+  resumoVendasEstoqueCffpPorProduto,
+  somarEstoqueCffpNasVendas,
+  somarReceitaLojaNasVendas,
+} from '@/lib/vendaEstoqueCffp';
 
 export const CAIXA_TURNO_QUERY_KEY = 'caixa-turno-snapshot';
 
@@ -313,7 +321,10 @@ export function buildPainelCaixaResumo(snapshot, { rascunhosPendentesCaixa = [] 
 /**
  * Transforma dados brutos no snapshot usado por PDVCaixa / VisualizadorCaixa.
  */
-export function buildCaixaTurnoSnapshot(raw, { incluirRascunhos = true, rascunhoExigirItens = true } = {}) {
+export function buildCaixaTurnoSnapshot(
+  raw,
+  { incluirRascunhos = true, rascunhoExigirItens = true, produtoEstoqueCffpMap = null } = {},
+) {
   const { turno, caixa, pedidos, rascunhosRaw, movimentos, despesas, receitasTurno, vales, devolucoes } =
     raw;
 
@@ -364,7 +375,7 @@ export function buildCaixaTurnoSnapshot(raw, { incluirRascunhos = true, rascunho
     .filter((m) => m.tipo === 'Reforço' && m.status_registro !== 'Pendente' && m.status_registro !== 'Cancelado')
     .reduce((sum, m) => sum + movimentoValor(m), 0);
   const totalSangrias = movimentos
-    .filter((m) => m.tipo === 'Sangria' || m.tipo === 'Recolhimento de Caixa')
+    .filter((m) => isMovimentoSaidaGavetaPDV(m.tipo))
     .reduce((sum, m) => sum + movimentoValor(m), 0);
   const totalDespesas = despesas.reduce((sum, d) => sum + (Number(d.valor ?? 0) || 0), 0);
 
@@ -378,9 +389,22 @@ export function buildCaixaTurnoSnapshot(raw, { incluirRascunhos = true, rascunho
 
   const fiados = (receitasTurno || []).filter((l) => l.forma_pagamento === 'Conta a Pagar');
 
+  const vendasExibicao = subCtx.vendasParaExibicao;
+  const ctxCffp = produtoEstoqueCffpMap ? { produtoMap: produtoEstoqueCffpMap } : null;
+  const totalVendasEstoqueCffp = ctxCffp
+    ? somarEstoqueCffpNasVendas(vendasExibicao, ctxCffp)
+    : 0;
+  const totalVendasLoja = ctxCffp
+    ? somarReceitaLojaNasVendas(vendasExibicao, ctxCffp)
+    : roundToTwoDecimals(subCtx.totalVendasUtil);
+  const resumoEstoqueCffp = ctxCffp
+    ? resumoVendasEstoqueCffpPorProduto(vendasExibicao, ctxCffp)
+    : [];
+
   return {
     turno,
     caixa,
+    produtoEstoqueCffpMap,
     pedidosAguardando,
     rascunhosAguardando,
     vendasTurno,
@@ -391,7 +415,10 @@ export function buildCaixaTurnoSnapshot(raw, { incluirRascunhos = true, rascunho
       saldoInicial,
       saldoAtual: saldoCaixaCalculado,
       liquidez: liquidezTurno,
-      totalVendas: roundToTwoDecimals(subCtx.totalVendasUtil),
+      totalVendas: totalVendasLoja,
+      totalVendasBrutoTurno: roundToTwoDecimals(subCtx.totalVendasUtil),
+      totalVendasEstoqueCffp,
+      resumoEstoqueCffp,
       qtdSubstituicoes: subCtx.qtdSubstituicoes,
       valorSubstituidoNaoSoma: subCtx.valorSubstituidoNaoSoma,
       recebimentos: {
@@ -433,9 +460,11 @@ export async function fetchCaixaTurnoSnapshot({
   return withRateLimitRetry(async () => {
     const raw = await fetchCaixaTurnoRawData({ turno, caixa, incluirRascunhos });
     const pedidos = await hydratePedidosVendaItensFromSql(base44, raw.pedidos || []);
+    const produtos = await fetchAllProdutosCatalogo(base44).catch(() => []);
+    const produtoEstoqueCffpMap = buildMapProdutoEstoqueCffp(produtos);
     return buildCaixaTurnoSnapshot(
       { ...raw, pedidos },
-      { incluirRascunhos, rascunhoExigirItens },
+      { incluirRascunhos, rascunhoExigirItens, produtoEstoqueCffpMap },
     );
   });
 }

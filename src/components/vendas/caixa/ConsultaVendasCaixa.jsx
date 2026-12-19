@@ -21,6 +21,10 @@ import {
   isPagamentoMistoParaForma,
   valorFormaPagamentoNoPedido,
 } from '@/lib/formasPagamentoCaixa';
+import {
+  somarEstoqueCffpNasVendas,
+  somarReceitaLojaNasVendas,
+} from '@/lib/vendaEstoqueCffp';
 
 function horaDaVenda(venda) {
   if (!venda?.created_date) return '';
@@ -56,6 +60,7 @@ export default function ConsultaVendasCaixa({
   totalFormaPagamento = null,
   forcarModoComprovante = false,
   margemKpi = null,
+  produtoEstoqueCffpMap = null,
 }) {
   const [modo, setModo] = useState('comprovante');
   const modoEfetivo = forcarModoComprovante || formaPagamentoKey ? 'comprovante' : modo;
@@ -76,8 +81,20 @@ export default function ConsultaVendasCaixa({
     if (formaPagamentoKey && totalFormaPagamento != null) {
       return roundToTwoDecimals(totalFormaPagamento);
     }
+    if (produtoEstoqueCffpMap) {
+      return somarReceitaLojaNasVendas(vendasFinalizadas, {
+        produtoMap: produtoEstoqueCffpMap,
+      });
+    }
     return roundToTwoDecimals(vendasFinalizadas.reduce((acc, v) => acc + (Number(v.valor_total) || 0), 0));
-  }, [vendasFinalizadas, formaPagamentoKey, totalFormaPagamento]);
+  }, [vendasFinalizadas, formaPagamentoKey, totalFormaPagamento, produtoEstoqueCffpMap]);
+
+  const totalEstoqueCffp = useMemo(() => {
+    if (!produtoEstoqueCffpMap) return 0;
+    return somarEstoqueCffpNasVendas(vendasFinalizadas, {
+      produtoMap: produtoEstoqueCffpMap,
+    });
+  }, [vendasFinalizadas, produtoEstoqueCffpMap]);
 
   const totalTrocas = useMemo(
     () => roundToTwoDecimals(trocas.reduce((acc, v) => acc + (Number(v.valor_total) || 0), 0)),
@@ -106,6 +123,9 @@ export default function ConsultaVendasCaixa({
             {normais.length} venda{normais.length === 1 ? '' : 's'}
             {trocas.length > 0
               ? ` · ${trocas.length} troca${trocas.length === 1 ? '' : 's'} (${formatCaixaR(totalTrocas)} no caixa)`
+              : ''}
+            {totalEstoqueCffp > 0.009
+              ? ` · estoque CFFP ${formatCaixaR(totalEstoqueCffp)} (fora do total da loja)`
               : ''}
           </p>
         </div>
