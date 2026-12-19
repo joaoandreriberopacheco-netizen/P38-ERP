@@ -5410,8 +5410,11 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const m2cx = parseM2Caixa(item);
       const cxpl = item.caixas_por_palete ? Number(item.caixas_por_palete) : null;
       const m2pl = item.m2_por_palete ? Number(item.m2_por_palete) : (m2cx && cxpl ? Math.round(m2cx * cxpl * 100) / 100 : null);
-      const pesoPl = item.peso_kg_palete ? Number(item.peso_kg_palete) : null;
+      let pesoPl = item.peso_kg_palete ? Number(item.peso_kg_palete) : null;
       const pesoCx = item.peso_kg_caixa ? Number(item.peso_kg_caixa) : null;
+      if (!pesoPl && pesoCx && cxpl) {
+        pesoPl = Math.round(pesoCx * cxpl * 10) / 10;
+      }
       return { m2cx, cxpl, m2pl, pesoPl, pesoCx };
     }
     function itemM2Unit(item) {
@@ -6339,17 +6342,26 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
           '" aria-label="' +
           esc(QTY_LABEL) +
           '" placeholder="0" />';
-      const spec = renderPedidoSpecTable([
+      const pesoTot = qty ? itemPesoTotal(item, qty) : null;
+      const specCells = [
         { label: 'Preço/m²', preco: true, html: fmtPrecoHtml(item.preco_m2, opts.pdf ? { pdf: true } : null) },
         { label: QTY_LABEL, qty: true, html: qtyInput },
         { label: 'm²', text: m2tot ? fmtDecimal(m2tot) : '—', valueClass: 'catalog-card-spec-m2' },
         { label: 'Caixas', text: cxTot ? fmtDecimal(cxTot, 0) : '—', valueClass: 'catalog-card-spec-cx' },
-        {
-          label: 'Total',
-          text: sub != null ? fmtMoney(sub) : '—',
-          valueClass: 'catalog-card-spec-sub',
-        },
-      ]);
+      ];
+      if (QTY_UNIT === 'palete') {
+        specCells.push({
+          label: 'Peso',
+          text: pesoTot ? fmtKg(pesoTot) : '—',
+          valueClass: 'catalog-card-spec-peso',
+        });
+      }
+      specCells.push({
+        label: 'Total',
+        text: sub != null ? fmtMoney(sub) : '—',
+        valueClass: 'catalog-card-spec-sub',
+      });
+      const spec = renderPedidoSpecTable(specCells, { pdf: !!opts.pdf });
       const head =
         '<div class="pedido-card-head catalog-card-head-carmelo">' +
         thumb +
@@ -6662,8 +6674,9 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const vCls = c.valueClass ? ' ' + c.valueClass : '';
       return '<span class="pedido-card-spec-v' + cls + vCls + '">' + val + '</span>';
     }
-    function renderPedidoSpecTable(cells) {
-      if (typeof B2B_RICH_CARD !== 'undefined' && B2B_RICH_CARD) {
+    function renderPedidoSpecTable(cells, opts) {
+      const pdfFlat = opts && opts.pdf;
+      if (typeof B2B_RICH_CARD !== 'undefined' && B2B_RICH_CARD && !pdfFlat) {
         return (
           '<table class="pedido-card-spec pedido-card-spec-stacked" role="presentation">' +
           '<thead><tr>' +
@@ -6682,9 +6695,15 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
           '</tr></tbody></table>'
         );
       }
-      return '<table class="pedido-card-spec" role="presentation"><tr>' +
+      const colN = cells.length;
+      const colCls = colN >= 6 ? ' pedido-card-spec-cols-6' : colN === 5 ? ' pedido-card-spec-cols-5' : '';
+      return (
+        '<table class="pedido-card-spec' +
+        colCls +
+        '" role="presentation"><tr>' +
         cells.map((c) => '<td><span class="pedido-card-spec-l">' + esc(c.label) + '</span>' + pedidoSpecValueHtml(c) + '</td>').join('') +
-      '</tr></table>';
+        '</tr></table>'
+      );
     }
     function renderPedidoCardRow1({ thumb, titulo, item, qty, marked, m2tot, sub }) {
       const qtyShort = QTY_UNIT === 'palete' ? 'pl' : 'cx';
@@ -6778,12 +6797,15 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         const embParts = [];
         if (cxpl) embParts.push(cxpl + ' cx/pl');
         if (m2unit) embParts.push(fmtDecimal(m2unit) + ' m²/pl');
-        const spec = renderPedidoSpecTable([
-          { label: 'Preço/m²', preco: true, html: fmtPrecoHtml(item.preco_m2, precoOpts) },
-          { label: 'Caixas', text: cxTot ? fmtDecimal(cxTot, 0) : '—' },
-          { label: 'Peso', peso: true, text: pesoTot ? fmtKg(pesoTot) : '—' },
-          { label: 'Por palete', palete: true, text: embParts.length ? embParts.join(' · ') : '—' },
-        ]);
+        const spec = renderPedidoSpecTable(
+          [
+            { label: 'Preço/m²', preco: true, html: fmtPrecoHtml(item.preco_m2, precoOpts) },
+            { label: 'Caixas', text: cxTot ? fmtDecimal(cxTot, 0) : '—' },
+            { label: 'Peso', peso: true, text: pesoTot ? fmtKg(pesoTot) : '—' },
+            { label: 'Por palete', palete: true, text: embParts.length ? embParts.join(' · ') : '—' },
+          ],
+          { pdf: forPdf },
+        );
         return '<article class="' + cardClass + '"><div class="pedido-card-layout">' + row1 + spec + '</div></article>';
       }
 
@@ -7107,6 +7129,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         '.pedido-card-pdf .pedido-card-thumb-empty { display: flex; align-items: center; justify-content: center; color: #767676; font-size: 11px; }' +
         '.pedido-card-pdf .pedido-card-spec { width: 100%; max-width: 100%; box-sizing: border-box; border-collapse: collapse; margin-top: 10px; padding-top: 10px; border-top: 1px solid ' + rowLine + '; table-layout: fixed; }' +
         '.pedido-card-pdf .pedido-card-spec td { width: 25%; padding: 6px 3px; vertical-align: top; text-align: left; border: 0; overflow: hidden; word-break: break-word; }' +
+        '.pedido-card-pdf .pedido-card-spec.pedido-card-spec-cols-5 td { width: 20%; }' +
+        '.pedido-card-pdf .pedido-card-spec.pedido-card-spec-cols-6 td { width: 16.666%; }' +
         '.pedido-card-pdf .pedido-card-spec td + td { border-left: 1px solid ' + rowLine + '; }' +
         '.pedido-card-pdf .pedido-card-spec-l { display: block; font-size: 8px; font-weight: 500; color: #767676; margin-bottom: 4px; line-height: 1.2; text-transform: none; letter-spacing: 0; }' +
         '.pedido-card-pdf .pedido-card-spec-v { display: block; font-size: ' + specValPx + 'px; font-weight: 500; color: #2f2f2f; font-variant-numeric: tabular-nums; line-height: 1.25; margin-top: 4px; padding-top: 4px; border-top: 1px solid ' + rowLine + '; word-break: break-word; }' +
@@ -7119,6 +7143,14 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         '.print-cards .catalog-card-print .catalog-card-head-carmelo { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; align-items: start; }' +
         '.print-cards .catalog-card-print .catalog-card-desc-carmelo { min-width: 0; }' +
         '.print-cards .catalog-card-print .catalog-card-text-col { min-width: 0; }' +
+        '.print-cards .catalog-card-print .catalog-card-spec-block { margin-top: 5px; }' +
+        '.print-cards .catalog-card-print .catalog-card-badge-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; max-width: 100%; }' +
+        '.print-cards .catalog-card-print .catalog-card-badge-row .pedido-meta-formato,' +
+        '.print-cards .catalog-card-print .catalog-card-badge-row .pedido-meta-linha-text,' +
+        '.print-cards .catalog-card-print .catalog-card-badge-row .pedido-meta-uso-sq,' +
+        '.print-cards .catalog-card-print .catalog-card-badge-row .catalog-textura-badge { flex: 0 0 auto; }' +
+        '.print-cards .catalog-card-print .pedido-card-title { margin-bottom: 3px; }' +
+        '.print-cards .catalog-card-print .pedido-card-meta { display: block; margin-top: 3px; line-height: 1.35; }' +
         '.print-cards .catalog-card-print .catalog-card-emb-hint { margin: 4px 0 0; font-size: 9px; color: #767676; line-height: 1.25; }' +
         '.print-cards .catalog-card-print .catalog-card-spec-block .catalog-textura-badge { font-size: 8px; padding: 2px 5px; }' +
         '.print-cards .catalog-card-print .pedido-card-spec-stacked td { width: 20%; }' +
