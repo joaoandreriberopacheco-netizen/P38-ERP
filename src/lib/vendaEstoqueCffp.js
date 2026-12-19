@@ -7,7 +7,7 @@ import { resolvePedidoVendaTotais } from '@/lib/pedidoVendaValores';
 import {
   alocarReceitaPedidoNasLinhas,
   itensPedidoValidos,
-  resolverMargemProdutoKey,
+  resolveMargemProdutoKey,
   resolverValorTotalPedido,
 } from '@/lib/relatorioMargemCalculos';
 import {
