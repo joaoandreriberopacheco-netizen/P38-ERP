@@ -127,7 +127,7 @@ function enrichRochaPortalItem(item, ctx) {
     const key = String(slug || '').toLowerCase();
     if (!key || seen.has(key)) continue;
     seen.add(key);
-    const { html, url } = fetchRochaProductPage(key, cMap, curlGetRocha);
+    const { html, url } = await fetchRochaProductPage(key, cMap, curlGetRocha);
     if (!isRochaProductHtmlValid(html)) continue;
     const applied = applyRochaPortalImages(html, url, '', []);
     if (applied.imagem_url) {

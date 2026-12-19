@@ -23,14 +23,31 @@ function railItemsForSkin(skin = '') {
 
 const FILTER_LIST_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></svg>`;
 
-function railButtonsHtml({ regimeInSidebar = false, tourInSidebar = false, discountInSidebar = false, skin = '' } = {}) {
+function railIconHtml(group, railIcons) {
+  const uri = railIcons?.[group];
+  if (!uri) return '';
+  return (
+    `<img class="savane-filter-rail-ico-img" src="${uri}" width="24" height="24" alt="" decoding="async" ` +
+    'aria-hidden="true" />'
+  );
+}
+
+function railButtonsHtml({
+  regimeInSidebar = false,
+  tourInSidebar = false,
+  discountInSidebar = false,
+  skin = '',
+  railIcons = null,
+} = {}) {
   const regimeBtn = regimeInSidebar
     ? `<button type="button" class="savane-filter-rail-btn savane-filter-rail-regime" data-savane-filter-group="regime" id="savane-filter-rail-regime" title="Regime especial Suframa" aria-label="Regime especial Suframa">
+        ${railIconHtml('regime', railIcons)}
         <span class="savane-filter-rail-label">Regime especial</span>
       </button>`
     : '';
   const descontoBtn = discountInSidebar
     ? `<button type="button" class="savane-filter-rail-btn savane-filter-rail-desconto" data-savane-filter-group="desconto" id="savane-filter-rail-desconto" title="Desconto comercial" aria-label="Desconto comercial">
+        ${railIconHtml('desconto', railIcons)}
         <span class="savane-filter-rail-label">Desc. comercial</span>
       </button>`
     : '';
@@ -40,11 +57,13 @@ function railButtonsHtml({ regimeInSidebar = false, tourInSidebar = false, disco
   const body = railItemsForSkin(skin).map(
     (it) =>
       `<button type="button" class="savane-filter-rail-btn" data-savane-filter-group="${it.group}" title="${it.label}" aria-label="${it.label}">` +
+      railIconHtml(it.group, railIcons) +
       `<span class="savane-filter-rail-label">${it.label}</span></button>`,
   ).join('');
   const tourFooter = tourInSidebar
     ? `<div class="savane-filter-rail-divider" role="separator" aria-hidden="true"></div>` +
       `<button type="button" class="savane-filter-rail-btn savane-filter-rail-tour" data-savane-filter-group="tour" id="savane-filter-rail-tour" title="Tour guiado do catálogo" aria-label="Tour guiado do catálogo">` +
+      railIconHtml('tour', railIcons) +
       `<span class="savane-filter-rail-label">Tour guiado</span></button>`
     : '';
   return head + body + tourFooter;
@@ -152,6 +171,7 @@ export function buildSavaneFilterRailHtml(extraFilterPanelHtml = '', options = {
     discountInSidebar = false,
     regimePanelHtml = '',
     skin = '',
+    railIcons = null,
   } = options;
   const descontoPanelHtml = discountInSidebar
     ? `<div class="savane-filter-desconto-body" id="savane-filter-desconto-body" hidden>
@@ -168,7 +188,7 @@ export function buildSavaneFilterRailHtml(extraFilterPanelHtml = '', options = {
     <div class="savane-filter-layer savane-filter-layer-1" id="savane-filter-layer-1" aria-label="Menu principal">
       <button type="button" class="savane-filter-mobile-close" id="savane-filter-mobile-close" aria-label="Fechar menu">×</button>
       <nav class="savane-filter-rail" id="savane-filter-rail">
-        ${railButtonsHtml({ regimeInSidebar, tourInSidebar, discountInSidebar, skin })}
+        ${railButtonsHtml({ regimeInSidebar, tourInSidebar, discountInSidebar, skin, railIcons })}
       </nav>
       <div class="savane-filter-rail-active" id="savane-filter-rail-active" hidden aria-label="Filtros selecionados"></div>
     </div>
@@ -176,7 +196,6 @@ export function buildSavaneFilterRailHtml(extraFilterPanelHtml = '', options = {
       <header class="savane-filter-panel-head">
         <button type="button" class="savane-filter-panel-back" id="savane-filter-panel-back" aria-label="Voltar ao menu principal">
           <span class="savane-filter-panel-back-icon" aria-hidden="true">‹</span>
-          <span class="savane-filter-panel-back-label">Menu</span>
         </button>
         <h2 class="savane-filter-panel-title" id="savane-filter-panel-title">Filtros</h2>
       </header>
@@ -976,9 +995,13 @@ export function savaneFilterGroupCopy(skin = '') {
       ? 'Tipologia Savane (ex.: Brilhante, Acetinado, Rústicos) — como no site oficial; não altera a ordem da lista.'
       : 'Rótulos do fabricante (não altera a ordem da lista).';
   const clearTextureWord = skin === 'savane' ? 'tipologia' : 'textura';
+  const linhaHint =
+    skin === 'rocha'
+      ? 'Linhas de design do portal (Cimento, Mármore, Madeira, …) — como em portalgruporocha.com.br.'
+      : 'Bold ou Retificada — conforme classificação do catálogo.';
   return {
     formato: { title: 'Formato', hint: 'Marque um ou vários formatos (ex.: 90×90, 45×45).' },
-    linha: { title: 'Linha', hint: 'Bold ou Retificada — conforme classificação do catálogo.' },
+    linha: { title: 'Linha', hint: linhaHint },
     textura: { title: textureTitle, hint: textureHint },
     _clearHintTextureWord: clearTextureWord,
     uso: { title: 'Local de uso', hint: 'Código NBR ou texto do fabricante, quando existir.' },

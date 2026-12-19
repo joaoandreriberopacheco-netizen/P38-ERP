@@ -186,7 +186,7 @@ function extraRochaSlugs(row) {
 async function tryRochaNamed(row) {
   const slugs = [...rochaNamedSlugCandidates(row.descricao_erp, row.codigo), ...extraRochaSlugs(row)];
   for (const slug of slugs) {
-    const html = await fetchRochaProductPage(slug);
+    const { html } = await fetchRochaProductPage(slug);
     if (!isRochaProductHtmlValid(html)) continue;
     const imgs = pickRochaImagesFromHtml(html, slug);
     if (imgs[0]) {

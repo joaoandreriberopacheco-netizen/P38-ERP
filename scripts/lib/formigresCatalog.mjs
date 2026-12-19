@@ -1,7 +1,27 @@
 /**
  * Catálogo Formigres — busca, match e extração de imagens (compartilhado entre scripts).
  */
+import { savaneUsoCode, savaneUsoLabel } from './savaneFilterFacets.mjs';
+
 export const FORMIGRES_BASE = 'https://www.formigres.com.br';
+
+const FORMIGRES_USO_TITULO_RE =
+  /\b(?:PEI\s*)?(LA|LB|LC|LD|LE|LF|LG|LR|LS|LV|LCI|LEI|LP)\b/i;
+
+/** Local de uso NBR — campo `referencia` do snapshot Formigres (LC, LD, …). */
+export function formigresLocalUsoFromProduto(prod = {}) {
+  const fromRef = savaneUsoCode(prod.referencia);
+  if (fromRef) {
+    return { local_uso: fromRef, pei_uso: fromRef, pei_uso_label: savaneUsoLabel(fromRef) };
+  }
+  const titulo = String(prod.titulo || '');
+  const m = titulo.match(FORMIGRES_USO_TITULO_RE);
+  if (m?.[1]) {
+    const code = m[1].toUpperCase();
+    return { local_uso: code, pei_uso: code, pei_uso_label: savaneUsoLabel(code) };
+  }
+  return { local_uso: '', pei_uso: '', pei_uso_label: '' };
+}
 
 /** Slug `marca` em marca.php (API Formigres). */
 export const FORMIGRES_MARCA_SLUG_BY_ID = {

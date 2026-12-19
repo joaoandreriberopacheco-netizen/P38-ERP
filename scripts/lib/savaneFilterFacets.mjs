@@ -7,6 +7,7 @@ import {
   getB2bUsoLegendMap,
   resolveB2bUsoLegendDetail,
 } from './b2bUsoLegend.mjs';
+import { ROCHA_LINHA_ORDER } from './rochaPortalPagina.mjs';
 
 const USO_NBR_LABEL = {
   LA: 'LA — áreas secas (alto tráfego residencial)',
@@ -93,7 +94,13 @@ export function savaneTexturaLabel(item = {}) {
 }
 
 export function savaneLinhaKey(item = {}) {
+  const colecao = String(item.linha_colecao || '').toLowerCase().trim();
+  if (colecao) return colecao;
+  const rt = String(item.linha_rt || '').toLowerCase();
+  if (rt === 'retificada' || rt === 'polida') return 'retificada';
+  if (rt === 'bold') return 'bold';
   const l = String(item.linha || '').toLowerCase();
+  if (l === 'ceramica' || l === 'porcelanato') return String(item.linha_rt || 'bold').toLowerCase() || 'bold';
   if (l === 'retificada' || l === 'polida') return 'retificada';
   if (l === 'bold') return 'bold';
   return l || 'outro';
@@ -169,7 +176,10 @@ export function buildSavaneFilterMeta(itens = [], legendCtx = {}) {
     const fk = savaneFormatoKey(fmtRaw);
     if (fk && fk !== '—') formatos.set(fk, savaneFormatoLabel(fmtRaw));
     const lk = savaneLinhaKey(item);
-    if (lk) linhas.set(lk, savaneLinhaLabel(lk));
+    const linhaLab =
+      String(item.linha_label || '').trim() ||
+      savaneLinhaLabel(lk);
+    if (lk) linhas.set(lk, linhaLab);
     const tk = savaneTexturaKey(item);
     texturas.set(tk, savaneTexturaLabel(item));
     for (const code of savaneUsoCodes(item)) {
@@ -195,9 +205,21 @@ export function buildSavaneFilterMeta(itens = [], legendCtx = {}) {
     return a[1].localeCompare(b[1], 'pt-BR');
   };
 
+  const linhasSorted =
+    legendCtx.skin === 'rocha'
+      ? [...linhas.entries()].sort((a, b) => {
+          const ia = ROCHA_LINHA_ORDER.indexOf(a[0]);
+          const ib = ROCHA_LINHA_ORDER.indexOf(b[0]);
+          const ra = ia < 0 ? ROCHA_LINHA_ORDER.length : ia;
+          const rb = ib < 0 ? ROCHA_LINHA_ORDER.length : ib;
+          if (ra !== rb) return ra - rb;
+          return a[1].localeCompare(b[1], 'pt-BR');
+        })
+      : [...linhas.entries()].sort((a, b) => a[1].localeCompare(b[1], 'pt-BR'));
+
   return {
     formatos: [...formatos.entries()].sort(sortFmt).map(([id, label]) => ({ id, label })),
-    linhas: [...linhas.entries()].map(([id, label]) => ({ id, label })),
+    linhas: linhasSorted.map(([id, label]) => ({ id, label })),
     texturas: [...texturas.entries()].sort((a, b) => a[1].localeCompare(b[1], 'pt-BR')).map(([id, label]) => ({ id, label })),
     usos: [...usos.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([id, label]) => {
       const badge = b2bUsoLegendBadge(id);
