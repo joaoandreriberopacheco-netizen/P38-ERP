@@ -5,7 +5,7 @@ import { ArrowLeft, Plus, Minus, DollarSign, Pencil, RefreshCw } from 'lucide-re
 import { formatarDataHora } from '@/components/utils/dateUtils';
 import { caixaClasses } from '@/lib/caixaP38Theme';
 import { codigoDespesaTurno } from '@/lib/codigoDespesaTurno';
-import { isMovimentoSaidaGavetaPDV } from '@/lib/vendaEstoqueTerceiro';
+import { isMovimentoSaidaGavetaPDV } from '@/lib/vendaEstoqueCffp';
 
 export default function ListaMovimentosDialog({ open, onOpenChange, tipo, movimentos, despesasLista, formatValor, onSelectMovimento, onRefresh }) {
 

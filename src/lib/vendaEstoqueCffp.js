@@ -1,5 +1,5 @@
 /**
- * Produtos com estoque de terceiro (ex.: comprados pelo sócio, vendidos na loja):
+ * Produtos com estoque CFFP (ex.: comprados pelo sócio, vendidos na loja):
  * aparecem nas vendas, mas não entram no faturamento/margem da empresa.
  */
 import { roundToTwoDecimals } from '@/lib/financialUtils';
@@ -10,14 +10,15 @@ import {
   resolverValorTotalPedido,
 } from '@/lib/relatorioMargemCalculos';
 
-export const TIPO_MOVIMENTO_RECOLHIMENTO_ESTOQUE_TERCEIRO = 'Recolhimento Estoque Terceiro';
+export const TIPO_MOVIMENTO_RECOLHIMENTO_ESTOQUE_CFFP = 'Recolhimento Estoque CFFP';
 
 /** Tipos que retiram dinheiro da gaveta PDV (sem necessariamente gerar lançamento financeiro). */
 export function isMovimentoSaidaGavetaPDV(tipo) {
   return (
     tipo === 'Sangria'
     || tipo === 'Recolhimento de Caixa'
-    || tipo === TIPO_MOVIMENTO_RECOLHIMENTO_ESTOQUE_TERCEIRO
+    || tipo === TIPO_MOVIMENTO_RECOLHIMENTO_ESTOQUE_CFFP
+    || tipo === 'Recolhimento Estoque Terceiro'
   );
 }
 
@@ -25,33 +26,35 @@ export function isMovimentoRecolhimentoFinanceiroPDV(tipo) {
   return tipo === 'Sangria' || tipo === 'Recolhimento de Caixa';
 }
 
-export function isProdutoEstoqueTerceiro(produto) {
+export function isProdutoEstoqueCffp(produto) {
   if (!produto) return false;
+  if (produto.estoque_cffp === true) return true;
+  if (produto.dados?.estoque_cffp === true) return true;
   if (produto.estoque_terceiro === true) return true;
   return produto.dados?.estoque_terceiro === true;
 }
 
-export function buildMapProdutoEstoqueTerceiro(produtos = []) {
+export function buildMapProdutoEstoqueCffp(produtos = []) {
   const map = new Map();
   for (const p of produtos) {
     if (!p?.id) continue;
-    map.set(String(p.id), isProdutoEstoqueTerceiro(p));
+    map.set(String(p.id), isProdutoEstoqueCffp(p));
   }
   return map;
 }
 
-function produtoEhTerceiro(produtoId, produtoMap, produtosById) {
+function produtoEhCffp(produtoId, produtoMap, produtosById) {
   if (produtoId == null || produtoId === '') return false;
   const key = String(produtoId);
   if (produtoMap instanceof Map && produtoMap.has(key)) return produtoMap.get(key);
-  if (produtosById && produtosById[key]) return isProdutoEstoqueTerceiro(produtosById[key]);
+  if (produtosById && produtosById[key]) return isProdutoEstoqueCffp(produtosById[key]);
   return false;
 }
 
 /**
- * Valor do pedido que pertence a linhas de estoque de terceiro (desconto rateado).
+ * Valor do pedido que pertence a linhas de estoque CFFP (desconto rateado).
  */
-export function valorEstoqueTerceiroNoPedido(pedido, { produtoMap, produtosById } = {}) {
+export function valorEstoqueCffpNoPedido(pedido, { produtoMap, produtosById } = {}) {
   const itens = itensPedidoValidos(pedido);
   if (!itens.length) return 0;
 
@@ -59,7 +62,7 @@ export function valorEstoqueTerceiroNoPedido(pedido, { produtoMap, produtosById 
   let total = 0;
   for (let i = 0; i < itens.length; i += 1) {
     const item = itens[i];
-    if (!produtoEhTerceiro(item.produto_id, produtoMap, produtosById)) continue;
+    if (!produtoEhCffp(item.produto_id, produtoMap, produtosById)) continue;
     total += Number(alocacoes[i]?.receita_liquida ?? alocacoes[i]?.total_recebido ?? 0) || 0;
   }
   return roundToTwoDecimals(total);
@@ -67,13 +70,13 @@ export function valorEstoqueTerceiroNoPedido(pedido, { produtoMap, produtosById 
 
 export function valorReceitaLojaNoPedido(pedido, ctx) {
   const bruto = resolverValorTotalPedido(pedido);
-  const terceiro = valorEstoqueTerceiroNoPedido(pedido, ctx);
-  return roundToTwoDecimals(Math.max(0, bruto - terceiro));
+  const cffp = valorEstoqueCffpNoPedido(pedido, ctx);
+  return roundToTwoDecimals(Math.max(0, bruto - cffp));
 }
 
-export function somarEstoqueTerceiroNasVendas(vendas = [], ctx = {}) {
+export function somarEstoqueCffpNasVendas(vendas = [], ctx = {}) {
   return roundToTwoDecimals(
-    (vendas || []).reduce((s, v) => s + valorEstoqueTerceiroNoPedido(v, ctx), 0),
+    (vendas || []).reduce((s, v) => s + valorEstoqueCffpNoPedido(v, ctx), 0),
   );
 }
 
@@ -84,9 +87,9 @@ export function somarReceitaLojaNasVendas(vendas = [], ctx = {}) {
 }
 
 /**
- * Quantidade e valor por produto (estoque terceiro) no turno/período.
+ * Quantidade e valor por produto (estoque CFFP) no turno/período.
  */
-export function resumoVendasEstoqueTerceiroPorProduto(vendas = [], { produtoMap, produtosById, produtos = [] } = {}) {
+export function resumoVendasEstoqueCffpPorProduto(vendas = [], { produtoMap, produtosById, produtos = [] } = {}) {
   const byId = { ...(produtosById || {}) };
   for (const p of produtos || []) {
     if (p?.id) byId[String(p.id)] = p;
@@ -99,7 +102,7 @@ export function resumoVendasEstoqueTerceiroPorProduto(vendas = [], { produtoMap,
     const alocacoes = alocarReceitaPedidoNasLinhas(pedido);
     for (let i = 0; i < itens.length; i += 1) {
       const item = itens[i];
-      if (!produtoEhTerceiro(item.produto_id, produtoMap, byId)) continue;
+      if (!produtoEhCffp(item.produto_id, produtoMap, byId)) continue;
       const key = resolveMargemProdutoKey(item);
       const nome =
         item.produto_nome

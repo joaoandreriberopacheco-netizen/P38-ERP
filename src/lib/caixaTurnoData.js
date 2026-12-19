@@ -10,12 +10,12 @@ import {
 import { buildSubstituicoesVendaCaixa } from '@/lib/substituicoesVendaCaixa';
 import { fetchAllProdutosCatalogo } from '@/lib/fetchProdutosAtivos';
 import {
-  buildMapProdutoEstoqueTerceiro,
+  buildMapProdutoEstoqueCffp,
   isMovimentoSaidaGavetaPDV,
-  resumoVendasEstoqueTerceiroPorProduto,
-  somarEstoqueTerceiroNasVendas,
+  resumoVendasEstoqueCffpPorProduto,
+  somarEstoqueCffpNasVendas,
   somarReceitaLojaNasVendas,
-} from '@/lib/vendaEstoqueTerceiro';
+} from '@/lib/vendaEstoqueCffp';
 
 export const CAIXA_TURNO_QUERY_KEY = 'caixa-turno-snapshot';
 
@@ -323,7 +323,7 @@ export function buildPainelCaixaResumo(snapshot, { rascunhosPendentesCaixa = [] 
  */
 export function buildCaixaTurnoSnapshot(
   raw,
-  { incluirRascunhos = true, rascunhoExigirItens = true, produtoEstoqueTerceiroMap = null } = {},
+  { incluirRascunhos = true, rascunhoExigirItens = true, produtoEstoqueCffpMap = null } = {},
 ) {
   const { turno, caixa, pedidos, rascunhosRaw, movimentos, despesas, receitasTurno, vales, devolucoes } =
     raw;
@@ -390,23 +390,21 @@ export function buildCaixaTurnoSnapshot(
   const fiados = (receitasTurno || []).filter((l) => l.forma_pagamento === 'Conta a Pagar');
 
   const vendasExibicao = subCtx.vendasParaExibicao;
-  const ctxTerceiro = produtoEstoqueTerceiroMap
-    ? { produtoMap: produtoEstoqueTerceiroMap }
-    : null;
-  const totalVendasEstoqueTerceiro = ctxTerceiro
-    ? somarEstoqueTerceiroNasVendas(vendasExibicao, ctxTerceiro)
+  const ctxCffp = produtoEstoqueCffpMap ? { produtoMap: produtoEstoqueCffpMap } : null;
+  const totalVendasEstoqueCffp = ctxCffp
+    ? somarEstoqueCffpNasVendas(vendasExibicao, ctxCffp)
     : 0;
-  const totalVendasLoja = ctxTerceiro
-    ? somarReceitaLojaNasVendas(vendasExibicao, ctxTerceiro)
+  const totalVendasLoja = ctxCffp
+    ? somarReceitaLojaNasVendas(vendasExibicao, ctxCffp)
     : roundToTwoDecimals(subCtx.totalVendasUtil);
-  const resumoEstoqueTerceiro = ctxTerceiro
-    ? resumoVendasEstoqueTerceiroPorProduto(vendasExibicao, ctxTerceiro)
+  const resumoEstoqueCffp = ctxCffp
+    ? resumoVendasEstoqueCffpPorProduto(vendasExibicao, ctxCffp)
     : [];
 
   return {
     turno,
     caixa,
-    produtoEstoqueTerceiroMap,
+    produtoEstoqueCffpMap,
     pedidosAguardando,
     rascunhosAguardando,
     vendasTurno,
@@ -419,8 +417,8 @@ export function buildCaixaTurnoSnapshot(
       liquidez: liquidezTurno,
       totalVendas: totalVendasLoja,
       totalVendasBrutoTurno: roundToTwoDecimals(subCtx.totalVendasUtil),
-      totalVendasEstoqueTerceiro,
-      resumoEstoqueTerceiro,
+      totalVendasEstoqueCffp,
+      resumoEstoqueCffp,
       qtdSubstituicoes: subCtx.qtdSubstituicoes,
       valorSubstituidoNaoSoma: subCtx.valorSubstituidoNaoSoma,
       recebimentos: {
@@ -463,10 +461,10 @@ export async function fetchCaixaTurnoSnapshot({
     const raw = await fetchCaixaTurnoRawData({ turno, caixa, incluirRascunhos });
     const pedidos = await hydratePedidosVendaItensFromSql(base44, raw.pedidos || []);
     const produtos = await fetchAllProdutosCatalogo(base44).catch(() => []);
-    const produtoEstoqueTerceiroMap = buildMapProdutoEstoqueTerceiro(produtos);
+    const produtoEstoqueCffpMap = buildMapProdutoEstoqueCffp(produtos);
     return buildCaixaTurnoSnapshot(
       { ...raw, pedidos },
-      { incluirRascunhos, rascunhoExigirItens, produtoEstoqueTerceiroMap },
+      { incluirRascunhos, rascunhoExigirItens, produtoEstoqueCffpMap },
     );
   });
 }

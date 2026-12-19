@@ -4,7 +4,7 @@ import { CaixaDialogContent } from './CaixaDialogContent';
 import { ArrowLeft, Plus, Minus, Loader2 } from 'lucide-react';
 import { useToast } from "@/components/ui/use-toast";
 import { caixaClasses, movimentoTone } from '@/lib/caixaP38Theme';
-import { TIPO_MOVIMENTO_RECOLHIMENTO_ESTOQUE_TERCEIRO } from '@/lib/vendaEstoqueTerceiro';
+import { TIPO_MOVIMENTO_RECOLHIMENTO_ESTOQUE_CFFP } from '@/lib/vendaEstoqueCffp';
 
 export default function MovimentoDialog({
   open, onOpenChange,
@@ -64,8 +64,8 @@ export default function MovimentoDialog({
           <h2 className="flex-1 text-center text-lg font-semibold text-foreground font-glacial">
             {tipoMovimento === 'Reforço'
               ? 'Reforço de Caixa'
-              : tipoMovimento === TIPO_MOVIMENTO_RECOLHIMENTO_ESTOQUE_TERCEIRO
-                ? 'Repasse estoque terceiro'
+              : tipoMovimento === TIPO_MOVIMENTO_RECOLHIMENTO_ESTOQUE_CFFP
+                ? 'Repasse estoque CFFP'
                 : 'Recolhimento de Caixa'}
           </h2>
           <div className="w-10" />
@@ -84,7 +84,7 @@ export default function MovimentoDialog({
                   <div>
                     <div className="text-sm font-semibold text-foreground">{contaCaixaPDV?.nome}</div>
                     <div className="text-xs text-muted-foreground">
-                      {tipoMovimento === TIPO_MOVIMENTO_RECOLHIMENTO_ESTOQUE_TERCEIRO
+                      {tipoMovimento === TIPO_MOVIMENTO_RECOLHIMENTO_ESTOQUE_CFFP
                         ? 'Saída da gaveta — não entra no financeiro da loja'
                         : tipoMovimento === 'Recolhimento de Caixa'
                           ? 'Valor será transferido para Caixa Geral'

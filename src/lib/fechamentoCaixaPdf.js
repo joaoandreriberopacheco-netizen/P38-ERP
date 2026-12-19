@@ -49,8 +49,8 @@ export async function createFechamentoCaixaPdf({ turno, caixaData }) {
 
   row('Saldo Inicial:', fmt(turno.saldo_inicial));
   row('+ Vendas (loja):', fmt(caixaData.totalVendas));
-  if ((caixaData.totalVendasEstoqueTerceiro || 0) > 0.009) {
-    row('+ Vendas est. terceiro:', fmt(caixaData.totalVendasEstoqueTerceiro));
+  if ((caixaData.totalVendasEstoqueCffp || 0) > 0.009) {
+    row('+ Vendas CFFP:', fmt(caixaData.totalVendasEstoqueCffp));
   }
   row('+ Reforços:', fmt(caixaData.reforcos));
   row('- Sangrias:', fmt(caixaData.sangrias));

@@ -295,10 +295,10 @@
       "default": true,
       "description": "Status ativo/inativo"
     },
-    "estoque_terceiro": {
+    "estoque_cffp": {
       "type": "boolean",
       "default": false,
-      "description": "Estoque de terceiro: vendido na loja mas fora do faturamento/margem da empresa"
+      "description": "Estoque CFFP: vendido na loja mas fora do faturamento/margem da empresa"
     }
   },
   "required": [

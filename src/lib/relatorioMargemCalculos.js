@@ -640,7 +640,12 @@ export function calcularLinhasMargemVendas(
       const item = itens[index];
       const prodKey = resolveMargemProdutoKey(item);
       const product = item.produto_id ? prodMap[item.produto_id] : null;
-      if (product?.estoque_terceiro === true || product?.dados?.estoque_terceiro === true) {
+      if (
+        product?.estoque_cffp === true
+        || product?.dados?.estoque_cffp === true
+        || product?.estoque_terceiro === true
+        || product?.dados?.estoque_terceiro === true
+      ) {
         continue;
       }
       const costMode = margemCustoModeParaVenda(sale);

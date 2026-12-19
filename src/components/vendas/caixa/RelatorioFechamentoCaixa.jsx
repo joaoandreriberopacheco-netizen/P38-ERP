@@ -87,11 +87,11 @@ export default function RelatorioFechamentoCaixa({ turno, caixaData, open, onClo
               <span className="text-muted-foreground">+ Vendas (loja):</span>
               <span className="font-mono font-medium text-foreground">{fmt(caixaData.totalVendas)}</span>
             </div>
-            {(caixaData.totalVendasEstoqueTerceiro || 0) > 0.009 && (
+            {(caixaData.totalVendasEstoqueCffp || 0) > 0.009 && (
               <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">+ Vendas estoque terceiro:</span>
+                <span className="text-muted-foreground">+ Vendas estoque CFFP:</span>
                 <span className="font-mono font-medium text-amber-700 dark:text-amber-400">
-                  {fmt(caixaData.totalVendasEstoqueTerceiro)}
+                  {fmt(caixaData.totalVendasEstoqueCffp)}
                 </span>
               </div>
             )}
@@ -153,12 +153,12 @@ export default function RelatorioFechamentoCaixa({ turno, caixaData, open, onClo
             </div>
           </div>
 
-          {(caixaData.resumoEstoqueTerceiro || []).length > 0 && (
+          {(caixaData.resumoEstoqueCffp || []).length > 0 && (
             <div className="border-t-2 border-border/40 pt-4 space-y-2">
               <div className="text-sm font-semibold text-foreground/90 mb-2">
-                VENDAS — ESTOQUE DE TERCEIRO
+                VENDAS — ESTOQUE CFFP
               </div>
-              {caixaData.resumoEstoqueTerceiro.map((row) => (
+              {caixaData.resumoEstoqueCffp.map((row) => (
                 <div key={row.produto_id || row.produto_nome} className="flex justify-between text-sm gap-2">
                   <span className="text-muted-foreground truncate">
                     {row.produto_nome} · {Number(row.quantidade).toLocaleString('pt-BR')} un.

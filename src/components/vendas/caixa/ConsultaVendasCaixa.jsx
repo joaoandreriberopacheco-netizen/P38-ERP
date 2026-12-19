@@ -22,9 +22,9 @@ import {
   valorFormaPagamentoNoPedido,
 } from '@/lib/formasPagamentoCaixa';
 import {
-  somarEstoqueTerceiroNasVendas,
+  somarEstoqueCffpNasVendas,
   somarReceitaLojaNasVendas,
-} from '@/lib/vendaEstoqueTerceiro';
+} from '@/lib/vendaEstoqueCffp';
 
 function horaDaVenda(venda) {
   if (!venda?.created_date) return '';
@@ -60,7 +60,7 @@ export default function ConsultaVendasCaixa({
   totalFormaPagamento = null,
   forcarModoComprovante = false,
   margemKpi = null,
-  produtoEstoqueTerceiroMap = null,
+  produtoEstoqueCffpMap = null,
 }) {
   const [modo, setModo] = useState('comprovante');
   const modoEfetivo = forcarModoComprovante || formaPagamentoKey ? 'comprovante' : modo;
@@ -81,20 +81,20 @@ export default function ConsultaVendasCaixa({
     if (formaPagamentoKey && totalFormaPagamento != null) {
       return roundToTwoDecimals(totalFormaPagamento);
     }
-    if (produtoEstoqueTerceiroMap) {
+    if (produtoEstoqueCffpMap) {
       return somarReceitaLojaNasVendas(vendasFinalizadas, {
-        produtoMap: produtoEstoqueTerceiroMap,
+        produtoMap: produtoEstoqueCffpMap,
       });
     }
     return roundToTwoDecimals(vendasFinalizadas.reduce((acc, v) => acc + (Number(v.valor_total) || 0), 0));
-  }, [vendasFinalizadas, formaPagamentoKey, totalFormaPagamento, produtoEstoqueTerceiroMap]);
+  }, [vendasFinalizadas, formaPagamentoKey, totalFormaPagamento, produtoEstoqueCffpMap]);
 
-  const totalEstoqueTerceiro = useMemo(() => {
-    if (!produtoEstoqueTerceiroMap) return 0;
-    return somarEstoqueTerceiroNasVendas(vendasFinalizadas, {
-      produtoMap: produtoEstoqueTerceiroMap,
+  const totalEstoqueCffp = useMemo(() => {
+    if (!produtoEstoqueCffpMap) return 0;
+    return somarEstoqueCffpNasVendas(vendasFinalizadas, {
+      produtoMap: produtoEstoqueCffpMap,
     });
-  }, [vendasFinalizadas, produtoEstoqueTerceiroMap]);
+  }, [vendasFinalizadas, produtoEstoqueCffpMap]);
 
   const totalTrocas = useMemo(
     () => roundToTwoDecimals(trocas.reduce((acc, v) => acc + (Number(v.valor_total) || 0), 0)),
@@ -124,8 +124,8 @@ export default function ConsultaVendasCaixa({
             {trocas.length > 0
               ? ` · ${trocas.length} troca${trocas.length === 1 ? '' : 's'} (${formatCaixaR(totalTrocas)} no caixa)`
               : ''}
-            {totalEstoqueTerceiro > 0.009
-              ? ` · estoque terceiro ${formatCaixaR(totalEstoqueTerceiro)} (fora do total da loja)`
+            {totalEstoqueCffp > 0.009
+              ? ` · estoque CFFP ${formatCaixaR(totalEstoqueCffp)} (fora do total da loja)`
               : ''}
           </p>
         </div>

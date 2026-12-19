@@ -119,7 +119,7 @@ export async function creditarContaDestinoCaixaPDV(base44, contaDestino, valor) 
   });
 }
 
-/** Saída da gaveta sem lançamento financeiro (ex.: repasse de vendas de estoque de terceiro). */
+/** Saída da gaveta sem lançamento financeiro (ex.: repasse de vendas de estoque CFFP). */
 export async function debitarSaidaCaixaPDVSemFinanceiro(base44, contaCaixaPDV, valor) {
   const amount = roundToTwoDecimals(valor);
   if (!contaCaixaPDV?.id || amount <= 0) return;
