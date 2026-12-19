@@ -2118,6 +2118,23 @@ export default function ProdutoFormCompleto({ produto, onSave, onClose, produtoS
               <Label htmlFor="ativo" className="cursor-pointer text-sm text-foreground/90">Produto Ativo</Label>
             </div>
 
+            <div className="flex items-start gap-3 py-3 border-t dark:border-border/15">
+              <Checkbox
+                checked={formData.estoque_terceiro || false}
+                onCheckedChange={(v) => handleChange('estoque_terceiro', v)}
+                id="estoque_terceiro"
+                className="dark:border-border/15 h-5 w-5 mt-0.5"
+              />
+              <div>
+                <Label htmlFor="estoque_terceiro" className="cursor-pointer text-sm text-foreground/90">
+                  Estoque de terceiro
+                </Label>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Vende no caixa, mas não entra no total de faturamento nem na margem da loja (ex.: produtos comprados pelo sócio).
+                </p>
+              </div>
+            </div>
+
             {/* Preço Livre e Casas Decimais */}
             <div className="border-t pt-6 dark:border-border/15">
               <h3 className="text-base font-semibold mb-4 text-foreground">Comportamento no PDV</h3>

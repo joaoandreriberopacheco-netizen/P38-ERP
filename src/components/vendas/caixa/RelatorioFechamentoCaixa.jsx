@@ -84,9 +84,17 @@ export default function RelatorioFechamentoCaixa({ turno, caixaData, open, onClo
               <span className="font-mono font-medium text-foreground">{fmt(turno.saldo_inicial)}</span>
             </div>
             <div className="flex justify-between text-sm">
-              <span className="text-muted-foreground">+ Vendas:</span>
+              <span className="text-muted-foreground">+ Vendas (loja):</span>
               <span className="font-mono font-medium text-foreground">{fmt(caixaData.totalVendas)}</span>
             </div>
+            {(caixaData.totalVendasEstoqueTerceiro || 0) > 0.009 && (
+              <div className="flex justify-between text-sm">
+                <span className="text-muted-foreground">+ Vendas estoque terceiro:</span>
+                <span className="font-mono font-medium text-amber-700 dark:text-amber-400">
+                  {fmt(caixaData.totalVendasEstoqueTerceiro)}
+                </span>
+              </div>
+            )}
             <div className="flex justify-between text-sm">
               <span className="text-muted-foreground">+ Reforços:</span>
               <span className="font-mono font-medium text-foreground">{fmt(caixaData.reforcos)}</span>
@@ -144,6 +152,22 @@ export default function RelatorioFechamentoCaixa({ turno, caixaData, open, onClo
               <span className="font-mono">{diferenca >= 0 ? '+' : ''}{fmt(diferenca)}</span>
             </div>
           </div>
+
+          {(caixaData.resumoEstoqueTerceiro || []).length > 0 && (
+            <div className="border-t-2 border-border/40 pt-4 space-y-2">
+              <div className="text-sm font-semibold text-foreground/90 mb-2">
+                VENDAS — ESTOQUE DE TERCEIRO
+              </div>
+              {caixaData.resumoEstoqueTerceiro.map((row) => (
+                <div key={row.produto_id || row.produto_nome} className="flex justify-between text-sm gap-2">
+                  <span className="text-muted-foreground truncate">
+                    {row.produto_nome} · {Number(row.quantidade).toLocaleString('pt-BR')} un.
+                  </span>
+                  <span className="font-mono font-medium text-foreground shrink-0">{fmt(row.valor)}</span>
+                </div>
+              ))}
+            </div>
+          )}
 
           {/* Status */}
           <div className="text-center pt-4 border-t border-border/40">

@@ -343,6 +343,14 @@ export default function VendasTurnoDialog({
                   {qtdSub} substituição{qtdSub > 1 ? 'ões' : ''} — {formatValor(valorNaoSoma)} não somam
                 </p>
               )}
+              {(caixaData.totalVendasEstoqueTerceiro || 0) > 0.009 && (
+                <p className="text-xs text-amber-700 dark:text-amber-400 mt-1 text-right">
+                  Estoque terceiro: {formatValor(caixaData.totalVendasEstoqueTerceiro)} (fora do total da loja)
+                  {(caixaData.totalVendasBrutoTurno || 0) > (caixaData.totalVendas || 0) + 0.009
+                    ? ` · bruto turno ${formatValor(caixaData.totalVendasBrutoTurno)}`
+                    : ''}
+                </p>
+              )}
             </div>
           </div>
         )}
