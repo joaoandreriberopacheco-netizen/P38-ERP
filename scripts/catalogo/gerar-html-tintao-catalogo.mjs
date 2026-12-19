@@ -7176,12 +7176,12 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         '.pedido-card-pdf .pedido-card-spec-v.pedido-card-spec-preco .preco-orig { display: block; font-size: 8px; text-decoration: line-through; color: #767676; line-height: 1.1; }' +
         '.pedido-card-pdf .pedido-card-spec-v.pedido-card-spec-preco .preco-desc { display: block; font-size: 9px; font-weight: 600; color: #2f2f2f; }' +
         '.print-cards .pedido-pdf-spec { display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; align-items: stretch !important; width: 100% !important; max-width: 100% !important; margin-top: 10px; padding-top: 10px; border-top: 1px solid ' + rowLine + '; box-sizing: border-box; }' +
-        '.print-cards .pedido-pdf-spec-cell { flex: 1 1 0 !important; min-width: 0 !important; max-width: 100% !important; padding: 6px 4px; box-sizing: border-box; }' +
+        '.print-cards .pedido-pdf-spec-cell { flex: 1 1 0 !important; min-width: 0 !important; max-width: 100% !important; padding: 6px 4px; box-sizing: border-box; text-align: center; }' +
         '.print-cards .pedido-pdf-spec-cell + .pedido-pdf-spec-cell { border-left: 1px solid ' + rowLine + '; }' +
-        '.print-cards .pedido-pdf-spec-l { display: block !important; font-size: 8px; font-weight: 500; color: #767676; margin: 0 0 4px; line-height: 1.2; text-align: left; }' +
-        '.print-cards .pedido-pdf-spec-v { display: block !important; font-size: ' + specValPx + 'px; font-weight: 500; color: #2f2f2f; font-variant-numeric: tabular-nums; line-height: 1.25; word-break: break-word; text-align: left; }' +
-        '.print-cards .pedido-pdf-spec-v.pedido-pdf-spec-v-preco .preco-orig { display: block; font-size: 8px; text-decoration: line-through; color: #767676; }' +
-        '.print-cards .pedido-pdf-spec-v.pedido-pdf-spec-v-preco .preco-desc { display: block; font-size: 9px; font-weight: 600; color: #2f2f2f; }' +
+        '.print-cards .pedido-pdf-spec-l { display: block !important; font-size: 8px; font-weight: 500; color: #767676; margin: 0 0 4px; line-height: 1.2; text-align: center; }' +
+        '.print-cards .pedido-pdf-spec-v { display: block !important; font-size: ' + specValPx + 'px; font-weight: 500; color: #2f2f2f; font-variant-numeric: tabular-nums; line-height: 1.25; word-break: break-word; text-align: center; }' +
+        '.print-cards .pedido-pdf-spec-v.pedido-pdf-spec-v-preco .preco-orig { display: block; font-size: 8px; text-decoration: line-through; color: #767676; text-align: center; }' +
+        '.print-cards .pedido-pdf-spec-v.pedido-pdf-spec-v-preco .preco-desc { display: block; font-size: 9px; font-weight: 600; color: #2f2f2f; text-align: center; }' +
         '.print-cards .pedido-pdf-spec-v.catalog-card-spec-sub { font-weight: 700; color: ' + accent + '; }' +
         '.print-cards .catalog-card-print .pedido-card-spec-stacked thead th { font-size: 7px; font-weight: 600; padding: 4px 2px; line-height: 1.15; white-space: normal; vertical-align: bottom; }' +
         '.print-cards .catalog-card-print .pedido-card-spec-stacked tbody td { padding: 5px 2px; vertical-align: middle; }' +
@@ -7284,8 +7284,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         '.preco-stack, .preco-stack strong, .preco-desc { color: ' + headColor + ' !important; }' +
         '.pedido-card-hero, .print-totals strong, .pedido-pdf-spec-v.catalog-card-spec-sub { color: ' + accent + ' !important; }' +
         '.pedido-pdf-spec { display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; width: 100% !important; }' +
-        '.pedido-pdf-spec-cell { flex: 1 1 0 !important; min-width: 0 !important; }' +
-        '.pedido-pdf-spec-l, .pedido-pdf-spec-v { display: block !important; }' +
+        '.pedido-pdf-spec-cell { flex: 1 1 0 !important; min-width: 0 !important; text-align: center !important; }' +
+        '.pedido-pdf-spec-l, .pedido-pdf-spec-v { display: block !important; text-align: center !important; }' +
         '.pedido-card-spec, .pedido-card-spec-stacked { display: none !important; }';
       clonedDoc.head.appendChild(style);
     }
