@@ -5426,6 +5426,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         row.querySelector('.model-col-cx') && (row.querySelector('.model-col-cx').textContent = '');
         row.querySelector('.model-col-peso') && (row.querySelector('.model-col-peso').textContent = '');
         row.querySelector('.model-col-sub') && (row.querySelector('.model-col-sub').textContent = '');
+        row.querySelector('.catalog-card-spec-peso') && (row.querySelector('.catalog-card-spec-peso').textContent = '—');
       });
       document.querySelectorAll('.catalog-card.model-row').forEach((row) => {
         if (row.dataset.cod) updateModelRowCalcs(row.dataset.cod);
@@ -5865,14 +5866,16 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         if (row.classList.contains('catalog-card')) {
           const m2Lbl = m2tot != null ? fmtDecimal(m2tot) : '—';
           const m2LblLong = m2tot != null ? fmtDecimal(m2tot) + ' m²' : '—';
+          const pesoLbl = pesoTot != null ? fmtKg(pesoTot) : '—';
           setCell('.catalog-card-qty-m2', m2LblLong);
           setCell('.catalog-card-spec-m2', m2Lbl);
           setCell('.catalog-card-spec-cx', cxTot != null ? fmtDecimal(cxTot, 0) : '—');
+          setCell('.catalog-card-spec-peso', pesoLbl);
           setCell('.catalog-card-spec-sub', sub != null ? fmtMoney(sub) : '—');
           setCell('.pagleve-card-m2hint', m2tot ? fmtDecimal(m2tot) + ' m²' : '—');
           setCell('.model-col-sub', sub ? fmtMoney(sub) : '—');
           setCell('.model-col-cx', cxTot ? fmtDecimal(cxTot, 0) : '—');
-          setCell('.model-col-peso', pesoTot ? fmtKg(pesoTot) : '—');
+          setCell('.model-col-peso', pesoLbl);
         } else {
           setCell('.model-col-m2', m2tot ? fmtDecimal(m2tot) : '');
           setCell('.model-col-cx', cxTot ? fmtDecimal(cxTot, 0) : '');
