@@ -33,6 +33,10 @@ export function alfagresLogoPath() {
   return path.join(ASSETS, ALFAGRES_BRAND.logoFile);
 }
 
+export function alfagresFormatoGuidePath() {
+  return path.join(ASSETS, 'alfagres-referencia-formatos.jpg');
+}
+
 export function alfagresFaviconPath() {
   return path.join(ASSETS, ALFAGRES_BRAND.favicon32File);
 }

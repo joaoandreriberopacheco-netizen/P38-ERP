@@ -104,6 +104,7 @@ import {
   alfagresFaviconLgPath,
   alfagresFaviconPath,
   alfagresLogoPath,
+  alfagresFormatoGuidePath,
 } from '../lib/alfagresBrand.mjs';
 import {
   buildB2bFacetFilterRailIconCss,
@@ -2593,6 +2594,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
           ? loadImageDataUri(GABRIELLA_FORMATO_GUIDE_PATH)
           : cfg.skin === 'rocha'
             ? loadImageDataUri(rochaFormatoGuidePath())
+            : cfg.skin === 'alfagres'
+              ? loadImageDataUri(alfagresFormatoGuidePath())
             : formatoGuidePath
               ? loadImageDataUri(formatoGuidePath)
               : '';
