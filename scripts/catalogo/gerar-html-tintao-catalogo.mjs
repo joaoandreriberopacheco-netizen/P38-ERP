@@ -4403,18 +4403,6 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         object-fit: contain;
         object-position: center;
       }
-      html[data-skin="savane"] .catalog-card-carmelo .catalog-card-thumb-btn .pedido-card-thumb,
-      html[data-skin="formigres"] .catalog-card-carmelo .catalog-card-thumb-btn .pedido-card-thumb,
-      html[data-skin="arielle"] .catalog-card-carmelo .catalog-card-thumb-btn .pedido-card-thumb,
-      html[data-carmelo-marca] .catalog-card-carmelo .catalog-card-thumb-btn .pedido-card-thumb,
-      html[data-cejatel-marca] .catalog-card-carmelo .catalog-card-thumb-btn .pedido-card-thumb {
-        width: auto;
-        height: auto;
-        max-width: 100%;
-        max-height: 100%;
-        object-fit: contain;
-        object-position: center;
-      }
       html[data-skin="formigres"] .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .pedido-card-head,
       html[data-skin="arielle"] .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .pedido-card-head,
       html[data-skin="formigres"] .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .catalog-card-head-carmelo,
@@ -6453,7 +6441,12 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       if (!img) {
         return '<span class="pedido-card-thumb pedido-card-thumb-empty' + fmtCls + '"' + fmtStyle + ' aria-hidden="true">—</span>';
       }
-      const cardSrc = (item && item.thumb_card_src) ? item.thumb_card_src : img;
+      const cardSrc =
+        fmt.cls.indexOf('catalog-card-thumb-square') >= 0 && img
+          ? img
+          : (item && item.thumb_card_src)
+            ? item.thumb_card_src
+            : img;
       const thumbShadow = B2B_THUMB_SHADOW && CATALOG_SKIN !== 'alfagres';
       const thumbCls = 'pedido-card-thumb' + (thumbShadow ? ' pedido-card-thumb-shadow' : '');
       return '<button type="button" class="thumb-btn catalog-card-thumb-btn' + fmtCls + (imgs.length > 1 ? ' has-gallery' : '') + '"' + fmtStyle + ' tabindex="-1" data-cod="' + esc(cod) + '" data-title="' + esc(titulo) + '" title="Ver fotos"><img class="' + thumbCls + '" src="' + esc(cardSrc) + '" alt="" loading="lazy" />' + (imgs.length > 1 ? '<span class="thumb-more" aria-hidden="true">▦</span>' : '') + '</button>';

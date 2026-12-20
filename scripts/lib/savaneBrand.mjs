@@ -1156,7 +1156,7 @@ function b2bRichCatalogCardCss(scope) {
       max-width: none;
       max-height: none;
       aspect-ratio: unset;
-      object-fit: contain;
+      object-fit: cover;
       object-position: center;
       border-radius: 0;
     }
