@@ -28,6 +28,7 @@ jobs:
           VERCEL_CATALOGO_CARMELO_FIOR_PROJECT_ID: ${{ secrets.VERCEL_CATALOGO_CARMELO_FIOR_PROJECT_ID }}
           VERCEL_CATALOGO_CEJATEL_PROJECT_ID: ${{ secrets.VERCEL_CATALOGO_CEJATEL_PROJECT_ID }}
           VERCEL_CATALOGO_ROCHA_PROJECT_ID: ${{ secrets.VERCEL_CATALOGO_ROCHA_PROJECT_ID }}
+          VERCEL_CATALOGO_ALFAGRES_PROJECT_ID: ${{ secrets.VERCEL_CATALOGO_ALFAGRES_PROJECT_ID }}
         run: |
           set +e
           trim() { printf '%s' "$1" | tr -d '\n\r'; }
