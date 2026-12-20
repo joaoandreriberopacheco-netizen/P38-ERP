@@ -17,6 +17,46 @@
 | PDF institucional | [Catálogo Jun/2026](https://www.alfagres.com.br/wp-content/uploads/2023/09/Cat%C3%A1logo-Alfagr%C3%AAs-Jun-2026.pdf) na sidebar. |
 | API REST | **Não** expõe WooCommerce Store API (`wp-json/wc/store/v1/products` → 404). Integração via **HTML** como Grupo Rocha. |
 
+## Local de uso — tabela oficial (classes 1 a 5)
+
+O fabricante classifica assim (igual à tabela institucional Alfagrês / Arbe):
+
+| Classe | Tráfego no site | O que significa (resumo) |
+|--------|-----------------|---------------------------|
+| **1** | Sem tráfego | Só **revestimento de parede interna**. Não pode piso nem parede externa. |
+| **2** | Tráfego baixo | Residencial interno **sem** acesso a área externa; **não** cozinha, corredor, garagem nem área descoberta. |
+| **3** | Tráfego médio | Áreas residenciais internas; **não** garagem nem área descoberta. Também vale onde vale a classe 2. |
+| **4** | Tráfego moderado | Comercial interno com tráfego baixo/médio; **todo** residencial; também vale 2 e 3. Área externa descoberta ou molhável: só com **CoF > 0,4**. |
+| **5** | Tráfego alto | Residencial e comercial com tráfego alto; também vale 2, 3 e 4. Externo/molhável: só **CoF > 0,4**. |
+
+Na ficha HTML o campo vem como **Local de Uso**, em texto livre, por exemplo:
+
+- `3 – Tráfego Médio`
+- `1 e 3 – Tráfego Médio` → o produto está homologado nas **duas** classes (parede sem tráfego **e** piso residencial médio)
+- Às vezes só o número: `1`, `3`
+
+**Inventário (164 produtos, dez/2026):**
+
+| Como aparece no portal (texto exato, principais) | Qtd |
+|--------------------------------------------------|-----|
+| 4 – Tráfego Moderado | 77 |
+| 1 e 3 – Tráfego Médio | 29 |
+| 3 – Tráfego Médio | 19 |
+| 1 – Sem Tráfego | 16 |
+| 5 – Tráfego Alto | 12 |
+
+| Classe (pode repetir no mesmo produto) | Fichas que citam a classe* |
+|----------------------------------------|----------------------------|
+| 4 | 78 |
+| 1 | 50 |
+| 3 | 50 |
+| 5 | 12 |
+| 2 | 2 |
+
+\*Um produto com `1 e 3` conta nas classes 1 e 3. Há **1** ficha sem local de uso preenchido e **1** linha atípica (`4 – Tráfego Alto` — provável erro de digitação no site).
+
+**Para o catálogo B2B (mesmo layout):** o filtro **Local de uso** pode usar esta legenda 1–5 (como o menu LA/LB nos outros portfólios), filtrando por “o produto **inclui** esta classe” quando o texto trouxer combinações (`1 e 3`).
+
 ## Lacunas para B2B P38
 
 - **Embalagem** (m²/caixa, caixas/palete, peso): não aparecem de forma estruturada no HTML da ficha — provável fonte PDF interno ou planilha do fabricante.
