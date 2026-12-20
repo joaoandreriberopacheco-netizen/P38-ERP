@@ -4145,6 +4145,32 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     .lightbox-stage img {
       max-width: 100%; max-height: 72vh; object-fit: contain; display: block;
     }
+  .lightbox.lb-piece-square .lightbox-stage img {
+    width: min(92vw, 72vh);
+    height: auto;
+    max-height: min(72vh, 92vw);
+    aspect-ratio: 1;
+    object-fit: cover;
+    object-position: center;
+  }
+  .lightbox.lb-piece-formato .lightbox-stage img {
+    aspect-ratio: var(--lb-piece-aspect, 1);
+    width: auto;
+    max-width: min(92vw, 100%);
+    max-height: 72vh;
+    height: auto;
+    object-fit: cover;
+    object-position: center;
+  }
+  .lightbox.lb-piece-free .lightbox-stage img {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 72vh;
+    aspect-ratio: unset;
+    object-fit: contain;
+    object-position: center;
+  }
     .gallery-nav {
       position: absolute; top: 50%; transform: translateY(-50%);
       background: rgba(0,0,0,.55); border: 1px solid var(--border);
@@ -8261,6 +8287,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     const btnNext = document.getElementById('gallery-next');
     let galeriaAtual = [];
     let galeriaIdx = 0;
+    let galeriaItem = null;
     const lbFabricanteLink = document.getElementById('lightbox-fabricante-link');
 
     function syncLightboxThumbShadow() {
@@ -8280,6 +8307,30 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       }
     }
 
+    function syncLightboxPieceFrame(item, img) {
+      lb.classList.remove('lb-piece-square', 'lb-piece-formato', 'lb-piece-free');
+      lb.style.removeProperty('--lb-piece-aspect');
+      if (!item || !img) {
+        lb.classList.add('lb-piece-free');
+        return;
+      }
+      const tipo = String(img.tipo || 'principal').toLowerCase();
+      if (tipo === 'ambiente' || tipo === 'showcase' || tipo === 'aplicacao') {
+        lb.classList.add('lb-piece-free');
+        return;
+      }
+      const fmt = catalogThumbFormatForItem(item);
+      if (fmt.cls.indexOf('catalog-card-thumb-square') >= 0) {
+        lb.classList.add('lb-piece-square');
+      } else if (fmt.cls.indexOf('catalog-card-thumb-formato') >= 0) {
+        lb.classList.add('lb-piece-formato');
+        const m = String(fmt.style || '').match(/--thumb-aspect:\\s*([^;"]+)/);
+        if (m) lb.style.setProperty('--lb-piece-aspect', m[1].trim());
+      } else {
+        lb.classList.add('lb-piece-free');
+      }
+    }
+
     function renderGaleriaIdx(idx) {
       if (!galeriaAtual.length) return;
       galeriaIdx = ((idx % galeriaAtual.length) + galeriaAtual.length) % galeriaAtual.length;
@@ -8288,6 +8339,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       lbImg.alt = lbTitle.textContent;
       lbMeta.textContent = (galeriaAtual.length > 1 ? (galeriaIdx + 1) + ' / ' + galeriaAtual.length + ' · ' : '') + (TIPO_LABEL_GAL[img.tipo] || img.tipo);
       lbMeta.classList.remove('loading');
+      syncLightboxPieceFrame(galeriaItem, img);
       lb.classList.toggle('has-multi', galeriaAtual.length > 1);
       lbDots.hidden = galeriaAtual.length <= 1;
       lbDots.innerHTML = galeriaAtual.map((_, i) =>
@@ -8295,12 +8347,10 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       ).join('');
     }
 
-    function openGaleria(imagens, title, loadingMore, produtoUrl, thumbCardSrc) {
+    function openGaleria(imagens, title, loadingMore, produtoUrl, contextItem) {
+      galeriaItem = contextItem || null;
       galeriaAtual = imagens.length ? imagens : [];
       galeriaIdx = 0;
-      if (thumbCardSrc && galeriaAtual.length) {
-        galeriaAtual = galeriaAtual.map((im, i) => (i === 0 ? Object.assign({}, im, { url: thumbCardSrc }) : im));
-      }
       lbTitle.textContent = title || 'Modelo';
       if (loadingMore) {
         lbMeta.textContent = 'A carregar mais fotos…';
@@ -8314,10 +8364,12 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     }
 
     function closeLightbox() {
-      lb.classList.remove('open', 'has-multi', 'b2b-formato-guide-lb');
+      lb.classList.remove('open', 'has-multi', 'b2b-formato-guide-lb', 'lb-piece-square', 'lb-piece-formato', 'lb-piece-free');
+      lb.style.removeProperty('--lb-piece-aspect');
       lbImg.src = '';
       syncLightboxThumbShadow();
       galeriaAtual = [];
+      galeriaItem = null;
       syncLightboxFabricanteLink('');
       syncBodyScrollLock();
     }
@@ -8390,7 +8442,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const title = btn.dataset.title || 'Modelo';
       const item = itemsByCode.get(String(btn.dataset.cod || ''));
       const imagens = item ? getGaleria(item) : [];
-      openGaleria(imagens, title, false, resolveFabricanteProdutoUrl(item), item && item.thumb_card_src);
+      openGaleria(imagens, title, false, resolveFabricanteProdutoUrl(item), item);
     }
 
     btnPrev.addEventListener('click', () => renderGaleriaIdx(galeriaIdx - 1));
