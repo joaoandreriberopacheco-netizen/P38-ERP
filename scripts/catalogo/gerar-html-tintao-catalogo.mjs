@@ -6414,10 +6414,22 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const ratio = sides.w / sides.h;
       return ratio >= 0.88 && ratio <= 1.12;
     }
+    function catalogFormatoRawFromItem(item) {
+      const fields = [
+        item?.formato,
+        item?.formato_label,
+        item?.dimensao,
+        item?.formigres_titulo,
+        item?.descricao,
+      ];
+      for (const f of fields) {
+        if (catalogFormatoSides(f)) return String(f);
+      }
+      return String(item?.formato || item?.formato_label || item?.dimensao || '');
+    }
     function catalogThumbFormatForItem(item) {
       if (!b2bFacetCardSkins()) return { cls: '', style: '' };
-      const fmtRaw =
-        item?.formato || item?.formato_label || item?.dimensao || '';
+      const fmtRaw = catalogFormatoRawFromItem(item);
       if (catalogFormatoIsSquareish(fmtRaw)) {
         return { cls: ' catalog-card-thumb-square', style: '' };
       }

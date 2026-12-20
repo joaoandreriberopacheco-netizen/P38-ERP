@@ -971,7 +971,7 @@ function b2bRichCatalogCardCss(scope) {
     /* carmelo-catalog-clean */
     ${scope} {
       --carmelo-card-thumb: min(32vw, 124px);
-      --carmelo-card-thumb-r: 12px;
+      --carmelo-card-thumb-r: 0;
     }
     ${scope} .catalog-table-wrap {
       display: none !important;
@@ -1113,17 +1113,19 @@ function b2bRichCatalogCardCss(scope) {
     }
     ${scope} .catalog-card-carmelo .catalog-card-head-carmelo {
       display: grid;
-      grid-template-columns: var(--carmelo-card-thumb) minmax(0, 1fr);
+      grid-template-columns: auto minmax(0, 1fr);
       column-gap: 16px;
       align-items: start;
       margin-bottom: 4px;
     }
     ${scope} .catalog-card-carmelo .catalog-card-thumb-btn {
-      width: var(--carmelo-card-thumb);
-      height: var(--carmelo-card-thumb);
+      width: auto;
+      height: auto;
+      max-width: var(--carmelo-card-thumb);
+      max-height: var(--carmelo-card-thumb);
       padding: 0;
       overflow: hidden;
-      border-radius: var(--carmelo-card-thumb-r);
+      border-radius: 0;
       border: none;
       background: #ffffff;
       flex-shrink: 0;
@@ -1133,7 +1135,7 @@ function b2bRichCatalogCardCss(scope) {
     }
     ${scope} .catalog-card-carmelo .catalog-card-thumb-btn .pedido-card-thumb {
       display: block;
-      border-radius: inherit;
+      border-radius: 0;
       width: auto;
       height: auto;
       max-width: 100%;
@@ -1145,8 +1147,23 @@ function b2bRichCatalogCardCss(scope) {
       filter: drop-shadow(0 0 0.55px rgba(0, 0, 0, 0.5)) drop-shadow(0 1.5px 4px rgba(0, 0, 0, 0.22))
         drop-shadow(0 4px 10px rgba(0, 0, 0, 0.12));
     }
-    ${scope} .catalog-card-carmelo .catalog-card-thumb-btn.catalog-card-thumb-formato .pedido-card-thumb {
+    ${scope} .catalog-card-carmelo .catalog-card-thumb-btn.catalog-card-thumb-formato {
       aspect-ratio: var(--thumb-aspect, 1);
+    }
+    ${scope} .catalog-card-carmelo .catalog-card-thumb-btn.catalog-card-thumb-formato .pedido-card-thumb {
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      aspect-ratio: unset;
+      object-fit: contain;
+      object-position: center;
+      border-radius: 0;
+    }
+    ${scope} .catalog-card-carmelo .catalog-card-thumb-btn.catalog-card-thumb-square {
+      width: var(--carmelo-card-thumb);
+      height: var(--carmelo-card-thumb);
+      aspect-ratio: 1;
     }
     ${scope} .catalog-card-carmelo .catalog-card-thumb-btn.catalog-card-thumb-square .pedido-card-thumb {
       width: 100%;
@@ -1156,11 +1173,12 @@ function b2bRichCatalogCardCss(scope) {
       aspect-ratio: unset;
       object-fit: cover;
       object-position: center;
+      border-radius: 0;
     }
     ${scope} .catalog-card-carmelo .pedido-card-thumb-empty {
       width: var(--carmelo-card-thumb);
       height: var(--carmelo-card-thumb);
-      border-radius: var(--carmelo-card-thumb-r);
+      border-radius: 0;
     }
     ${scope} .catalog-card-desc-carmelo {
       padding: 0;
@@ -1349,7 +1367,7 @@ function b2bRichCatalogCardCss(scope) {
     @media ${B2B_MQ_DESKTOP_TABLET} {
       ${scope} {
         --carmelo-card-thumb: 112px;
-        --carmelo-card-thumb-r: 12px;
+        --carmelo-card-thumb-r: 0;
       }
       ${scope} .catalog-card.catalog-card-carmelo.pedido-card {
         padding: 12px 14px 12px;
@@ -1419,7 +1437,7 @@ function b2bRichCatalogCardCss(scope) {
     @media ${B2B_MQ_DESKTOP_LARGE} {
       ${scope} {
         --carmelo-card-thumb: 124px;
-        --carmelo-card-thumb-r: 12px;
+        --carmelo-card-thumb-r: 0;
       }
       ${scope} .catalog-card.catalog-card-carmelo.pedido-card {
         padding: 14px 16px 12px;
@@ -1457,7 +1475,7 @@ function b2bRichCatalogCardCss(scope) {
     @media (orientation: portrait) {
       ${scope} {
         --carmelo-card-thumb: min(36vw, 164px);
-        --carmelo-card-thumb-r: 14px;
+        --carmelo-card-thumb-r: 0;
       }
       ${scope} .catalog-card.catalog-card-carmelo.pedido-card {
         padding: 18px 18px 16px;
@@ -1482,7 +1500,7 @@ function b2bRichCatalogCardCss(scope) {
     @media (orientation: portrait) and (min-width: 600px) {
       ${scope} {
         --carmelo-card-thumb: min(38vw, 220px);
-        --carmelo-card-thumb-r: 16px;
+        --carmelo-card-thumb-r: 0;
       }
       ${scope} .wrap.savane-wrap-with-filters,
       ${scope} .catalogo {
