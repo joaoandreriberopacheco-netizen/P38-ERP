@@ -60,6 +60,9 @@ import {
   buildCejatelRegimeOrigemText,
   itemMatchesCejatelMarca,
   copyCejatelLogosToDeploy,
+  buildCejatelFaviconLinksHtml,
+  cejatelFaviconLgPath,
+  cejatelFaviconPath,
 } from '../lib/cejatelMarcas.mjs';
 import { CEJATEL_DEPLOY_DIR, cejatelPublicUrlBase } from '../lib/catalogoCejatelDeploy.mjs';
 import { loadSnapshotFromFile as loadCejatelSnapshotFromFile } from '../lib/cejatelSnapshot.mjs';
@@ -266,6 +269,7 @@ const CONFIGS = {
     hideThemeToggle: true,
     fontsUrl: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@400;500;600;700;800&display=swap',
     logoPath: path.join(ROOT, 'scripts', 'catalogo', 'assets', 'cejatel-grupo-logo.webp'),
+    faviconPath: cejatelFaviconPath(),
     brandSiteUrl: 'https://www.cejatel.com.br/produtos/',
     brandSiteLabel: 'Cejatel — site oficial',
     fabricanteUf: 'SC',
@@ -2204,6 +2208,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     : '';
   const rochaFaviconLgDataUri =
     cfg.skin === 'rocha' ? (loadImageDataUri(rochaFaviconLgPath()) || faviconDataUri) : '';
+  const cejatelFaviconLgDataUri =
+    cfg.skin === 'cejatel' ? (loadImageDataUri(cejatelFaviconLgPath()) || faviconDataUri) : '';
   const headerLogo = brandLogoDataUri || antLogoDataUri;
   const savaneMastheadLogoDataUri = cfg.skin === 'savane'
     ? (loadImageDataUri(savaneLogoWhitePath()) || headerLogo)
@@ -2377,7 +2383,9 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       ? buildSavaneFaviconLinksHtml(faviconDataUri, savaneFaviconLgDataUri)
       : cfg.skin === 'rocha' && (faviconDataUri || rochaFaviconLgDataUri)
         ? buildRochaFaviconLinksHtml(faviconDataUri, rochaFaviconLgDataUri)
-        : faviconDataUri
+        : cfg.skin === 'cejatel' && (faviconDataUri || cejatelFaviconLgDataUri)
+          ? buildCejatelFaviconLinksHtml(faviconDataUri, cejatelFaviconLgDataUri)
+          : faviconDataUri
       ? `<link rel="icon" type="image/png" sizes="32x32" href="${faviconDataUri}" />
   <link rel="apple-touch-icon" href="${girafaIconDataUri || faviconDataUri}" />`
       : '';
@@ -2559,7 +2567,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     ? (cfg.skin === 'savane'
         ? buildSavaneB2bLayoutCss(savaneHeroBgDataUri)
         : cfg.skin === 'rocha'
-          ? buildRochaB2bLayoutCss()
+          ? buildRochaB2bLayoutCss() + buildRochaCatalogLayoutCss()
           : buildB2bFacetMastheadCss(cfg.skin)
             + (cfg.skin === 'cejatel'
               ? buildCejatelMarcaFacetCss(cfg.marcaSlug || '', hubMarcaMeta)
