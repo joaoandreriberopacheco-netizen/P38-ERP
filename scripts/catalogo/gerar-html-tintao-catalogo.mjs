@@ -19,9 +19,11 @@ import { extractImagensFromProduto } from '../lib/carmeloFiorCatalog.mjs';
 import { extractImagensFromCejatel, cejatelProdutoPageUrl } from '../lib/cejatelCatalog.mjs';
 import { extractImagensFromSavane, savaneProdutoPageUrl } from '../lib/savaneCatalog.mjs';
 import { extractImagensFromRocha, rochaProdutoPageUrl } from '../lib/rochaCatalog.mjs';
+import { extractImagensFromAlfagres, alfagresProdutoUrl } from '../lib/alfagresCatalog.mjs';
 import { loadSnapshotFromFile } from '../lib/formigresSnapshot.mjs';
 import { loadSnapshotFromFile as loadSavaneSnapshotFromFile } from '../lib/savaneSnapshot.mjs';
 import { loadSnapshotFromFile as loadRochaSnapshotFromFile } from '../lib/rochaSnapshot.mjs';
+import { loadSnapshotFromFile as loadAlfagresSnapshotFromFile } from '../lib/alfagresSnapshot.mjs';
 import { loadSnapshotFromFile as loadGabrielaSnapshotFromFile } from '../lib/gabrielaSnapshot.mjs';
 import { dedupeFormigresGemeas } from '../lib/formigresGemeas.mjs';
 import { REGIME_COMPRADOR_UF_LIST, buildSuframaClientJs, isRegimeCompradorUf } from '../lib/catalogoSuframa.mjs';
@@ -95,6 +97,15 @@ import {
   rochaLogoPath,
 } from '../lib/rochaBrand.mjs';
 import {
+  buildAlfagresBrandAccentCss,
+  buildAlfagresB2bLayoutCss,
+  buildAlfagresCatalogLayoutCss,
+  buildAlfagresFaviconLinksHtml,
+  alfagresFaviconLgPath,
+  alfagresFaviconPath,
+  alfagresLogoPath,
+} from '../lib/alfagresBrand.mjs';
+import {
   buildB2bFacetFilterRailIconCss,
   loadB2bFacetRailIconDataUris,
 } from '../lib/rochaRailIcons.mjs';
@@ -134,7 +145,7 @@ function b2bMultiMarcaSkin(skin) {
 }
 
 function b2bSavaneFamilySkin(skin) {
-  return skin === 'savane' || skin === 'rocha';
+  return skin === 'savane' || skin === 'rocha' || skin === 'alfagres';
 }
 
 const CONFIGS = {
@@ -399,6 +410,48 @@ const CONFIGS = {
     brandAccentCss: buildRochaBrandAccentCss() + buildRochaCatalogLayoutCss(),
     savaneMarcaSplash: true,
   },
+  alfagres: {
+    classifDir: path.join(ROOT, 'docs', 'imports-local', 'alfagres', 'classificacao'),
+    classifPattern: /^alfagres-completo-\d{4}-\d{2}-\d{2}\.json$/,
+    outHtml: path.join(ROOT, 'docs', 'imports-local', 'alfagres', 'Catálogo Alfagrês — B2B.html'),
+    outDeploy: path.join(ROOT, 'deploy', 'catalogo-alfagres', 'index.html'),
+    outPdfThumbs: path.join(ROOT, 'docs', 'imports-local', 'alfagres', 'catalogo-alfagres-pdf-thumbs.json'),
+    publicUrl: (process.env.CATALOGO_ALFAGRES_PUBLIC_URL || 'https://catalogo-alfagres-p38.vercel.app/').replace(/\/?$/, '/'),
+    snapshotSlug: 'alfagres',
+    skipApiEnrich: true,
+    skipPdfThumbs: false,
+    skipGemeasDedup: true,
+    title: 'Alfagrês — Catálogo B2B',
+    h1: 'Alfagrês · Catálogo',
+    hint: 'Cerâmica Arbecerâmica · textura (= linha do site) · classe de uso 1–5',
+    qtyUnit: 'palete',
+    qtyLabel: 'Paletes',
+    qtyLabelPl: 'paletes',
+    themeKey: 'alfagres-catalog-theme-v1',
+    qtyKey: 'alfagres-catalog-qty-v1',
+    descontoKey: 'alfagres-catalog-desconto-v1',
+    regimeKey: 'alfagres-regime-especial-v1',
+    groupKey: 'alfagres-catalog-group-v1',
+    tourKey: 'alfagres-catalog-tour-v1',
+    tourMarcaLabel: 'Alfagrês',
+    classifError: 'JSON de classificação não encontrado. Rode: npm run catalogo:classificar-alfagres',
+    skin: 'alfagres',
+    siteSub: 'Alfagrês · Catálogo B2B (Arbecerâmica)',
+    hideThemeToggle: true,
+    fontsUrl:
+      'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Montserrat:wght@400;500;600;700;800&display=swap',
+    logoPath: alfagresLogoPath(),
+    faviconPath: alfagresFaviconPath(),
+    pdfFilenamePrefix: 'pedido-alfagres',
+    pdfPrintTitle: 'Alfagrês — Pedido',
+    pdfBrandLogo: true,
+    fabricanteUf: 'SP',
+    fabricanteNome: 'Alfagrês',
+    brandSiteUrl: 'https://www.alfagres.com.br/produtos/',
+    brandSiteLabel: 'Alfagrês — site oficial',
+    brandAccentCss: buildAlfagresBrandAccentCss() + buildAlfagresCatalogLayoutCss(),
+    savaneMarcaSplash: true,
+  },
   gabriela: {
     classifDir: path.join(ROOT, 'docs', 'imports-local', 'gabriela', 'classificacao'),
     classifPattern: /^gabriela-completo-\d{4}-\d{2}-\d{2}\.json$/,
@@ -634,7 +687,7 @@ const PAGLEVE_TEXTURA_GRUPO_ORDER = [
 ];
 
 function getCatalogConfig(cfg = CFG) {
-  if (cfg.skin === 'rocha') {
+  if (cfg.skin === 'rocha' || cfg.skin === 'alfagres') {
     return {
       linhaOrder: ['catalogo'],
       linhaLabel: { catalogo: 'Catálogo' },
@@ -759,6 +812,7 @@ function b2bThumbShadowEnabled(cfg = CFG) {
   return (
     cfg.skin === 'savane' ||
     cfg.skin === 'rocha' ||
+    cfg.skin === 'alfagres' ||
     cfg.skin === 'formigres' ||
     cfg.skin === 'gabriela' ||
     b2bMultiMarcaSkin(cfg.skin)
@@ -810,6 +864,7 @@ function enrichItens(itens, snapshot, cfg = CFG) {
   const useCejatel = cfg.skin === 'cejatel';
   const useSavane = cfg.skin === 'savane';
   const useRocha = cfg.skin === 'rocha';
+  const useAlfagres = cfg.skin === 'alfagres';
   const useGabriela = cfg.skin === 'gabriela';
   return itens.map((item) => {
     const prod = byId.get(String(item.formigres_id));
@@ -823,6 +878,8 @@ function enrichItens(itens, snapshot, cfg = CFG) {
           ? extractImagensFromSavane(prod)
           : useRocha
             ? extractImagensFromRocha(prod)
+            : useAlfagres
+              ? extractImagensFromAlfagres(prod)
             : useGabriela && prod?.images?.length
             ? prod.images.map((url, i) => ({
                 url: fixImageUrl(url),
@@ -841,6 +898,8 @@ function enrichItens(itens, snapshot, cfg = CFG) {
           ? savaneProdutoPageUrl(prod)
           : cfg.skin === 'rocha'
             ? rochaProdutoPageUrl(prod)
+          : cfg.skin === 'alfagres'
+            ? alfagresProdutoUrl(prod?.slug || '') || (prod?.produto_url || '')
           : cfg.skin === 'cejatel'
             ? cejatelProdutoPageUrl(prod)
             : (prod.produto_url || ''))
@@ -877,7 +936,7 @@ function slimItem(item) {
   const formatoCatalogo =
     CFG.skin === 'savane'
       ? (savaneCatalogFormato(item) || item.formato || '—')
-      : CFG.skin === 'rocha'
+      : CFG.skin === 'rocha' || CFG.skin === 'alfagres'
         ? (item.formato || '—')
         : (item.formato || '—');
   return {
@@ -1522,7 +1581,7 @@ const FORMIGRES_SKIN_CSS = `
 `;
 
 function isB2bCatalogSkin(skin) {
-  return skin === 'formigres' || skin === 'savane' || skin === 'rocha' || skin === 'gabriela' || b2bMultiMarcaSkin(skin);
+  return skin === 'formigres' || skin === 'savane' || skin === 'rocha' || skin === 'alfagres' || skin === 'gabriela' || b2bMultiMarcaSkin(skin);
 }
 
 const BRAND_SKIN_TOKENS = {
@@ -1531,6 +1590,7 @@ const BRAND_SKIN_TOKENS = {
   cejatel: { accent: '#c45c2e', accentBright: '#9a4520', accentRgb: '196,92,46', demoBg: '#faf0e8' },
   savane: { accent: '#b05b20', accentBright: '#7b3a00', accentRgb: '176,91,32', demoBg: '#f5f2ef' },
   rocha: { accent: '#b83226', accentBright: '#8f261c', accentRgb: '184,50,38', demoBg: '#f7f3ef' },
+  alfagres: { accent: '#eb3137', accentBright: '#d9151b', accentRgb: '235,49,55', demoBg: '#e8eaed' },
   gabriela: { accent: '#3db9c9', accentBright: '#2a8f9c', accentRgb: '61,185,201', demoBg: '#e8f6f8' },
 };
 
@@ -2208,6 +2268,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     : '';
   const rochaFaviconLgDataUri =
     cfg.skin === 'rocha' ? (loadImageDataUri(rochaFaviconLgPath()) || faviconDataUri) : '';
+  const alfagresFaviconLgDataUri =
+    cfg.skin === 'alfagres' ? (loadImageDataUri(alfagresFaviconLgPath()) || faviconDataUri) : '';
   const cejatelFaviconLgDataUri =
     cfg.skin === 'cejatel' ? (loadImageDataUri(cejatelFaviconLgPath()) || faviconDataUri) : '';
   const headerLogo = brandLogoDataUri || antLogoDataUri;
@@ -2218,6 +2280,16 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     cfg.skin === 'rocha'
       ? loadImageDataUri(rochaLogoMastheadPath()) || loadImageDataUri(rochaLogoPath()) || headerLogo
       : headerLogo;
+  const alfagresMastheadLogoDataUri =
+    cfg.skin === 'alfagres' ? loadImageDataUri(alfagresLogoPath()) || headerLogo : headerLogo;
+  const b2bFamilySplashLogoDataUri =
+    cfg.skin === 'savane'
+      ? savaneMastheadLogoDataUri
+      : cfg.skin === 'rocha'
+        ? rochaMastheadLogoDataUri
+        : cfg.skin === 'alfagres'
+          ? alfagresMastheadLogoDataUri
+          : headerLogo;
   const pageHeadLogoExtra = cfg.pageHeadLogoPath ? loadImageDataUri(cfg.pageHeadLogoPath) : '';
   const pageHeadLogo = pageHeadLogoExtra || headerLogo;
   const hubMarcaMeta = cfg.marcaSlug
@@ -2257,7 +2329,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   const loaderHtml = isPagleveSkin
     ? `<div class="load-logo-pagleve" aria-hidden="true"><img src="${headerLogo}" alt="" width="220" height="220" /></div>`
     : savaneMarcaSplash
-    ? `<div class="load-logo-savane load-brand-lockup" aria-hidden="true"><img src="${savaneMastheadLogoDataUri}" alt="" width="300" height="64" /></div>`
+    ? `<div class="load-logo-savane load-brand-lockup" aria-hidden="true"><img src="${b2bFamilySplashLogoDataUri}" alt="" width="300" height="64" /></div>`
     : isB2bSkin
     ? `<div class="load-logo-${escTpl(cfg.skin)}" aria-hidden="true"><img src="${cfg.skin === 'rocha' ? rochaMastheadLogoDataUri : headerLogo}" alt="" width="${cfg.skin === 'rocha' ? '215' : '240'}" height="${cfg.skin === 'rocha' ? '44' : '41'}" /></div>`
     : `<div class="load-logo-ant" aria-hidden="true">
@@ -2279,6 +2351,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         ? 'Savane'
         : cfg.skin === 'rocha'
           ? 'Grupo Rocha'
+        : cfg.skin === 'alfagres'
+          ? 'Alfagrês'
         : cfg.skin === 'gabriela'
           ? 'Gabriella Revestimentos'
           : cfg.skin === 'pagleve'
@@ -2318,6 +2392,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       ? savaneMastheadLogoDataUri
       : cfg.skin === 'rocha'
         ? rochaMastheadLogoDataUri
+        : cfg.skin === 'alfagres'
+          ? alfagresMastheadLogoDataUri
         : headerLogo;
   const b2bFacetMastheadToolsHtml = b2bFacetLeanChrome
     ? (siteHubHtml || '')
@@ -2341,11 +2417,13 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
                   ? 'https://gabcer.com.br/'
                   : cfg.skin === 'rocha'
                     ? 'https://www.portalgruporocha.com.br/produtos'
+                  : cfg.skin === 'alfagres'
+                    ? 'https://www.alfagres.com.br/produtos/'
                   : 'https://www.savane.com.br/'),
         ),
         brandLabel: escTpl(cfg.brandSiteLabel || headBrandName),
         toolsHtml: b2bFacetMastheadToolsHtml,
-        logoWhite: cfg.skin === 'savane',
+        logoWhite: cfg.skin === 'savane' || cfg.skin === 'alfagres',
         leanChrome: b2bFacetLeanChrome,
         brandDarkBar: savaneHeaderLayout && b2bFacetLeanChrome,
         statBelowHtml: b2bFacetStatBelowHtml,
@@ -2383,6 +2461,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       ? buildSavaneFaviconLinksHtml(faviconDataUri, savaneFaviconLgDataUri)
       : cfg.skin === 'rocha' && (faviconDataUri || rochaFaviconLgDataUri)
         ? buildRochaFaviconLinksHtml(faviconDataUri, rochaFaviconLgDataUri)
+        : cfg.skin === 'alfagres' && (faviconDataUri || alfagresFaviconLgDataUri)
+          ? buildAlfagresFaviconLinksHtml(faviconDataUri, alfagresFaviconLgDataUri)
         : cfg.skin === 'cejatel' && (faviconDataUri || cejatelFaviconLgDataUri)
           ? buildCejatelFaviconLinksHtml(faviconDataUri, cejatelFaviconLgDataUri)
           : faviconDataUri
@@ -2520,7 +2600,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   const b2bFacetRailIcons = b2bFacetFilterLayout ? loadB2bFacetRailIconDataUris() : null;
   const b2bFacetRailIconCss = b2bFacetFilterLayout
     ? buildB2bFacetFilterRailIconCss(b2bFacetRailIcons, {
-      activeAccent: cfg.skin === 'rocha' ? '#b83226' : 'var(--accent)',
+      activeAccent: cfg.skin === 'rocha' ? '#b83226' : cfg.skin === 'alfagres' ? '#eb3137' : 'var(--accent)',
     })
     : '';
   const savaneFilterRailHtml = b2bFacetFilterLayout
@@ -2568,6 +2648,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         ? buildSavaneB2bLayoutCss(savaneHeroBgDataUri)
         : cfg.skin === 'rocha'
           ? buildRochaB2bLayoutCss() + buildRochaCatalogLayoutCss()
+          : cfg.skin === 'alfagres'
+            ? buildAlfagresB2bLayoutCss() + buildAlfagresCatalogLayoutCss()
           : buildB2bFacetMastheadCss(cfg.skin)
             + (cfg.skin === 'cejatel'
               ? buildCejatelMarcaFacetCss(cfg.marcaSlug || '', hubMarcaMeta)
@@ -8319,6 +8401,8 @@ async function mainAsync() {
     ? loadSavaneSnapshotFromFile(snapshotRaw)
     : snapshotSlug === 'rocha'
       ? loadRochaSnapshotFromFile(snapshotRaw)
+    : snapshotSlug === 'alfagres'
+      ? loadAlfagresSnapshotFromFile(snapshotRaw)
     : snapshotSlug === 'cejatel'
       ? loadCejatelSnapshotFromFile(snapshotRaw)
       : snapshotSlug === 'gabriela'
@@ -8337,8 +8421,10 @@ async function mainAsync() {
       concurrency: 16,
       onProgress: (done, total) => console.error(`  galerias ${done}/${total}`),
     });
-  } else if (CFG.skin === 'savane' || CFG.skin === 'rocha') {
-    console.error(`${CFG.skin === 'rocha' ? 'Grupo Rocha' : 'Savane'} — galerias do snapshot (sem API individual).`);
+  } else if (CFG.skin === 'savane' || CFG.skin === 'rocha' || CFG.skin === 'alfagres') {
+    const portalLabel =
+      CFG.skin === 'rocha' ? 'Grupo Rocha' : CFG.skin === 'alfagres' ? 'Alfagrês' : 'Savane';
+    console.error(`${portalLabel} — galerias do snapshot (sem API individual).`);
   } else {
     console.error('Modo snapshot — a saltar chamadas API individuais (só foto principal). Use CATALOGO_FORMIGRES_SKIP_API_ENRICH=1 para publicação rápida.');
   }

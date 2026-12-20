@@ -8,6 +8,7 @@ import {
   resolveB2bUsoLegendDetail,
 } from './b2bUsoLegend.mjs';
 import { ROCHA_LINHA_ORDER } from './rochaPortalPagina.mjs';
+import { ALFAGRES_LINHA_ORDER } from './alfagresLinha.mjs';
 
 const USO_NBR_LABEL = {
   LA: 'LA — áreas secas (alto tráfego residencial)',
@@ -34,6 +35,8 @@ export function savaneUsoCode(localUso = '') {
 
 /** Todos os códigos de uso no item (ex.: LC + LP na Gabriella). */
 export function savaneUsoCodes(item = {}) {
+  const peiNum = String(item.pei_uso || '').trim();
+  if (/^[1-5]$/.test(peiNum)) return [peiNum];
   const raw = String(item.pei_uso || item.local_uso || '').trim().toUpperCase();
   const found = raw.match(USO_CODE_RE);
   if (found?.length) {
@@ -189,9 +192,10 @@ export function buildSavaneFilterMeta(itens = [], legendCtx = {}) {
     if (uk && !uk.includes(' ') && !usos.has(uk)) usos.set(uk, savaneUsoDisplayLabel(item));
   }
 
-  if (legendCtx.skin === 'gabriela') {
-    for (const id of Object.keys(getB2bUsoLegendMap(legendCtx))) {
-      if (!usos.has(id)) usos.set(id, savaneUsoLabel(id));
+  if (legendCtx.skin === 'gabriela' || legendCtx.skin === 'alfagres') {
+    const legendMap = getB2bUsoLegendMap(legendCtx);
+    for (const id of Object.keys(legendMap)) {
+      if (!usos.has(id)) usos.set(id, legendMap[id]);
     }
   }
 
@@ -215,20 +219,44 @@ export function buildSavaneFilterMeta(itens = [], legendCtx = {}) {
           if (ra !== rb) return ra - rb;
           return a[1].localeCompare(b[1], 'pt-BR');
         })
-      : [...linhas.entries()].sort((a, b) => a[1].localeCompare(b[1], 'pt-BR'));
+      : legendCtx.skin === 'alfagres'
+        ? []
+        : [...linhas.entries()].sort((a, b) => a[1].localeCompare(b[1], 'pt-BR'));
 
   return {
     formatos: [...formatos.entries()].sort(sortFmt).map(([id, label]) => ({ id, label })),
     linhas: linhasSorted.map(([id, label]) => ({ id, label })),
-    texturas: [...texturas.entries()].sort((a, b) => a[1].localeCompare(b[1], 'pt-BR')).map(([id, label]) => ({ id, label })),
-    usos: [...usos.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([id, label]) => {
+    texturas: [...texturas.entries()]
+      .sort((a, b) => {
+        if (legendCtx.skin === 'alfagres') {
+          const ia = ALFAGRES_LINHA_ORDER.indexOf(a[0]);
+          const ib = ALFAGRES_LINHA_ORDER.indexOf(b[0]);
+          const ra = ia < 0 ? ALFAGRES_LINHA_ORDER.length : ia;
+          const rb = ib < 0 ? ALFAGRES_LINHA_ORDER.length : ib;
+          if (ra !== rb) return ra - rb;
+        }
+        return a[1].localeCompare(b[1], 'pt-BR');
+      })
+      .map(([id, label]) => ({ id, label })),
+    usos: [...usos.entries()]
+      .sort((a, b) => {
+        const na = Number(a[0]);
+        const nb = Number(b[0]);
+        if (Number.isFinite(na) && Number.isFinite(nb) && /^[1-5]$/.test(a[0]) && /^[1-5]$/.test(b[0])) {
+          return na - nb;
+        }
+        return a[0].localeCompare(b[0], 'pt-BR');
+      })
+      .map(([id, label]) => {
       const badge = b2bUsoLegendBadge(id);
       const detail = resolveB2bUsoLegendDetail(id, label, legendCtx);
-      const code = /^[A-Z]{2,3}$/.test(String(id).trim().toUpperCase()) ? String(id).trim().toUpperCase() : '';
-      const short = code || badge;
+      const idStr = String(id).trim();
+      const code = /^[A-Z]{2,3}$/.test(idStr.toUpperCase()) ? idStr.toUpperCase() : '';
+      const classeNum = /^[1-5]$/.test(idStr) ? idStr : '';
+      const short = code || classeNum || badge;
       return {
         id,
-        label: code ? `${short} — ${detail.split(/[.!]/)[0]}` : label,
+        label: code || classeNum ? `${short} — ${detail.split(/[.!]/)[0]}` : label,
         badge,
         detail,
         code,

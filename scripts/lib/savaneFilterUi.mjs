@@ -12,13 +12,14 @@ export function savaneFacetTextureUiLabel(skin = '') {
 
 function railItemsForSkin(skin = '') {
   const textureLabel = savaneFacetTextureUiLabel(skin);
-  return [
+  const items = [
     { group: 'formato', label: 'Formato' },
-    { group: 'linha', label: 'Linha' },
+    ...(skin === 'alfagres' ? [] : [{ group: 'linha', label: 'Linha' }]),
     { group: 'textura', label: textureLabel },
     { group: 'uso', label: 'Local de uso' },
     { group: 'clear', label: 'Limpar filtros' },
   ];
+  return items;
 }
 
 const FILTER_LIST_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></svg>`;
@@ -218,6 +219,10 @@ export function buildSavaneFilterToolbarMobileHtml() {
 
 export function buildSavaneFilterSheetHtml(skin = '') {
   const textureTab = savaneFacetTextureUiLabel(skin);
+  const linhaTab =
+    skin === 'alfagres'
+      ? ''
+      : '<button type="button" class="savane-filter-sheet-tab" role="tab" data-savane-filter-group="linha">Linha</button>';
   return `
   <div class="savane-filter-sheet" id="savane-filter-sheet" aria-hidden="true" hidden>
     <div class="savane-filter-sheet-backdrop" id="savane-filter-sheet-backdrop"></div>
@@ -228,7 +233,7 @@ export function buildSavaneFilterSheetHtml(skin = '') {
       </header>
       <div class="savane-filter-sheet-tabs" id="savane-filter-sheet-tabs" role="tablist" aria-label="Grupos de filtro">
         <button type="button" class="savane-filter-sheet-tab" role="tab" data-savane-filter-group="formato">Formato</button>
-        <button type="button" class="savane-filter-sheet-tab" role="tab" data-savane-filter-group="linha">Linha</button>
+        ${linhaTab}
         <button type="button" class="savane-filter-sheet-tab" role="tab" data-savane-filter-group="textura">${textureTab}</button>
         <button type="button" class="savane-filter-sheet-tab" role="tab" data-savane-filter-group="uso">Uso</button>
       </div>
@@ -249,6 +254,9 @@ export function buildSavaneFilterClientJs(meta, copy) {
   return `
     const SAVANE_FILTER_META = ${metaJs};
     const SAVANE_FILTER_COPY = ${copyJs};
+    const SAVANE_FILTER_GROUPS = (SAVANE_FILTER_COPY._filterGroups && SAVANE_FILTER_COPY._filterGroups.length)
+      ? SAVANE_FILTER_COPY._filterGroups
+      : ['formato', 'linha', 'textura', 'uso'];
     let savaneFilterFormato = new Set();
     let savaneFilterLinha = new Set();
     let savaneFilterTextura = new Set();
@@ -350,7 +358,7 @@ export function buildSavaneFilterClientJs(meta, copy) {
       const el = document.getElementById('savane-filter-rail-active');
       if (!el) return;
       const chips = [];
-      for (const group of ['formato', 'linha', 'textura', 'uso']) {
+      for (const group of SAVANE_FILTER_GROUPS) {
         const set = savaneFilterActiveSet(group);
         for (const id of set) {
           chips.push({ group, id, label: savaneFilterTagLabel(group, id) });
@@ -440,7 +448,7 @@ export function buildSavaneFilterClientJs(meta, copy) {
         ['linha', savaneFilterLinha, 'linhas'],
         ['textura', savaneFilterTextura, 'texturas'],
         ['uso', savaneFilterUso, 'usos'],
-      ];
+      ].filter(([group]) => SAVANE_FILTER_GROUPS.indexOf(group) >= 0);
       for (const [, set, metaKey] of map) {
         if (!set.size) continue;
         const list = (SAVANE_FILTER_META && SAVANE_FILTER_META[metaKey]) || [];
@@ -999,11 +1007,24 @@ export function savaneFilterGroupCopy(skin = '') {
     skin === 'rocha'
       ? 'Linhas de design do portal (Cimento, Mármore, Madeira, …) — como em portalgruporocha.com.br.'
       : 'Bold ou Retificada — conforme classificação do catálogo.';
-  return {
+  const usoHint =
+    skin === 'alfagres'
+      ? 'Classes institucionais Alfagrês (1 a 5) — um badge por produto (regra «quem pode mais, pode menos»).'
+      : 'Código NBR ou texto do fabricante, quando existir.';
+  const texturaHintAlfagres =
+    skin === 'alfagres'
+      ? 'Linhas visuais do site (Madeira, Marmorizada, Granilhada, …) — não confundir com Mate/Brilhante superficial.'
+      : textureHint;
+  const out = {
     formato: { title: 'Formato', hint: 'Marque um ou vários formatos (ex.: 90×90, 45×45).' },
-    linha: { title: 'Linha', hint: linhaHint },
-    textura: { title: textureTitle, hint: textureHint },
+    textura: { title: textureTitle, hint: texturaHintAlfagres },
     _clearHintTextureWord: clearTextureWord,
-    uso: { title: 'Local de uso', hint: 'Código NBR ou texto do fabricante, quando existir.' },
+    uso: { title: 'Local de uso', hint: usoHint },
   };
+  if (skin !== 'alfagres') {
+    out.linha = { title: 'Linha', hint: linhaHint };
+  } else {
+    out._filterGroups = ['formato', 'textura', 'uso'];
+  }
+  return out;
 }

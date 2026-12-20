@@ -238,6 +238,8 @@
     "catalogo:publicar-savane": "node scripts/catalogo/publicar-savane-catalogo.mjs",
     "catalogo:snapshot-alfagres": "node scripts/catalogo/snapshot-alfagres.mjs",
     "catalogo:estudar-alfagres": "node scripts/catalogo/estudar-alfagres-portal.mjs",
+    "catalogo:classificar-alfagres": "node scripts/catalogo/classificar-alfagres-completo.mjs",
+    "catalogo:html-alfagres": "node scripts/catalogo/gerar-html-alfagres-catalogo.mjs",
     "catalogo:snapshot-rocha": "node scripts/catalogo/snapshot-rocha.mjs",
     "catalogo:classificar-rocha": "node scripts/catalogo/classificar-rocha-completo.mjs",
     "catalogo:html-rocha": "node scripts/catalogo/gerar-html-rocha-catalogo.mjs",

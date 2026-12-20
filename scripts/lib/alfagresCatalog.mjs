@@ -280,6 +280,45 @@ export async function fetchAllAlfagresSlugs({ maxPages = 0 } = {}) {
   return [...slugs].sort();
 }
 
+export function extractImagensFromAlfagres(prod) {
+  const out = [];
+  const seen = new Set();
+  const push = (url, tipo) => {
+    const u = String(url || '').trim();
+    if (!u || seen.has(u)) return;
+    seen.add(u);
+    out.push({ url: u, tipo });
+  };
+  const principal = [];
+  const ambientes = [];
+  const faces = [];
+  for (const img of prod?.images || []) {
+    const tipo = String(img.tipo || 'principal').toLowerCase();
+    const url = img.url || img.image;
+    if (tipo === 'principal' || tipo === 'face') faces.push(url);
+    else if (tipo === 'ambiente') ambientes.push(url);
+    else principal.push(url);
+  }
+  if (prod?.galeria_hero?.big) faces.unshift(prod.galeria_hero.big);
+  if (prod?.imagem_url) faces.push(prod.imagem_url);
+  const peca = [...new Set(faces.filter(Boolean))];
+  if (peca[0]) push(peca[0], 'principal');
+  for (const u of peca.slice(1)) push(u, 'face');
+  if (prod?.imagem_amb_url) ambientes.push(prod.imagem_amb_url);
+  for (const s of prod?.showcase_imagens || []) {
+    if (s?.url && /ambiente/i.test(s.url + (s.tipo || ''))) ambientes.push(s.url);
+  }
+  for (const u of [...new Set(ambientes.filter(Boolean))]) push(u, 'ambiente');
+  for (const u of principal) push(u, 'detalhe');
+  return out;
+}
+
+export function alfagresCatalogCardImageUrl(prod = {}) {
+  const imgs = extractImagensFromAlfagres(prod);
+  const peca = imgs.find((i) => i.tipo === 'principal');
+  return peca?.url || prod?.imagem_url || '';
+}
+
 export async function fetchAllAlfagresProdutos({ onProgress, limit = 0, maxListPages = 0 } = {}) {
   let slugs = await fetchAllAlfagresSlugs({ maxPages: maxListPages });
   if (limit > 0) slugs = slugs.slice(0, limit);

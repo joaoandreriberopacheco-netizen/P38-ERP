@@ -494,7 +494,7 @@ export function buildSavaneB2bLayoutCss(heroBgDataUri = '') {
 }
 
 /** Catálogos B2B com menu hambúrguer + facetas (Savane, Formigres, Carmelo Fior). */
-export const B2B_FACET_FILTER_SKINS = ['savane', 'rocha', 'formigres', 'arielle', 'cejatel', 'gabriela'];
+export const B2B_FACET_FILTER_SKINS = ['savane', 'rocha', 'alfagres', 'formigres', 'arielle', 'cejatel', 'gabriela'];
 
 /** Sufixo repete em cada skin (evita `html[data-skin=a], html[b] .x` que estiliza o `<html>`). */
 export function b2bFacetFilterSelector(suffix = '') {

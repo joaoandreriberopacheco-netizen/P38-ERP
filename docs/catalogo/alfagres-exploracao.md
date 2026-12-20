@@ -107,20 +107,23 @@ Os catálogos B2B P38 hoje assumem um **pacote de campos** (Savane, Formigres, R
 | **Uso × ambiente** | Um eixo “local de uso” | Três campos: **Local de uso (1–5)**, **Ambiente** (interno/externo, ~14 redações), **Tipo** (55% vazio) | Se misturarmos tudo em um filtro, o vendedor **não sabe qual regra vale**. |
 | **Antiderrapante** | Às vezes ligado a textura / LS | **Zero** no texto; só **Linha granilhada** (5 produtos) | Quem busca “antiderrapante” **não acha** pelo filtro padrão. |
 
-### Princípio para o mesmo layout (sem embaralhar)
+### Outros eixos (ainda em aberto)
 
-1. **Local de uso** — legenda **própria Alfagrês (1–5)**, não reutilizar tabela LA/LB dos outros sem tradução (seria errado de negócio). Filtro: “produto **inclui** a classe” quando vier `1 e 3`.
-2. **Textura** — no UI rotular **“Acabamento”** (Mate / Brilhante); não prometer “textura” no sentido Savane.
-3. **Linha** — usar o rail **“Linha”** ou **“Família”** para `mate`, `madeira`, `marmorizada`, etc. (dados do site), **não** Bold/Retificada.
-4. **Ambiente interno/externo** — normalizar para 3–4 valores no **card** ou filtro secundário; não fundir com classe 1–5.
-5. **Ocultar ou fixar** filtros que não fazem sentido: porcelanato, retificado, PEI LA/LB até haver mapeamento explícito.
+- **Ambiente** interno/externo: normalizar no card ou filtro leve; não misturar com classe 1–5.
+- **Ocultar:** porcelanato, retificado, PEI LA/LB.
+- Implementação `gerar-html` modo `alfagres` **só depois** de fechar este pacote de regras.
 
-Isto é **estudo de modelo**; a implementação no `gerar-html` modo `alfagres` virá depois da tua validação.
+## Precificação P38 (sem tabela Alfagrês)
+
+- **m² / palete:** ficha PDF de embalagem (`ALFAGRES_PACKING_REF` em `scripts/lib/alfagresEmbalagem.mjs`).
+- **Peso:** espessura do PDF → kg/m² ≈ 2,4 × espessura (mm); kg/caixa = m²/caixa × kg/m².
+- **R$/m²:** tabela **Formigres** no formato espelho (ex. 31×60 → 34×60), ajustada por  
+  `preco_alfagres = preco_formigres × (kg_m2_alfagres / kg_m2_formigres)`  
+  (mesma ideia de manter o **R$/kg** de referência quando a peça pesa mais ou menos por m²).
 
 ## Lacunas para B2B P38
 
-- **Embalagem** (m²/caixa, caixas/palete, peso): não aparecem de forma estruturada no HTML da ficha — provável fonte PDF interno ou planilha do fabricante.
-- **Preço / estoque:** não público.
+- **Preço oficial Alfagrês / estoque:** não público — catálogo usa estimativa acima.
 - **Imagens:** formato panorâmico (faixas); no catálogo P38 convém recorte/thumb (peça preferir **F1** quando existir).
 
 ## Pipeline no repositório
