@@ -6148,10 +6148,10 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const idPart = String(item.formigres_id || item.codigo_tintao || '')
         .split(':')[0]
         .trim();
-      if (/^\d{2,6}$/.test(idPart)) return idPart;
-      const m = String(item.produto_url || '').match(/\/produto\/([^/]+)\/?/i);
+      if (/^(\\d{2,6})$/.test(idPart)) return idPart;
+      const m = String(item.produto_url || '').match(/\\/produto\\/([^/]+)\\/?/i);
       const slug = m ? m[1].trim() : '';
-      if (/^\d{2,6}$/.test(slug)) return slug;
+      if (/^(\\d{2,6})$/.test(slug)) return slug;
       return idPart || slug || '';
     }
     function catalogCodigoFabricante(item) {
