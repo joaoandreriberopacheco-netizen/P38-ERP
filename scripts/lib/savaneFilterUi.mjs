@@ -107,6 +107,7 @@ export function buildB2bFacetMastheadHtml({
   brandDarkBar = false,
   statBelowHtml = '',
   hubNavHtml = '',
+  logoLinkInnerHtml = '',
 }) {
   const lockupCls = logoWhite
     ? 'savane-masthead-lockup savane-masthead-lockup-white'
@@ -130,7 +131,11 @@ export function buildB2bFacetMastheadHtml({
           <div class="savane-masthead-logo">
             ${menuBtnHtml}
             <a class="savane-masthead-logo-link" href="${brandUrl}" target="_blank" rel="noopener noreferrer" aria-label="${brandLabel}">
-              <img class="${lockupCls}" src="${logoSrc}" alt="${logoAlt}" width="200" height="45" />
+              ${
+                logoLinkInnerHtml
+                  ? logoLinkInnerHtml
+                  : `<img class="${lockupCls}" src="${logoSrc}" alt="${logoAlt}" width="200" height="45" />`
+              }
             </a>
           </div>
           ${hubBlock}

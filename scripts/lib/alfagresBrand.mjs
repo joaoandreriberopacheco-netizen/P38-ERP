@@ -33,6 +33,29 @@ export function alfagresLogoPath() {
   return path.join(ASSETS, ALFAGRES_BRAND.logoFile);
 }
 
+export function alfagresMarkPath() {
+  return path.join(ASSETS, 'alfagres-mark.svg');
+}
+
+/** Mobile: símbolo vermelho + «Alfagrês» lado a lado; desktop mantém PNG completo. */
+export function buildAlfagresMastheadLogoLinkInner({ fullLogoSrc, markSrc, lockupCls, logoAlt }) {
+  return (
+    '<img class="' +
+    lockupCls +
+    ' alfagres-masthead-lockup-full" src="' +
+    fullLogoSrc +
+    '" alt="' +
+    logoAlt +
+    '" width="200" height="45" />' +
+    '<span class="alfagres-masthead-lockup-h" aria-hidden="true">' +
+    '<img class="alfagres-masthead-mark" src="' +
+    markSrc +
+    '" alt="" width="48" height="40" decoding="async" />' +
+    '<span class="alfagres-masthead-wordmark">Alfagrês</span>' +
+    '</span>'
+  );
+}
+
 export function alfagresFormatoGuidePath() {
   return path.join(ASSETS, 'alfagres-referencia-formatos.jpg');
 }
@@ -134,10 +157,53 @@ export function buildAlfagresCatalogLayoutCss() {
     ${s} .b2b-facet-filter-fab:hover {
       background: ${b.primaryDark};
     }
+    ${s} .alfagres-masthead-lockup-h {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    ${s} .alfagres-masthead-mark {
+      flex: 0 0 auto;
+      width: 46px;
+      height: auto;
+      display: block;
+    }
+    ${s} .alfagres-masthead-wordmark {
+      font-family: "Montserrat", "Inter", sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.05rem, 4.2vw, 1.35rem);
+      letter-spacing: 0.04em;
+      color: #fff;
+      line-height: 1.05;
+      white-space: nowrap;
+    }
+    ${s} .alfagres-masthead-lockup-full {
+      max-height: 48px;
+      width: auto;
+      filter: brightness(0) invert(1);
+    }
     ${s} .b2b-facet-masthead-logo img {
       max-height: 42px;
       width: auto;
       filter: brightness(0) invert(1);
+    }
+    @media (max-width: 899px) {
+      ${s} .alfagres-masthead-lockup-full {
+        display: none !important;
+      }
+      ${s} .alfagres-masthead-lockup-h {
+        display: flex;
+      }
+      ${s} .savane-masthead-logo .savane-masthead-logo-link {
+        padding-top: 8px;
+        padding-bottom: 8px;
+      }
+    }
+    @media (min-width: 900px) {
+      ${s} .alfagres-masthead-lockup-h {
+        display: none !important;
+      }
     }
     ${s} .load-logo-alfagres img {
       max-width: min(260px, 70vw);
