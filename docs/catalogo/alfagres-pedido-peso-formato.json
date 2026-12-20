@@ -1,0 +1,32 @@
+{
+  "fonte": "Pedido alfagres.pdf (pedido P38)",
+  "extraidoEm": "2026-12-20",
+  "colunas": ["kg_por_m2", "m2_por_palete", "peso_kg_palete", "caixas_por_palete"],
+  "formatos": {
+    "31x31": {
+      "kg_por_m2": 12.69,
+      "m2_por_palete": 112.32,
+      "peso_kg_palete": 1425,
+      "caixas_por_palete": 54,
+      "m2_por_caixa": 2.08,
+      "peso_kg_caixa": 26.39
+    },
+    "31x60": {
+      "kg_por_m2": 13.94,
+      "m2_por_palete": 99.84,
+      "peso_kg_palete": 1392,
+      "caixas_por_palete": 48,
+      "m2_por_caixa": 2.08,
+      "peso_kg_caixa": 29
+    },
+    "45x45": {
+      "kg_por_m2": 13.14,
+      "m2_por_palete": 97.44,
+      "peso_kg_palete": 1280,
+      "caixas_por_palete": 48,
+      "m2_por_caixa": 2.03,
+      "peso_kg_caixa": 26.67
+    }
+  },
+  "nota": "15x60 e 56x56 não constam neste pedido; kg/m² calibrado por espessura da ficha (âncora 31×31 do PDF)."
+}

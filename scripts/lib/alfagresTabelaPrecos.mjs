@@ -2,7 +2,7 @@
  * Preços Alfagrês — sem tabela oficial: ajuste pela relação peso/m² vs Formigres.
  *
  * R$/m² Alfagrês = R$/m² Formigres(ref) × (kg/m² Alfagrês ÷ kg/m² Formigres ref)
- * kg/m² Alfagrês = ficha PDF (por formato); fallback espessura × densidade.
+ * kg/m² Alfagrês = PDF Pedido alfagres (por formato); calibrado por espessura quando ausente.
  */
 import { normFmt } from './formigresCatalog.mjs';
 import { resolvePrecoFormigres, TABELA_FORMIGRES_META } from './formigresTabelaPrecos.mjs';
