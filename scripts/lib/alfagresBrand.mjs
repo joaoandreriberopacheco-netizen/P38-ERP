@@ -195,8 +195,48 @@ export function buildAlfagresCatalogLayoutCss() {
       justify-content: flex-end;
       align-items: center;
     }
+    ${s} .pedido-meta-uso-sq {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      min-width: 30px;
+      height: 30px;
+      padding: 0 4px;
+      background: ${b.primary};
+      color: #fff;
+      font-family: "Montserrat", "Inter", sans-serif;
+      font-weight: 700;
+      font-size: 0.62rem;
+      letter-spacing: 0.02em;
+      line-height: 1;
+      border-radius: 2px;
+      vertical-align: middle;
+    }
     ${s} .catalog-card-alfagres-uso .pedido-meta-uso-sq {
       margin: 0;
+    }
+    ${s} .pedido-meta-textura,
+    ${s} .catalog-textura-badge {
+      display: inline-block;
+      font-weight: 600;
+      font-size: 0.68rem;
+      letter-spacing: 0.02em;
+      color: ${b.primaryDark};
+      background: rgba(${b.primaryRgb}, 0.12);
+      border: 1px solid rgba(${b.primaryRgb}, 0.22);
+      border-radius: 999px;
+      padding: 2px 8px;
+      vertical-align: middle;
+      line-height: 1.25;
+      max-width: 100%;
+    }
+    ${s} .catalog-meta-alfagres-cod {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: ${b.muted};
     }
     ${s} .catalog-card-alfagres-uso-ph {
       visibility: hidden;

@@ -6085,7 +6085,17 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     function renderTexturaBadge(item) {
       const label = catalogTexturaBadgeLabel(item);
       if (!label) return '';
-      return '<span class="pedido-meta-textura" title="' + esc(catalogFacetTextureBadgeTitle(item)) + '">' + esc(label) + '</span>';
+      const chipCls =
+        CATALOG_SKIN === 'alfagres' ? ' pedido-meta-textura catalog-textura-badge' : ' pedido-meta-textura';
+      return (
+        '<span class="' +
+        chipCls.trim() +
+        '" title="' +
+        esc(catalogFacetTextureBadgeTitle(item)) +
+        '">' +
+        esc(label) +
+        '</span>'
+      );
     }
     function renderMarcaNomeBadge(item) {
       if (CATALOG_SKIN !== 'cejatel' || !CEJATEL_CONSOLIDADO) return '';
@@ -6133,8 +6143,22 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       );
     }
     /** Código que o representante usa no lançamento — por marca (nunca id interno P38 / «tintão»). */
+    function alfagresCodigoModelo(item) {
+      if (!item) return '';
+      const idPart = String(item.formigres_id || item.codigo_tintao || '')
+        .split(':')[0]
+        .trim();
+      if (/^\d{2,6}$/.test(idPart)) return idPart;
+      const m = String(item.produto_url || '').match(/\/produto\/([^/]+)\/?/i);
+      const slug = m ? m[1].trim() : '';
+      if (/^\d{2,6}$/.test(slug)) return slug;
+      return idPart || slug || '';
+    }
     function catalogCodigoFabricante(item) {
       if (!item) return '';
+      if (CATALOG_SKIN === 'alfagres') {
+        return alfagresCodigoModelo(item);
+      }
       if (CATALOG_SKIN === 'savane') {
         return String(item.referencia || '').trim();
       }
@@ -6161,7 +6185,15 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       return '<span class="catalog-meta-colecao" title="Coleção / linha">' + esc(col) + '</span>';
     }
     function renderFabricanteCatalogMeta(item) {
-      if (CATALOG_SKIN === 'alfagres') return '';
+      if (CATALOG_SKIN === 'alfagres') {
+        const code = alfagresCodigoModelo(item);
+        if (!code) return '';
+        return (
+          '<span class="catalog-meta-fabricante catalog-meta-alfagres-cod" title="Código do modelo Alfagrês (site / pedido)">Cód. ' +
+          esc(code) +
+          '</span>'
+        );
+      }
       if (CATALOG_SKIN === 'gabriela') return renderGabriellaCatalogMeta(item);
       if (CATALOG_SKIN === 'rocha') {
         const ref = catalogCodigoFabricante(item);
@@ -7353,6 +7385,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     }
     function printPedidoPrintCss(pageWmm, pageHmm) {
       const savanePdf = CATALOG_SKIN === 'savane';
+      const alfagresPdf = CATALOG_SKIN === 'alfagres';
       const accent = PDF_PRINT_ACCENT ? PDF_PRINT_ACCENT : '#b01219';
       const headColor = PDF_PRINT_HEAD ? PDF_PRINT_HEAD : '#2f2f2f';
       const fontStack = savanePdf
@@ -7366,7 +7399,25 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const pageRule = pageHmm != null
         ? '@page { size: ' + pageWmm + 'mm ' + pageHmm + 'mm; margin: 3mm 2mm; }'
         : '@page { size: A4 portrait; margin: 8mm 6mm; }';
+      const printColorExact =
+        '.print-sheet, .print-sheet * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }';
+      const alfagresPdfBadgeCss = alfagresPdf
+        ? '.print-cards .catalog-card-print .catalog-card-alfagres-uso-ph { display: none !important; visibility: hidden !important; }' +
+          '.print-cards .catalog-card-print .catalog-card-alfagres-spec { display: block !important; width: 100%; margin-top: 5px; }' +
+          '.print-cards .catalog-card-print .catalog-card-alfagres-fmt-uso { display: flex !important; align-items: center; justify-content: space-between; gap: 8px; }' +
+          '.print-cards .catalog-card-print .pedido-meta-uso-sq { display: inline-flex !important; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 3px; background: ' +
+          accent +
+          ' !important; color: #fff !important; font-family: Montserrat, sans-serif; font-weight: 700; font-size: 9px; line-height: 1; border-radius: 2px; }' +
+          '.print-cards .catalog-card-print .catalog-card-alfagres-textura-row { display: block !important; margin-top: 4px; }' +
+          '.print-cards .catalog-card-print .catalog-card-alfagres-textura-row .pedido-meta-textura,' +
+          '.print-cards .catalog-card-print .catalog-card-alfagres-textura-row .catalog-textura-badge { display: inline-block !important; font-size: 8px; font-weight: 600; padding: 2px 6px; line-height: 1.25; color: ' +
+          accent +
+          ' !important; background: rgba(235,49,55,.12) !important; border: 1px solid rgba(235,49,55,.28) !important; border-radius: 999px; }' +
+          '.print-cards .catalog-card-print .catalog-meta-alfagres-cod { display: block !important; font-size: 9px; font-weight: 700; color: #5a5a5a; margin-top: 3px; letter-spacing: .04em; }'
+        : '';
       return pageRule +
+        printColorExact +
+        alfagresPdfBadgeCss +
         '*, *::before, *::after { box-sizing: border-box; }' +
         'html { margin: 0; padding: 0; color-scheme: only light; background: #ffffff !important; }' +
         'body { margin: 0; padding: 0; background: #ffffff !important; color: #5a5a5a !important; }' +
