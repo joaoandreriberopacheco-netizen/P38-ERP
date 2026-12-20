@@ -57,6 +57,29 @@ Na ficha HTML o campo vem como **Local de Uso**, em texto livre, por exemplo:
 
 **Para o catálogo B2B (mesmo layout):** o filtro **Local de uso** pode usar esta legenda 1–5 (como o menu LA/LB nos outros portfólios), filtrando por “o produto **inclui** esta classe” quando o texto trouxer combinações (`1 e 3`).
 
+## Por que “embola” os nossos filtros padrão
+
+Os catálogos B2B P38 hoje assumem um **pacote de campos** (Savane, Formigres, Rocha, Carmelo, Gabriella). A Alfagrês **não segue o mesmo dicionário** — se reaproveitarmos o motor sem adaptar, os filtros ficam confusos ou vazios.
+
+| Nosso parâmetro (menu lateral) | O que esperamos hoje | O que a Alfagrês dá | Problema |
+|--------------------------------|---------------------|---------------------|----------|
+| **Local de uso** | Códigos **PEI / NBR** (LA, LB, LC, LD…) com legenda fixa | **Classes 1–5** + texto livre (`1 e 3 – Tráfego Médio`) | O motor procura `LA`/`LB` e **não acha**; cada texto vira um chip diferente ou some do filtro. |
+| **Textura** | `tipologia` / acabamento (PEDRA, CIMENTO, POLIDO…) | Só **Mate** e **Brilhante** em “Acabamento Superficial” | Filtro de textura fica com **2 botões**; o desenho (madeira, mármore…) não está aqui. |
+| **Linha** | **Bold / Retificada** (ou coleção Rocha) | **Linha visual** (Madeira, Marmorizada, Mate Relevo…) | Mesma palavra “Mate” aparece como **linha** e como **acabamento**. “Retificada” **quase não existe**. |
+| **Material** | Cerâmica vs porcelanato | Tudo tratado como cerâmica no portal | Filtro de material **não separa** nada útil. |
+| **Uso × ambiente** | Um eixo “local de uso” | Três campos: **Local de uso (1–5)**, **Ambiente** (interno/externo, ~14 redações), **Tipo** (55% vazio) | Se misturarmos tudo em um filtro, o vendedor **não sabe qual regra vale**. |
+| **Antiderrapante** | Às vezes ligado a textura / LS | **Zero** no texto; só **Linha granilhada** (5 produtos) | Quem busca “antiderrapante” **não acha** pelo filtro padrão. |
+
+### Princípio para o mesmo layout (sem embaralhar)
+
+1. **Local de uso** — legenda **própria Alfagrês (1–5)**, não reutilizar tabela LA/LB dos outros sem tradução (seria errado de negócio). Filtro: “produto **inclui** a classe” quando vier `1 e 3`.
+2. **Textura** — no UI rotular **“Acabamento”** (Mate / Brilhante); não prometer “textura” no sentido Savane.
+3. **Linha** — usar o rail **“Linha”** ou **“Família”** para `mate`, `madeira`, `marmorizada`, etc. (dados do site), **não** Bold/Retificada.
+4. **Ambiente interno/externo** — normalizar para 3–4 valores no **card** ou filtro secundário; não fundir com classe 1–5.
+5. **Ocultar ou fixar** filtros que não fazem sentido: porcelanato, retificado, PEI LA/LB até haver mapeamento explícito.
+
+Isto é **estudo de modelo**; a implementação no `gerar-html` modo `alfagres` virá depois da tua validação.
+
 ## Lacunas para B2B P38
 
 - **Embalagem** (m²/caixa, caixas/palete, peso): não aparecem de forma estruturada no HTML da ficha — provável fonte PDF interno ou planilha do fabricante.
