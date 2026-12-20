@@ -129,23 +129,70 @@ export function parseAlfagresGaleriaFaces(html = '') {
   };
 }
 
+function bestAmbienteUrlFromImgTag(tag = '') {
+  let url = tag.match(/\bsrc="([^"]+)"/i)?.[1] || '';
+  const srcset = tag.match(/\bsrcset="([^"]+)"/i)?.[1];
+  if (srcset) {
+    const parts = srcset
+      .split(',')
+      .map((s) => s.trim().split(/\s+/)[0])
+      .filter(Boolean);
+    const full = parts.find((u) =>
+      /\/wp-content\/uploads\/[^"'\s]+-Ambiente\.(?:jpe?g|png|webp)$/i.test(u),
+    );
+    if (full) return full;
+    if (/ambiente/i.test(url) && parts.length) {
+      const noDims = parts.find((u) => !/-\d+x\d+\.(?:jpe?g|png|webp)$/i.test(u));
+      if (noDims) return noDims;
+    }
+  }
+  return url ? bestBigUrl(url) : '';
+}
+
+function parseAmbienteUrlsFromHtml(html = '') {
+  const urls = [];
+  const re =
+    /https:\/\/www\.alfagres\.com\.br\/wp-content\/uploads\/\d{4}\/\d{2}\/[^"'\\s<>]+-Ambiente\.(?:jpe?g|png|webp)/gi;
+  let m;
+  while ((m = re.exec(html))) {
+    const u = bestBigUrl(m[0]);
+    if (u && !urls.includes(u)) urls.push(u);
+  }
+  return urls;
+}
+
 /** Bloco **showcase** (abaixo): fotos de ambiente e aplicações decorativas. */
 export function parseAlfagresShowcaseImagens(html = '') {
-  const block =
+  let block =
     html.match(/<div class="row wrapper showcase">([\s\S]*?)<\/div><!-- \.row -->/i)?.[1] || '';
-  const urls = [];
-  const imgRe = /src="(https:\/\/www\.alfagres\.com\.br\/wp-content\/uploads\/[^"]+\.(?:jpg|jpeg|png|webp))"/gi;
-  let m;
-  while ((m = imgRe.exec(block))) {
-    if (!urls.includes(m[1])) urls.push(m[1]);
+  if (!block) {
+    block = html.match(/class="[^"]*\bshowcase\b[^"]*"[^>]*>([\s\S]{0,16000})/i)?.[1] || '';
   }
-  return urls.map((url) => {
+  const urls = [];
+  const imgTagRe = /<img\b[^>]*>/gi;
+  let tag;
+  while ((tag = imgTagRe.exec(block))) {
+    const url = bestAmbienteUrlFromImgTag(tag[0]);
+    if (url && !urls.includes(url)) urls.push(url);
+  }
+  if (!urls.length) {
+    for (const url of parseAmbienteUrlsFromHtml(block)) {
+      if (!urls.includes(url)) urls.push(url);
+    }
+  }
+  const mapped = urls.map((url) => {
     const low = url.toLowerCase();
     let tipo = 'showcase';
     if (/ambiente/i.test(low)) tipo = 'ambiente';
     else if (/transpasse|escama|espinha/i.test(low)) tipo = 'aplicacao';
     return { url, tipo };
   });
+  if (!mapped.some((s) => s.tipo === 'ambiente')) {
+    for (const url of parseAmbienteUrlsFromHtml(html)) {
+      if (!mapped.some((s) => s.url === url)) mapped.push({ url, tipo: 'ambiente' });
+    }
+  }
+  return mapped;
 }
 
 function parseNumeroFaces(html = '') {
@@ -240,6 +287,13 @@ export function extractImagensFromAlfagres(prod) {
   if (prod?.imagem_amb_url) ambUrls.push(prod.imagem_amb_url);
   for (const s of prod?.showcase_imagens || []) {
     if (s?.tipo === 'ambiente' && s.url) ambUrls.push(s.url);
+  }
+  for (const url of prod?.galeria_fancybox || []) {
+    if (url && /ambiente/i.test(url)) ambUrls.push(bestBigUrl(url));
+  }
+  for (const im of prod?.images || []) {
+    const u = im?.url || im?.image;
+    if (im?.tipo === 'ambiente' && u) ambUrls.push(bestBigUrl(u));
   }
   for (const u of [...new Set(ambUrls.filter(Boolean))]) push(u, 'ambiente');
 
