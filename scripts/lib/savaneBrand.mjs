@@ -457,6 +457,15 @@ export function buildSavaneB2bLayoutCss(heroBgDataUri = '') {
         object-fit: contain;
         object-position: center;
       }
+      ${s} .catalog-card-thumb-btn.catalog-card-thumb-square .pedido-card-thumb {
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        max-height: none;
+        aspect-ratio: unset;
+        object-fit: cover;
+        object-position: center;
+      }
       ${s} .pedido-col-foto .catalog-card-thumb-formato,
       ${s} .pedido-col-foto .thumb-btn.catalog-card-thumb-formato {
         display: inline-flex;
@@ -473,6 +482,15 @@ export function buildSavaneB2bLayoutCss(heroBgDataUri = '') {
         max-height: 100%;
         aspect-ratio: var(--thumb-aspect, 1);
         object-fit: contain;
+      }
+      ${s} .pedido-col-foto .catalog-card-thumb-square .pedido-card-thumb,
+      ${s} .pedido-col-foto .thumb-btn.catalog-card-thumb-square img {
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        max-height: none;
+        aspect-ratio: unset;
+        object-fit: cover;
       }
       ${s} .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .pedido-card-head {
         grid-template-columns: 72px minmax(0, 1fr);
@@ -1129,6 +1147,15 @@ function b2bRichCatalogCardCss(scope) {
     }
     ${scope} .catalog-card-carmelo .catalog-card-thumb-btn.catalog-card-thumb-formato .pedido-card-thumb {
       aspect-ratio: var(--thumb-aspect, 1);
+    }
+    ${scope} .catalog-card-carmelo .catalog-card-thumb-btn.catalog-card-thumb-square .pedido-card-thumb {
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      aspect-ratio: unset;
+      object-fit: cover;
+      object-position: center;
     }
     ${scope} .catalog-card-carmelo .pedido-card-thumb-empty {
       width: var(--carmelo-card-thumb);

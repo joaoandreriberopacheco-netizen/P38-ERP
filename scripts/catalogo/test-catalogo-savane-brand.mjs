@@ -44,7 +44,8 @@ const checks = {
     html.includes('catalog-card-emb-hint') &&
     html.includes(':not(.catalog-card-carmelo) .pedido-card-spec'),
   thumbShowFullPiece:
-    html.includes('catalogThumbAspectForItem') &&
+    html.includes('catalogThumbFormatForItem') &&
+    html.includes('catalog-card-thumb-square') &&
     html.includes("catalogFormatoAspectRatio(item?.formato)") &&
     html.includes('html[data-skin="savane"] .catalog-card-carmelo .catalog-card-thumb-btn .pedido-card-thumb') &&
     html.includes('object-fit: contain') &&
