@@ -164,6 +164,10 @@ export function buildAlfagresCatalogLayoutCss() {
     ${s} .catalog-card-thumb-btn .pedido-card-thumb {
       object-fit: contain;
     }
+    ${s} .catalog-card-carmelo .catalog-card-thumb-btn.catalog-card-thumb-formato .pedido-card-thumb {
+      object-fit: contain;
+      object-position: center;
+    }
     ${s} .savane-filter-tag--legend .savane-filter-tag-badge {
       background: ${b.primary};
       color: #fff;

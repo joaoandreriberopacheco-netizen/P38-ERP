@@ -6410,6 +6410,19 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       if (!sides) return '';
       return sides.w + ' / ' + sides.h;
     }
+    /** Moldura do thumb: Alfagrês fotografa a face com o lado maior na horizontal (ex. 31×60 → 60/31). */
+    function catalogThumbDisplayAspect(fmtRaw) {
+      const sides = catalogFormatoSides(fmtRaw);
+      if (!sides) return '';
+      const w = sides.w;
+      const h = sides.h;
+      if (CATALOG_SKIN === 'alfagres' && w !== h) {
+        const major = Math.max(w, h);
+        const minor = Math.min(w, h);
+        return major + ' / ' + minor;
+      }
+      return w + ' / ' + h;
+    }
     function catalogFormatoIsSquareish(fmt) {
       const sides = catalogFormatoSides(fmt);
       if (!sides) return false;
@@ -6436,9 +6449,9 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         return { cls: ' catalog-card-thumb-square', style: '' };
       }
       const fmtAspect =
-        catalogFormatoAspectRatio(item?.formato) ||
-        catalogFormatoAspectRatio(item?.formato_label) ||
-        catalogFormatoAspectRatio(item?.dimensao) ||
+        catalogThumbDisplayAspect(fmtRaw) ||
+        catalogThumbDisplayAspect(item?.formato_label) ||
+        catalogThumbDisplayAspect(item?.dimensao) ||
         '';
       if (fmtAspect) {
         return {
