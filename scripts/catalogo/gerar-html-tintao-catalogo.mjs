@@ -20,6 +20,7 @@ import { extractImagensFromCejatel, cejatelProdutoPageUrl } from '../lib/cejatel
 import { extractImagensFromSavane, savaneProdutoPageUrl } from '../lib/savaneCatalog.mjs';
 import { extractImagensFromRocha, rochaProdutoPageUrl } from '../lib/rochaCatalog.mjs';
 import { extractImagensFromAlfagres, alfagresProdutoUrl } from '../lib/alfagresCatalog.mjs';
+import { composeAlfagresTexturaChipLabel } from '../lib/alfagresTextureChip.mjs';
 import { loadSnapshotFromFile } from '../lib/formigresSnapshot.mjs';
 import { loadSnapshotFromFile as loadSavaneSnapshotFromFile } from '../lib/savaneSnapshot.mjs';
 import { loadSnapshotFromFile as loadRochaSnapshotFromFile } from '../lib/rochaSnapshot.mjs';
@@ -991,6 +992,13 @@ function slimItem(item) {
     linha_colecao: item.linha_colecao || '',
     linha_label: item.linha_label || '',
     linha_rt: item.linha_rt || '',
+    textura_chip_label:
+      CFG.skin === 'alfagres'
+        ? composeAlfagresTexturaChipLabel(
+            item.textura_label || item.linha_label || '',
+            item.acabamento_label || item.formigres_acabamento || '',
+          )
+        : '',
   };
 }
 
@@ -5954,8 +5962,12 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     function catalogTexturaBadgeLabel(item) {
       if (!b2bFacetCardSkins()) return '';
       if (CATALOG_SKIN === 'alfagres') {
+        const chip = String(item.textura_chip_label || '').trim();
+        if (chip) return chip;
         const linha = String(item.textura_label || item.linha_label || '').trim();
-        if (linha) return linha;
+        const acab = String(item.acabamento_label || item.formigres_acabamento || '').trim();
+        if (linha && acab && linha.toLowerCase() !== acab.toLowerCase()) return linha + ' · ' + acab;
+        return linha || acab;
       }
       if (CATALOG_SKIN === 'savane') {
         const tip = String(item.tipologia || item.textura_fabricante || '').trim();
@@ -5975,16 +5987,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       return String(item.acabamento_label || item.formigres_acabamento || '').trim();
     }
     function renderAlfagresAcabamentoBadge(item) {
-      if (CATALOG_SKIN !== 'alfagres') return '';
-      const acab = String(item.acabamento_label || item.formigres_acabamento || '').trim();
-      if (!acab || acab === '—') return '';
-      return (
-        '<span class="pedido-meta-textura pedido-meta-acabamento" title="' +
-        esc('Acabamento superficial — ' + acab) +
-        '">' +
-        esc(acab) +
-        '</span>'
-      );
+      return '';
     }
     function catalogLinhaBadgeLabel(item) {
       if (CATALOG_SKIN === 'rocha') {
@@ -6049,14 +6052,14 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         : CATALOG_SKIN === 'gabriela'
           ? (item.tipologia || item.textura_label || item.acabamento_label || item.formigres_acabamento || '')
           : CATALOG_SKIN === 'alfagres'
-            ? (item.textura_label || item.linha_label || '')
+            ? (item.textura_chip_label || item.textura_label || item.linha_label || '')
             : (item.textura_fabricante || item.textura_label || '');
       const noun = CATALOG_SKIN === 'savane'
         ? 'Tipologia'
         : CATALOG_SKIN === 'gabriela'
           ? 'Acabamento'
           : CATALOG_SKIN === 'alfagres'
-            ? 'Textura (linha visual)'
+            ? 'Textura e acabamento'
             : 'Textura / superfície';
       return raw ? (noun + ' — ' + raw) : (noun + ' — especificação de fábrica');
     }
