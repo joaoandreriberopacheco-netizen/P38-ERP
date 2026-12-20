@@ -6394,28 +6394,50 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const hay = normalize((row.dataset.search || '') + ' ' + (row.textContent || ''));
       return terms.some((t) => hay.includes(t));
     }
-    function catalogFormatoAspectRatio(fmt) {
+    function catalogFormatoSides(fmt) {
       const raw = String(fmt || '').trim();
       const m = raw.match(/(\d+(?:[.,]\d+)?)\s*[x×X]\s*(\d+(?:[.,]\d+)?)/i);
-      if (!m) return '';
+      if (!m) return null;
       const w = parseFloat(m[1].replace(',', '.'));
       const h = parseFloat(m[2].replace(',', '.'));
-      if (!w || !h) return '';
-      return w + ' / ' + h;
+      if (!w || !h) return null;
+      return { w, h };
     }
-    function catalogThumbAspectForItem(item) {
-      if (!b2bFacetCardSkins()) return '';
-      return (
+    function catalogFormatoAspectRatio(fmt) {
+      const sides = catalogFormatoSides(fmt);
+      if (!sides) return '';
+      return sides.w + ' / ' + sides.h;
+    }
+    function catalogFormatoIsSquareish(fmt) {
+      const sides = catalogFormatoSides(fmt);
+      if (!sides) return false;
+      const ratio = sides.w / sides.h;
+      return ratio >= 0.88 && ratio <= 1.12;
+    }
+    function catalogThumbFormatForItem(item) {
+      if (!b2bFacetCardSkins()) return { cls: '', style: '' };
+      const fmtRaw =
+        item?.formato || item?.formato_label || item?.dimensao || '';
+      if (catalogFormatoIsSquareish(fmtRaw)) {
+        return { cls: ' catalog-card-thumb-square', style: '' };
+      }
+      const fmtAspect =
         catalogFormatoAspectRatio(item?.formato) ||
         catalogFormatoAspectRatio(item?.formato_label) ||
         catalogFormatoAspectRatio(item?.dimensao) ||
-        '1 / 1'
-      );
+        '';
+      if (fmtAspect) {
+        return {
+          cls: ' catalog-card-thumb-formato',
+          style: ' style="--thumb-aspect: ' + fmtAspect + ';"',
+        };
+      }
+      return { cls: '', style: '' };
     }
     function renderCatalogCardThumb(item, cod, titulo, imgs, img) {
-      const fmtAspect = catalogThumbAspectForItem(item);
-      const fmtCls = fmtAspect ? ' catalog-card-thumb-formato' : '';
-      const fmtStyle = fmtAspect ? ' style="--thumb-aspect: ' + fmtAspect + ';"' : '';
+      const fmt = catalogThumbFormatForItem(item);
+      const fmtCls = fmt.cls;
+      const fmtStyle = fmt.style;
       if (!img) {
         return '<span class="pedido-card-thumb pedido-card-thumb-empty' + fmtCls + '"' + fmtStyle + ' aria-hidden="true">—</span>';
       }
