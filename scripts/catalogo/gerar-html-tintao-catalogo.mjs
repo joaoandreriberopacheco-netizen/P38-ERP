@@ -6142,6 +6142,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       return '<span class="catalog-meta-colecao" title="Coleção / linha">' + esc(col) + '</span>';
     }
     function renderFabricanteCatalogMeta(item) {
+      if (CATALOG_SKIN === 'alfagres') return '';
       if (CATALOG_SKIN === 'gabriela') return renderGabriellaCatalogMeta(item);
       if (CATALOG_SKIN === 'rocha') {
         const ref = catalogCodigoFabricante(item);
@@ -6525,6 +6526,14 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         valueClass: 'catalog-card-spec-sub',
       });
       const spec = renderPedidoSpecTable(specCells, { pdf: !!opts.pdf });
+      const carmeloMeta = renderCarmeloCatalogMeta(item, cod);
+      const gemeasLine = renderGemeasMarcasLine(item, 'catalog');
+      const embHint =
+        CATALOG_SKIN === 'gabriela' ? '' : '<p class="catalog-card-emb-hint">' + esc(fmtPorPaleteText(item)) + '</p>';
+      const metaInner = (gemeasLine || carmeloMeta)
+        ? gemeasLine + (carmeloMeta ? '<div class="pedido-card-meta">' + carmeloMeta + '</div>' : '')
+        : '';
+      const metaBlock = metaInner || embHint ? '<div class="catalog-card-meta-block">' + metaInner + embHint + '</div>' : '';
       const head =
         '<div class="pedido-card-head catalog-card-head-carmelo">' +
         thumb +
@@ -6532,11 +6541,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         '<div class="catalog-card-text-col">' +
         titleLine +
         '<div class="catalog-card-spec-block">' + renderCatalogCardBadgeRow(item) + '</div>' +
-        '<div class="catalog-card-meta-block">' +
-        renderGemeasMarcasLine(item, 'catalog') +
-        '<div class="pedido-card-meta">' + renderCarmeloCatalogMeta(item, cod) + '</div>' +
-        (CATALOG_SKIN === 'gabriela' ? '' : '<p class="catalog-card-emb-hint">' + esc(fmtPorPaleteText(item)) + '</p>') +
-        '</div></div></div></div>';
+        metaBlock +
+        '</div></div></div>';
       return (
         '<article class="catalog-card catalog-card-b2b catalog-card-carmelo pedido-card model-row' +
         (qty > 0 ? ' has-qty' : '') +

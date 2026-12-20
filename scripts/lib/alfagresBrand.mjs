@@ -196,5 +196,15 @@ export function buildAlfagresCatalogLayoutCss() {
     ${s} .catalog-card-alfagres-textura-row .pedido-meta-textura {
       margin-left: 0;
     }
+    ${s} .catalog-card-carmelo .pedido-card-title.catalog-title-versalete,
+    ${s} .catalog-card-carmelo .pedido-row-title-line .catalog-title-versalete {
+      font-size: 1.08rem;
+      line-height: 1.32;
+    }
+    ${s} .catalog-card-alfagres-fmt .pedido-meta-formato {
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
   `;
 }
