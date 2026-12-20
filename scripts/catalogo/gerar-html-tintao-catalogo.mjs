@@ -5587,7 +5587,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       if (CATALOG_SKIN === 'pagleve') {
         return item.formigres_titulo || item.catalogo_nome_modelo || item.modelo || item.descricao || '';
       }
-      if (CATALOG_SKIN === 'rocha') {
+      if (CATALOG_SKIN === 'rocha' || CATALOG_SKIN === 'alfagres') {
         const raw =
           item.catalogo_nome_modelo || item.formigres_titulo || item.descricao || '';
         return String(raw).replace(/\s*·\s*\d+\s*[x×]\s*\d+\s*$/i, '').trim() || raw;
@@ -6074,8 +6074,29 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       if (!m) return '';
       return '<span class="pedido-meta-marca" title="Linha / marca">' + esc(m) + '</span>';
     }
+    function renderAlfagresCardSpecBlock(item) {
+      const fmt = renderFormatoBadge(item);
+      const uso = renderUsoCodeSquare(item);
+      const tex = renderTexturaBadge(item);
+      if (!fmt && !uso && !tex) return '';
+      const usoSlot = uso || '<span class="pedido-meta-uso-sq catalog-card-alfagres-uso-ph" aria-hidden="true">&nbsp;</span>';
+      return (
+        '<div class="catalog-card-alfagres-spec" aria-label="Formato, local de uso e textura">' +
+        '<div class="catalog-card-alfagres-fmt-uso">' +
+        '<div class="catalog-card-alfagres-fmt">' +
+        fmt +
+        '</div>' +
+        '<div class="catalog-card-alfagres-uso">' +
+        usoSlot +
+        '</div>' +
+        '</div>' +
+        (tex ? '<div class="catalog-card-alfagres-textura-row">' + tex + '</div>' : '') +
+        '</div>'
+      );
+    }
     function renderCatalogCardBadgeRow(item) {
       if (!b2bFacetCardSkins()) return '';
+      if (CATALOG_SKIN === 'alfagres') return renderAlfagresCardSpecBlock(item);
       const parts = [
         renderMarcaNomeBadge(item),
         renderFormatoBadge(item),

@@ -155,5 +155,46 @@ export function buildAlfagresCatalogLayoutCss() {
       background: ${b.primary};
       color: #fff;
     }
+    ${s} .catalog-card-alfagres-spec {
+      width: 100%;
+      margin-top: 6px;
+    }
+    ${s} .catalog-card-alfagres-fmt-uso {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 10px;
+      min-height: 30px;
+    }
+    ${s} .catalog-card-alfagres-fmt {
+      flex: 1 1 auto;
+      min-width: 0;
+      text-align: left;
+    }
+    ${s} .catalog-card-alfagres-uso {
+      flex: 0 0 36px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+    }
+    ${s} .catalog-card-alfagres-uso .pedido-meta-uso-sq {
+      margin: 0;
+    }
+    ${s} .catalog-card-alfagres-uso-ph {
+      visibility: hidden;
+      pointer-events: none;
+    }
+    ${s} .catalog-card-alfagres-textura-row {
+      margin-top: 6px;
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-start;
+    }
+    ${s} .catalog-card-alfagres-textura-row .pedido-meta-textura {
+      margin-left: 0;
+    }
   `;
 }
