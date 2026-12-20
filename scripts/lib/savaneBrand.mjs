@@ -512,7 +512,7 @@ export function buildSavaneB2bLayoutCss(heroBgDataUri = '') {
 }
 
 /** Catálogos B2B com menu hambúrguer + facetas (Savane, Formigres, Carmelo Fior). */
-export const B2B_FACET_FILTER_SKINS = ['savane', 'formigres', 'arielle', 'cejatel', 'gabriela'];
+export const B2B_FACET_FILTER_SKINS = ['savane', 'rocha', 'alfagres', 'formigres', 'arielle', 'cejatel', 'gabriela'];
 
 /** Sufixo repete em cada skin (evita `html[data-skin=a], html[b] .x` que estiliza o `<html>`). */
 export function b2bFacetFilterSelector(suffix = '') {
@@ -1156,7 +1156,7 @@ function b2bRichCatalogCardCss(scope) {
       max-width: none;
       max-height: none;
       aspect-ratio: unset;
-      object-fit: contain;
+      object-fit: cover;
       object-position: center;
       border-radius: 0;
     }
@@ -2202,10 +2202,15 @@ export function buildSavaneFilterNavCss() {
       color: rgba(255,255,255,.9);
     }
     ${f(' .savane-filter-sidebar .savane-filter-tag--legend.is-on')} {
-      background: rgba(255,255,255,.14);
+      background: rgba(255,255,255,.16);
+      border-color: rgba(255,255,255,.38);
+      color: #fff;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.12), 0 0 0 2px var(--accent, ${b.gold});
+    }
+    ${f(' .savane-filter-sidebar .savane-filter-tag--legend.is-on:hover')} {
+      background: rgba(255,255,255,.22);
       border-color: rgba(255,255,255,.45);
       color: #fff;
-      box-shadow: inset 0 0 0 1px rgba(255,255,255,.25);
     }
     ${f(' .savane-filter-sidebar .savane-filter-tag--legend.is-on .savane-filter-tag-badge')} {
       box-shadow: 0 0 0 2px #fff;
@@ -2228,16 +2233,17 @@ export function buildSavaneFilterNavCss() {
       line-height: 1.25;
       transition: background .12s, border-color .12s, color .12s;
     }
-    ${f(' .savane-filter-sidebar .savane-filter-tag.is-on')} {
-      background: #fff;
-      border-color: #fff;
-      color: #1c1c1e;
+    ${f(' .savane-filter-sidebar .savane-filter-tag.is-on:not(.savane-filter-tag--legend)')} {
+      background: rgba(255,255,255,.18);
+      border-color: rgba(255,255,255,.4);
+      color: #fff;
       font-weight: 700;
-      box-shadow: 0 0 0 2px var(--accent, ${b.gold});
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.1), 0 0 0 2px var(--accent, ${b.gold});
     }
-    ${f(' .savane-filter-sidebar .savane-filter-tag.is-on:hover')} {
-      background: #f6f5f3;
-      color: #111;
+    ${f(' .savane-filter-sidebar .savane-filter-tag.is-on:not(.savane-filter-tag--legend):hover')} {
+      background: rgba(255,255,255,.24);
+      border-color: rgba(255,255,255,.48);
+      color: #fff;
     }
     ${f(' .savane-filter-panel-actions')} {
       margin-top: 4px;

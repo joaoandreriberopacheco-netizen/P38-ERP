@@ -18,8 +18,13 @@ import {
 import { extractImagensFromProduto } from '../lib/carmeloFiorCatalog.mjs';
 import { extractImagensFromCejatel, cejatelProdutoPageUrl } from '../lib/cejatelCatalog.mjs';
 import { extractImagensFromSavane, savaneProdutoPageUrl } from '../lib/savaneCatalog.mjs';
+import { extractImagensFromRocha, rochaProdutoPageUrl } from '../lib/rochaCatalog.mjs';
+import { extractImagensFromAlfagres, alfagresProdutoUrl } from '../lib/alfagresCatalog.mjs';
+import { composeAlfagresTexturaChipLabel } from '../lib/alfagresTextureChip.mjs';
 import { loadSnapshotFromFile } from '../lib/formigresSnapshot.mjs';
 import { loadSnapshotFromFile as loadSavaneSnapshotFromFile } from '../lib/savaneSnapshot.mjs';
+import { loadSnapshotFromFile as loadRochaSnapshotFromFile } from '../lib/rochaSnapshot.mjs';
+import { loadSnapshotFromFile as loadAlfagresSnapshotFromFile } from '../lib/alfagresSnapshot.mjs';
 import { loadSnapshotFromFile as loadGabrielaSnapshotFromFile } from '../lib/gabrielaSnapshot.mjs';
 import { dedupeFormigresGemeas } from '../lib/formigresGemeas.mjs';
 import { REGIME_COMPRADOR_UF_LIST, buildSuframaClientJs, isRegimeCompradorUf } from '../lib/catalogoSuframa.mjs';
@@ -58,6 +63,9 @@ import {
   buildCejatelRegimeOrigemText,
   itemMatchesCejatelMarca,
   copyCejatelLogosToDeploy,
+  buildCejatelFaviconLinksHtml,
+  cejatelFaviconLgPath,
+  cejatelFaviconPath,
 } from '../lib/cejatelMarcas.mjs';
 import { CEJATEL_DEPLOY_DIR, cejatelPublicUrlBase } from '../lib/catalogoCejatelDeploy.mjs';
 import { loadSnapshotFromFile as loadCejatelSnapshotFromFile } from '../lib/cejatelSnapshot.mjs';
@@ -78,6 +86,33 @@ import {
   savaneLogoPath,
   savaneLogoWhitePath,
 } from '../lib/savaneBrand.mjs';
+import {
+  buildRochaBrandAccentCss,
+  buildRochaB2bLayoutCss,
+  buildRochaCatalogLayoutCss,
+  buildRochaFaviconLinksHtml,
+  rochaFaviconLgPath,
+  rochaFaviconPath,
+  rochaFormatoGuidePath,
+  rochaLogoMastheadPath,
+  rochaLogoPath,
+} from '../lib/rochaBrand.mjs';
+import {
+  buildAlfagresBrandAccentCss,
+  buildAlfagresB2bLayoutCss,
+  buildAlfagresCatalogLayoutCss,
+  buildAlfagresFaviconLinksHtml,
+  alfagresFaviconLgPath,
+  alfagresFaviconPath,
+  alfagresLogoPath,
+  alfagresFormatoGuidePath,
+  alfagresMarkPath,
+  buildAlfagresMastheadLogoLinkInner,
+} from '../lib/alfagresBrand.mjs';
+import {
+  buildB2bFacetFilterRailIconCss,
+  loadB2bFacetRailIconDataUris,
+} from '../lib/rochaRailIcons.mjs';
 import {
   buildSavaneFilterMeta,
   savaneFormatoKey,
@@ -111,6 +146,10 @@ const MODO = argValue('--modo') || 'tintao';
 
 function b2bMultiMarcaSkin(skin) {
   return skin === 'arielle' || skin === 'cejatel';
+}
+
+function b2bSavaneFamilySkin(skin) {
+  return skin === 'savane' || skin === 'rocha' || skin === 'alfagres';
 }
 
 const CONFIGS = {
@@ -245,6 +284,7 @@ const CONFIGS = {
     hideThemeToggle: true,
     fontsUrl: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@400;500;600;700;800&display=swap',
     logoPath: path.join(ROOT, 'scripts', 'catalogo', 'assets', 'cejatel-grupo-logo.webp'),
+    faviconPath: cejatelFaviconPath(),
     brandSiteUrl: 'https://www.cejatel.com.br/produtos/',
     brandSiteLabel: 'Cejatel — site oficial',
     fabricanteUf: 'SC',
@@ -329,6 +369,91 @@ const CONFIGS = {
     fabricanteUf: 'SP',
     fabricanteNome: 'Savane Cerâmica',
     brandAccentCss: buildSavaneBrandAccentCss(),
+    savaneMarcaSplash: true,
+  },
+  rocha: {
+    classifDir: path.join(ROOT, 'docs', 'imports-local', 'rocha', 'classificacao'),
+    classifPattern: /^rocha-completo-\d{4}-\d{2}-\d{2}\.json$/,
+    outHtml: path.join(ROOT, 'docs', 'imports-local', 'rocha', 'Catálogo Grupo Rocha — B2B.html'),
+    outDeploy: path.join(ROOT, 'deploy', 'catalogo-rocha', 'index.html'),
+    outPdfThumbs: path.join(ROOT, 'docs', 'imports-local', 'rocha', 'catalogo-rocha-pdf-thumbs.json'),
+    publicUrl: (process.env.CATALOGO_ROCHA_PUBLIC_URL || 'https://catalogo-grupo-rocha-p38.vercel.app/').replace(/\/?$/, '/'),
+    snapshotSlug: 'rocha',
+    skipApiEnrich: true,
+    skipPdfThumbs: false,
+    skipGemeasDedup: true,
+    title: 'Grupo Rocha — Catálogo B2B',
+    h1: 'Grupo Rocha · Catálogo',
+    hint: 'Cerâmica e porcelanato juntos · filtre por linha (Mármore, Cimento, …) como no portal',
+    qtyUnit: 'palete',
+    qtyLabel: 'Paletes',
+    qtyLabelPl: 'paletes',
+    themeKey: 'rocha-catalog-theme-v1',
+    qtyKey: 'rocha-catalog-qty-v1',
+    descontoKey: 'rocha-catalog-desconto-v1',
+    regimeKey: 'rocha-regime-especial-v1',
+    groupKey: 'rocha-catalog-group-v1',
+    tourKey: 'rocha-catalog-tour-v2',
+    tourMarcaLabel: 'Grupo Rocha',
+    classifError: 'JSON de classificação não encontrado. Rode: npm run catalogo:classificar-rocha',
+    skin: 'rocha',
+    siteSub: 'Portal Grupo Rocha · Catálogo B2B',
+    hideThemeToggle: true,
+    fontsUrl:
+      'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Montserrat:wght@400;500;600;700;800&display=swap',
+    logoPath: rochaLogoPath(),
+    faviconPath: rochaFaviconPath(),
+    pageHeadLogoPath: rochaLogoMastheadPath(),
+    pdfFilenamePrefix: 'pedido-grupo-rocha',
+    pdfPrintTitle: 'Grupo Rocha — Pedido',
+    pdfBrandLogo: true,
+    fabricanteUf: 'SP',
+    fabricanteNome: 'Grupo Rocha',
+    brandSiteUrl: 'https://www.portalgruporocha.com.br/produtos',
+    brandSiteLabel: 'Grupo Rocha — portal oficial',
+    brandAccentCss: buildRochaBrandAccentCss() + buildRochaCatalogLayoutCss(),
+    savaneMarcaSplash: true,
+  },
+  alfagres: {
+    classifDir: path.join(ROOT, 'docs', 'imports-local', 'alfagres', 'classificacao'),
+    classifPattern: /^alfagres-completo-\d{4}-\d{2}-\d{2}\.json$/,
+    outHtml: path.join(ROOT, 'docs', 'imports-local', 'alfagres', 'Catálogo Alfagrês — B2B.html'),
+    outDeploy: path.join(ROOT, 'deploy', 'catalogo-alfagres', 'index.html'),
+    outPdfThumbs: path.join(ROOT, 'docs', 'imports-local', 'alfagres', 'catalogo-alfagres-pdf-thumbs.json'),
+    publicUrl: (process.env.CATALOGO_ALFAGRES_PUBLIC_URL || 'https://catalogo-alfagres-p38.vercel.app/').replace(/\/?$/, '/'),
+    snapshotSlug: 'alfagres',
+    skipApiEnrich: true,
+    skipPdfThumbs: false,
+    skipGemeasDedup: true,
+    title: 'Alfagrês — Catálogo B2B',
+    h1: 'Alfagrês · Catálogo',
+    hint: 'Cerâmica Arbecerâmica · textura (= linha do site) · classe de uso 1–5',
+    qtyUnit: 'palete',
+    qtyLabel: 'Paletes',
+    qtyLabelPl: 'paletes',
+    themeKey: 'alfagres-catalog-theme-v1',
+    qtyKey: 'alfagres-catalog-qty-v1',
+    descontoKey: 'alfagres-catalog-desconto-v1',
+    regimeKey: 'alfagres-regime-especial-v1',
+    groupKey: 'alfagres-catalog-group-v1',
+    tourKey: 'alfagres-catalog-tour-v1',
+    tourMarcaLabel: 'Alfagrês',
+    classifError: 'JSON de classificação não encontrado. Rode: npm run catalogo:classificar-alfagres',
+    skin: 'alfagres',
+    siteSub: 'Alfagrês · Catálogo B2B (Arbecerâmica)',
+    hideThemeToggle: true,
+    fontsUrl:
+      'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Montserrat:wght@400;500;600;700;800&display=swap',
+    logoPath: alfagresLogoPath(),
+    faviconPath: alfagresFaviconPath(),
+    pdfFilenamePrefix: 'pedido-alfagres',
+    pdfPrintTitle: 'Alfagrês — Pedido',
+    pdfBrandLogo: true,
+    fabricanteUf: 'SP',
+    fabricanteNome: 'Alfagrês',
+    brandSiteUrl: 'https://www.alfagres.com.br/produtos/',
+    brandSiteLabel: 'Alfagrês — site oficial',
+    brandAccentCss: buildAlfagresBrandAccentCss() + buildAlfagresCatalogLayoutCss(),
     savaneMarcaSplash: true,
   },
   gabriela: {
@@ -445,6 +570,13 @@ const GABRIELLA_FORMATO_GUIDE_PATH = path.join(
   'assets',
   'gabriella-referencia-formatos.png',
 );
+const ROCHA_FORMATO_GUIDE_PATH = path.join(
+  ROOT,
+  'scripts',
+  'catalogo',
+  'assets',
+  'rocha-referencia-formatos.png',
+);
 const PDF_FONT_WOFF2 = path.join(ROOT, 'scripts', 'catalogo', 'assets', 'fonts', 'libre-franklin-latin.woff2');
 // Silhueta vermelha Formigres (recorte do logo vertical da marca); fundo transparente.
 
@@ -559,6 +691,16 @@ const PAGLEVE_TEXTURA_GRUPO_ORDER = [
 ];
 
 function getCatalogConfig(cfg = CFG) {
+  if (cfg.skin === 'rocha' || cfg.skin === 'alfagres') {
+    return {
+      linhaOrder: ['catalogo'],
+      linhaLabel: { catalogo: 'Catálogo' },
+      tipoOrder: TIPO_ORDER,
+      tipoLabel: TIPO_LABEL,
+      acabOrder: FORMIGRES_ACAB_ORDER,
+      polidaDentroRetificada: true,
+    };
+  }
   if (cfg.skin === 'gabriela') {
     const order = cfg.colecoesOrder?.length
       ? cfg.colecoesOrder
@@ -671,7 +813,14 @@ async function fetchPdfThumbDataUri(url) {
 }
 
 function b2bThumbShadowEnabled(cfg = CFG) {
-  return cfg.skin === 'savane' || cfg.skin === 'formigres' || cfg.skin === 'gabriela' || b2bMultiMarcaSkin(cfg.skin);
+  if (cfg.skin === 'alfagres') return false;
+  return (
+    cfg.skin === 'savane' ||
+    cfg.skin === 'rocha' ||
+    cfg.skin === 'formigres' ||
+    cfg.skin === 'gabriela' ||
+    b2bMultiMarcaSkin(cfg.skin)
+  );
 }
 
 async function enrichItensThumbTrim(itens, deployDir, cfg = CFG) {
@@ -718,6 +867,8 @@ function enrichItens(itens, snapshot, cfg = CFG) {
   const useCarmelo = cfg.skin === 'arielle';
   const useCejatel = cfg.skin === 'cejatel';
   const useSavane = cfg.skin === 'savane';
+  const useRocha = cfg.skin === 'rocha';
+  const useAlfagres = cfg.skin === 'alfagres';
   const useGabriela = cfg.skin === 'gabriela';
   return itens.map((item) => {
     const prod = byId.get(String(item.formigres_id));
@@ -729,7 +880,11 @@ function enrichItens(itens, snapshot, cfg = CFG) {
         ? extractImagensFromCejatel(prod)
         : useSavane
           ? extractImagensFromSavane(prod)
-          : useGabriela && prod?.images?.length
+          : useRocha
+            ? extractImagensFromRocha(prod)
+            : useAlfagres
+              ? extractImagensFromAlfagres(prod)
+            : useGabriela && prod?.images?.length
             ? prod.images.map((url, i) => ({
                 url: fixImageUrl(url),
                 tipo: /ambiente/i.test(url) ? 'ambiente' : i === 0 ? 'principal' : 'face',
@@ -745,6 +900,10 @@ function enrichItens(itens, snapshot, cfg = CFG) {
         ? formigresProdutoPageUrl(prod)
         : cfg.skin === 'savane'
           ? savaneProdutoPageUrl(prod)
+          : cfg.skin === 'rocha'
+            ? rochaProdutoPageUrl(prod)
+          : cfg.skin === 'alfagres'
+            ? alfagresProdutoUrl(prod?.slug || '') || (prod?.produto_url || '')
           : cfg.skin === 'cejatel'
             ? cejatelProdutoPageUrl(prod)
             : (prod.produto_url || ''))
@@ -757,6 +916,10 @@ function enrichItens(itens, snapshot, cfg = CFG) {
       marca_nome: prod?.marca_nome || item.marca_nome || '',
       referencia: prod?.referencia || item.referencia || '',
       local_uso: String(item.local_uso || prod?.local_uso || '').trim(),
+      pei_uso: String(item.pei_uso || prod?.pei_uso || '').trim(),
+      linha_colecao: item.linha_colecao || prod?.linha_colecao || '',
+      linha_label: item.linha_label || prod?.linha_label || '',
+      material_portal: item.material_portal || prod?.material_portal || '',
       imagens: imagens.length ? imagens : (imagem_url ? [{ url: imagem_url, tipo: 'principal' }] : []),
     };
   });
@@ -777,7 +940,9 @@ function slimItem(item) {
   const formatoCatalogo =
     CFG.skin === 'savane'
       ? (savaneCatalogFormato(item) || item.formato || '—')
-      : (item.formato || '—');
+      : CFG.skin === 'rocha' || CFG.skin === 'alfagres'
+        ? (item.formato || '—')
+        : (item.formato || '—');
   return {
     codigo_tintao: item.codigo_tintao,
     descricao: item.descricao,
@@ -825,6 +990,17 @@ function slimItem(item) {
     filter_material: String(item.subtipo || '').toLowerCase(),
     filter_textura: savaneTexturaKey(item),
     filter_uso: savaneUsoCodes(item).join(' ') || savaneUsoKey(item),
+    material_portal: item.material_portal || '',
+    linha_colecao: item.linha_colecao || '',
+    linha_label: item.linha_label || '',
+    linha_rt: item.linha_rt || '',
+    textura_chip_label:
+      CFG.skin === 'alfagres'
+        ? composeAlfagresTexturaChipLabel(
+            item.textura_label || item.linha_label || '',
+            item.acabamento_label || item.formigres_acabamento || '',
+          )
+        : '',
   };
 }
 
@@ -1416,7 +1592,7 @@ const FORMIGRES_SKIN_CSS = `
 `;
 
 function isB2bCatalogSkin(skin) {
-  return skin === 'formigres' || skin === 'savane' || skin === 'gabriela' || b2bMultiMarcaSkin(skin);
+  return skin === 'formigres' || skin === 'savane' || skin === 'rocha' || skin === 'alfagres' || skin === 'gabriela' || b2bMultiMarcaSkin(skin);
 }
 
 const BRAND_SKIN_TOKENS = {
@@ -1424,6 +1600,8 @@ const BRAND_SKIN_TOKENS = {
   arielle: { accent: '#23674c', accentBright: '#1a5239', accentRgb: '35,103,76', demoBg: '#e8f3ee' },
   cejatel: { accent: '#c45c2e', accentBright: '#9a4520', accentRgb: '196,92,46', demoBg: '#faf0e8' },
   savane: { accent: '#b05b20', accentBright: '#7b3a00', accentRgb: '176,91,32', demoBg: '#f5f2ef' },
+  rocha: { accent: '#b83226', accentBright: '#8f261c', accentRgb: '184,50,38', demoBg: '#f7f3ef' },
+  alfagres: { accent: '#eb3137', accentBright: '#d9151b', accentRgb: '235,49,55', demoBg: '#e8eaed' },
   gabriela: { accent: '#3db9c9', accentBright: '#2a8f9c', accentRgb: '61,185,201', demoBg: '#e8f6f8' },
 };
 
@@ -2092,17 +2270,39 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   const pdfFontCssSafe = String(pdfFontCss).replace(/<\/style/gi, '<\\/style');
 
   const carmeloMarcaSplash = Boolean(cfg.carmeloMarcaSplash && cfg.marcaSlug);
-  const savaneMarcaSplash = Boolean(cfg.savaneMarcaSplash && cfg.skin === 'savane');
+  const savaneMarcaSplash = Boolean(cfg.savaneMarcaSplash && b2bSavaneFamilySkin(cfg.skin));
   const brandMarcaSplash = carmeloMarcaSplash || savaneMarcaSplash;
   const girafaIconDataUri = cfg.girafaIconPath ? loadImageDataUri(cfg.girafaIconPath) : '';
   const faviconDataUri = cfg.faviconPath ? loadImageDataUri(cfg.faviconPath) : girafaIconDataUri;
   const savaneFaviconLgDataUri = cfg.skin === 'savane'
     ? (loadImageDataUri(savaneFaviconLgPath()) || faviconDataUri)
     : '';
+  const rochaFaviconLgDataUri =
+    cfg.skin === 'rocha' ? (loadImageDataUri(rochaFaviconLgPath()) || faviconDataUri) : '';
+  const alfagresFaviconLgDataUri =
+    cfg.skin === 'alfagres' ? (loadImageDataUri(alfagresFaviconLgPath()) || faviconDataUri) : '';
+  const cejatelFaviconLgDataUri =
+    cfg.skin === 'cejatel' ? (loadImageDataUri(cejatelFaviconLgPath()) || faviconDataUri) : '';
   const headerLogo = brandLogoDataUri || antLogoDataUri;
   const savaneMastheadLogoDataUri = cfg.skin === 'savane'
     ? (loadImageDataUri(savaneLogoWhitePath()) || headerLogo)
     : headerLogo;
+  const rochaMastheadLogoDataUri =
+    cfg.skin === 'rocha'
+      ? loadImageDataUri(rochaLogoMastheadPath()) || loadImageDataUri(rochaLogoPath()) || headerLogo
+      : headerLogo;
+  const alfagresMastheadLogoDataUri =
+    cfg.skin === 'alfagres' ? loadImageDataUri(alfagresLogoPath()) || headerLogo : headerLogo;
+  const alfagresMarkDataUri =
+    cfg.skin === 'alfagres' ? loadImageDataUri(alfagresMarkPath()) : '';
+  const b2bFamilySplashLogoDataUri =
+    cfg.skin === 'savane'
+      ? savaneMastheadLogoDataUri
+      : cfg.skin === 'rocha'
+        ? rochaMastheadLogoDataUri
+        : cfg.skin === 'alfagres'
+          ? alfagresMastheadLogoDataUri
+          : headerLogo;
   const pageHeadLogoExtra = cfg.pageHeadLogoPath ? loadImageDataUri(cfg.pageHeadLogoPath) : '';
   const pageHeadLogo = pageHeadLogoExtra || headerLogo;
   const hubMarcaMeta = cfg.marcaSlug
@@ -2142,9 +2342,9 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   const loaderHtml = isPagleveSkin
     ? `<div class="load-logo-pagleve" aria-hidden="true"><img src="${headerLogo}" alt="" width="220" height="220" /></div>`
     : savaneMarcaSplash
-    ? `<div class="load-logo-savane load-brand-lockup" aria-hidden="true"><img src="${savaneMastheadLogoDataUri}" alt="" width="300" height="64" /></div>`
+    ? `<div class="load-logo-savane load-brand-lockup" aria-hidden="true"><img src="${b2bFamilySplashLogoDataUri}" alt="" width="300" height="64" /></div>`
     : isB2bSkin
-    ? `<div class="load-logo-${escTpl(cfg.skin)}" aria-hidden="true"><img src="${headerLogo}" alt="" width="240" height="41" /></div>`
+    ? `<div class="load-logo-${escTpl(cfg.skin)}" aria-hidden="true"><img src="${cfg.skin === 'rocha' ? rochaMastheadLogoDataUri : headerLogo}" alt="" width="${cfg.skin === 'rocha' ? '215' : '240'}" height="${cfg.skin === 'rocha' ? '44' : '41'}" /></div>`
     : `<div class="load-logo-ant" aria-hidden="true">
         <img class="load-ant-ghost" src="${antLogoDataUri || ''}" alt="" width="200" height="120" />
         <div class="load-ant-fill-wrap" id="load-ant-fill-wrap">
@@ -2162,12 +2362,16 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       ? 'Arielle'
       : cfg.skin === 'savane'
         ? 'Savane'
+        : cfg.skin === 'rocha'
+          ? 'Grupo Rocha'
+        : cfg.skin === 'alfagres'
+          ? 'Alfagrês'
         : cfg.skin === 'gabriela'
           ? 'Gabriella Revestimentos'
           : cfg.skin === 'pagleve'
             ? 'Pague Leve'
             : 'Formigres');
-  const savaneHeaderLayout = cfg.skin === 'savane';
+  const savaneHeaderLayout = b2bSavaneFamilySkin(cfg.skin);
   const b2bFacetFilterLayout = savaneHeaderLayout || cfg.skin === 'formigres' || cfg.skin === 'gabriela' || b2bMultiMarcaSkin(cfg.skin);
   const pageHeadBrandHtml = !b2bFacetFilterLayout && (isB2bSkin || isPagleveSkin) && pageHeadLogo
     ? `<a class="page-head-brand-lockup" href="${escTpl(cfg.brandSiteUrl || (cfg.skin === 'arielle' ? 'https://www.carmelofior.com.br/produtos?category=4' : cfg.skin === 'pagleve' ? 'https://www.instagram.com/paguelevepisoseporcelanatos/' : 'https://www.formigres.com.br/'))}" target="_blank" rel="noopener noreferrer" aria-label="${escTpl(cfg.brandSiteLabel || headBrandName)}">
@@ -2196,13 +2400,29 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   const b2bFacetLeanChrome = Boolean(b2bFacetFilterLayout && isB2bSkin);
   const carmeloMarcaLeanChrome = b2bFacetLeanChrome;
   const b2bFacetMenuBtnHtml = b2bFacetFilterLayout ? buildSavaneMastheadMenuBtnHtml() : '';
-  const b2bFacetMastheadLogoSrc = savaneHeaderLayout ? savaneMastheadLogoDataUri : headerLogo;
+  const b2bFacetMastheadLogoSrc =
+    cfg.skin === 'savane'
+      ? savaneMastheadLogoDataUri
+      : cfg.skin === 'rocha'
+        ? rochaMastheadLogoDataUri
+        : cfg.skin === 'alfagres'
+          ? alfagresMastheadLogoDataUri
+        : headerLogo;
   const b2bFacetMastheadToolsHtml = b2bFacetLeanChrome
     ? (siteHubHtml || '')
     : `${siteHubHtml}${siteDescontoHtml}${siteStatHtml}`;
   const b2bFacetStatBelowHtml = b2bFacetLeanChrome
     ? `<div class="b2b-facet-masthead-stat" aria-live="polite">${siteStatHtml}</div>`
     : '';
+  const alfagresMastheadLogoInnerHtml =
+    cfg.skin === 'alfagres' && alfagresMastheadLogoDataUri && alfagresMarkDataUri
+      ? buildAlfagresMastheadLogoLinkInner({
+          fullLogoSrc: alfagresMastheadLogoDataUri,
+          markSrc: alfagresMarkDataUri,
+          lockupCls: 'savane-masthead-lockup savane-masthead-lockup-white',
+          logoAlt: escTpl(headBrandName),
+        })
+      : '';
   const b2bFacetMastheadHtml =
     b2bFacetFilterLayout && b2bFacetMastheadLogoSrc
       ? buildB2bFacetMastheadHtml({
@@ -2217,15 +2437,20 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
                 ? 'https://www.formigres.com.br/'
                 : cfg.skin === 'gabriela'
                   ? 'https://gabcer.com.br/'
+                  : cfg.skin === 'rocha'
+                    ? 'https://www.portalgruporocha.com.br/produtos'
+                  : cfg.skin === 'alfagres'
+                    ? 'https://www.alfagres.com.br/produtos/'
                   : 'https://www.savane.com.br/'),
         ),
         brandLabel: escTpl(cfg.brandSiteLabel || headBrandName),
         toolsHtml: b2bFacetMastheadToolsHtml,
-        logoWhite: savaneHeaderLayout,
+        logoWhite: cfg.skin === 'savane' || cfg.skin === 'alfagres',
         leanChrome: b2bFacetLeanChrome,
         brandDarkBar: savaneHeaderLayout && b2bFacetLeanChrome,
         statBelowHtml: b2bFacetStatBelowHtml,
         hubNavHtml: b2bFacetHubNavHtml,
+        logoLinkInnerHtml: alfagresMastheadLogoInnerHtml,
       })
       : '';
   const savaneExploreHeroHtml = '';
@@ -2254,9 +2479,16 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       ${siteStatHtml}
     </div>
   </header>`;
-  const faviconHtml = cfg.skin === 'savane' && (faviconDataUri || savaneFaviconLgDataUri)
-    ? buildSavaneFaviconLinksHtml(faviconDataUri, savaneFaviconLgDataUri)
-    : faviconDataUri
+  const faviconHtml =
+    cfg.skin === 'savane' && (faviconDataUri || savaneFaviconLgDataUri)
+      ? buildSavaneFaviconLinksHtml(faviconDataUri, savaneFaviconLgDataUri)
+      : cfg.skin === 'rocha' && (faviconDataUri || rochaFaviconLgDataUri)
+        ? buildRochaFaviconLinksHtml(faviconDataUri, rochaFaviconLgDataUri)
+        : cfg.skin === 'alfagres' && (faviconDataUri || alfagresFaviconLgDataUri)
+          ? buildAlfagresFaviconLinksHtml(faviconDataUri, alfagresFaviconLgDataUri)
+        : cfg.skin === 'cejatel' && (faviconDataUri || cejatelFaviconLgDataUri)
+          ? buildCejatelFaviconLinksHtml(faviconDataUri, cejatelFaviconLgDataUri)
+          : faviconDataUri
       ? `<link rel="icon" type="image/png" sizes="32x32" href="${faviconDataUri}" />
   <link rel="apple-touch-icon" href="${girafaIconDataUri || faviconDataUri}" />`
       : '';
@@ -2382,10 +2614,20 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         ? loadImageDataUri(SAVANE_FORMATO_GUIDE_PATH)
         : cfg.skin === 'gabriela'
           ? loadImageDataUri(GABRIELLA_FORMATO_GUIDE_PATH)
-          : formatoGuidePath
-            ? loadImageDataUri(formatoGuidePath)
-            : '';
+          : cfg.skin === 'rocha'
+            ? loadImageDataUri(rochaFormatoGuidePath())
+            : cfg.skin === 'alfagres'
+              ? loadImageDataUri(alfagresFormatoGuidePath())
+            : formatoGuidePath
+              ? loadImageDataUri(formatoGuidePath)
+              : '';
   const b2bFormatoGuideHtml = b2bFormatoGuideDataUri ? buildB2bFormatoGuideHtml(b2bFormatoGuideDataUri) : '';
+  const b2bFacetRailIcons = b2bFacetFilterLayout ? loadB2bFacetRailIconDataUris() : null;
+  const b2bFacetRailIconCss = b2bFacetFilterLayout
+    ? buildB2bFacetFilterRailIconCss(b2bFacetRailIcons, {
+      activeAccent: cfg.skin === 'rocha' ? '#b83226' : cfg.skin === 'alfagres' ? '#eb3137' : 'var(--accent)',
+    })
+    : '';
   const savaneFilterRailHtml = b2bFacetFilterLayout
     ? buildSavaneFilterRailHtml(b2bFormatoGuideHtml, {
       regimeInSidebar: b2bFacetLeanChrome,
@@ -2393,6 +2635,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       discountInSidebar: b2bFacetLeanChrome,
       regimePanelHtml: b2bFacetLeanChrome ? regimeEditorFieldsHtml : '',
       skin: cfg.skin || '',
+      railIcons: b2bFacetRailIcons,
     })
     : '';
   const savaneToolbarFiltersHtml = b2bFacetFilterLayout ? buildSavaneFilterToolbarMobileHtml() : '';
@@ -2427,12 +2670,17 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   : '';
   const b2bFacetLayoutCss = b2bFacetFilterLayout
     ? (cfg.skin === 'savane'
-      ? buildSavaneB2bLayoutCss(savaneHeroBgDataUri)
-      : buildB2bFacetMastheadCss(cfg.skin)
-        + (cfg.skin === 'cejatel'
-          ? buildCejatelMarcaFacetCss(cfg.marcaSlug || '', hubMarcaMeta)
-          : buildCarmeloMarcaFacetCss(cfg.marcaSlug || '', hubMarcaMeta)))
+        ? buildSavaneB2bLayoutCss(savaneHeroBgDataUri)
+        : cfg.skin === 'rocha'
+          ? buildRochaB2bLayoutCss() + buildRochaCatalogLayoutCss()
+          : cfg.skin === 'alfagres'
+            ? buildAlfagresB2bLayoutCss() + buildAlfagresCatalogLayoutCss()
+          : buildB2bFacetMastheadCss(cfg.skin)
+            + (cfg.skin === 'cejatel'
+              ? buildCejatelMarcaFacetCss(cfg.marcaSlug || '', hubMarcaMeta)
+              : buildCarmeloMarcaFacetCss(cfg.marcaSlug || '', hubMarcaMeta)))
       + buildSavaneFilterNavCss()
+      + b2bFacetRailIconCss
     : '';
   const b2bMarcaDataAttr = cfg.skin === 'cejatel'
     ? `data-cejatel-marca="${escTpl(cfg.marcaSlug || '')}"`
@@ -3366,6 +3614,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     }
     html[data-skin="arielle"] .pedido-meta-uso-sq,
     html[data-skin="savane"] .pedido-meta-uso-sq,
+    html[data-skin="rocha"] .pedido-meta-uso-sq,
     html[data-skin="formigres"] .pedido-meta-uso-sq {
       display: inline-flex;
       align-items: center;
@@ -3429,6 +3678,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     }
     html[data-skin="arielle"] .catalog-card-badge-row,
     html[data-skin="savane"] .catalog-card-badge-row,
+    html[data-skin="rocha"] .catalog-card-badge-row,
     html[data-skin="formigres"] .catalog-card-badge-row {
       display: flex;
       flex-wrap: wrap;
@@ -4153,18 +4403,6 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         object-fit: contain;
         object-position: center;
       }
-      html[data-skin="savane"] .catalog-card-carmelo .catalog-card-thumb-btn .pedido-card-thumb,
-      html[data-skin="formigres"] .catalog-card-carmelo .catalog-card-thumb-btn .pedido-card-thumb,
-      html[data-skin="arielle"] .catalog-card-carmelo .catalog-card-thumb-btn .pedido-card-thumb,
-      html[data-carmelo-marca] .catalog-card-carmelo .catalog-card-thumb-btn .pedido-card-thumb,
-      html[data-cejatel-marca] .catalog-card-carmelo .catalog-card-thumb-btn .pedido-card-thumb {
-        width: auto;
-        height: auto;
-        max-width: 100%;
-        max-height: 100%;
-        object-fit: contain;
-        object-position: center;
-      }
       html[data-skin="formigres"] .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .pedido-card-head,
       html[data-skin="arielle"] .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .pedido-card-head,
       html[data-skin="formigres"] .catalog-card.catalog-card-b2b:not(.catalog-card-carmelo) .catalog-card-head-carmelo,
@@ -4506,7 +4744,17 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     const QTY_UNIT = CFG.qtyUnit || 'caixa';
     const QTY_LABEL = CFG.qtyLabel || 'Caixas';
     const QTY_LABEL_PL = CFG.qtyLabelPl || 'caixas';
-    const TIPO_LABEL_GAL = { principal: 'Cerâmica', ambiente: 'Ambiente', piso: 'Piso', face: 'Face', outro: 'Imagem' };
+    const TIPO_LABEL_GAL = {
+      principal: 'Cerâmica',
+      ambiente: 'Ambiente',
+      aplicacao: 'Aplicação',
+      showcase: 'Referência',
+      paginacao: 'Galeria',
+      piso: 'Piso',
+      face: 'Face',
+      detalhe: 'Imagem',
+      outro: 'Imagem',
+    };
     const QTY_KEY = '${cfg.qtyKey}';
     const PDF_LAYOUT_KEY = '${cfg.pdfLayoutKey || ''}';
     const PAGLEVE_PDF_LAYOUT = CATALOG_SKIN === 'pagleve' && !!PDF_LAYOUT_KEY;
@@ -4958,6 +5206,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     }
     function pedidoPdfUsesMobileLayout() {
       if (PAGLEVE_PDF_LAYOUT) return getPedidoPdfLayout() === 'mobile';
+      if (typeof B2B_RICH_CARD !== 'undefined' && B2B_RICH_CARD) return false;
       return prefersPdfMobileCanvas();
     }
     function pdfCanvasScale() {
@@ -5179,6 +5428,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         row.querySelector('.model-col-cx') && (row.querySelector('.model-col-cx').textContent = '');
         row.querySelector('.model-col-peso') && (row.querySelector('.model-col-peso').textContent = '');
         row.querySelector('.model-col-sub') && (row.querySelector('.model-col-sub').textContent = '');
+        row.querySelector('.catalog-card-spec-peso') && (row.querySelector('.catalog-card-spec-peso').textContent = '—');
       });
       document.querySelectorAll('.catalog-card.model-row').forEach((row) => {
         if (row.dataset.cod) updateModelRowCalcs(row.dataset.cod);
@@ -5274,8 +5524,18 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const m2cx = parseM2Caixa(item);
       const cxpl = item.caixas_por_palete ? Number(item.caixas_por_palete) : null;
       const m2pl = item.m2_por_palete ? Number(item.m2_por_palete) : (m2cx && cxpl ? Math.round(m2cx * cxpl * 100) / 100 : null);
-      const pesoPl = item.peso_kg_palete ? Number(item.peso_kg_palete) : null;
-      const pesoCx = item.peso_kg_caixa ? Number(item.peso_kg_caixa) : null;
+      let pesoPl = item.peso_kg_palete ? Number(item.peso_kg_palete) : null;
+      let pesoCx = item.peso_kg_caixa ? Number(item.peso_kg_caixa) : null;
+      if (!pesoPl && pesoCx && cxpl) {
+        pesoPl = Math.round(pesoCx * cxpl * 10) / 10;
+      }
+      const KG_ESTIMADO_POR_M2 = 19;
+      if (!pesoCx && m2cx) {
+        pesoCx = Math.round(m2cx * KG_ESTIMADO_POR_M2 * 10) / 10;
+      }
+      if (!pesoPl && m2pl) {
+        pesoPl = Math.round(m2pl * KG_ESTIMADO_POR_M2 * 10) / 10;
+      }
       return { m2cx, cxpl, m2pl, pesoPl, pesoCx };
     }
     function itemM2Unit(item) {
@@ -5329,6 +5589,11 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     function itemTitulo(item) {
       if (CATALOG_SKIN === 'pagleve') {
         return item.formigres_titulo || item.catalogo_nome_modelo || item.modelo || item.descricao || '';
+      }
+      if (CATALOG_SKIN === 'rocha' || CATALOG_SKIN === 'alfagres') {
+        const raw =
+          item.catalogo_nome_modelo || item.formigres_titulo || item.descricao || '';
+        return String(raw).replace(/\s*·\s*\d+\s*[x×]\s*\d+\s*$/i, '').trim() || raw;
       }
       return item.formigres_titulo || item.descricao || '';
     }
@@ -5603,14 +5868,16 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         if (row.classList.contains('catalog-card')) {
           const m2Lbl = m2tot != null ? fmtDecimal(m2tot) : '—';
           const m2LblLong = m2tot != null ? fmtDecimal(m2tot) + ' m²' : '—';
+          const pesoLbl = pesoTot != null ? fmtKg(pesoTot) : '—';
           setCell('.catalog-card-qty-m2', m2LblLong);
           setCell('.catalog-card-spec-m2', m2Lbl);
           setCell('.catalog-card-spec-cx', cxTot != null ? fmtDecimal(cxTot, 0) : '—');
+          setCell('.catalog-card-spec-peso', pesoLbl);
           setCell('.catalog-card-spec-sub', sub != null ? fmtMoney(sub) : '—');
           setCell('.pagleve-card-m2hint', m2tot ? fmtDecimal(m2tot) + ' m²' : '—');
           setCell('.model-col-sub', sub ? fmtMoney(sub) : '—');
           setCell('.model-col-cx', cxTot ? fmtDecimal(cxTot, 0) : '—');
-          setCell('.model-col-peso', pesoTot ? fmtKg(pesoTot) : '—');
+          setCell('.model-col-peso', pesoLbl);
         } else {
           setCell('.model-col-m2', m2tot ? fmtDecimal(m2tot) : '');
           setCell('.model-col-cx', cxTot ? fmtDecimal(cxTot, 0) : '');
@@ -5665,7 +5932,9 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       return (
         CATALOG_SKIN === 'arielle' ||
         CATALOG_SKIN === 'savane' ||
+        CATALOG_SKIN === 'rocha' ||
         CATALOG_SKIN === 'formigres' ||
+        CATALOG_SKIN === 'alfagres' ||
         CATALOG_SKIN === 'cejatel' ||
         CATALOG_SKIN === 'gabriela'
       );
@@ -5683,6 +5952,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       return out;
     }
     function catalogUsoCodesFromItem(item) {
+      const peiNum = String(item.pei_uso || '').trim();
+      if (/^[1-5]$/.test(peiNum)) return [peiNum];
       const raw = String(item.pei_uso || item.local_uso || item.filter_uso || '').trim().toUpperCase();
       const found = raw.match(/\\b(LA|LB|LC|LD|LE|LF|LG|LR|LS|LV|LCI|LEI|LP)\\b/g);
       if (found?.length) return [...new Set(found)];
@@ -5695,6 +5966,14 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     }
     function catalogTexturaBadgeLabel(item) {
       if (!b2bFacetCardSkins()) return '';
+      if (CATALOG_SKIN === 'alfagres') {
+        const chip = String(item.textura_chip_label || '').trim();
+        if (chip) return chip;
+        const linha = String(item.textura_label || item.linha_label || '').trim();
+        const acab = String(item.acabamento_label || item.formigres_acabamento || '').trim();
+        if (linha && acab && linha.toLowerCase() !== acab.toLowerCase()) return linha + ' · ' + acab;
+        return linha || acab;
+      }
       if (CATALOG_SKIN === 'savane') {
         const tip = String(item.tipologia || item.textura_fabricante || '').trim();
         if (tip) return tip;
@@ -5709,9 +5988,17 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       if (lbl) return lbl;
       const fab = String(item.textura_fabricante || '').trim();
       if (fab) return fab;
+      if (CATALOG_SKIN === 'alfagres') return '';
       return String(item.acabamento_label || item.formigres_acabamento || '').trim();
     }
+    function renderAlfagresAcabamentoBadge(item) {
+      return '';
+    }
     function catalogLinhaBadgeLabel(item) {
+      if (CATALOG_SKIN === 'rocha') {
+        const lbl = String(item.linha_label || '').trim();
+        return lbl && lbl.toLowerCase() !== 'outros' ? lbl : '';
+      }
       const l = String(item.linha || '').toLowerCase();
       if (l === 'bold') return 'BOLD';
       if (l === 'retificada' || l === 'polida') return 'RET';
@@ -5734,11 +6021,24 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       ) {
         return CARMELO_LOCAL_USO_LABELS[code];
       }
+      if (typeof SAVANE_FILTER_META !== 'undefined' && SAVANE_FILTER_META?.usos) {
+        const hit = SAVANE_FILTER_META.usos.find((u) => String(u.id) === String(code) || String(u.id).toUpperCase() === String(code).toUpperCase());
+        if (hit?.detail) return hit.detail;
+        if (hit?.label) return hit.label;
+      }
+      if (CATALOG_SKIN === 'alfagres' && /^[1-5]$/.test(String(code))) {
+        return 'Classe ' + code + ' — local de uso Alfagrês';
+      }
       return 'Local de uso ' + code;
     }
     function renderUsoCodeSquare(item) {
       if (!b2bFacetCardSkins()) return '';
-      const codes = CATALOG_SKIN === 'gabriela' ? catalogUsoCodesFromItem(item) : catalogUsoCodeFromItem(item) ? [catalogUsoCodeFromItem(item)] : [];
+      const codes =
+        CATALOG_SKIN === 'gabriela' || CATALOG_SKIN === 'rocha' || CATALOG_SKIN === 'formigres'
+          ? catalogUsoCodesFromItem(item)
+          : catalogUsoCodeFromItem(item)
+            ? [catalogUsoCodeFromItem(item)]
+            : [];
       if (!codes.length) return '';
       return codes
         .map(
@@ -5756,12 +6056,16 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         ? (item.tipologia || item.textura_fabricante || '')
         : CATALOG_SKIN === 'gabriela'
           ? (item.tipologia || item.textura_label || item.acabamento_label || item.formigres_acabamento || '')
-          : (item.textura_fabricante || item.textura_label || '');
+          : CATALOG_SKIN === 'alfagres'
+            ? (item.textura_chip_label || item.textura_label || item.linha_label || '')
+            : (item.textura_fabricante || item.textura_label || '');
       const noun = CATALOG_SKIN === 'savane'
         ? 'Tipologia'
         : CATALOG_SKIN === 'gabriela'
           ? 'Acabamento'
-          : 'Textura / superfície';
+          : CATALOG_SKIN === 'alfagres'
+            ? 'Textura e acabamento'
+            : 'Textura / superfície';
       return raw ? (noun + ' — ' + raw) : (noun + ' — especificação de fábrica');
     }
     function renderTexturaBadge(item) {
@@ -5775,14 +6079,36 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       if (!m) return '';
       return '<span class="pedido-meta-marca" title="Linha / marca">' + esc(m) + '</span>';
     }
+    function renderAlfagresCardSpecBlock(item) {
+      const fmt = renderFormatoBadge(item);
+      const uso = renderUsoCodeSquare(item);
+      const tex = renderTexturaBadge(item);
+      if (!fmt && !uso && !tex) return '';
+      const usoSlot = uso || '<span class="pedido-meta-uso-sq catalog-card-alfagres-uso-ph" aria-hidden="true">&nbsp;</span>';
+      return (
+        '<div class="catalog-card-alfagres-spec" aria-label="Formato, local de uso e textura">' +
+        '<div class="catalog-card-alfagres-fmt-uso">' +
+        '<div class="catalog-card-alfagres-fmt">' +
+        fmt +
+        '</div>' +
+        '<div class="catalog-card-alfagres-uso">' +
+        usoSlot +
+        '</div>' +
+        '</div>' +
+        (tex ? '<div class="catalog-card-alfagres-textura-row">' + tex + '</div>' : '') +
+        '</div>'
+      );
+    }
     function renderCatalogCardBadgeRow(item) {
       if (!b2bFacetCardSkins()) return '';
+      if (CATALOG_SKIN === 'alfagres') return renderAlfagresCardSpecBlock(item);
       const parts = [
         renderMarcaNomeBadge(item),
         renderFormatoBadge(item),
         renderLinhaBadge(item),
         renderUsoCodeSquare(item),
         renderTexturaBadge(item),
+        renderAlfagresAcabamentoBadge(item),
       ].filter(Boolean);
       if (!parts.length) return '';
       const texWord = CATALOG_SKIN === 'savane' ? 'tipologia' : 'textura';
@@ -5797,6 +6123,12 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       if (!item) return '';
       if (CATALOG_SKIN === 'savane') {
         return String(item.referencia || '').trim();
+      }
+      if (CATALOG_SKIN === 'rocha') {
+        const ref = String(item.referencia || '').trim();
+        if (/^\d{5,}$/.test(ref)) return ref;
+        const fromUrl = String(item.produto_url || '').match(/[?&]c=(\d{5,})/)?.[1] || '';
+        return fromUrl;
       }
       if (CATALOG_SKIN === 'formigres') {
         return String(item.formigres_id || '').trim();
@@ -5815,7 +6147,17 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       return '<span class="catalog-meta-colecao" title="Coleção / linha">' + esc(col) + '</span>';
     }
     function renderFabricanteCatalogMeta(item) {
+      if (CATALOG_SKIN === 'alfagres') return '';
       if (CATALOG_SKIN === 'gabriela') return renderGabriellaCatalogMeta(item);
+      if (CATALOG_SKIN === 'rocha') {
+        const ref = catalogCodigoFabricante(item);
+        if (!ref) return '';
+        return (
+          '<span class="catalog-meta-fabricante catalog-meta-ref-rocha" title="Referência Grupo Rocha (pedido / PDF)">Ref. ' +
+          esc(ref) +
+          '</span>'
+        );
+      }
       const code = catalogCodigoFabricante(item);
       if (!code) return '';
       const titulo = itemTitulo(item);
@@ -6099,8 +6441,14 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       if (!img) {
         return '<span class="pedido-card-thumb pedido-card-thumb-empty' + fmtCls + '"' + fmtStyle + ' aria-hidden="true">—</span>';
       }
-      const cardSrc = (item && item.thumb_card_src) ? item.thumb_card_src : img;
-      const thumbCls = 'pedido-card-thumb pedido-card-thumb-shadow';
+      const cardSrc =
+        fmt.cls.indexOf('catalog-card-thumb-square') >= 0 && img
+          ? img
+          : (item && item.thumb_card_src)
+            ? item.thumb_card_src
+            : img;
+      const thumbShadow = B2B_THUMB_SHADOW && CATALOG_SKIN !== 'alfagres';
+      const thumbCls = 'pedido-card-thumb' + (thumbShadow ? ' pedido-card-thumb-shadow' : '');
       return '<button type="button" class="thumb-btn catalog-card-thumb-btn' + fmtCls + (imgs.length > 1 ? ' has-gallery' : '') + '"' + fmtStyle + ' tabindex="-1" data-cod="' + esc(cod) + '" data-title="' + esc(titulo) + '" title="Ver fotos"><img class="' + thumbCls + '" src="' + esc(cardSrc) + '" alt="" loading="lazy" />' + (imgs.length > 1 ? '<span class="thumb-more" aria-hidden="true">▦</span>' : '') + '</button>';
     }
     function renderCatalogCardQtyEdit(cod, qty, m2tot) {
@@ -6156,6 +6504,21 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       }
       return renderResistenciaBold(item) + parts.join(' · ');
     }
+    function renderCatalogCardThumbPdf(img, thumbs, item) {
+      const imgSrc = pdfImgSrcForPrint(img, thumbs, item);
+      if (!imgSrc) {
+        return '<span class="pedido-card-thumb pedido-card-thumb-empty" aria-hidden="true">—</span>';
+      }
+      return (
+        '<img class="pedido-card-thumb" src="' +
+        esc(imgSrc) +
+        '" alt="" width="' +
+        PDF_PRINT_THUMB_PX +
+        '" height="' +
+        PDF_PRINT_THUMB_PX +
+        '" />'
+      );
+    }
     function renderCatalogCardCarmelo(item, opts) {
       opts = opts || {};
       const imgs = getGaleria(item);
@@ -6168,10 +6531,12 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const cxTot = qty ? itemCaixasTotal(item, qty) : null;
       const sub =
         opts.sub != null ? opts.sub : qty ? itemSubtotal(item, qty) : null;
-      const gemeasTrigger = renderGemeasTrigger(item, cod);
+      const gemeasTrigger = opts.pdf ? '' : renderGemeasTrigger(item, cod);
       const searchExtra = gemeasSearchText(item);
       const warn = item.match_status !== 'encontrado' ? ' <span class="badge warn">sem match</span>' : '';
-      const thumb = renderCatalogCardThumb(item, cod, titulo, imgs, img);
+      const thumb = opts.pdf
+        ? renderCatalogCardThumbPdf(img, opts.thumbs, item)
+        : renderCatalogCardThumb(item, cod, titulo, imgs, img);
       const titleCls = 'pedido-card-title pedido-card-hero catalog-title-versalete';
       const titleLine = gemeasTrigger
         ? '<span class="pedido-row-title-line"><span class="' + titleCls + '">' + esc(titulo) + '</span>' + gemeasTrigger + '</span>' + warn
@@ -6185,17 +6550,34 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
           '" aria-label="' +
           esc(QTY_LABEL) +
           '" placeholder="0" />';
-      const spec = renderPedidoSpecTable([
+      const pesoTot = qty ? itemPesoTotal(item, qty) : null;
+      const specCells = [
         { label: 'Preço/m²', preco: true, html: fmtPrecoHtml(item.preco_m2, opts.pdf ? { pdf: true } : null) },
         { label: QTY_LABEL, qty: true, html: qtyInput },
         { label: 'm²', text: m2tot ? fmtDecimal(m2tot) : '—', valueClass: 'catalog-card-spec-m2' },
         { label: 'Caixas', text: cxTot ? fmtDecimal(cxTot, 0) : '—', valueClass: 'catalog-card-spec-cx' },
-        {
-          label: 'Total',
-          text: sub != null ? fmtMoney(sub) : '—',
-          valueClass: 'catalog-card-spec-sub',
-        },
-      ]);
+      ];
+      if (QTY_UNIT === 'palete') {
+        specCells.push({
+          label: 'Peso',
+          text: pesoTot ? fmtKg(pesoTot) : '—',
+          valueClass: 'catalog-card-spec-peso',
+        });
+      }
+      specCells.push({
+        label: 'Total',
+        text: sub != null ? fmtMoney(sub) : '—',
+        valueClass: 'catalog-card-spec-sub',
+      });
+      const spec = renderPedidoSpecTable(specCells, { pdf: !!opts.pdf });
+      const carmeloMeta = renderCarmeloCatalogMeta(item, cod);
+      const gemeasLine = renderGemeasMarcasLine(item, 'catalog');
+      const embHint =
+        CATALOG_SKIN === 'gabriela' ? '' : '<p class="catalog-card-emb-hint">' + esc(fmtPorPaleteText(item)) + '</p>';
+      const metaInner = (gemeasLine || carmeloMeta)
+        ? gemeasLine + (carmeloMeta ? '<div class="pedido-card-meta">' + carmeloMeta + '</div>' : '')
+        : '';
+      const metaBlock = metaInner || embHint ? '<div class="catalog-card-meta-block">' + metaInner + embHint + '</div>' : '';
       const head =
         '<div class="pedido-card-head catalog-card-head-carmelo">' +
         thumb +
@@ -6203,11 +6585,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         '<div class="catalog-card-text-col">' +
         titleLine +
         '<div class="catalog-card-spec-block">' + renderCatalogCardBadgeRow(item) + '</div>' +
-        '<div class="catalog-card-meta-block">' +
-        renderGemeasMarcasLine(item, 'catalog') +
-        '<div class="pedido-card-meta">' + renderCarmeloCatalogMeta(item, cod) + '</div>' +
-        (CATALOG_SKIN === 'gabriela' ? '' : '<p class="catalog-card-emb-hint">' + esc(fmtPorPaleteText(item)) + '</p>') +
-        '</div></div></div></div>';
+        metaBlock +
+        '</div></div></div>';
       return (
         '<article class="catalog-card catalog-card-b2b catalog-card-carmelo pedido-card model-row' +
         (qty > 0 ? ' has-qty' : '') +
@@ -6389,6 +6768,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
           || CATALOG_SKIN === 'formigres'
           || CATALOG_SKIN === 'arielle'
           || CATALOG_SKIN === 'cejatel'
+          || CATALOG_SKIN === 'rocha'
           || (typeof CARMELO_MARCA_CATALOG !== 'undefined' && CARMELO_MARCA_CATALOG)
         ) {
           return true;
@@ -6496,19 +6876,52 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       }
     }
 
-    function pedidoSpecValueHtml(c) {
+    function pedidoSpecValueHtml(c, pdfGrid) {
+      const val = c.html != null ? c.html : esc(c.text ?? '—');
+      if (pdfGrid) {
+        const cls = [
+          c.preco ? ' pedido-pdf-spec-v-preco' + (hasDescontoAtivo() ? ' has-desc' : '') : '',
+          c.valueClass ? ' ' + c.valueClass : '',
+        ].join('');
+        return '<span class="pedido-pdf-spec-v' + cls + '">' + val + '</span>';
+      }
       const cls = [
         c.preco ? ' pedido-card-spec-preco' + (hasDescontoAtivo() ? ' has-desc' : '') : '',
         c.palete ? ' pedido-card-spec-palete' : '',
         c.qty ? ' pedido-card-spec-qty' : '',
         c.extraClass ? ' ' + c.extraClass : '',
       ].join('');
-      const val = c.html != null ? c.html : esc(c.text ?? '—');
       const vCls = c.valueClass ? ' ' + c.valueClass : '';
       return '<span class="pedido-card-spec-v' + cls + vCls + '">' + val + '</span>';
     }
-    function renderPedidoSpecTable(cells) {
-      if (typeof B2B_RICH_CARD !== 'undefined' && B2B_RICH_CARD) {
+    function renderPedidoPdfSpecGrid(cells) {
+      const n = cells.length;
+      const colCls = n >= 6 ? 'pedido-pdf-spec-cols-6' : n === 5 ? 'pedido-pdf-spec-cols-5' : 'pedido-pdf-spec-cols-4';
+      return (
+        '<div class="pedido-pdf-spec ' +
+        colCls +
+        '" role="group">' +
+        cells
+          .map(
+            (c) =>
+              '<div class="pedido-pdf-spec-cell' +
+              (c.qty ? ' pedido-pdf-spec-cell-qty' : '') +
+              '"><span class="pedido-pdf-spec-l">' +
+              esc(c.label) +
+              '</span>' +
+              pedidoSpecValueHtml(c, true) +
+              '</div>',
+          )
+          .join('') +
+        '</div>'
+      );
+    }
+    function renderPedidoSpecTable(cells, opts) {
+      if (opts && opts.pdf) {
+        return renderPedidoPdfSpecGrid(cells);
+      }
+      const pdfFlat = opts && opts.pdf;
+      if (typeof B2B_RICH_CARD !== 'undefined' && B2B_RICH_CARD && !pdfFlat) {
         return (
           '<table class="pedido-card-spec pedido-card-spec-stacked" role="presentation">' +
           '<thead><tr>' +
@@ -6527,9 +6940,15 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
           '</tr></tbody></table>'
         );
       }
-      return '<table class="pedido-card-spec" role="presentation"><tr>' +
+      const colN = cells.length;
+      const colCls = colN >= 6 ? ' pedido-card-spec-cols-6' : colN === 5 ? ' pedido-card-spec-cols-5' : '';
+      return (
+        '<table class="pedido-card-spec' +
+        colCls +
+        '" role="presentation"><tr>' +
         cells.map((c) => '<td><span class="pedido-card-spec-l">' + esc(c.label) + '</span>' + pedidoSpecValueHtml(c) + '</td>').join('') +
-      '</tr></table>';
+        '</tr></table>'
+      );
     }
     function renderPedidoCardRow1({ thumb, titulo, item, qty, marked, m2tot, sub }) {
       const qtyShort = QTY_UNIT === 'palete' ? 'pl' : 'cx';
@@ -6593,6 +7012,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       if (IS_B2B_CATALOG && typeof B2B_RICH_CARD !== 'undefined' && B2B_RICH_CARD) {
         const cardOpts = {
           pdf: opts && opts.pdf,
+          thumbs: opts && opts.thumbs,
           qty: rowData.qty,
           sub: rowData.sub,
         };
@@ -6622,12 +7042,15 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         const embParts = [];
         if (cxpl) embParts.push(cxpl + ' cx/pl');
         if (m2unit) embParts.push(fmtDecimal(m2unit) + ' m²/pl');
-        const spec = renderPedidoSpecTable([
-          { label: 'Preço/m²', preco: true, html: fmtPrecoHtml(item.preco_m2, precoOpts) },
-          { label: 'Caixas', text: cxTot ? fmtDecimal(cxTot, 0) : '—' },
-          { label: 'Peso', peso: true, text: pesoTot ? fmtKg(pesoTot) : '—' },
-          { label: 'Por palete', palete: true, text: embParts.length ? embParts.join(' · ') : '—' },
-        ]);
+        const spec = renderPedidoSpecTable(
+          [
+            { label: 'Preço/m²', preco: true, html: fmtPrecoHtml(item.preco_m2, precoOpts) },
+            { label: 'Caixas', text: cxTot ? fmtDecimal(cxTot, 0) : '—' },
+            { label: 'Peso', peso: true, text: pesoTot ? fmtKg(pesoTot) : '—' },
+            { label: 'Por palete', palete: true, text: embParts.length ? embParts.join(' · ') : '—' },
+          ],
+          { pdf: forPdf },
+        );
         return '<article class="' + cardClass + '"><div class="pedido-card-layout">' + row1 + spec + '</div></article>';
       }
 
@@ -6951,15 +7374,40 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         '.pedido-card-pdf .pedido-card-thumb-empty { display: flex; align-items: center; justify-content: center; color: #767676; font-size: 11px; }' +
         '.pedido-card-pdf .pedido-card-spec { width: 100%; max-width: 100%; box-sizing: border-box; border-collapse: collapse; margin-top: 10px; padding-top: 10px; border-top: 1px solid ' + rowLine + '; table-layout: fixed; }' +
         '.pedido-card-pdf .pedido-card-spec td { width: 25%; padding: 6px 3px; vertical-align: top; text-align: left; border: 0; overflow: hidden; word-break: break-word; }' +
+        '.pedido-card-pdf .pedido-card-spec.pedido-card-spec-cols-5 td { width: 20%; }' +
+        '.pedido-card-pdf .pedido-card-spec.pedido-card-spec-cols-6 td { width: 16.666%; }' +
         '.pedido-card-pdf .pedido-card-spec td + td { border-left: 1px solid ' + rowLine + '; }' +
         '.pedido-card-pdf .pedido-card-spec-l { display: block; font-size: 8px; font-weight: 500; color: #767676; margin-bottom: 4px; line-height: 1.2; text-transform: none; letter-spacing: 0; }' +
         '.pedido-card-pdf .pedido-card-spec-v { display: block; font-size: ' + specValPx + 'px; font-weight: 500; color: #2f2f2f; font-variant-numeric: tabular-nums; line-height: 1.25; margin-top: 4px; padding-top: 4px; border-top: 1px solid ' + rowLine + '; word-break: break-word; }' +
         '.pedido-card-pdf .pedido-card-spec-v.pedido-card-spec-preco .preco-orig { display: block; font-size: 8px; text-decoration: line-through; color: #767676; line-height: 1.1; }' +
         '.pedido-card-pdf .pedido-card-spec-v.pedido-card-spec-preco .preco-desc { display: block; font-size: 9px; font-weight: 600; color: #2f2f2f; }' +
+        '.print-cards .pedido-pdf-spec { display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; align-items: stretch !important; width: 100% !important; max-width: 100% !important; margin-top: 10px; padding-top: 10px; border-top: 1px solid ' + rowLine + '; box-sizing: border-box; }' +
+        '.print-cards .pedido-pdf-spec-cell { flex: 1 1 0 !important; min-width: 0 !important; max-width: 100% !important; padding: 6px 4px; box-sizing: border-box; text-align: center; }' +
+        '.print-cards .pedido-pdf-spec-cell + .pedido-pdf-spec-cell { border-left: 1px solid ' + rowLine + '; }' +
+        '.print-cards .pedido-pdf-spec-l { display: block !important; font-size: 8px; font-weight: 500; color: #767676; margin: 0 0 4px; line-height: 1.2; text-align: center; }' +
+        '.print-cards .pedido-pdf-spec-v { display: block !important; font-size: ' + specValPx + 'px; font-weight: 500; color: #2f2f2f; font-variant-numeric: tabular-nums; line-height: 1.25; word-break: break-word; text-align: center; }' +
+        '.print-cards .pedido-pdf-spec-v.pedido-pdf-spec-v-preco .preco-orig { display: block; font-size: 8px; text-decoration: line-through; color: #767676; text-align: center; }' +
+        '.print-cards .pedido-pdf-spec-v.pedido-pdf-spec-v-preco .preco-desc { display: block; font-size: 9px; font-weight: 600; color: #2f2f2f; text-align: center; }' +
+        '.print-cards .pedido-pdf-spec-v.catalog-card-spec-sub { font-weight: 700; color: ' + accent + '; }' +
         '.print-cards .catalog-card-print .pedido-card-spec-stacked thead th { font-size: 7px; font-weight: 600; padding: 4px 2px; line-height: 1.15; white-space: normal; vertical-align: bottom; }' +
         '.print-cards .catalog-card-print .pedido-card-spec-stacked tbody td { padding: 5px 2px; vertical-align: middle; }' +
         '.print-cards .catalog-card-print .pedido-card-spec-stacked .pedido-card-spec-v { display: flex; align-items: center; justify-content: center; margin-top: 0; min-height: 0; padding-top: 3px; font-size: ' + Math.max(8, specValPx - 1) + 'px; }' +
         '.print-cards .catalog-card-print .catalog-card-spec-sub { font-weight: 700; color: ' + accent + '; }' +
+        '.print-cards .catalog-card-print .catalog-card-head-carmelo { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; align-items: start; }' +
+        '.print-cards .catalog-card-print .catalog-card-desc-carmelo { min-width: 0; }' +
+        '.print-cards .catalog-card-print .catalog-card-text-col { min-width: 0; }' +
+        '.print-cards .catalog-card-print .catalog-card-spec-block { margin-top: 5px; }' +
+        '.print-cards .catalog-card-print .catalog-card-badge-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; max-width: 100%; }' +
+        '.print-cards .catalog-card-print .catalog-card-badge-row .pedido-meta-formato,' +
+        '.print-cards .catalog-card-print .catalog-card-badge-row .pedido-meta-linha-text,' +
+        '.print-cards .catalog-card-print .catalog-card-badge-row .pedido-meta-uso-sq,' +
+        '.print-cards .catalog-card-print .catalog-card-badge-row .catalog-textura-badge { flex: 0 0 auto; }' +
+        '.print-cards .catalog-card-print .pedido-card-title { margin-bottom: 3px; }' +
+        '.print-cards .catalog-card-print .pedido-card-meta { display: block; margin-top: 3px; line-height: 1.35; }' +
+        '.print-cards .catalog-card-print .catalog-card-emb-hint { margin: 4px 0 0; font-size: 9px; color: #767676; line-height: 1.25; }' +
+        '.print-cards .catalog-card-print .catalog-card-spec-block .catalog-textura-badge { font-size: 8px; padding: 2px 5px; }' +
+        '.print-cards .catalog-card-print .pedido-card-spec-stacked td { width: 20%; }' +
+        '.print-cards .catalog-card-print .catalog-card-thumb-btn, .print-cards .catalog-card-print button.thumb-btn { display: none !important; }' +
         '.print-footer { margin-top: 12px; padding-top: 10px; border-top: 1px solid ' + rowLine + '; text-align: right; break-inside: avoid; page-break-inside: avoid; }' +
         '.print-peso { margin: 6px 0 0; font-size: 11px; color: #767676; text-align: right; }' +
         '.print-peso strong { color: #2f2f2f; font-weight: 600; }' +
@@ -7038,10 +7486,27 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const style = clonedDoc.createElement('style');
       style.textContent =
         'html, body, .print-render-root, .print-sheet, .pedido-card-pdf { background: #ffffff !important; color: #5a5a5a !important; color-scheme: only light !important; }' +
-        '.pedido-card-title, .pedido-card-qty-main, .pedido-card-spec-v, .print-fmt-resumo-fmt { color: ' + headColor + ' !important; }' +
+        '.pedido-card-title, .pedido-card-qty-main, .pedido-card-spec-v, .pedido-pdf-spec-v, .print-fmt-resumo-fmt { color: ' + headColor + ' !important; }' +
         '.preco-stack, .preco-stack strong, .preco-desc { color: ' + headColor + ' !important; }' +
-        '.pedido-card-hero, .print-totals strong { color: ' + accent + ' !important; }';
+        '.pedido-card-hero, .print-totals strong, .pedido-pdf-spec-v.catalog-card-spec-sub { color: ' + accent + ' !important; }' +
+        '.pedido-pdf-spec { display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; width: 100% !important; }' +
+        '.pedido-pdf-spec-cell { flex: 1 1 0 !important; min-width: 0 !important; text-align: center !important; }' +
+        '.pedido-pdf-spec-l, .pedido-pdf-spec-v { display: block !important; text-align: center !important; }' +
+        '.pedido-card-spec, .pedido-card-spec-stacked { display: none !important; }';
       clonedDoc.head.appendChild(style);
+    }
+    function stripUnsafePrintImages(root) {
+      if (!root) return;
+      root.querySelectorAll('img').forEach((img) => {
+        const src = img.getAttribute('src') || '';
+        if (src && !isPdfDataUri(src)) {
+          const empty = root.ownerDocument.createElement('span');
+          empty.className = 'pedido-card-thumb pedido-card-thumb-empty';
+          empty.setAttribute('aria-hidden', 'true');
+          empty.textContent = '—';
+          img.replaceWith(empty);
+        }
+      });
     }
     async function waitPrintImagesRoot(root) {
       const imgs = [...root.querySelectorAll('img')];
@@ -7104,6 +7569,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         doc.close();
         await loadHtml2PdfInWindow(win, doc);
         await waitPrintFontsRoot(doc);
+        stripUnsafePrintImages(doc.body);
         await waitPrintImagesRoot(doc.body);
         await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
         const sheet = doc.querySelector('.print-sheet');
@@ -8049,6 +8515,10 @@ async function mainAsync() {
   const snapshotRaw = readJson(snapshotPath(snapshotSlug));
   const snapshot = snapshotSlug === 'savane'
     ? loadSavaneSnapshotFromFile(snapshotRaw)
+    : snapshotSlug === 'rocha'
+      ? loadRochaSnapshotFromFile(snapshotRaw)
+    : snapshotSlug === 'alfagres'
+      ? loadAlfagresSnapshotFromFile(snapshotRaw)
     : snapshotSlug === 'cejatel'
       ? loadCejatelSnapshotFromFile(snapshotRaw)
       : snapshotSlug === 'gabriela'
@@ -8067,8 +8537,10 @@ async function mainAsync() {
       concurrency: 16,
       onProgress: (done, total) => console.error(`  galerias ${done}/${total}`),
     });
-  } else if (CFG.skin === 'savane') {
-    console.error('Savane — galerias do snapshot (sem API individual).');
+  } else if (CFG.skin === 'savane' || CFG.skin === 'rocha' || CFG.skin === 'alfagres') {
+    const portalLabel =
+      CFG.skin === 'rocha' ? 'Grupo Rocha' : CFG.skin === 'alfagres' ? 'Alfagrês' : 'Savane';
+    console.error(`${portalLabel} — galerias do snapshot (sem API individual).`);
   } else {
     console.error('Modo snapshot — a saltar chamadas API individuais (só foto principal). Use CATALOGO_FORMIGRES_SKIP_API_ENRICH=1 para publicação rápida.');
   }
