@@ -108,6 +108,8 @@ export function buildB2bFacetMastheadHtml({
   statBelowHtml = '',
   hubNavHtml = '',
   logoLinkInnerHtml = '',
+  logoIntrinsicWidth = 200,
+  logoIntrinsicHeight = 45,
 }) {
   const lockupCls = logoWhite
     ? 'savane-masthead-lockup savane-masthead-lockup-white'
@@ -134,7 +136,7 @@ export function buildB2bFacetMastheadHtml({
               ${
                 logoLinkInnerHtml
                   ? logoLinkInnerHtml
-                  : `<img class="${lockupCls}" src="${logoSrc}" alt="${logoAlt}" width="200" height="45" />`
+                  : `<img class="${lockupCls}" src="${logoSrc}" alt="${logoAlt}" width="${logoIntrinsicWidth}" height="${logoIntrinsicHeight}" />`
               }
             </a>
           </div>

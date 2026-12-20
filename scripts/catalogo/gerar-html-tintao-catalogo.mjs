@@ -106,8 +106,6 @@ import {
   alfagresFaviconPath,
   alfagresLogoPath,
   alfagresFormatoGuidePath,
-  alfagresMarkPath,
-  buildAlfagresMastheadLogoLinkInner,
 } from '../lib/alfagresBrand.mjs';
 import {
   buildB2bFacetFilterRailIconCss,
@@ -2293,8 +2291,6 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       : headerLogo;
   const alfagresMastheadLogoDataUri =
     cfg.skin === 'alfagres' ? loadImageDataUri(alfagresLogoPath()) || headerLogo : headerLogo;
-  const alfagresMarkDataUri =
-    cfg.skin === 'alfagres' ? loadImageDataUri(alfagresMarkPath()) : '';
   const b2bFamilySplashLogoDataUri =
     cfg.skin === 'savane'
       ? savaneMastheadLogoDataUri
@@ -2414,15 +2410,6 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   const b2bFacetStatBelowHtml = b2bFacetLeanChrome
     ? `<div class="b2b-facet-masthead-stat" aria-live="polite">${siteStatHtml}</div>`
     : '';
-  const alfagresMastheadLogoInnerHtml =
-    cfg.skin === 'alfagres' && alfagresMastheadLogoDataUri && alfagresMarkDataUri
-      ? buildAlfagresMastheadLogoLinkInner({
-          fullLogoSrc: alfagresMastheadLogoDataUri,
-          markSrc: alfagresMarkDataUri,
-          lockupCls: 'savane-masthead-lockup savane-masthead-lockup-white',
-          logoAlt: escTpl(headBrandName),
-        })
-      : '';
   const b2bFacetMastheadHtml =
     b2bFacetFilterLayout && b2bFacetMastheadLogoSrc
       ? buildB2bFacetMastheadHtml({
@@ -2450,7 +2437,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         brandDarkBar: savaneHeaderLayout && b2bFacetLeanChrome,
         statBelowHtml: b2bFacetStatBelowHtml,
         hubNavHtml: b2bFacetHubNavHtml,
-        logoLinkInnerHtml: alfagresMastheadLogoInnerHtml,
+        logoIntrinsicWidth: cfg.skin === 'alfagres' ? 110 : 200,
+        logoIntrinsicHeight: cfg.skin === 'alfagres' ? 90 : 45,
       })
       : '';
   const savaneExploreHeroHtml = '';
