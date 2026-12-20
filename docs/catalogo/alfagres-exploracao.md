@@ -116,7 +116,7 @@ Os catálogos B2B P38 hoje assumem um **pacote de campos** (Savane, Formigres, R
 ## Precificação P38 (sem tabela Alfagrês)
 
 - **m² / palete:** ficha PDF de embalagem (`ALFAGRES_PACKING_REF` em `scripts/lib/alfagresEmbalagem.mjs`).
-- **Peso:** espessura do PDF → kg/m² ≈ 2,4 × espessura (mm); kg/caixa = m²/caixa × kg/m².
+- **Peso:** kg/m² e kg/palete da ficha PDF (`ALFAGRES_PACKING_REF`); kg/caixa conferido com m²/caixa × kg/m².
 - **R$/m²:** tabela **Formigres** no formato espelho (ex. 31×60 → 34×60), ajustada por  
   `preco_alfagres = preco_formigres × (kg_m2_alfagres / kg_m2_formigres)`  
   (mesma ideia de manter o **R$/kg** de referência quando a peça pesa mais ou menos por m²).

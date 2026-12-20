@@ -1,5 +1,5 @@
 /**
- * Alfagrês — m² (PDF) × peso (kg/m² Formigres) × preço/m² (tabela Formigres).
+ * Alfagrês — embalagem (PDF) + preço/m² Formigres ajustado pela relação kg/m².
  */
 import { resolveEmbalagemAlfagres } from './alfagresEmbalagem.mjs';
 import { resolvePrecoAlfagres, TABELA_ALFAGRES_META } from './alfagresTabelaPrecos.mjs';

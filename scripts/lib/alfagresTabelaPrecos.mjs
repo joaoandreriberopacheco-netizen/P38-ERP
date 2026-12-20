@@ -2,13 +2,12 @@
  * Preços Alfagrês — sem tabela oficial: ajuste pela relação peso/m² vs Formigres.
  *
  * R$/m² Alfagrês = R$/m² Formigres(ref) × (kg/m² Alfagrês ÷ kg/m² Formigres ref)
- * kg/m² Alfagrês = espessura (PDF packing) × densidade cerâmica.
+ * kg/m² Alfagrês = ficha PDF (por formato); fallback espessura × densidade.
  */
 import { normFmt } from './formigresCatalog.mjs';
 import { resolvePrecoFormigres, TABELA_FORMIGRES_META } from './formigresTabelaPrecos.mjs';
 import { alfagresFormatoReferencia, ALFAGRES_FORMATO_REF, kgPorM2ReferenciaFormigres } from './alfagresFormatoRef.mjs';
-import { lookupAlfagresPacking } from './alfagresEmbalagem.mjs';
-import { kgPorM2FromEspessuraMm } from './alfagresPeso.mjs';
+import { kgPorM2Alfagres } from './alfagresEmbalagem.mjs';
 
 export const TABELA_ALFAGRES_META = {
   tipo: 'alfagres-preco-peso-m2-formigres',
@@ -54,8 +53,7 @@ function resolvePrecoFormigresBase(prod, classif, fmtOrig, fmt) {
 export function resolvePrecoAlfagres(prod, classif = {}) {
   const fmtOrig = normFmt(prod?.formato || prod?.titulo || '');
   const fmtRef = normFormato(fmtOrig);
-  const packAlf = lookupAlfagresPacking(fmtOrig);
-  const kgM2Alf = packAlf ? kgPorM2FromEspessuraMm(packAlf.espessura_mm) : null;
+  const kgM2Alf = kgPorM2Alfagres(fmtOrig);
   const kgM2Fg = kgPorM2ReferenciaFormigres(fmtRef);
 
   const base = resolvePrecoFormigresBase(prod, classif, fmtOrig, fmtRef);

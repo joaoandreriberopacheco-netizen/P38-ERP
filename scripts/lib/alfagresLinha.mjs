@@ -4,6 +4,7 @@ export const ALFAGRES_LINHA_SLUG_LABEL = {
   marmorizada: 'Marmorizada',
   tecnica: 'Técnica',
   'mate-relevo': 'Mate relevo',
+  'mate-relavo': 'Mate relevo',
   madeira: 'Madeira',
   rustica: 'Rústica',
   'brilhante-relevo': 'Brilhante relevo',

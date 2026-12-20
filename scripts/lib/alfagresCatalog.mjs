@@ -205,6 +205,72 @@ function parseLinhaSlug(html = '') {
   return link ? link[1] : '';
 }
 
+function sortGaleriaFaceRows(rows = []) {
+  return [...rows].sort((a, b) => {
+    const fa = a.face != null ? a.face : 999;
+    const fb = b.face != null ? b.face : 999;
+    if (fa !== fb) return fa - fb;
+    const sa = a.sub != null ? a.sub : 0;
+    const sb = b.sub != null ? b.sub : 0;
+    if (sa !== sb) return sa - sb;
+    return (a.ordem_galeria || 0) - (b.ordem_galeria || 0);
+  });
+}
+
+/**
+ * Ordem galeria P38: face principal → ambiente → showcase/paginação → demais faces.
+ */
+export function extractImagensFromAlfagres(prod) {
+  const out = [];
+  const seen = new Set();
+  const push = (url, tipo) => {
+    const u = String(url || '').trim();
+    if (!u || seen.has(u)) return;
+    seen.add(u);
+    out.push({ url: u, tipo });
+  };
+
+  const faceRows = sortGaleriaFaceRows(prod?.galeria_faces || []);
+  const face1 = faceRows.find((f) => f.face === 1) || faceRows[0];
+  const principalUrl =
+    face1?.big || prod?.galeria_hero?.big || prod?.imagem_url || '';
+  if (principalUrl) push(principalUrl, 'principal');
+
+  const ambUrls = [];
+  if (prod?.imagem_amb_url) ambUrls.push(prod.imagem_amb_url);
+  for (const s of prod?.showcase_imagens || []) {
+    if (s?.tipo === 'ambiente' && s.url) ambUrls.push(s.url);
+  }
+  for (const u of [...new Set(ambUrls.filter(Boolean))]) push(u, 'ambiente');
+
+  for (const s of prod?.showcase_imagens || []) {
+    if (!s?.url || s.tipo === 'ambiente') continue;
+    push(s.url, s.tipo === 'aplicacao' ? 'aplicacao' : 'showcase');
+  }
+
+  const faceBigUrls = new Set(faceRows.map((f) => f.big).filter(Boolean));
+  for (const url of prod?.galeria_fancybox || []) {
+    if (!url || faceBigUrls.has(url)) continue;
+    push(url, 'paginacao');
+  }
+
+  for (const f of faceRows) {
+    const u = f?.big;
+    if (!u || u === principalUrl) continue;
+    if (f.face === 1 && !f.sub) continue;
+    push(u, 'face');
+  }
+
+  if (!out.length && prod?.imagem_url) push(prod.imagem_url, 'principal');
+  return out;
+}
+
+export function alfagresCatalogCardImageUrl(prod = {}) {
+  const imgs = extractImagensFromAlfagres(prod);
+  const peca = imgs.find((i) => i.tipo === 'principal');
+  return peca?.url || prod?.imagem_url || '';
+}
+
 export function normalizeAlfagresProduct(html, slug, url) {
   const titulo = parseTitle(html) || slug;
   const formatoRaw = parseFormato(html);
@@ -238,13 +304,21 @@ export function normalizeAlfagresProduct(html, slug, url) {
     imagem_amb_url: media.imagem_amb_url,
     numero_faces: media.numero_faces_declarado,
     galeria_faces: media.galeria.faces,
+    galeria_fancybox: media.galeria.fancybox_slides,
     galeria_hero: { thumb: media.galeria.hero_thumb, big: media.galeria.hero_big },
     showcase_imagens: media.showcase,
     spec_paginacao: specPag,
     produto_url: url || alfagresProdutoUrl(slug),
     marca_nome: 'Alfagrês',
     referencia: '',
-    images: media.images,
+    images: extractImagensFromAlfagres({
+      galeria_faces: media.galeria.faces,
+      galeria_fancybox: media.galeria.fancybox_slides,
+      galeria_hero: { big: media.galeria.hero_big },
+      imagem_url: media.imagem_url,
+      imagem_amb_url: media.imagem_amb_url,
+      showcase_imagens: media.showcase,
+    }),
   };
 }
 
@@ -278,45 +352,6 @@ export async function fetchAllAlfagresSlugs({ maxPages = 0 } = {}) {
     for (const s of parseAlfagresSlugsFromListHtml(html)) slugs.add(s);
   }
   return [...slugs].sort();
-}
-
-export function extractImagensFromAlfagres(prod) {
-  const out = [];
-  const seen = new Set();
-  const push = (url, tipo) => {
-    const u = String(url || '').trim();
-    if (!u || seen.has(u)) return;
-    seen.add(u);
-    out.push({ url: u, tipo });
-  };
-  const principal = [];
-  const ambientes = [];
-  const faces = [];
-  for (const img of prod?.images || []) {
-    const tipo = String(img.tipo || 'principal').toLowerCase();
-    const url = img.url || img.image;
-    if (tipo === 'principal' || tipo === 'face') faces.push(url);
-    else if (tipo === 'ambiente') ambientes.push(url);
-    else principal.push(url);
-  }
-  if (prod?.galeria_hero?.big) faces.unshift(prod.galeria_hero.big);
-  if (prod?.imagem_url) faces.push(prod.imagem_url);
-  const peca = [...new Set(faces.filter(Boolean))];
-  if (peca[0]) push(peca[0], 'principal');
-  for (const u of peca.slice(1)) push(u, 'face');
-  if (prod?.imagem_amb_url) ambientes.push(prod.imagem_amb_url);
-  for (const s of prod?.showcase_imagens || []) {
-    if (s?.url && /ambiente/i.test(s.url + (s.tipo || ''))) ambientes.push(s.url);
-  }
-  for (const u of [...new Set(ambientes.filter(Boolean))]) push(u, 'ambiente');
-  for (const u of principal) push(u, 'detalhe');
-  return out;
-}
-
-export function alfagresCatalogCardImageUrl(prod = {}) {
-  const imgs = extractImagensFromAlfagres(prod);
-  const peca = imgs.find((i) => i.tipo === 'principal');
-  return peca?.url || prod?.imagem_url || '';
 }
 
 export async function fetchAllAlfagresProdutos({ onProgress, limit = 0, maxListPages = 0 } = {}) {

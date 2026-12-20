@@ -143,9 +143,13 @@ export function buildAlfagresCatalogLayoutCss() {
       max-width: min(260px, 70vw);
       height: auto;
     }
-    ${s} .catalog-card-thumb-btn img.catalog-thumb-trim {
-      border-radius: 12px;
-      box-shadow: 0 10px 28px rgba(${b.charcoalRgb}, .14);
+    ${s} .catalog-card-thumb-btn,
+    ${s} .catalog-card-thumb-btn .pedido-card-thumb,
+    ${s} .catalog-card-thumb-btn img {
+      border-radius: 0 !important;
+    }
+    ${s} .catalog-card-thumb-btn .pedido-card-thumb {
+      object-fit: contain;
     }
     ${s} .savane-filter-tag--legend .savane-filter-tag-badge {
       background: ${b.primary};

@@ -810,10 +810,10 @@ async function fetchPdfThumbDataUri(url) {
 }
 
 function b2bThumbShadowEnabled(cfg = CFG) {
+  if (cfg.skin === 'alfagres') return false;
   return (
     cfg.skin === 'savane' ||
     cfg.skin === 'rocha' ||
-    cfg.skin === 'alfagres' ||
     cfg.skin === 'formigres' ||
     cfg.skin === 'gabriela' ||
     b2bMultiMarcaSkin(cfg.skin)
@@ -4734,7 +4734,17 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     const QTY_UNIT = CFG.qtyUnit || 'caixa';
     const QTY_LABEL = CFG.qtyLabel || 'Caixas';
     const QTY_LABEL_PL = CFG.qtyLabelPl || 'caixas';
-    const TIPO_LABEL_GAL = { principal: 'Cerâmica', ambiente: 'Ambiente', piso: 'Piso', face: 'Face', outro: 'Imagem' };
+    const TIPO_LABEL_GAL = {
+      principal: 'Cerâmica',
+      ambiente: 'Ambiente',
+      aplicacao: 'Aplicação',
+      showcase: 'Referência',
+      paginacao: 'Galeria',
+      piso: 'Piso',
+      face: 'Face',
+      detalhe: 'Imagem',
+      outro: 'Imagem',
+    };
     const QTY_KEY = '${cfg.qtyKey}';
     const PDF_LAYOUT_KEY = '${cfg.pdfLayoutKey || ''}';
     const PAGLEVE_PDF_LAYOUT = CATALOG_SKIN === 'pagleve' && !!PDF_LAYOUT_KEY;
@@ -5911,6 +5921,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         CATALOG_SKIN === 'savane' ||
         CATALOG_SKIN === 'rocha' ||
         CATALOG_SKIN === 'formigres' ||
+        CATALOG_SKIN === 'alfagres' ||
         CATALOG_SKIN === 'cejatel' ||
         CATALOG_SKIN === 'gabriela'
       );
@@ -5928,6 +5939,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       return out;
     }
     function catalogUsoCodesFromItem(item) {
+      const peiNum = String(item.pei_uso || '').trim();
+      if (/^[1-5]$/.test(peiNum)) return [peiNum];
       const raw = String(item.pei_uso || item.local_uso || item.filter_uso || '').trim().toUpperCase();
       const found = raw.match(/\\b(LA|LB|LC|LD|LE|LF|LG|LR|LS|LV|LCI|LEI|LP)\\b/g);
       if (found?.length) return [...new Set(found)];
@@ -5940,6 +5953,10 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     }
     function catalogTexturaBadgeLabel(item) {
       if (!b2bFacetCardSkins()) return '';
+      if (CATALOG_SKIN === 'alfagres') {
+        const linha = String(item.textura_label || item.linha_label || '').trim();
+        if (linha) return linha;
+      }
       if (CATALOG_SKIN === 'savane') {
         const tip = String(item.tipologia || item.textura_fabricante || '').trim();
         if (tip) return tip;
@@ -5954,7 +5971,20 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       if (lbl) return lbl;
       const fab = String(item.textura_fabricante || '').trim();
       if (fab) return fab;
+      if (CATALOG_SKIN === 'alfagres') return '';
       return String(item.acabamento_label || item.formigres_acabamento || '').trim();
+    }
+    function renderAlfagresAcabamentoBadge(item) {
+      if (CATALOG_SKIN !== 'alfagres') return '';
+      const acab = String(item.acabamento_label || item.formigres_acabamento || '').trim();
+      if (!acab || acab === '—') return '';
+      return (
+        '<span class="pedido-meta-textura pedido-meta-acabamento" title="' +
+        esc('Acabamento superficial — ' + acab) +
+        '">' +
+        esc(acab) +
+        '</span>'
+      );
     }
     function catalogLinhaBadgeLabel(item) {
       if (CATALOG_SKIN === 'rocha') {
@@ -5984,9 +6014,12 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         return CARMELO_LOCAL_USO_LABELS[code];
       }
       if (typeof SAVANE_FILTER_META !== 'undefined' && SAVANE_FILTER_META?.usos) {
-        const hit = SAVANE_FILTER_META.usos.find((u) => String(u.id).toUpperCase() === String(code).toUpperCase());
+        const hit = SAVANE_FILTER_META.usos.find((u) => String(u.id) === String(code) || String(u.id).toUpperCase() === String(code).toUpperCase());
         if (hit?.detail) return hit.detail;
         if (hit?.label) return hit.label;
+      }
+      if (CATALOG_SKIN === 'alfagres' && /^[1-5]$/.test(String(code))) {
+        return 'Classe ' + code + ' — local de uso Alfagrês';
       }
       return 'Local de uso ' + code;
     }
@@ -6015,12 +6048,16 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         ? (item.tipologia || item.textura_fabricante || '')
         : CATALOG_SKIN === 'gabriela'
           ? (item.tipologia || item.textura_label || item.acabamento_label || item.formigres_acabamento || '')
-          : (item.textura_fabricante || item.textura_label || '');
+          : CATALOG_SKIN === 'alfagres'
+            ? (item.textura_label || item.linha_label || '')
+            : (item.textura_fabricante || item.textura_label || '');
       const noun = CATALOG_SKIN === 'savane'
         ? 'Tipologia'
         : CATALOG_SKIN === 'gabriela'
           ? 'Acabamento'
-          : 'Textura / superfície';
+          : CATALOG_SKIN === 'alfagres'
+            ? 'Textura (linha visual)'
+            : 'Textura / superfície';
       return raw ? (noun + ' — ' + raw) : (noun + ' — especificação de fábrica');
     }
     function renderTexturaBadge(item) {
@@ -6042,6 +6079,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         renderLinhaBadge(item),
         renderUsoCodeSquare(item),
         renderTexturaBadge(item),
+        renderAlfagresAcabamentoBadge(item),
       ].filter(Boolean);
       if (!parts.length) return '';
       const texWord = CATALOG_SKIN === 'savane' ? 'tipologia' : 'textura';
@@ -6340,7 +6378,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         return '<span class="pedido-card-thumb pedido-card-thumb-empty' + fmtCls + '"' + fmtStyle + ' aria-hidden="true">—</span>';
       }
       const cardSrc = (item && item.thumb_card_src) ? item.thumb_card_src : img;
-      const thumbCls = 'pedido-card-thumb pedido-card-thumb-shadow';
+      const thumbShadow = B2B_THUMB_SHADOW && CATALOG_SKIN !== 'alfagres';
+      const thumbCls = 'pedido-card-thumb' + (thumbShadow ? ' pedido-card-thumb-shadow' : '');
       return '<button type="button" class="thumb-btn catalog-card-thumb-btn' + fmtCls + (imgs.length > 1 ? ' has-gallery' : '') + '"' + fmtStyle + ' tabindex="-1" data-cod="' + esc(cod) + '" data-title="' + esc(titulo) + '" title="Ver fotos"><img class="' + thumbCls + '" src="' + esc(cardSrc) + '" alt="" loading="lazy" />' + (imgs.length > 1 ? '<span class="thumb-more" aria-hidden="true">▦</span>' : '') + '</button>';
     }
     function renderCatalogCardQtyEdit(cod, qty, m2tot) {
