@@ -6384,7 +6384,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     }
     function catalogFormatoSides(fmt) {
       const raw = String(fmt || '').trim();
-      const m = raw.match(/(\d+(?:[.,]\d+)?)\s*[x×X]\s*(\d+(?:[.,]\d+)?)/i);
+      const m = raw.match(/(\\d+(?:[.,]\\d+)?)\\s*[x×X]\\s*(\\d+(?:[.,]\\d+)?)/i);
       if (!m) return null;
       const w = parseFloat(m[1].replace(',', '.'));
       const h = parseFloat(m[2].replace(',', '.'));
