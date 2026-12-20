@@ -55,7 +55,44 @@ Na ficha HTML o campo vem como **Local de Uso**, em texto livre, por exemplo:
 
 \*Um produto com `1 e 3` conta nas classes 1 e 3. Há **1** ficha sem local de uso preenchido e **1** linha atípica (`4 – Tráfego Alto` — provável erro de digitação no site).
 
-**Para o catálogo B2B (mesmo layout):** o filtro **Local de uso** pode usar esta legenda 1–5 (como o menu LA/LB nos outros portfólios), filtrando por “o produto **inclui** esta classe” quando o texto trouxer combinações (`1 e 3`).
+## Decisões P38 para Alfagrês (estudo — **sem código ainda**)
+
+Registro das regras acordadas com João André para o **mesmo layout** B2B, corrigindo a classificação simplificada do site.
+
+### Textura — **sem menu “Linha”**
+
+- **Remover o filtro Linha** (Bold/Retificada não se aplica).
+- Tudo o que o site chama **Linha** (Madeira, Marmorizada, Granilhada, Mate relevo, …) passa a ser o nosso **filtro Textura**.
+- O campo do site **“Acabamento Superficial”** (só Mate / Brilhante) fica **fora do filtro principal** — no máximo informação secundária no card, porque **não descreve o desenho** (ex.: granilhada não é “brilhante” no sentido que o revendedor espera).
+- Observação de negócio: a Alfagrês **simplificou demais** no portal; é limitação deles, não nossa. Feedback ao fabricante é opcional; no P38 **normalizamos para venda**.
+
+| Textura P38 (= Linha do site) | Produtos |
+|-------------------------------|----------|
+| Mate | 38 |
+| Marmorizada | 34 |
+| Técnica | 17 |
+| Mate relevo | 17 |
+| Madeira | 16 |
+| Rústica | 16 |
+| Brilhante relevo | 12 |
+| Hidráulica | 8 |
+| Granilhada | 5 |
+| Geométrica | 1 |
+
+### Local de uso — **classe única = a maior**
+
+Regra: **“quem pode mais, pode menos”**. Se a ficha diz `1 e 3`, gravamos só **3**. Extraímos o **máximo** entre os números citados no texto.
+
+| Classe P38 (máxima) | Produtos após regra |
+|---------------------|---------------------|
+| 1 | 21 |
+| 2 | 2 |
+| 3 | 50 *(inclui os 29 que eram `1 e 3`)* |
+| 4 | 78 |
+| 5 | 12 |
+| *(vazio no site)* | 1 |
+
+O filtro **Local de uso** usa a tabela institucional **1–5** (secção acima), **um badge por produto**, não lista 1+3.
 
 ## Por que “embola” os nossos filtros padrão
 
