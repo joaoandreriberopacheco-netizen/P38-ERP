@@ -211,7 +211,9 @@ export function normalizeAlfagresProduct(html, slug, url) {
   const formato = normFmt(formatoRaw) || formatoRaw.replace(/\s*cm\s*/gi, '').replace(/\s*x\s*/gi, 'x') || '';
   const acabamento = parseMetaAfterLabel(html, 'Acabamento Superficial') || '';
   const local_uso = parseMetaAfterLabel(html, 'Local de Uso') || '';
-  const ambientes = parseMetaAfterLabel(html, 'Ambiente') || parseMetaAfterLabel(html, 'Tipo') || '';
+  const tipo_uso = parseMetaAfterLabel(html, 'Tipo') || '';
+  const ambiente_local = parseMetaAfterLabel(html, 'Ambiente') || '';
+  const ambientes = ambiente_local || tipo_uso || '';
   const media = buildAlfagresImages(html);
   const specPag = parseAlfagresSpecPaginacao(html);
   const id = formato ? `${slug}:${formato}` : slug;
@@ -228,6 +230,8 @@ export function normalizeAlfagresProduct(html, slug, url) {
     material_portal: 'ceramica',
     local_uso,
     pei_uso: local_uso,
+    tipo_uso,
+    ambiente_local,
     ambientes,
     linha_slug: parseLinhaSlug(html),
     imagem_url: media.imagem_url,

@@ -237,6 +237,7 @@
     "catalogo:test-b2b-facet-filters": "node scripts/catalogo/test-catalogo-b2b-facet-filters.mjs",
     "catalogo:publicar-savane": "node scripts/catalogo/publicar-savane-catalogo.mjs",
     "catalogo:snapshot-alfagres": "node scripts/catalogo/snapshot-alfagres.mjs",
+    "catalogo:estudar-alfagres": "node scripts/catalogo/estudar-alfagres-portal.mjs",
     "catalogo:snapshot-rocha": "node scripts/catalogo/snapshot-rocha.mjs",
     "catalogo:classificar-rocha": "node scripts/catalogo/classificar-rocha-completo.mjs",
     "catalogo:html-rocha": "node scripts/catalogo/gerar-html-rocha-catalogo.mjs",
