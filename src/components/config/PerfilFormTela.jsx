@@ -87,7 +87,6 @@ export const MODULOS = [
           { key: 'sugestoes', label: 'SMART SUPPLY' },
           { key: 'cotacoes', label: 'Cotações' },
           { key: 'pedidos', label: 'Pedidos de Compra' },
-          { key: 'cancelar_pedido', label: 'Anular pedido de compra (embarques)' },
           { key: 'conferencia', label: 'Conferência de Entrada' },
           { key: 'logistica', label: 'Logística / Itinerário (Boats)', deprecated: true }
         ]

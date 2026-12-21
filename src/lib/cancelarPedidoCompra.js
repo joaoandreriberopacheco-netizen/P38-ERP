@@ -1,6 +1,6 @@
 /**
- * Anula pedido de compra: reverte recepções, remove movimentos de estoque,
- * cancela lançamentos não pagos e marca o pedido como Cancelado.
+ * Limpeza operacional de pedido de compra (estoque, embarques) e exclusão/anulação.
+ * Usado pela tela Configurações → Exclusão de Documentos.
  */
 
 import { formatarLogTime } from '@/components/utils/dateUtils';
@@ -10,8 +10,6 @@ import {
   temLancamentoPagoParaPedido,
 } from '@/lib/pedidoCompraFinanceiro';
 import { pedidoCompraPodeSerAnulado } from '@/lib/cancelarPedidoCompraRules';
-
-export { pedidoCompraPodeSerAnulado };
 import { hydrateEmbarquesPedidoFromSql } from '@/lib/fetchEmbarqueItens';
 import { reverterRecepcaoEmbarque } from '@/lib/reverterRecepcaoEmbarque';
 import { invokeRecalcularConclusaoPedidoCompra, invokeRecalcularEstoqueProduto } from '@/lib/p38StockRecalc';
@@ -47,23 +45,11 @@ async function apagarEmbarqueCompleto(base44, embarqueId) {
 }
 
 /**
- * @param {object} base44
- * @param {{ pedidoId?: string, pedido?: object, motivo?: string, usuario?: string }} args
+ * Reverte recepções, remove embarques e movimentos de estoque (com recálculo).
+ * Não mexe em lançamentos nem apaga o cabeçalho do pedido.
  */
-export async function cancelarPedidoCompra(base44, { pedidoId, pedido: pedidoInput, motivo = '', usuario = '' } = {}) {
-  const id = pedidoId || pedidoInput?.id;
-  if (!id) throw new Error('Pedido não informado.');
-
-  let pedido = pedidoInput;
-  if (!pedido?.id) {
-    const rows = await base44.entities.PedidoCompra.filter({ id });
-    pedido = rows?.[0];
-  }
-  if (!pedido?.id) throw new Error('Pedido não encontrado.');
-
-  const lancamentos = await listarLancamentosPedidoCompra(base44, pedido.id);
-  const elegivel = pedidoCompraPodeSerAnulado(pedido, lancamentos, temLancamentoPagoParaPedido);
-  if (!elegivel.ok) throw new Error(elegivel.motivo);
+export async function limparPedidoCompraMovimentosEEmbarques(base44, pedido) {
+  if (!pedido?.id) throw new Error('Pedido não informado.');
 
   const embarquesRaw = await base44.entities.Embarque.filter({ pedido_compra_id: pedido.id });
   const embarques = await hydrateEmbarquesPedidoFromSql(base44, pedido.id, embarquesRaw || []);
@@ -88,6 +74,67 @@ export async function cancelarPedidoCompra(base44, { pedidoId, pedido: pedidoInp
     await invokeRecalcularEstoqueProduto(base44, produtoId);
   }
 
+  return {
+    embarquesRemovidos: embarques.length,
+    recepcoesRevertidas,
+    movimentosRemovidos: movimentosRestantes.length,
+  };
+}
+
+/**
+ * Exclusão completa (Configurações → Exclusão de Documentos): mesma ideia do pedido de venda.
+ */
+export async function excluirPedidoCompraComDependencias(base44, pedido, { origem = 'ExclusaoDocumentos' } = {}) {
+  if (!pedido?.id) throw new Error('Pedido não informado.');
+
+  const limpeza = await limparPedidoCompraMovimentosEEmbarques(base44, pedido);
+
+  const lancamentos = await listarLancamentosPedidoCompra(base44, pedido.id);
+  for (const l of lancamentos) {
+    if (l?.id) await base44.entities.LancamentoFinanceiro.delete(l.id);
+  }
+
+  const itensCanon = await base44.entities.PedidoCompraItem.filter({ pedido_compra_id: pedido.id });
+  for (const row of itensCanon || []) {
+    if (row?.id) await base44.entities.PedidoCompraItem.delete(row.id);
+  }
+
+  await base44.entities.PedidoCompra.delete(pedido.id);
+
+  try {
+    await invokeRecalcularConclusaoPedidoCompra(base44, pedido.id);
+  } catch {
+    /* pedido já removido */
+  }
+
+  return {
+    ...limpeza,
+    lancamentosRemovidos: lancamentos.length,
+    itensCanonicosRemovidos: (itensCanon || []).length,
+    origem,
+  };
+}
+
+/**
+ * Marca Cancelado (uso interno / API); bloqueia se houver parcela paga.
+ */
+export async function cancelarPedidoCompra(base44, { pedidoId, pedido: pedidoInput, motivo = '', usuario = '' } = {}) {
+  const id = pedidoId || pedidoInput?.id;
+  if (!id) throw new Error('Pedido não informado.');
+
+  let pedido = pedidoInput;
+  if (!pedido?.id) {
+    const rows = await base44.entities.PedidoCompra.filter({ id });
+    pedido = rows?.[0];
+  }
+  if (!pedido?.id) throw new Error('Pedido não encontrado.');
+
+  const lancamentos = await listarLancamentosPedidoCompra(base44, pedido.id);
+  const elegivel = pedidoCompraPodeSerAnulado(pedido, lancamentos, temLancamentoPagoParaPedido);
+  if (!elegivel.ok) throw new Error(elegivel.motivo);
+
+  const limpeza = await limparPedidoCompraMovimentosEEmbarques(base44, pedido);
+
   const motivoLimpo = String(motivo || '').trim();
   const quem = String(usuario || '').trim() || 'utilizador';
   const nota = `\n[Pedido anulado${motivoLimpo ? `: ${motivoLimpo}` : ''} | ${quem} | ${formatarLogTime()}]`;
@@ -104,9 +151,7 @@ export async function cancelarPedidoCompra(base44, { pedidoId, pedido: pedidoInp
 
   await invokeRecalcularConclusaoPedidoCompra(base44, pedido.id);
 
-  return {
-    embarquesRemovidos: embarques.length,
-    recepcoesRevertidas,
-    movimentosRemovidos: movimentosRestantes.length,
-  };
+  return limpeza;
 }
+
+export { pedidoCompraPodeSerAnulado };

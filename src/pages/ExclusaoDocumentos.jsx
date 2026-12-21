@@ -8,6 +8,9 @@ import { Search, Trash2, AlertTriangle, CheckCircle2, ChevronRight, FileText, Sh
 import { format } from 'date-fns';
 import { P38MobileLine, P38MobileLineList, p38AccentKeyFromTone } from '@/components/ui/p38-mobile-line';
 import { codigoDespesaTurno, despesaTurnoCorrespondeTermo } from '@/lib/codigoDespesaTurno';
+import { encontrarPedidoCompraPorTermo } from '@/lib/exclusaoDocumentosBusca';
+import { excluirPedidoCompraComDependencias } from '@/lib/cancelarPedidoCompra';
+import { listarLancamentosPedidoCompra } from '@/lib/pedidoCompraFinanceiro';
 
 const TIPOS = [
   { value: 'PedidoVenda', label: 'Pedido de Venda', icon: ShoppingCart, cor: 'emerald' },
@@ -42,12 +45,47 @@ async function buscarFilhos(tipo, doc) {
   }
 
   if (tipo === 'PedidoCompra') {
-    const [lancamentos, movEst] = await Promise.all([
-      base44.entities.LancamentoFinanceiro.filter({ referencia_id: doc.id }),
-      base44.entities.MovimentacaoEstoque.filter({ referencia_id: doc.id }),
+    const [lancamentos, movEst, embarques, itensCanonicos] = await Promise.all([
+      listarLancamentosPedidoCompra(base44, doc.id),
+      base44.entities.MovimentacaoEstoque.filter({
+        referencia_tipo: 'PedidoCompra',
+        referencia_id: doc.id,
+      }),
+      base44.entities.Embarque.filter({ pedido_compra_id: doc.id }),
+      base44.entities.PedidoCompraItem.filter({ pedido_compra_id: doc.id }),
     ]);
-    lancamentos.forEach(l => filhos.push({ tipo: 'LancamentoFinanceiro', label: `Lançamento: ${l.descricao}`, id: l.id }));
-    movEst.forEach(m => filhos.push({ tipo: 'MovimentacaoEstoque', label: `Mov. Estoque: ${m.produto_nome}`, id: m.id }));
+    lancamentos.forEach((l) =>
+      filhos.push({
+        tipo: 'LancamentoFinanceiro',
+        label: `Lançamento: ${l.descricao || l.observacoes?.slice(0, 40) || l.id?.slice(0, 8)} (${l.status || '—'})`,
+        id: l.id,
+      }),
+    );
+    movEst.forEach((m) =>
+      filhos.push({ tipo: 'MovimentacaoEstoque', label: `Mov. Estoque: ${m.produto_nome}`, id: m.id }),
+    );
+    for (const emb of embarques || []) {
+      filhos.push({
+        tipo: 'Embarque',
+        label: `Embarque: ${emb.codigo_exibicao || emb.numero || emb.id?.slice(0, 8)}`,
+        id: emb.id,
+      });
+      const embItens = await base44.entities.EmbarqueItem.filter({ embarque_id: emb.id });
+      embItens.forEach((ei) =>
+        filhos.push({
+          tipo: 'EmbarqueItem',
+          label: `Item embarque: ${ei.produto_nome || ei.produto_id}`,
+          id: ei.id,
+        }),
+      );
+    }
+    itensCanonicos.forEach((pci) =>
+      filhos.push({
+        tipo: 'PedidoCompraItem',
+        label: `Item canônico: ${pci.produto_nome || pci.produto_id}`,
+        id: pci.id,
+      }),
+    );
   }
 
   if (tipo === 'ConsumoInterno') {
@@ -75,6 +113,11 @@ async function buscarFilhos(tipo, doc) {
 }
 
 async function excluirTudo(tipo, doc, filhos) {
+  if (tipo === 'PedidoCompra') {
+    await excluirPedidoCompraComDependencias(base44, doc);
+    return;
+  }
+
   for (const filho of filhos) {
     await base44.entities[filho.tipo].delete(filho.id);
   }
@@ -118,7 +161,22 @@ export default function ExclusaoDocumentosPage() {
       let docs = [];
 
       if (tipoSelecionado === 'PedidoVenda') docs = await base44.entities.PedidoVenda.list();
-      else if (tipoSelecionado === 'PedidoCompra') docs = await base44.entities.PedidoCompra.list();
+      else if (tipoSelecionado === 'PedidoCompra') {
+        const bruto = termo.trim();
+        const tentativas = [bruto, bruto.toUpperCase(), bruto.toLowerCase()];
+        const vistos = new Set();
+        docs = [];
+        for (const candidato of tentativas) {
+          if (!candidato || vistos.has(candidato)) continue;
+          vistos.add(candidato);
+          const porNumero = await base44.entities.PedidoCompra.filter({ numero: candidato });
+          if (porNumero?.length) {
+            docs = porNumero;
+            break;
+          }
+        }
+        if (!docs.length) docs = await base44.entities.PedidoCompra.list();
+      }
       else if (tipoSelecionado === 'ConsumoInterno') docs = await base44.entities.ConsumoInterno.list();
       else if (tipoSelecionado === 'LancamentoFinanceiro') docs = await base44.entities.LancamentoFinanceiro.list();
       else if (tipoSelecionado === 'MovimentacaoEstoque') docs = await base44.entities.MovimentacaoEstoque.list();
@@ -128,7 +186,12 @@ export default function ExclusaoDocumentosPage() {
       else if (tipoSelecionado === 'Embarque') docs = await base44.entities.Embarque.list();
       else if (tipoSelecionado === 'AgendaLogistica') docs = await base44.entities.AgendaLogistica.list();
 
-      const encontrado = docs.find((d) => {
+      let encontrado = null;
+
+      if (tipoSelecionado === 'PedidoCompra') {
+        encontrado = encontrarPedidoCompraPorTermo(docs, termo.trim());
+      } else {
+        encontrado = docs.find((d) => {
         if (tipoSelecionado === 'DespesaTurno') {
           return despesaTurnoCorrespondeTermo(d, t);
         }
@@ -144,6 +207,7 @@ export default function ExclusaoDocumentosPage() {
         const id = String(d.id || '').toUpperCase();
         return texto.includes(t) || id === t || id.includes(t);
       });
+      }
 
       if (!encontrado) {
         toast({ title: 'Documento não encontrado', variant: 'destructive' });
@@ -167,10 +231,19 @@ export default function ExclusaoDocumentosPage() {
 
   const handleExcluir = async () => {
     setExcluindo(true);
-    await excluirTudo(tipoSelecionado, documento, filhos);
-    setExcluindo(false);
-    setExcluido(true);
-    toast({ title: 'Documento excluído com sucesso', className: 'bg-emerald-100 text-emerald-800' });
+    try {
+      await excluirTudo(tipoSelecionado, documento, filhos);
+      setExcluido(true);
+      toast({ title: 'Documento excluído com sucesso', className: 'bg-emerald-100 text-emerald-800' });
+    } catch (error) {
+      toast({
+        title: 'Não foi possível excluir',
+        description: error?.message || 'Tente novamente.',
+        variant: 'destructive',
+      });
+    } finally {
+      setExcluindo(false);
+    }
   };
 
   const resetar = () => {
@@ -222,6 +295,8 @@ export default function ExclusaoDocumentosPage() {
                 placeholder={
                   tipoSelecionado === 'PedidoVenda'
                     ? 'Ex: PV-00042'
+                    : tipoSelecionado === 'PedidoCompra'
+                      ? 'Ex: PC-00A1B2 (código alfanumérico do pedido)'
                     : tipoSelecionado === 'DespesaTurno'
                       ? 'Ex: DSP-A1B2C3D4 ou AREIA'
                       : 'Número ou descrição...'
