@@ -208,3 +208,13 @@ export function buildAlfagresCatalogLayoutCss() {
     }
   `;
 }
+
+/** Compat com gerador HTML B2B (skin Alfagrês). */
+export function alfagresMarkPath() {
+  return alfagresLogoPath();
+}
+
+export function buildAlfagresMastheadLogoLinkInner(logoDataUri = '') {
+  if (!logoDataUri) return '';
+  return `<img class="site-logo" src="${logoDataUri}" alt="Alfagrês" width="160" height="48" decoding="async" />`;
+}

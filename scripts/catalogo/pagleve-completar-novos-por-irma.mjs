@@ -12,7 +12,9 @@ import { modeloComercialCatalogo } from '../lib/raioXProdutoDescricao.mjs';
 import { resolveEstoqueCasaIsraelPath, loadEstoqueCasaIsrael } from '../lib/pagleveEstoqueCasaIsrael.mjs';
 
 const ROOT = process.cwd();
-const IRMAOS_JSON = path.join(ROOT, 'files', 'pagleve', 'pagleve-novos-irmaos-2026-12-10.json');
+const IRMAOS_JSON =
+  process.env.PAGLEVE_NOVOS_IRMAOS ||
+  path.join(ROOT, 'files', 'pagleve', 'pagleve-novos-irmaos-2026-12-10.json');
 const BASE_CSV = path.join(ROOT, 'files', 'pagleve', 'pagleve-base-cruzada.csv');
 const RAIOX_CSV = path.join(ROOT, 'files', 'pagleve', 'raio-x-pagleve-site-verificado.csv');
 const PRECO_JSON = path.join(ROOT, 'files', 'pagleve', 'precos-pre-os.json');
@@ -248,7 +250,7 @@ function composeRow(item, siblingRow, excelRow) {
 
   const irmaoCod = ir?.codigo || '';
   const observacao = [
-    'entrada estoque 03/12/26',
+    'entrada estoque 21/12/26',
     `composicao_${fonte}`,
     irmaoCod ? `irmao=${irmaoCod}` : '',
     f?.codigo && f.codigo !== codigo ? `ficha_ref=${f.codigo}` : '',
