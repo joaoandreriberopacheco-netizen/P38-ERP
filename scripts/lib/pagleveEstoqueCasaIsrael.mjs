@@ -54,7 +54,17 @@ function formatoFromDescricao(descricao) {
 
 function detectEstoqueLayout(sheet) {
   const h1 = cellStr(sheet.getRow(1).getCell(1).value).toUpperCase();
-  if (h1.includes('IDSUBPRODUTO') || h1.includes('SUBPRODUTO')) return 'siah_piso';
+  const h2 = cellStr(sheet.getRow(1).getCell(2).value).toUpperCase();
+  const h5 = cellStr(sheet.getRow(1).getCell(5).value).toUpperCase();
+  if (
+    h1.includes('IDSUBPRODUTO') ||
+    h1.includes('SUBPRODUTO') ||
+    h1 === 'CODIGO' ||
+    h1.includes('CODIGO')
+  ) {
+    return 'siah_piso';
+  }
+  if (h2.includes('DESCRICAOPRODUTO') && h5.includes('QTDATUALESTOQUE')) return 'siah_piso';
   return 'casa_israel';
 }
 
