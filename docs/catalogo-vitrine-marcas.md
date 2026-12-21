@@ -2,6 +2,8 @@
 
 Mesmo motor da [Savane vitrine](https://catalogo-savane-vitrine-p38.vercel.app/): coverflow horizontal, rolo vertical de formatos, dock de pedido.
 
+**Thumb (regra geral):** o vão do palco segue o formato (`32×66` → proporção 32∶66). A foto usa `object-fit: contain` — cresce até **encostar** numa borda (topo/base ou laterais), sem esticar e sem zoom que corta.
+
 ## Marcas suportadas
 
 | Marca | HTML clássico | Vitrine (deploy) | Comando |

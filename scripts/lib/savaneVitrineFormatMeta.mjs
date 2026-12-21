@@ -19,6 +19,11 @@ export function formatKeyFromRaw(fmtRaw = '') {
   return `${m[1].replace(',', '.')}x${m[2].replace(',', '.')}`;
 }
 
+/** CSS aspect-ratio = largura × altura do formato (ordem do texto, ex. 32×66 → 32/66). */
+function aspectCssFromSides(w, h) {
+  return `${w} / ${h}`;
+}
+
 /** Palco quadrado só para peças bem alongadas; 7,5×15 e similares usam palco retangular (evita cortar foto). */
 function slimStageKind({ ratio, major }) {
   const slimSquare = ratio >= 2.35 || major >= 22;
@@ -67,7 +72,7 @@ export function vitrineFormatAspectMeta(fmtRaw = '') {
       };
     }
     return {
-      aspect: `${major} / ${minor}`,
+      aspect: aspectCssFromSides(w, h),
       ruler: true,
       square: false,
       slimFill: false,
@@ -84,7 +89,7 @@ export function vitrineFormatAspectMeta(fmtRaw = '') {
   if (isSlimFill) {
     if (slimStageKind({ ratio, major }) === 'bar') {
       return {
-        aspect: `${major} / ${minor}`,
+        aspect: aspectCssFromSides(w, h),
         ruler: false,
         square: false,
         slimFill: false,
@@ -106,7 +111,7 @@ export function vitrineFormatAspectMeta(fmtRaw = '') {
     };
   }
   return {
-    aspect: `${major} / ${minor}`,
+    aspect: aspectCssFromSides(w, h),
     ruler: false,
     square: false,
     slimFill: false,
