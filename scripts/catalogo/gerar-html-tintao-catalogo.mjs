@@ -858,25 +858,32 @@ function b2bThumbShadowEnabled(cfg = CFG) {
 }
 
 /** Vitrine: recorte+sombra só em peças com fundo branco de fábrica (ex. NATURA BRANCO) ou grupo piloto. */
+const SAVANE_VITRINE_LIGHT_FACE_CODS = new Set(['2']);
+
 async function enrichSavaneVitrineSelectiveThumbTrim(itens, deployDir) {
-  const pick = (item) => {
+  let out = (itens || []).map((item) => {
     const cod = String(item?.codigo_tintao ?? '');
-    const fmt = String(item?.formato ?? '').toLowerCase();
-    if (cod === '2') return true;
-    if (fmt === '30x53') return true;
-    return false;
-  };
-  const subset = (itens || []).filter(pick);
-  if (!subset.length) return itens;
+    if (SAVANE_VITRINE_LIGHT_FACE_CODS.has(cod)) {
+      const next = { ...item, vitrine_light_face: true };
+      delete next.vitrine_use_trim;
+      delete next.thumb_card_src;
+      return next;
+    }
+    return item;
+  });
+  const pickTrim = (item) => String(item?.formato ?? '').toLowerCase() === '30x53';
+  const subset = out.filter(pickTrim);
+  if (!subset.length) return out;
   const urls = subset.map(firstCatalogImageUrl).filter(Boolean);
   console.error(`Savane vitrine — recorte seletivo (${urls.length} fotos, sombra sem fundo branco)…`);
   const trimMap = await buildThumbTrimFileMap(urls, deployDir);
-  return (itens || []).map((item) => {
-    if (!pick(item)) return item;
+  out = out.map((item) => {
+    if (!pickTrim(item)) return item;
     const url = firstCatalogImageUrl(item);
     const rel = url ? trimMap[url] : '';
     return rel ? { ...item, thumb_card_src: rel, vitrine_use_trim: true } : item;
   });
+  return out;
 }
 
 async function enrichItensThumbTrim(itens, deployDir, cfg = CFG) {
@@ -1042,6 +1049,7 @@ function slimItem(item) {
     pecas_por_caixa: item.pecas_por_caixa ?? null,
     thumb_card_src: item.thumb_card_src || '',
     vitrine_use_trim: !!item.vitrine_use_trim,
+    vitrine_light_face: !!item.vitrine_light_face,
     filter_fmt: savaneFormatoKey(formatoCatalogo === '—' ? '' : formatoCatalogo),
     filter_linha: savaneLinhaKey(item),
     filter_material: String(item.subtipo || '').toLowerCase(),
