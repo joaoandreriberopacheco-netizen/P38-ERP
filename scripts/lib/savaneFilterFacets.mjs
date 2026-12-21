@@ -156,15 +156,22 @@ export function savaneFormatoSectionLabel(section = '') {
   return 'Outros formatos';
 }
 
+const SAVANE_FORMATO_RULER_KEYS = { '27x113': 1, '18x113': 1, '56x113': 1 };
+
 function formatoSortMeta(key = '') {
   const m = String(key || '').match(/^(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)$/i);
   if (!m) {
-    return { section: 'outro', area: 0, minSide: 0, maxSide: 0 };
+    return { section: 'outro', ruler: false, area: 0, minSide: 0, maxSide: 0 };
   }
   const w = Number(m[1]);
   const h = Number(m[2]);
+  const minSide = Math.min(w, h);
+  const maxSide = Math.max(w, h);
   const section = w === h ? 'quadrado' : 'retangular';
-  return { section, area: w * h, minSide: Math.min(w, h), maxSide: Math.max(w, h) };
+  const ratio = maxSide / minSide;
+  const fmtKey = `${w}x${h}`;
+  const ruler = ratio > 3 || Object.prototype.hasOwnProperty.call(SAVANE_FORMATO_RULER_KEYS, fmtKey);
+  return { section, ruler, area: w * h, minSide, maxSide };
 }
 
 /** Metadados para UI (tags disponíveis). */
@@ -203,6 +210,7 @@ export function buildSavaneFilterMeta(itens = [], legendCtx = {}) {
   const sortFmt = (a, b) => {
     const ka = formatoSortMeta(a[0]);
     const kb = formatoSortMeta(b[0]);
+    if (ka.ruler !== kb.ruler) return ka.ruler ? -1 : 1;
     if (ka.minSide !== kb.minSide) return ka.minSide - kb.minSide;
     if (ka.maxSide !== kb.maxSide) return ka.maxSide - kb.maxSide;
     if (ka.area !== kb.area) return ka.area - kb.area;

@@ -329,17 +329,31 @@ export function buildSavaneFilterClientJs(meta, copy) {
       if (sec === 'retangular') return 'Retangular';
       return 'Outros formatos';
     }
+    const SAVANE_FORMATO_RULER_KEYS = { '27x113': 1, '18x113': 1, '56x113': 1 };
     function savaneFormatoSortMeta(id) {
       const m = String(id || '').match(/^(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)$/i);
-      if (!m) return { minSide: Number.POSITIVE_INFINITY, maxSide: Number.POSITIVE_INFINITY, area: Number.POSITIVE_INFINITY };
+      if (!m) {
+        return {
+          ruler: false,
+          minSide: Number.POSITIVE_INFINITY,
+          maxSide: Number.POSITIVE_INFINITY,
+          area: Number.POSITIVE_INFINITY,
+        };
+      }
       const w = Number(m[1]);
       const h = Number(m[2]);
-      return { minSide: Math.min(w, h), maxSide: Math.max(w, h), area: w * h };
+      const minSide = Math.min(w, h);
+      const maxSide = Math.max(w, h);
+      const ratio = maxSide / minSide;
+      const fmtKey = w + 'x' + h;
+      const ruler = ratio > 3 || Object.prototype.hasOwnProperty.call(SAVANE_FORMATO_RULER_KEYS, fmtKey);
+      return { ruler, minSide, maxSide, area: w * h };
     }
     function savaneFilterSortFormatoList(list) {
       return [...list].sort((a, b) => {
         const ka = savaneFormatoSortMeta(a.id);
         const kb = savaneFormatoSortMeta(b.id);
+        if (ka.ruler !== kb.ruler) return ka.ruler ? -1 : 1;
         if (ka.minSide !== kb.minSide) return ka.minSide - kb.minSide;
         if (ka.maxSide !== kb.maxSide) return ka.maxSide - kb.maxSide;
         if (ka.area !== kb.area) return ka.area - kb.area;
