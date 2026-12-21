@@ -54,9 +54,9 @@ export function buildSavaneVitrineCss() {
     }
     ${s} #fab-stack {
       position: fixed;
-      right: 12px;
+      right: 10px;
       left: auto;
-      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      bottom: calc(10px + env(safe-area-inset-bottom, 0px));
       z-index: 45;
     }
   ${s} @media (max-width: 720px) {
@@ -85,20 +85,6 @@ export function buildSavaneVitrineCss() {
       user-select: none;
       overflow: hidden;
       background: #fff;
-    }
-    ${s} .savane-vitrine-stage::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: 4;
-      pointer-events: none;
-      background: radial-gradient(
-        ellipse 58% 50% at 50% 46%,
-        rgba(255, 255, 255, 0) 0%,
-        rgba(255, 255, 255, 0) 38%,
-        rgba(255, 255, 255, 0.55) 72%,
-        rgba(255, 255, 255, 0.92) 100%
-      );
     }
     ${s} .savane-vitrine-track-wrap,
     ${s} .savane-vitrine-track {
@@ -445,11 +431,11 @@ export function buildSavaneVitrineCss() {
     }
     ${s} .savane-vitrine-dock {
       flex: 0 0 auto;
-      max-height: min(32dvh, 260px);
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      margin: 0 12px 6px;
-      padding: 10px 4px 8px;
+      max-height: none;
+      overflow-x: hidden;
+      overflow-y: visible;
+      margin: 0 10px 4px;
+      padding: 8px 46px calc(54px + env(safe-area-inset-bottom, 0px)) 4px;
       background: #fff;
       border: none;
       border-radius: 0;
@@ -475,22 +461,30 @@ export function buildSavaneVitrineCss() {
     ${s} .savane-vitrine-dock .catalog-card-badge-row {
       display: flex;
       flex-wrap: wrap;
-      align-items: flex-start;
+      align-items: center;
       justify-content: flex-start;
       gap: 6px 8px;
       width: 100%;
     }
     ${s} .savane-vitrine-dock .catalog-card-badge-row > * {
       flex: 0 1 auto;
-      min-width: 4.1rem;
-      max-width: 6.75rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 1.65rem;
+      min-width: 2.5rem;
+      max-width: 6.5rem;
       text-align: center;
-      white-space: normal;
-      line-height: 1.2;
-      word-break: break-word;
+      white-space: nowrap;
+      line-height: 1.15;
     }
     ${s} .savane-vitrine-dock .catalog-card-badge-row .pedido-meta-formato {
-      max-width: 5rem;
+      max-width: 5.25rem;
+    }
+    ${s} .savane-vitrine-dock .catalog-card-badge-row .pedido-meta-uso-sq,
+    ${s} .savane-vitrine-dock .catalog-card-badge-row .catalog-textura-badge {
+      min-width: 2.35rem;
+      min-height: 1.65rem;
     }
     ${s} .savane-vitrine-dock-meta {
       margin: 2px 0 0;
@@ -517,9 +511,10 @@ export function buildSavaneVitrineCss() {
     }
     ${s} .savane-vitrine-dock-loja {
       display: grid;
-      grid-template-columns: minmax(9.75rem, 11.5rem) minmax(5.5rem, 1fr);
-      gap: 8px 10px;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 6px 10px;
       align-items: center;
+      padding-right: 2px;
     }
     ${s} .savane-vitrine-qty-row {
       display: flex;
@@ -562,17 +557,19 @@ export function buildSavaneVitrineCss() {
       border-top: 1px solid rgba(0, 0, 0, 0.06);
     }
     ${s} .savane-vitrine-dock-spec .pedido-pdf-spec {
-      display: flex;
-      flex-direction: row;
-      flex-wrap: nowrap;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       align-items: stretch;
       width: 100%;
+      max-width: 100%;
       box-sizing: border-box;
     }
+    ${s} .savane-vitrine-dock-spec-row.savane-vitrine-dock-spec-cols-2 .pedido-pdf-spec {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
     ${s} .savane-vitrine-dock-spec .pedido-pdf-spec-cell {
-      flex: 1 1 0;
       min-width: 0;
-      padding: 2px 3px 0;
+      padding: 2px 2px 0;
       text-align: center;
       box-sizing: border-box;
     }
@@ -581,7 +578,7 @@ export function buildSavaneVitrineCss() {
     }
     ${s} .savane-vitrine-dock-spec .pedido-pdf-spec-l {
       display: block;
-      font-size: 0.56rem;
+      font-size: 0.52rem;
       font-weight: 600;
       line-height: 1.15;
       color: var(--muted);
@@ -590,7 +587,7 @@ export function buildSavaneVitrineCss() {
     }
     ${s} .savane-vitrine-dock-spec .pedido-pdf-spec-v {
       display: block;
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       font-weight: 500;
       line-height: 1.2;
       color: var(--text-strong);
@@ -608,9 +605,7 @@ export function buildSavaneVitrineCss() {
       color: var(--accent);
     }
     ${s} .savane-vitrine-total-lbl {
-      font-size: 0.6rem;
-      text-transform: uppercase;
-      color: var(--muted);
+      display: none;
     }
     ${s} .savane-vitrine-empty {
       padding: 32px 16px;
@@ -1342,27 +1337,36 @@ export function buildSavaneVitrineClientJs() {
       }
     }
 
+    function savaneVitrineDockSpecRowHtml(cells, opts) {
+      opts = opts || {};
+      if (!cells.length || typeof renderPedidoSpecTable !== 'function') return '';
+      const colMod = cells.length === 2 ? ' savane-vitrine-dock-spec-cols-2' : '';
+      const pedidoCls = opts.pedido ? ' is-pedido' : '';
+      return (
+        '<div class="savane-vitrine-dock-spec-row' + pedidoCls + colMod + '">' +
+        renderPedidoSpecTable(cells, { pdf: true }) +
+        '</div>'
+      );
+    }
+
     function savaneVitrineDockPackHtml(item, qty) {
-      if (typeof itemEmbalagem !== 'function' || typeof renderPedidoSpecTable !== 'function') return '';
+      if (typeof itemEmbalagem !== 'function') return '';
       const emb = itemEmbalagem(item);
       const fd = typeof fmtDecimal === 'function' ? fmtDecimal : (n) => String(n);
       const rows = [];
-      const embCells = [
-        { label: 'Cx/pl', text: emb.cxpl != null ? String(emb.cxpl) : '—' },
-        { label: 'm²/cx', text: emb.m2cx != null ? fd(emb.m2cx) : '—' },
-        { label: 'm²/pl', text: emb.m2pl != null ? fd(emb.m2pl) : '—' },
-        { label: 'Kg/pl', text: emb.pesoPl != null ? fd(emb.pesoPl, 1) : '—' },
-      ];
       const hasEmb = emb.cxpl || emb.m2cx || emb.m2pl || emb.pesoPl || emb.pesoCx;
       if (hasEmb) {
-        if (emb.pesoCx != null) {
-          embCells.splice(3, 0, { label: 'Kg/cx', text: fd(emb.pesoCx, 1) });
-        }
         rows.push(
-          '<div class="savane-vitrine-dock-spec-row">' +
-            renderPedidoSpecTable(embCells, { pdf: true }) +
-            '</div>',
+          savaneVitrineDockSpecRowHtml([
+            { label: 'Cx/pl', text: emb.cxpl != null ? String(emb.cxpl) : '—' },
+            { label: 'm²/cx', text: emb.m2cx != null ? fd(emb.m2cx) : '—' },
+            { label: 'm²/pl', text: emb.m2pl != null ? fd(emb.m2pl) : '—' },
+          ]),
         );
+        const kgCells = [];
+        if (emb.pesoCx != null) kgCells.push({ label: 'Kg/cx', text: fd(emb.pesoCx, 1) });
+        kgCells.push({ label: 'Kg/pl', text: emb.pesoPl != null ? fd(emb.pesoPl, 1) : '—' });
+        rows.push(savaneVitrineDockSpecRowHtml(kgCells));
       }
       const q = Number(qty) || 0;
       if (q > 0) {
@@ -1370,19 +1374,17 @@ export function buildSavaneVitrineClientJs() {
         const cxTot = typeof itemCaixasTotal === 'function' ? itemCaixasTotal(item, q) : null;
         const pesoTot = typeof itemPesoTotal === 'function' ? itemPesoTotal(item, q) : null;
         rows.push(
-          '<div class="savane-vitrine-dock-spec-row is-pedido">' +
-            renderPedidoSpecTable(
-              [
-                { label: 'm²', text: m2tot != null ? fd(m2tot) : '—' },
-                { label: 'Caixas', text: cxTot != null ? fd(cxTot, 0) : '—' },
-                {
-                  label: 'Peso',
-                  text: pesoTot != null ? (typeof fmtKg === 'function' ? fmtKg(pesoTot) : pesoTot + ' kg') : '—',
-                },
-              ],
-              { pdf: true },
-            ) +
-            '</div>',
+          savaneVitrineDockSpecRowHtml(
+            [
+              { label: 'm² pedido', text: m2tot != null ? fd(m2tot) : '—' },
+              { label: 'Caixas', text: cxTot != null ? fd(cxTot, 0) : '—' },
+              {
+                label: 'Peso est.',
+                text: pesoTot != null ? (typeof fmtKg === 'function' ? fmtKg(pesoTot) : pesoTot + ' kg') : '—',
+              },
+            ],
+            { pedido: true },
+          ),
         );
       }
       if (!rows.length) return '';
@@ -1433,8 +1435,8 @@ export function buildSavaneVitrineClientJs() {
         '<button type="button" class="savane-vitrine-step" data-delta="-1" aria-label="Menos paletes">−</button>' +
         '<input type="number" class="qty-input" min="0" step="1" inputmode="numeric" value="' + (qty || '') + '" data-cod="' + esc(cod) + '" aria-label="' + esc(QTY_LABEL) + '" placeholder="0" />' +
         '<button type="button" class="savane-vitrine-step" data-delta="1" aria-label="Mais paletes">+</button></div>' +
-        '<div class="savane-vitrine-total-block"><span class="savane-vitrine-total-val" id="savane-vitrine-total-val">' +
-        (sub != null ? fmtMoney(sub) : '—') + '</span><span class="savane-vitrine-total-lbl">Total</span></div></div>' +
+        '<div class="savane-vitrine-total-block" title="Total do modelo"><span class="savane-vitrine-total-val" id="savane-vitrine-total-val">' +
+        (sub != null ? fmtMoney(sub) : '—') + '</span><span class="savane-vitrine-total-lbl" aria-hidden="true">Total</span></div></div>' +
         savaneVitrineDockPackHtml(item, qty);
       const setQ = (v) => {
         if (typeof setQty === 'function') setQty(cod, v);
