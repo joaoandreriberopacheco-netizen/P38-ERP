@@ -121,9 +121,11 @@ export function buildSavaneVitrineCss() {
       transform: none;
       z-index: 7;
       font-family: "Bebas Neue", "Montserrat", sans-serif;
-      font-size: clamp(0.9rem, 3.2vw, 1.05rem);
-      letter-spacing: 0.06em;
-      color: var(--muted);
+      font-size: clamp(1.1rem, 4.6vw, 1.45rem);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--text-strong);
+      opacity: 0.82;
       text-shadow: none;
       pointer-events: none;
       transition: opacity 0.15s;
@@ -175,7 +177,7 @@ export function buildSavaneVitrineCss() {
       transform-style: preserve-3d;
     }
     ${s} .savane-vitrine-format-roll-slot {
-      height: min(16dvh, 118px);
+      height: min(18.5dvh, 136px);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -204,15 +206,15 @@ export function buildSavaneVitrineCss() {
       display: flex;
       align-items: center;
       justify-content: center;
-      width: min(54vw, 148px);
-      max-height: 86px;
+      width: min(62vw, 172px);
+      max-height: 102px;
       aspect-ratio: var(--vitrine-fmt-aspect, 1);
       transform-style: preserve-3d;
     }
     ${s} .savane-vitrine-format-roll-piece-inner.is-square {
-      width: min(38vw, 100px);
-      height: min(38vw, 100px);
-      max-height: min(38vw, 100px);
+      width: min(44vw, 118px);
+      height: min(44vw, 118px);
+      max-height: min(44vw, 118px);
     }
     ${s} .savane-vitrine-format-roll-piece-inner.is-ruler {
       width: min(52vw, 168px);
@@ -244,7 +246,7 @@ export function buildSavaneVitrineCss() {
     ${s} .savane-vitrine-track {
       position: relative;
       width: 100%;
-      height: min(100%, min(46dvh, 320px));
+      height: min(100%, min(52dvh, 372px));
       margin: 0 auto;
       transform-style: preserve-3d;
     }
@@ -414,7 +416,7 @@ export function buildSavaneVitrineCss() {
       text-align: center;
       font-size: 0.68rem;
       color: var(--muted);
-      padding: 0 8px 4px;
+      padding: 0 8px 2px;
       font-variant-numeric: tabular-nums;
     }
     ${s} .savane-vitrine-dock {
@@ -423,7 +425,7 @@ export function buildSavaneVitrineCss() {
       overflow-x: hidden;
       overflow-y: visible;
       margin: 0 10px 4px;
-      padding: 8px 46px calc(12px + env(safe-area-inset-bottom, 0px)) 4px;
+      padding: 6px 46px calc(8px + env(safe-area-inset-bottom, 0px)) 4px;
       background: #fff;
       border: none;
       border-radius: 0;
@@ -444,7 +446,27 @@ export function buildSavaneVitrineCss() {
     }
     ${s} .savane-vitrine-dock-zone-copy {
       min-height: 0;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
+    }
+    ${s} .savane-vitrine-dock-copy-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px 10px;
+      align-items: start;
+    }
+    ${s} .savane-vitrine-dock-copy-main {
+      min-width: 0;
+    }
+    ${s} .savane-vitrine-dock-desc {
+      margin: 4px 0 0;
+      min-height: 2.55em;
+      font-size: 0.72rem;
+      line-height: 1.3;
+      color: var(--muted);
+      word-break: break-word;
+    }
+    ${s} .savane-vitrine-dock-desc:empty::before {
+      content: "\\00a0";
     }
     ${s} .savane-vitrine-dock-zone-badges {
       min-height: 0;
@@ -457,7 +479,7 @@ export function buildSavaneVitrineCss() {
     ${s} .savane-vitrine-dock-zone-shop {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
     }
     ${s} .savane-vitrine-dock-title {
       margin: 0;
@@ -501,8 +523,9 @@ export function buildSavaneVitrineCss() {
       color: var(--muted);
     }
     ${s} .savane-vitrine-dock-preco {
-      width: 100%;
-      text-align: left;
+      flex: 0 0 auto;
+      text-align: right;
+      min-width: 5.25rem;
     }
     ${s} .savane-vitrine-dock-preco-val {
       display: block;
@@ -844,7 +867,7 @@ export function buildSavaneVitrineClientJs() {
     const SAVANE_VITRINE_H_DRAG_MAX = 1.08;
     const SAVANE_VITRINE_H_COMMIT = 0.4;
     const SAVANE_VITRINE_VEL_MS = 120;
-    const SAVANE_VITRINE_FORMAT_LINE = 116;
+    const SAVANE_VITRINE_FORMAT_LINE = 132;
     const SAVANE_VITRINE_FORMAT_DRAG_MAX = 3.25;
     const SAVANE_VITRINE_FORMAT_RUBBER = 0.55;
     const SAVANE_VITRINE_FORMAT_VEL_MAX = 2.4;
@@ -1558,17 +1581,20 @@ export function buildSavaneVitrineClientJs() {
     function savaneVitrineEnsureDockShell() {
       const dock = document.getElementById('savane-vitrine-dock');
       if (!dock) return null;
-      if (dock.dataset.shell === '2') return dock;
-      dock.dataset.shell = '2';
+      if (dock.dataset.shell === '3') return dock;
+      dock.dataset.shell = '3';
       dock.innerHTML =
         '<div class="savane-vitrine-dock-card">' +
         '<div class="savane-vitrine-dock-zone savane-vitrine-dock-zone-copy">' +
+        '<div class="savane-vitrine-dock-copy-head">' +
+        '<div class="savane-vitrine-dock-copy-main">' +
         '<h2 class="savane-vitrine-dock-title" id="savane-vitrine-dock-title"></h2>' +
         '<p class="savane-vitrine-dock-meta" id="savane-vitrine-dock-ref" hidden></p></div>' +
+        '<div class="savane-vitrine-dock-preco"><span class="savane-vitrine-dock-preco-val" id="savane-vitrine-dock-preco-val"></span>' +
+        '<span class="savane-vitrine-dock-preco-lbl">Preço/m²</span></div></div>' +
+        '<p class="savane-vitrine-dock-desc" id="savane-vitrine-dock-desc"></p></div>' +
         '<div class="savane-vitrine-dock-zone savane-vitrine-dock-zone-badges" id="savane-vitrine-dock-badges"></div>' +
         '<div class="savane-vitrine-dock-zone savane-vitrine-dock-zone-shop">' +
-        '<div class="savane-vitrine-dock-preco"><span class="savane-vitrine-dock-preco-val" id="savane-vitrine-dock-preco-val"></span>' +
-        '<span class="savane-vitrine-dock-preco-lbl">Preço/m²</span></div>' +
         '<div class="savane-vitrine-dock-shop-row">' +
         '<button type="button" class="savane-vitrine-pack-btn" id="savane-vitrine-pack-btn" aria-expanded="false" aria-controls="savane-vitrine-pack-sheet" title="Packing — embalagem geral" aria-label="Packing, embalagem geral">' +
         SAVANE_VITRINE_PACK_SVG +
@@ -1654,6 +1680,15 @@ export function buildSavaneVitrineClientJs() {
           refEl.hidden = true;
           refEl.textContent = '';
         }
+      }
+      const descEl = document.getElementById('savane-vitrine-dock-desc');
+      if (descEl) {
+        const descBits = [];
+        if (item.acabamento_label) descBits.push(String(item.acabamento_label).trim());
+        if (item.textura_label && item.textura_label !== item.acabamento_label) {
+          descBits.push(String(item.textura_label).trim());
+        }
+        descEl.textContent = descBits.join(' · ');
       }
       const badgesEl = document.getElementById('savane-vitrine-dock-badges');
       if (badgesEl) badgesEl.innerHTML = badges || '';

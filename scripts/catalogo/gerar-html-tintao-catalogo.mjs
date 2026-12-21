@@ -3554,6 +3554,13 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       overflow-x: hidden;
       max-width: 100%;
     }
+    .pedido-overlay--rich-cards .catalog-card-carmelo .catalog-card-thumb-btn {
+      border: none;
+      box-shadow: none;
+    }
+    .pedido-overlay--rich-cards .catalog-card-carmelo .pedido-card-thumb.pedido-card-thumb-shadow {
+      filter: none;
+    }
     .pedido-overlay--rich-cards .catalog-card-carmelo .pedido-card-spec-v.catalog-card-spec-sub {
       font-weight: 700;
       color: var(--accent);
@@ -6617,20 +6624,15 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       }
       return renderResistenciaBold(item) + parts.join(' · ');
     }
+    function pedidoPdfThumbSlotHtml(imgSrc) {
+      if (!imgSrc) {
+        return '<span class="pedido-card-thumb-slot" aria-hidden="true"><span class="pedido-card-thumb pedido-card-thumb-empty">—</span></span>';
+      }
+      return '<span class="pedido-card-thumb-slot"><img class="pedido-card-thumb" src="' + esc(imgSrc) + '" alt="" /></span>';
+    }
     function renderCatalogCardThumbPdf(img, thumbs, item) {
       const imgSrc = pdfImgSrcForPrint(img, thumbs, item);
-      if (!imgSrc) {
-        return '<span class="pedido-card-thumb pedido-card-thumb-empty" aria-hidden="true">—</span>';
-      }
-      return (
-        '<img class="pedido-card-thumb" src="' +
-        esc(imgSrc) +
-        '" alt="" width="' +
-        PDF_PRINT_THUMB_PX +
-        '" height="' +
-        PDF_PRINT_THUMB_PX +
-        '" />'
-      );
+      return pedidoPdfThumbSlotHtml(imgSrc);
     }
     function renderCatalogCardCarmelo(item, opts) {
       opts = opts || {};
@@ -7096,10 +7098,11 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const emb = itemEmbalagem(item);
       const rowMeta = renderItemMetaHtml(item);
       const imgSrc = forPdf ? pdfImgSrcForPrint(img, thumbs, item) : pdfImgSrc(img, thumbs, item) || img;
-      const thumbPx = forPdf ? PDF_PRINT_THUMB_PX : 48;
-      const thumbCell = imgSrc
-        ? '<img src="' + esc(imgSrc) + '" alt="" width="' + thumbPx + '" height="' + thumbPx + '" style="object-fit:cover;border-radius:6px" />'
-        : '—';
+      const thumbCell = forPdf
+        ? (imgSrc ? pedidoPdfThumbSlotHtml(imgSrc) : '—')
+        : imgSrc
+          ? '<img src="' + esc(imgSrc) + '" alt="" width="48" height="48" style="object-fit:contain;border-radius:6px" />'
+          : '—';
       const precoCell = fmtPrecoHtml(item.preco_m2, forPdf ? { pdf: true } : null);
       if (QTY_UNIT === 'palete') {
         const embParts = [];
@@ -7148,9 +7151,11 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const forPdf = opts && opts.pdf;
       const thumbs = opts && opts.thumbs;
       const imgSrc = forPdf ? (pdfImgSrcForPrint(img, thumbs, item) || '') : img;
-      const thumb = imgSrc
-        ? '<img class="pedido-card-thumb" src="' + esc(imgSrc) + '" alt=""' + (forPdf ? ' width="64" height="64"' : ' loading="lazy"') + ' />'
-        : '<span class="pedido-card-thumb pedido-card-thumb-empty" aria-hidden="true">—</span>';
+      const thumb = forPdf
+        ? pedidoPdfThumbSlotHtml(imgSrc)
+        : imgSrc
+          ? '<img class="pedido-card-thumb" src="' + esc(imgSrc) + '" alt="" loading="lazy" />'
+          : '<span class="pedido-card-thumb pedido-card-thumb-empty" aria-hidden="true">—</span>';
       const row1 = renderPedidoCardRow1({ thumb, titulo, item, qty, marked, m2tot, sub });
       const precoOpts = forPdf ? { pdf: true } : null;
       const cardClass = 'pedido-card' + (forPdf ? ' pedido-card-pdf' : '');
@@ -7506,8 +7511,10 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         '.pedido-card-pdf .pedido-card-total { text-align: right; min-width: 0; }' +
         '.pedido-card-pdf .pedido-card-total .pedido-card-hero { display: block; font-size: 12px; font-weight: 700; color: ' + accent + '; white-space: nowrap; font-variant-numeric: tabular-nums; }' +
         '.pedido-card-pdf .pedido-card-total-label { display: block; font-size: 8px; text-transform: uppercase; letter-spacing: .05em; color: #767676; margin-top: 2px; }' +
-        '.pedido-card-pdf .pedido-card-thumb { width: ' + thumbPx + 'px; height: ' + thumbPx + 'px; border-radius: 6px; object-fit: cover; flex-shrink: 0; background: #fafafa; display: block; }' +
-        '.pedido-card-pdf .pedido-card-thumb-empty { display: flex; align-items: center; justify-content: center; color: #767676; font-size: 11px; }' +
+        '.pedido-card-pdf .pedido-card-thumb-slot { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: ' + thumbPx + 'px; height: ' + thumbPx + 'px; border-radius: 6px; background: #fafafa; overflow: hidden; box-sizing: border-box; }' +
+        '.pedido-card-pdf .pedido-card-thumb-slot .pedido-card-thumb { width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; object-position: center; display: block; border-radius: 0; background: transparent; filter: none; }' +
+        '.pedido-card-pdf .pedido-card-thumb-slot .pedido-card-thumb-empty { width: 100%; height: 100%; border-radius: 0; }' +
+        '.pedido-card-pdf > .pedido-card-thumb, .pedido-card-pdf .pedido-card-head > .pedido-card-thumb { width: ' + thumbPx + 'px; height: ' + thumbPx + 'px; object-fit: contain; }' +
         '.pedido-card-pdf .pedido-card-spec { width: 100%; max-width: 100%; box-sizing: border-box; border-collapse: collapse; margin-top: 10px; padding-top: 10px; border-top: 1px solid ' + rowLine + '; table-layout: fixed; }' +
         '.pedido-card-pdf .pedido-card-spec td { width: 25%; padding: 6px 3px; vertical-align: top; text-align: left; border: 0; overflow: hidden; word-break: break-word; }' +
         '.pedido-card-pdf .pedido-card-spec.pedido-card-spec-cols-5 td { width: 20%; }' +
@@ -7628,7 +7635,9 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         '.pedido-pdf-spec { display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; width: 100% !important; }' +
         '.pedido-pdf-spec-cell { flex: 1 1 0 !important; min-width: 0 !important; text-align: center !important; }' +
         '.pedido-pdf-spec-l, .pedido-pdf-spec-v { display: block !important; text-align: center !important; }' +
-        '.pedido-card-spec, .pedido-card-spec-stacked { display: none !important; }';
+        '.pedido-card-spec, .pedido-card-spec-stacked { display: none !important; }' +
+        '.pedido-card-thumb-slot { display: flex !important; align-items: center !important; justify-content: center !important; overflow: hidden !important; }' +
+        '.pedido-card-thumb-slot .pedido-card-thumb { object-fit: contain !important; max-width: 100% !important; max-height: 100% !important; width: auto !important; height: auto !important; filter: none !important; border: 0 !important; }';
       clonedDoc.head.appendChild(style);
     }
     function stripUnsafePrintImages(root) {
