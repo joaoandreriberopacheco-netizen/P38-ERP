@@ -131,6 +131,11 @@ import {
   buildB2bFacetFilterFabHtml,
   savaneFilterGroupCopy,
 } from '../lib/savaneFilterUi.mjs';
+import {
+  buildSavaneVitrineCatalogMountHtml,
+  buildSavaneVitrineClientJs,
+  buildSavaneVitrineCss,
+} from '../lib/savaneVitrineLayout.mjs';
 import { buildB2bCatalogViewportClientJs, B2B_MQ_MOBILE_LIKE } from '../lib/b2bCatalogViewport.mjs';
 
 const ROOT = process.cwd();
@@ -496,6 +501,37 @@ const CONFIGS = {
 };
 
 let CFG = { ...(CONFIGS[MODO] || CONFIGS.tintao) };
+const CATALOG_LAYOUT = argValue('--layout') || 'classic';
+const SAVANE_VITRINE_BUILD = MODO === 'savane' && CATALOG_LAYOUT === 'vitrine';
+if (SAVANE_VITRINE_BUILD) {
+  CFG = {
+    ...CFG,
+    catalogLayout: 'vitrine',
+    outDeploy: path.join(ROOT, 'deploy', 'catalogo-savane-vitrine', 'index.html'),
+    outHtml: path.join(ROOT, 'docs', 'imports-local', 'savane', 'Catálogo Savane — Vitrine.html'),
+    publicUrl: (process.env.CATALOGO_SAVANE_VITRINE_PUBLIC_URL || 'https://catalogo-savane-vitrine-p38.vercel.app/').replace(
+      /\/?$/,
+      '/',
+    ),
+    title: 'Savane Cerâmica — Vitrine B2B',
+    h1: 'Savane Cerâmica · Vitrine',
+    hint: 'Passe suave entre modelos · revise paletes e total na loja em baixo',
+    pdfPrintTitle: 'Savane Cerâmica — Pedido',
+    classicCatalogUrl: (process.env.CATALOGO_SAVANE_PUBLIC_URL || 'https://catalogo-savane-p38.vercel.app/').replace(
+      /\/?$/,
+      '/',
+    ),
+  };
+} else if (MODO === 'savane') {
+  CFG = {
+    ...CFG,
+    catalogLayout: 'classic',
+    vitrineCatalogUrl: (process.env.CATALOGO_SAVANE_VITRINE_PUBLIC_URL || 'https://catalogo-savane-vitrine-p38.vercel.app/').replace(
+      /\/?$/,
+      '/',
+    ),
+  };
+}
 
 if (MODO === 'arielle') {
   const marcaSlug =
@@ -2656,6 +2692,19 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   const savaneFilterClientJs = b2bFacetFilterLayout
     ? buildSavaneFilterClientJs(savaneFilterMeta, savaneFilterGroupCopy(cfg.skin || ''))
   : '';
+  const savaneVitrineLayoutCss = cfg.catalogLayout === 'vitrine' ? buildSavaneVitrineCss() : '';
+  const savaneVitrineMountHtml = cfg.catalogLayout === 'vitrine' ? buildSavaneVitrineCatalogMountHtml() : '';
+  const savaneVitrineClientJs = cfg.catalogLayout === 'vitrine' ? buildSavaneVitrineClientJs() : '';
+  const savaneCatalogCrossLinkHtml =
+    cfg.skin === 'savane' && cfg.catalogLayout === 'vitrine' && cfg.classicCatalogUrl
+      ? '<a class="savane-vitrine-classic-link" href="' +
+        escTpl(cfg.classicCatalogUrl) +
+        '">Lista clássica</a>'
+      : cfg.skin === 'savane' && cfg.catalogLayout !== 'vitrine' && cfg.vitrineCatalogUrl
+        ? '<a class="savane-vitrine-classic-link" href="' +
+          escTpl(cfg.vitrineCatalogUrl) +
+          '">Modo vitrine</a>'
+        : '';
   const b2bFacetLayoutCss = b2bFacetFilterLayout
     ? (cfg.skin === 'savane'
         ? buildSavaneB2bLayoutCss(savaneHeroBgDataUri)
@@ -2669,13 +2718,14 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
               : buildCarmeloMarcaFacetCss(cfg.marcaSlug || '', hubMarcaMeta)))
       + buildSavaneFilterNavCss()
       + b2bFacetRailIconCss
+      + savaneVitrineLayoutCss
     : '';
   const b2bMarcaDataAttr = cfg.skin === 'cejatel'
     ? `data-cejatel-marca="${escTpl(cfg.marcaSlug || '')}"`
     : `data-carmelo-marca="${escTpl(cfg.marcaSlug || '')}"`;
 
   return `<!DOCTYPE html>
-<html lang="pt-BR" data-theme="light" data-skin="${escTpl(cfg.skin || 'default')}" ${b2bMarcaDataAttr} data-savane-splash="${savaneMarcaSplash ? '1' : ''}">
+<html lang="pt-BR" data-theme="light" data-skin="${escTpl(cfg.skin || 'default')}" data-savane-layout="${escTpl(cfg.catalogLayout === 'vitrine' ? 'vitrine' : 'classic')}" ${b2bMarcaDataAttr} data-savane-splash="${savaneMarcaSplash ? '1' : ''}">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -4620,7 +4670,9 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     ${savaneMobileQtyBarHtml}
 
     ${catalogMobileStickyHeadHtml}
-    <section class="catalogo" id="catalogo"></section>
+    ${savaneVitrineMountHtml}
+    ${savaneCatalogCrossLinkHtml ? '<div class="wrap savane-catalog-crosslink">' + savaneCatalogCrossLinkHtml + '</div>' : ''}
+    <section class="catalogo${cfg.catalogLayout === 'vitrine' ? ' catalogo-classic-fallback' : ''}" id="catalogo"></section>
     <footer class="catalog-powered" aria-label="Créditos">
       Powered by <strong>P38 sistemas</strong>
     </footer>
@@ -4784,6 +4836,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     const CARMELO_MARCA_SPLASH = ${carmeloMarcaSplash ? 'true' : 'false'};
     const CARMELO_MARCA_CATALOG = ${cfg.marcaSlug ? 'true' : 'false'};
     const B2B_RICH_CARD = ${b2bFacetFilterLayout && isB2bSkin ? 'true' : 'false'};
+    const SAVANE_VITRINE_LAYOUT = ${cfg.catalogLayout === 'vitrine' ? 'true' : 'false'};
     const CARMELO_MARCA_SLUG = ${JSON.stringify(cfg.marcaSlug || '')};
     const CEJATEL_CONSOLIDADO = ${cfg.marcaFilter?.consolidado ? 'true' : 'false'};
     ${suframaClientJs ? `${suframaClientJs}\n    ` : ''}const GROUP_KEY = '${cfg.groupKey}';
@@ -5110,6 +5163,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     let gabriellaFilterFormato = '';
     ${b2bViewportClientJs}
     ${savaneFilterClientJs}
+    ${savaneVitrineClientJs}
     let precoCatalogBounds = { min: 0, max: 0, step: 1 };
     let filterPrecoMin = 0;
     let filterPrecoMax = 0;
@@ -6806,6 +6860,10 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         '<div class="acc-inner">' + inner + '</div></details>';
     }
     function renderCatalogo() {
+      if (typeof SAVANE_VITRINE_LAYOUT !== 'undefined' && SAVANE_VITRINE_LAYOUT) {
+        if (typeof savaneVitrineInit === 'function') savaneVitrineInit();
+        return;
+      }
       const tree = buildTree(CATALOGO.itens);
       const order = (CATALOGO.config && CATALOGO.config.linhaOrder) || [];
       const keys = gabrielaColecaoCatalog()

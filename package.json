@@ -228,6 +228,7 @@
     "catalogo:snapshot-savane": "node scripts/catalogo/snapshot-savane.mjs",
     "catalogo:classificar-savane": "node scripts/catalogo/classificar-savane-completo.mjs",
     "catalogo:html-savane": "node scripts/catalogo/gerar-html-savane-catalogo.mjs",
+    "catalogo:html-savane-vitrine": "node scripts/catalogo/gerar-html-savane-vitrine-catalogo.mjs",
     "catalogo:fetch-savane-logo": "node scripts/catalogo/fetch-savane-logo.mjs",
     "catalogo:test-savane-embalagem": "node scripts/catalogo/test-catalogo-savane-embalagem.mjs",
     "catalogo:test-savane-precos": "node scripts/catalogo/test-catalogo-savane-precos.mjs",
