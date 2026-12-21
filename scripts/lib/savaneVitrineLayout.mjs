@@ -52,28 +52,15 @@ export function buildSavaneVitrineCss() {
       min-height: 40px;
       font-size: 0.9rem;
     }
-    ${s} .savane-vitrine-commerce-btn {
-      flex: 0 0 auto;
-      min-width: 40px;
-      min-height: 40px;
-      font-weight: 700;
-      font-size: 0.85rem;
-    }
-    ${s} .savane-vitrine-cart-btn {
-      position: relative;
-      flex: 0 0 auto;
-      min-width: 40px;
-      min-height: 40px;
-    }
     ${s} #fab-stack {
       position: fixed;
       right: 12px;
-      bottom: calc(26dvh + 12px);
-      z-index: 40;
+      left: auto;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      z-index: 45;
     }
   ${s} @media (max-width: 720px) {
       ${s} .savane-filter-rail { display: none !important; }
-      ${s} #fab-stack { display: none !important; }
     }
     ${s} #catalogo.catalogo-classic-fallback { display: none !important; }
     ${s} .savane-vitrine-mount {
@@ -175,7 +162,7 @@ export function buildSavaneVitrineCss() {
     ${s} .savane-vitrine-format-roll-window {
       position: relative;
       width: 100%;
-      height: min(58vh, 360px);
+      height: min(64vh, 420px);
       overflow: hidden;
       perspective: 1200px;
       perspective-origin: 50% 50%;
@@ -200,7 +187,7 @@ export function buildSavaneVitrineCss() {
       transform-style: preserve-3d;
     }
     ${s} .savane-vitrine-format-roll-slot {
-      height: 92px;
+      height: 108px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -224,19 +211,26 @@ export function buildSavaneVitrineCss() {
       display: flex;
       align-items: center;
       justify-content: center;
-      width: min(48vw, 128px);
-      max-height: 68px;
+      width: min(54vw, 148px);
+      max-height: 86px;
       aspect-ratio: var(--vitrine-fmt-aspect, 1);
       transform-style: preserve-3d;
     }
     ${s} .savane-vitrine-format-roll-piece-inner.is-square {
-      width: min(34vw, 84px);
-      height: min(34vw, 84px);
-      max-height: min(34vw, 84px);
+      width: min(38vw, 100px);
+      height: min(38vw, 100px);
+      max-height: min(38vw, 100px);
     }
     ${s} .savane-vitrine-format-roll-piece-inner.is-ruler {
-      width: min(62vw, 200px);
-      max-height: 52px;
+      width: min(26vw, 76px);
+      max-height: min(32dvh, 220px);
+      height: min(32dvh, 220px);
+    }
+    ${s} .savane-vitrine-format-roll-piece-inner.is-ruler img.savane-vitrine-piece-face {
+      transform: rotate(90deg);
+      width: auto;
+      height: 88%;
+      max-width: 155%;
     }
     ${s} .savane-vitrine-format-roll-piece-inner img {
       display: block;
@@ -338,16 +332,16 @@ export function buildSavaneVitrineCss() {
       max-height: min(46vw, 162px, 28dvh);
     }
     ${s} .savane-vitrine-slide-inner.is-ruler {
-      width: min(74vw, 292px) !important;
-      max-height: min(22dvh, 132px) !important;
+      width: min(34vw, 112px) !important;
+      max-height: min(48dvh, 320px) !important;
     }
     ${s} .savane-vitrine-slide.is-center .savane-vitrine-slide-inner.is-ruler {
-      width: min(78vw, 304px) !important;
-      max-height: min(24dvh, 142px) !important;
+      width: min(36vw, 118px) !important;
+      max-height: min(50dvh, 332px) !important;
     }
     ${s} .savane-vitrine-slide:not(.is-center) .savane-vitrine-slide-inner.is-ruler {
-      width: min(58vw, 220px) !important;
-      max-height: min(18dvh, 108px) !important;
+      width: min(28vw, 92px) !important;
+      max-height: min(40dvh, 260px) !important;
     }
     ${s} .savane-vitrine-slide img {
       display: block;
@@ -364,11 +358,12 @@ export function buildSavaneVitrineCss() {
     ${s} .savane-vitrine-slide img.savane-vitrine-piece-fallback {
       mix-blend-mode: multiply;
     }
+    ${s} .savane-vitrine-slide-inner.is-ruler img.savane-vitrine-piece-face,
     ${s} .savane-vitrine-slide-inner.is-ruler img.savane-vitrine-piece-fallback {
       transform: rotate(90deg);
       width: auto;
       height: 92%;
-      max-width: 140%;
+      max-width: 160%;
     }
     ${s} .savane-vitrine-nav {
       position: absolute;
@@ -572,7 +567,11 @@ export function buildSavaneVitrineClientJs() {
     const SAVANE_VITRINE_H_DRAG_MAX = 1.08;
     const SAVANE_VITRINE_H_COMMIT = 0.4;
     const SAVANE_VITRINE_VEL_MS = 120;
-    const SAVANE_VITRINE_FORMAT_LINE = 92;
+    const SAVANE_VITRINE_FORMAT_LINE = 108;
+    const SAVANE_VITRINE_FORMAT_DRAG_MAX = 3.25;
+    const SAVANE_VITRINE_FORMAT_RUBBER = 0.55;
+    const SAVANE_VITRINE_FORMAT_VEL_MAX = 2.4;
+    const SAVANE_VITRINE_FORMAT_MAX_STEPS = 4;
     const SAVANE_VITRINE_GESTURE_LOCK = 8;
     let savaneVitrineRollSnapTimer = null;
     let savaneVitrineHSnapTimer = null;
@@ -747,9 +746,9 @@ export function buildSavaneVitrineClientJs() {
       const ratio = Math.max(w, h) / Math.min(w, h);
       if (ratio >= 0.88 && ratio <= 1.12) return { aspect: '1 / 1', ruler: false, square: true };
       if (ratio > 3) {
-        const major = Math.max(w, h);
         const minor = Math.min(w, h);
-        return { aspect: major + ' / ' + minor, ruler: true, square: false };
+        const major = Math.max(w, h);
+        return { aspect: minor + ' / ' + major, ruler: true, square: false };
       }
       const major = Math.max(w, h);
       const minor = Math.min(w, h);
@@ -835,8 +834,8 @@ export function buildSavaneVitrineClientJs() {
     }
 
     function savaneVitrineClampFormatDragFrac(frac) {
-      const rubber = 0.2;
-      const cap = SAVANE_VITRINE_H_DRAG_MAX;
+      const rubber = SAVANE_VITRINE_FORMAT_RUBBER;
+      const cap = SAVANE_VITRINE_FORMAT_DRAG_MAX;
       if (frac > cap) frac = cap + rubber * Math.tanh((frac - cap) / rubber);
       if (frac < -cap) frac = -cap + rubber * Math.tanh((frac + cap) / rubber);
       const keys = savaneVitrineLastFormatoKeys;
@@ -844,11 +843,12 @@ export function buildSavaneVitrineClientJs() {
       const baseIdx = idx < 0 ? 0 : idx;
       const maxForward = Math.max(0, keys.length - 1 - baseIdx);
       const maxBack = baseIdx;
-      if (frac > maxForward + rubber) {
-        frac = maxForward + rubber * Math.tanh((frac - maxForward) / rubber);
+      const edgeRubber = rubber * 1.35;
+      if (frac > maxForward + edgeRubber) {
+        frac = maxForward + edgeRubber * Math.tanh((frac - maxForward) / edgeRubber);
       }
-      if (frac < -maxBack - rubber) {
-        frac = -maxBack - rubber * Math.tanh((frac + maxBack) / rubber);
+      if (frac < -maxBack - edgeRubber) {
+        frac = -maxBack + edgeRubber * Math.tanh((frac + maxBack) / edgeRubber);
       }
       return frac;
     }
@@ -1071,9 +1071,9 @@ export function buildSavaneVitrineClientJs() {
         const dist = Math.abs(d);
         slot.classList.toggle('is-active', dist < 0.42);
         slot.classList.toggle('is-near', dist < 1.15);
-        const rotX = savaneVitrineClamp(d * -20, -56, 56);
-        const sc = Math.max(0.68, 1 - dist * 0.13);
-        const tz = -Math.min(72, dist * 24);
+        const rotX = savaneVitrineClamp(d * -22, -64, 64);
+        const sc = Math.max(0.62, 1 - dist * 0.11);
+        const tz = -Math.min(88, dist * 26);
         slot.style.transform =
           'rotateX(' + rotX + 'deg) translateZ(' + tz + 'px) scale(' + sc + ')';
         slot.style.opacity = String(Math.max(0.18, 1 - dist * 0.34));
@@ -1275,7 +1275,14 @@ export function buildSavaneVitrineClientJs() {
         let baseIdx = keys.indexOf(savaneVitrineFormatoFilter);
         if (baseIdx < 0) baseIdx = 0;
         const formatFrac = savaneVitrineClampFormatDragFrac(-dy / SAVANE_VITRINE_FORMAT_LINE);
-        let steps = savaneVitrineHorizontalStepsFromFrac(formatFrac);
+        const { vy } = savaneVitrineVelAvg();
+        const velFormats = savaneVitrineClamp(-vy * 0.13, -SAVANE_VITRINE_FORMAT_VEL_MAX, SAVANE_VITRINE_FORMAT_VEL_MAX);
+        let total = formatFrac + velFormats;
+        let steps = Math.round(total);
+        if (steps === 0 && Math.abs(total) >= SAVANE_VITRINE_H_COMMIT) {
+          steps = total > 0 ? 1 : -1;
+        }
+        steps = savaneVitrineClamp(steps, -SAVANE_VITRINE_FORMAT_MAX_STEPS, SAVANE_VITRINE_FORMAT_MAX_STEPS);
         steps = savaneVitrineClamp(steps, -baseIdx, Math.max(0, keys.length - 1 - baseIdx));
         const target = baseIdx + steps;
         savaneVitrineSetFormatRollUi(true);
@@ -1374,31 +1381,6 @@ export function buildSavaneVitrineClientJs() {
       );
     }
 
-    function savaneVitrineSetupToolbar() {
-      if (document.body.dataset.vitrineToolbar) return;
-      document.body.dataset.vitrineToolbar = '1';
-      const main = document.querySelector('.toolbar-main');
-      if (!main) return;
-      const comm = document.createElement('button');
-      comm.type = 'button';
-      comm.className = 'btn btn-icon savane-vitrine-commerce-btn';
-      comm.setAttribute('aria-label', 'Impostos e desconto');
-      comm.title = 'Impostos / Desc.';
-      comm.textContent = '%';
-      comm.addEventListener('click', () => {
-        if (typeof savaneFilterOpenSheet === 'function') savaneFilterOpenSheet('desconto');
-        else document.getElementById('savane-filter-rail-desconto')?.click();
-      });
-      const cart = document.createElement('button');
-      cart.type = 'button';
-      cart.className = 'btn btn-icon savane-vitrine-cart-btn';
-      cart.setAttribute('aria-label', 'Minha seleção');
-      cart.innerHTML = '<span aria-hidden="true">🛒</span>';
-      cart.addEventListener('click', () => document.getElementById('cart-fab')?.click());
-      main.appendChild(comm);
-      main.appendChild(cart);
-    }
-
     function savaneVitrineApplyFilters(termRaw) {
       savaneVitrineRebuildVisibleList(termRaw);
       savaneVitrineRenderAll();
@@ -1422,7 +1404,6 @@ export function buildSavaneVitrineClientJs() {
       if (!savaneVitrineBooted) {
         savaneVitrinePatchApplySearch();
         savaneVitrineBindStageGestures();
-        savaneVitrineSetupToolbar();
         document.getElementById('savane-vitrine-prev')?.addEventListener('click', () => savaneVitrineStep(-1));
         document.getElementById('savane-vitrine-next')?.addEventListener('click', () => savaneVitrineStep(1));
         savaneVitrineBooted = true;
