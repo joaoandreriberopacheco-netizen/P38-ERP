@@ -708,6 +708,7 @@ export function buildSavaneVitrineClientJs() {
     const SAVANE_VITRINE_GESTURE_LOCK = 8;
     let savaneVitrineRollSnapTimer = null;
     let savaneVitrineHSnapTimer = null;
+    let savaneVitrineDockPaintIdx = -1;
 
     function savaneVitrineVelPush(x, y) {
       const t = Date.now();
@@ -981,9 +982,21 @@ export function buildSavaneVitrineClientJs() {
     }
 
     function savaneVitrineHorizontalStepsFromFrac(frac) {
-      if (frac >= SAVANE_VITRINE_H_COMMIT) return 1;
-      if (frac <= -SAVANE_VITRINE_H_COMMIT) return -1;
+      if (frac <= -SAVANE_VITRINE_H_COMMIT) return 1;
+      if (frac >= SAVANE_VITRINE_H_COMMIT) return -1;
       return 0;
+    }
+
+    function savaneVitrineLeadFocusIdxFromFrac(frac) {
+      const n = savaneVitrineVisible.length;
+      if (!n) return 0;
+      if (frac <= -0.32) return Math.min(n - 1, savaneVitrineFocusIdx + 1);
+      if (frac >= 0.32) return Math.max(0, savaneVitrineFocusIdx - 1);
+      return savaneVitrineFocusIdx;
+    }
+
+    function savaneVitrineFracFromDragDx(dx) {
+      return savaneVitrineClampHorizontalDragFrac(dx / SAVANE_VITRINE_H_STRIDE);
     }
 
     function savaneVitrineClampFormatDragFrac(frac) {
@@ -1014,13 +1027,20 @@ export function buildSavaneVitrineClientJs() {
       const max = Math.max(0, savaneVitrineVisible.length - 1);
       const maxForward = max - savaneVitrineFocusIdx;
       const maxBack = savaneVitrineFocusIdx;
-      if (frac > maxForward + rubber) {
-        frac = maxForward + rubber * Math.tanh((frac - maxForward) / rubber);
+      if (frac < -(maxForward + rubber)) {
+        frac = -maxForward + rubber * Math.tanh((frac + maxForward) / rubber);
       }
-      if (frac < -maxBack - rubber) {
-        frac = -maxBack + rubber * Math.tanh((frac + maxBack) / rubber);
+      if (frac > maxBack + rubber) {
+        frac = maxBack + rubber * Math.tanh((frac - maxBack) / rubber);
       }
       return frac;
+    }
+
+    function savaneVitrineSyncDockLead(frac) {
+      const lead = savaneVitrineLeadFocusIdxFromFrac(frac);
+      if (lead === savaneVitrineDockPaintIdx) return;
+      savaneVitrineDockPaintIdx = lead;
+      savaneVitrineRenderDock(lead);
     }
 
     function savaneVitrinePaintHorizontalFrac(frac, updateCounter) {
@@ -1031,12 +1051,12 @@ export function buildSavaneVitrineClientJs() {
         if (!Number.isFinite(off)) return;
         savaneVitrinePaintSlideAtPos(btn, off + frac);
       });
-      if (updateCounter === false) return;
       const ctr = document.getElementById('savane-vitrine-counter');
-      if (ctr && savaneVitrineVisible.length) {
+      if (ctr && savaneVitrineVisible.length && updateCounter !== false) {
+        const leadIdx = savaneVitrineLeadFocusIdxFromFrac(frac);
         ctr.textContent =
           savaneVitrineVisible.length > 1
-            ? savaneVitrineFocusIdx + 1 + ' / ' + savaneVitrineVisible.length + ' modelos'
+            ? leadIdx + 1 + ' / ' + savaneVitrineVisible.length + ' modelos'
             : '1 modelo';
       }
     }
@@ -1083,11 +1103,13 @@ export function buildSavaneVitrineClientJs() {
         });
         return;
       }
-      const targetFrac = steps;
+      const targetFrac = -steps;
       savaneVitrineAnimateHorizontalFrac(frac, targetFrac, () => {
         savaneVitrineFocusIdx = idxBase + steps;
+        savaneVitrineDockPaintIdx = savaneVitrineFocusIdx;
         savaneVitrineRenderTrack();
         savaneVitrinePaintHorizontalFrac(0, true);
+        savaneVitrineRenderDock();
         if (typeof done === 'function') done();
       });
     }
@@ -1246,8 +1268,9 @@ export function buildSavaneVitrineClientJs() {
       savaneVitrineSetFormatRollUi(false);
       stage.classList.remove('is-format-limit-top', 'is-format-limit-bottom');
       if (mode === 'h') {
-        const frac = savaneVitrineClampHorizontalDragFrac(-dx / SAVANE_VITRINE_H_STRIDE);
-        savaneVitrinePaintHorizontalFrac(frac, false);
+        const frac = savaneVitrineFracFromDragDx(dx);
+        savaneVitrinePaintHorizontalFrac(frac, true);
+        savaneVitrineSyncDockLead(frac);
       }
     }
 
@@ -1378,10 +1401,14 @@ export function buildSavaneVitrineClientJs() {
       savaneVitrineApplyFilters(document.getElementById('search')?.value || '');
     }
 
-    function savaneVitrineRenderDock() {
+    function savaneVitrineRenderDock(focusIdxOverride) {
       const dock = document.getElementById('savane-vitrine-dock');
       if (!dock) return;
-      const item = savaneVitrineVisible[savaneVitrineFocusIdx];
+      const focusIdx =
+        focusIdxOverride != null && Number.isFinite(focusIdxOverride)
+          ? focusIdxOverride
+          : savaneVitrineFocusIdx;
+      const item = savaneVitrineVisible[focusIdx];
       if (!item) {
         dock.hidden = true;
         return;
@@ -1433,6 +1460,7 @@ export function buildSavaneVitrineClientJs() {
     }
 
     function savaneVitrineRenderAll() {
+      savaneVitrineDockPaintIdx = savaneVitrineFocusIdx;
       savaneVitrineRenderTrack();
       savaneVitrineRenderDock();
       savaneVitrineUpdateStatCount();
@@ -1451,9 +1479,8 @@ export function buildSavaneVitrineClientJs() {
       stage?.classList.remove('is-dragging', 'is-drag-v');
       if (mode === 'h') {
         savaneVitrineSetFormatRollUi(false);
-        const frac = savaneVitrineClampHorizontalDragFrac(-dx / SAVANE_VITRINE_H_STRIDE);
+        const frac = savaneVitrineFracFromDragDx(dx);
         savaneVitrineCommitHorizontalDrag(frac, () => {
-          savaneVitrineRenderDock();
           savaneVitrineUpdateStatCount();
         });
       } else if (mode === 'v') {
