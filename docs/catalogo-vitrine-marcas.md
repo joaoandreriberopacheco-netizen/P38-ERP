@@ -33,7 +33,6 @@ Cria o projeto na Vercel (se faltar) e faz deploy produção de todas as pastas 
 | https://catalogo-savane-vitrine-p38.vercel.app/ |
 | https://catalogo-alfagres-vitrine-p38.vercel.app/ |
 | https://catalogo-rocha-vitrine-p38.vercel.app/ |
-| https://catalogo-grupo-rocha-vitrine-p38.vercel.app/ → use rocha URL above |
 | https://catalogo-formigres-vitrine-p38.vercel.app/catalogo.html |
 | https://catalogo-gabriella-vitrine-p38.vercel.app/ |
 | https://catalogo-cejatel-vitrine-p38.vercel.app/catalogo.html |
