@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { formatarDataCurta } from '@/components/utils/dateUtils';
-import { ChevronDown, Trash2, Check, Package2, CalendarClock, Copy, Loader2 } from 'lucide-react';
+import { ChevronDown, Trash2, Check, Package2, CalendarClock, Copy, Loader2, Ban } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { formatQuantity } from '@/lib/financialUtils';
 import { formatCommercialQuantity } from '@/lib/productUnits';
@@ -24,7 +24,11 @@ import PedidoCompraCardMenu from '@/components/compras/PedidoCompraCardMenu';
 import CaixaValorDisplay, { formatCaixaR } from '@/components/vendas/caixa/CaixaValorDisplay';
 import { caixaTypo } from '@/lib/caixaP38Theme';
 import { duplicarPedidoCompra } from '@/lib/duplicarPedidoCompra';
+import { cancelarPedidoCompra, pedidoCompraPodeSerAnulado } from '@/lib/cancelarPedidoCompra';
+import { listarLancamentosPedidoCompra, temLancamentoPagoParaPedido } from '@/lib/pedidoCompraFinanceiro';
+import { usePermissoesUsuario } from '@/hooks/usePermissoesUsuario';
 import { toast } from 'sonner';
+import { Textarea } from '@/components/ui/textarea';
 
 import { COMPRAS_HIER_L1, COMPRAS_SEP } from '@/lib/comprasP38Theme';
 
@@ -159,8 +163,15 @@ function EmbarqueListaCard({
   isLast = false,
 }) {
   const [showConfirm, setShowConfirm] = useState(false);
+  const [showAnular, setShowAnular] = useState(false);
+  const [motivoAnular, setMotivoAnular] = useState('');
   const [deleting, setDeleting] = useState(false);
+  const [anulando, setAnulando] = useState(false);
   const [duplicando, setDuplicando] = useState(false);
+  const { tem: podePerm, user: currentUser } = usePermissoesUsuario();
+  const podeAnularPedido =
+    currentUser?.role === 'admin' ||
+    podePerm('estoque.compras.cancelar_pedido', 'estoque.compras.pedidos');
   const {
     displayStatus,
     displayStatusLabel,
@@ -172,10 +183,44 @@ function EmbarqueListaCard({
 
   const handleDelete = async () => {
     setDeleting(true);
-    await base44.entities.PedidoCompra.delete(pedido.id);
-    setDeleting(false);
-    setShowConfirm(false);
-    onDelete();
+    try {
+      await base44.entities.PedidoCompra.delete(pedido.id);
+      toast.success('Rascunho excluído');
+      onDelete();
+    } catch (error) {
+      toast.error('Não foi possível excluir', { description: error?.message });
+    } finally {
+      setDeleting(false);
+      setShowConfirm(false);
+    }
+  };
+
+  const handleAnular = async () => {
+    setAnulando(true);
+    try {
+      const lancamentos = await listarLancamentosPedidoCompra(base44, pedido.id);
+      const elegivel = pedidoCompraPodeSerAnulado(pedido, lancamentos, temLancamentoPagoParaPedido);
+      if (!elegivel.ok) {
+        toast.error('Não é possível anular', { description: elegivel.motivo });
+        return;
+      }
+      const usuario = currentUser?.full_name || currentUser?.email || '';
+      const resultado = await cancelarPedidoCompra(base44, {
+        pedido,
+        motivo: motivoAnular,
+        usuario,
+      });
+      toast.success('Pedido anulado', {
+        description: `${resultado.movimentosRemovidos} movimento(s) de estoque removido(s); ${resultado.embarquesRemovidos} embarque(s) encerrado(s).`,
+      });
+      setMotivoAnular('');
+      setShowAnular(false);
+      onDelete();
+    } catch (error) {
+      toast.error('Erro ao anular pedido', { description: error?.message });
+    } finally {
+      setAnulando(false);
+    }
   };
 
   const handleActivate = () => {
@@ -280,6 +325,17 @@ function EmbarqueListaCard({
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     ) : null}
+                    {podeAnularPedido && pedido.status !== 'Rascunho' && pedido.status !== 'Cancelado' ? (
+                      <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); setShowAnular(true); }}
+                        className="h-8 w-8 flex items-center justify-center rounded-lg text-muted-foreground hover:text-rose-600 shrink-0"
+                        aria-label="Anular pedido de compra"
+                        title="Anular pedido e reverter movimentos"
+                      >
+                        <Ban className="w-3.5 h-3.5" />
+                      </button>
+                    ) : null}
                   </div>
                 ) : null}
               </div>
@@ -356,6 +412,46 @@ function EmbarqueListaCard({
             <AlertDialogCancel>Cancelar</AlertDialogCancel>
             <AlertDialogAction onClick={handleDelete} disabled={deleting} className="bg-red-600 hover:bg-red-700 text-white">
               {deleting ? 'Excluindo...' : 'Excluir'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={showAnular} onOpenChange={setShowAnular}>
+        <AlertDialogContent className="rounded-2xl border-0 shadow-2xl dark:bg-background max-w-md">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Anular pedido de compra?</AlertDialogTitle>
+            <AlertDialogDescription asChild>
+              <div className="space-y-3 text-sm text-muted-foreground">
+                <p>
+                  O pedido <strong className="font-mono text-foreground">{pedido.numero}</strong> passará para{' '}
+                  <strong className="text-foreground">Cancelado</strong>. Embarques serão removidos, entradas de estoque
+                  ligadas ao pedido serão apagadas e parcelas em aberto no financeiro serão canceladas — como na venda.
+                </p>
+                <p className="text-amber-700 dark:text-amber-400">
+                  Se já houver parcelas pagas, a anulação é bloqueada (fale com o financeiro).
+                </p>
+                <label className="block space-y-1.5">
+                  <span className="text-xs font-medium text-foreground">Motivo (opcional)</span>
+                  <Textarea
+                    value={motivoAnular}
+                    onChange={(e) => setMotivoAnular(e.target.value)}
+                    rows={2}
+                    placeholder="Ex.: pedido duplicado, fornecedor cancelou..."
+                    className="resize-none text-sm"
+                  />
+                </label>
+              </div>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={anulando}>Voltar</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleAnular}
+              disabled={anulando}
+              className="bg-rose-600 hover:bg-rose-700 text-white"
+            >
+              {anulando ? 'Anulando...' : 'Anular pedido'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
