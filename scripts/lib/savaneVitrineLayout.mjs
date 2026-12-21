@@ -79,12 +79,26 @@ export function buildSavaneVitrineCss() {
       display: flex;
       align-items: center;
       justify-content: center;
-      perspective: 1100px;
+      perspective: 1200px;
       perspective-origin: 50% 46%;
       touch-action: none;
       user-select: none;
       overflow: hidden;
       background: #fff;
+    }
+    ${s} .savane-vitrine-stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      background: radial-gradient(
+        ellipse 58% 50% at 50% 46%,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0) 38%,
+        rgba(255, 255, 255, 0.55) 72%,
+        rgba(255, 255, 255, 0.92) 100%
+      );
     }
     ${s} .savane-vitrine-track-wrap,
     ${s} .savane-vitrine-track {
@@ -271,11 +285,11 @@ export function buildSavaneVitrineCss() {
         transform ${VITRINE_SNAP_MS}ms ${VITRINE_EASE},
         opacity 0.22s ${VITRINE_EASE},
         filter 0.22s ${VITRINE_EASE};
-      filter: saturate(0.88) brightness(0.95);
+      filter: none;
       will-change: transform, opacity;
     }
     ${s} .savane-vitrine-stage.is-dragging .savane-vitrine-slide,
-    ${s} .savane-vitrine-stage.is-dragging .savane-vitrine-cube {
+    ${s} .savane-vitrine-stage.is-dragging .savane-vitrine-prism {
       transition: transform 0s, opacity 0.08s linear, filter 0.08s linear;
     }
     ${s} .savane-vitrine-stage.is-snapping .savane-vitrine-slide {
@@ -284,12 +298,13 @@ export function buildSavaneVitrineCss() {
         opacity ${VITRINE_SNAP_MS}ms ${VITRINE_EASE},
         filter 0.2s ${VITRINE_EASE};
     }
-    ${s} .savane-vitrine-stage.is-snapping .savane-vitrine-cube {
+    ${s} .savane-vitrine-stage.is-snapping .savane-vitrine-prism {
       transition: transform ${VITRINE_SNAP_MS}ms ${VITRINE_EASE};
     }
     ${s} .savane-vitrine-slide.is-center {
-      filter: none;
+      filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.11));
       cursor: default;
+      z-index: 12 !important;
     }
     ${s} .savane-vitrine-slide-inner {
       display: flex;
@@ -304,9 +319,8 @@ export function buildSavaneVitrineCss() {
       max-height: min(34dvh, 232px);
       aspect-ratio: var(--vitrine-fmt-aspect, 1);
       transform-style: preserve-3d;
-      --vitrine-cube-depth: 11px;
     }
-    ${s} .savane-vitrine-cube {
+    ${s} .savane-vitrine-prism {
       position: relative;
       width: 100%;
       height: 100%;
@@ -314,57 +328,40 @@ export function buildSavaneVitrineCss() {
       transform-origin: center center;
       will-change: transform;
     }
-    ${s} .savane-vitrine-cube-face {
-      position: absolute;
-      backface-visibility: hidden;
-      pointer-events: none;
-    }
-    ${s} .savane-vitrine-cube-front {
-      inset: 0;
+    ${s} .savane-vitrine-prism-face {
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
-      transform: translateZ(calc(var(--vitrine-cube-depth) * 0.5));
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border-radius: 4px;
     }
-    ${s} .savane-vitrine-cube-side {
-      top: 3%;
-      height: 94%;
-      width: var(--vitrine-cube-depth);
-      background: linear-gradient(180deg, #e4e0da 0%, #b8b2aa 42%, #cfc9c2 100%);
-      box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.12);
-      opacity: 0.94;
+    ${s} .savane-vitrine-slide.is-peek {
+      pointer-events: none;
     }
-    ${s} .savane-vitrine-cube-side-l {
-      left: 0;
-      transform-origin: right center;
-      transform: rotateY(-90deg);
+    ${s} .savane-vitrine-slide.is-peek .savane-vitrine-prism-face {
+      border-radius: 10% / 8%;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.06);
     }
-    ${s} .savane-vitrine-cube-side-r {
-      right: 0;
-      transform-origin: left center;
-      transform: rotateY(90deg);
+    ${s} .savane-vitrine-slide.is-peek-prev .savane-vitrine-prism-face {
+      clip-path: polygon(0% 18%, 36% 6%, 40% 94%, 0% 82%);
     }
-    ${s} .savane-vitrine-cube-top {
-      left: 2%;
-      right: 2%;
-      height: var(--vitrine-cube-depth);
-      top: 0;
-      background: linear-gradient(90deg, #ebe7e2, #d8d3cd);
-      transform-origin: center bottom;
-      transform: rotateX(90deg) translateY(calc(var(--vitrine-cube-depth) * -0.5));
-      opacity: 0.85;
+    ${s} .savane-vitrine-slide.is-peek-next .savane-vitrine-prism-face {
+      clip-path: polygon(64% 6%, 100% 18%, 100% 82%, 60% 94%);
     }
     ${s} .savane-vitrine-slide.is-center .savane-vitrine-slide-inner {
       width: min(68vw, 256px);
       max-height: min(36dvh, 256px);
     }
     ${s} .savane-vitrine-slide:not(.is-center) .savane-vitrine-slide-inner {
-      width: min(52vw, 190px);
-      max-height: min(30dvh, 190px);
+      width: min(46vw, 168px);
+      max-height: min(26dvh, 168px);
     }
     ${s} .savane-vitrine-slide.is-peek .savane-vitrine-slide-inner {
-      width: min(48vw, 168px);
-      max-height: min(26dvh, 168px);
+      width: min(40vw, 148px);
+      max-height: min(22dvh, 148px);
     }
     ${s} .savane-vitrine-slide-inner.is-square {
       width: min(58vw, 220px, 34dvh);
@@ -912,11 +909,11 @@ export function buildSavaneVitrineClientJs() {
 
     function savaneVitrineSlideProgressStyle(off) {
       const abs = Math.abs(off);
-      if (abs === 0) return { sc: 1, rot: 0, op: 1, z: 10 };
-      if (abs === 1) return { sc: 0.9, rot: 68, op: 0.88, z: 9 };
-      if (abs === 2) return { sc: 0.72, rot: 74, op: 0.55, z: 8 };
-      if (abs === 3) return { sc: 0.6, rot: 78, op: 0.32, z: 7 };
-      return { sc: 0.52, rot: 80, op: 0.2, z: 6 };
+      if (abs === 0) return { sc: 1, rot: 0, op: 1, z: 12 };
+      if (abs === 1) return { sc: 0.56, rot: 52, op: 0.38, z: 3 };
+      if (abs === 2) return { sc: 0.44, rot: 56, op: 0.16, z: 2 };
+      if (abs === 3) return { sc: 0.38, rot: 58, op: 0.08, z: 1 };
+      return { sc: 0.34, rot: 60, op: 0.04, z: 1 };
     }
 
     function savaneVitrineSlideStyleAtPos(pos) {
@@ -932,12 +929,12 @@ export function buildSavaneVitrineClientJs() {
       const rotMag = Math.abs(savaneVitrineLerp(Math.abs(k0.rot), Math.abs(k1.rot), t));
       const rot =
         pos === 0 ? 0 : pos > 0 ? -rotMag : rotMag;
-      const tz = savaneVitrineLerp(118, 28, Math.min(1, abs / 1.35));
-      const tx = pos * 24;
+      const tz = savaneVitrineLerp(108, 18, Math.min(1, abs / 1.2));
+      const tx = pos * 32;
       return { sc, op, z, rot, tz, tx };
     }
 
-    function savaneVitrineCubeRotateDegAtPos(pos) {
+    function savaneVitrinePrismRotateDegAtPos(pos) {
       return savaneVitrineSlideStyleAtPos(pos).rot;
     }
 
@@ -959,14 +956,20 @@ export function buildSavaneVitrineClientJs() {
       btn.style.transform = savaneVitrineSlideTransformAtPos(pos);
       btn.style.opacity = String(st.op);
       btn.style.zIndex = String(st.z);
-      const cube = btn.querySelector('.savane-vitrine-cube');
-      if (cube) cube.style.transform = 'rotateY(' + st.rot + 'deg)';
+      const prism = btn.querySelector('.savane-vitrine-prism');
+      if (prism) prism.style.transform = 'rotateY(' + st.rot + 'deg)';
       const nearCenter = Math.abs(pos) < 0.28;
-      const isPeek = Math.abs(pos) >= 0.55 && Math.abs(pos) <= 1.45;
+      const isPeek = Math.abs(pos) >= 0.62 && Math.abs(pos) <= 1.35;
       btn.classList.toggle('is-center', nearCenter);
       btn.classList.toggle('is-peek', isPeek);
-      const sat = nearCenter ? 1 : Math.max(0.84, 1 - Math.min(1, Math.abs(pos)) * 0.1);
-      btn.style.filter = nearCenter ? 'none' : 'saturate(' + sat + ') brightness(0.96)';
+      btn.classList.toggle('is-peek-prev', isPeek && pos < 0);
+      btn.classList.toggle('is-peek-next', isPeek && pos > 0);
+      if (nearCenter) {
+        btn.style.filter = 'drop-shadow(0 18px 26px rgba(0, 0, 0, 0.11))';
+      } else {
+        const dim = Math.min(1, Math.abs(pos) * 0.55);
+        btn.style.filter = 'saturate(' + (1 - dim * 0.35) + ') brightness(' + (1 - dim * 0.22) + ')';
+      }
     }
 
     function savaneVitrineSlideOpacityAtPos(pos) {
@@ -1274,24 +1277,21 @@ export function buildSavaneVitrineClientJs() {
         const title = typeof itemTitulo === 'function' ? itemTitulo(item) : '';
         const center = off === 0;
         const innerFrame = savaneVitrineInnerFrameAttrs(center);
-        const cubeRot = savaneVitrineCubeRotateDegAtPos(off);
+        const prismRot = savaneVitrinePrismRotateDegAtPos(off);
         const faceHtml = src
           ? '<img class="' + imgCls + '" src="' + esc(src) + '" alt="" loading="' + (center ? 'eager' : 'lazy') +
             '" decoding="async" fetchpriority="' + (center ? 'high' : 'low') + '" />'
           : '—';
+        const peekCls =
+          off === -1 ? ' is-peek is-peek-prev' : off === 1 ? ' is-peek is-peek-next' : '';
         slides.push(
-          '<button type="button" class="savane-vitrine-slide' + (center ? ' is-center' : '') +
-            (Math.abs(off) === 1 ? ' is-peek' : '') +
+          '<button type="button" class="savane-vitrine-slide' + (center ? ' is-center' : '') + peekCls +
             '" data-idx="' + idx + '" data-off="' + off + '" style="transform:' + savaneVitrineSlideTransformAtPos(off) +
             ';opacity:' + savaneVitrineSlideOpacityAtPos(off) +
             ';z-index:' + savaneVitrineSlideZIndexAtPos(off) + '" aria-label="' + esc(title) + '">' +
             '<span class="savane-vitrine-slide-inner' + innerFrame.rulerCls + innerFrame.squareCls + '" style="' + innerFrame.style + '">' +
-            '<span class="savane-vitrine-cube" style="transform:rotateY(' + cubeRot + 'deg)" aria-hidden="true">' +
-            '<span class="savane-vitrine-cube-face savane-vitrine-cube-front">' + faceHtml + '</span>' +
-            '<span class="savane-vitrine-cube-face savane-vitrine-cube-side savane-vitrine-cube-side-l"></span>' +
-            '<span class="savane-vitrine-cube-face savane-vitrine-cube-side savane-vitrine-cube-side-r"></span>' +
-            '<span class="savane-vitrine-cube-face savane-vitrine-cube-top"></span>' +
-            '</span></span></button>',
+            '<span class="savane-vitrine-prism" style="transform:rotateY(' + prismRot + 'deg)" aria-hidden="true">' +
+            '<span class="savane-vitrine-prism-face">' + faceHtml + '</span></span></span></button>',
         );
       }
       track.innerHTML = slides.join('');
