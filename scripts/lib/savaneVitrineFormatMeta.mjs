@@ -52,6 +52,20 @@ export function vitrineFormatAspectMeta(fmtRaw = '') {
   const isLongRuler =
     (ratio > 3 || Object.prototype.hasOwnProperty.call(SAVANE_VITRINE_RULER_FMT, fmtKey)) && major >= 70;
   if (isLongRuler) {
+    /** Réguas finas (ex. 20×120 Formigres, 18×113 Savane): palco quadrado em vez de faixa baixa. */
+    const thinPlank = minor <= 21 && ratio >= 4.5;
+    if (thinPlank) {
+      return {
+        aspect: '1 / 1',
+        ruler: false,
+        square: false,
+        slimFill: true,
+        slimBar: false,
+        ratio,
+        major,
+        minor,
+      };
+    }
     return {
       aspect: `${major} / ${minor}`,
       ruler: true,
