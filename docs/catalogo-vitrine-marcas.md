@@ -1,0 +1,29 @@
+# Catálogo B2B — modo vitrine (todas as marcas facet)
+
+Mesmo motor da [Savane vitrine](https://catalogo-savane-vitrine-p38.vercel.app/): coverflow horizontal, rolo vertical de formatos, dock de pedido.
+
+## Marcas suportadas
+
+| Marca | HTML clássico | Vitrine (deploy) | Comando |
+|-------|---------------|------------------|---------|
+| Savane | `deploy/catalogo-savane/` | `deploy/catalogo-savane-vitrine/` | `npm run catalogo:html-savane-vitrine` |
+| Alfagrês | `deploy/catalogo-alfagres/` | `deploy/catalogo-alfagres-vitrine/` | `npm run catalogo:html-alfagres-vitrine` |
+| Grupo Rocha | `deploy/catalogo-rocha/` | `deploy/catalogo-rocha-vitrine/` | `npm run catalogo:html-rocha-vitrine` |
+| Formigres | `deploy/catalogo-formigres/` | `deploy/catalogo-formigres-vitrine/` | `npm run catalogo:html-formigres-vitrine` |
+| Gabriella | `deploy/catalogo-gabriella/` | `deploy/catalogo-gabriella-vitrine/` | `npm run catalogo:html-gabriela-vitrine` |
+| Cejatel | `deploy/catalogo-cejatel/` | `deploy/catalogo-cejatel-vitrine/` | `npm run catalogo:html-cejatel-vitrine` |
+| Carmelo Fior | `deploy/catalogo-carmelo-fior/marcas/*/` | `deploy/catalogo-carmelo-fior-vitrine/marcas/*/` | `npm run catalogo:html-carmelo-fior-vitrine` |
+
+Gerar **todos** (requer JSON de classificação em `docs/imports-local/`):
+
+```bash
+npm run catalogo:html-todos-vitrine
+```
+
+## Vercel
+
+Cada pasta `deploy/catalogo-*-vitrine` tem `vercel.json`. Criar projeto Vercel por marca (padrão `catalogo-{marca}-vitrine-p38`) ou apontar subpath no projeto existente.
+
+URLs públicas: variáveis `CATALOGO_*_VITRINE_PUBLIC_URL` (ver `scripts/lib/catalogoVitrineBuild.mjs`).
+
+No catálogo **clássico**, o link **Modo vitrine** aparece no cabeçalho; na vitrine, **Modo clássico** volta à lista.

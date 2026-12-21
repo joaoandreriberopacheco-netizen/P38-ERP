@@ -137,6 +137,11 @@ import {
   buildSavaneVitrineCss,
 } from '../lib/savaneVitrineLayout.mjs';
 import { buildB2bCatalogViewportClientJs, B2B_MQ_MOBILE_LIKE } from '../lib/b2bCatalogViewport.mjs';
+import {
+  applyCatalogClassicVitrineLinkCfg,
+  applyCatalogVitrineLayoutCfg,
+  catalogSkinSupportsVitrine,
+} from '../lib/catalogoVitrineBuild.mjs';
 
 const ROOT = process.cwd();
 const args = process.argv.slice(2);
@@ -502,36 +507,7 @@ const CONFIGS = {
 
 let CFG = { ...(CONFIGS[MODO] || CONFIGS.tintao) };
 const CATALOG_LAYOUT = argValue('--layout') || 'classic';
-const SAVANE_VITRINE_BUILD = MODO === 'savane' && CATALOG_LAYOUT === 'vitrine';
-if (SAVANE_VITRINE_BUILD) {
-  CFG = {
-    ...CFG,
-    catalogLayout: 'vitrine',
-    outDeploy: path.join(ROOT, 'deploy', 'catalogo-savane-vitrine', 'index.html'),
-    outHtml: path.join(ROOT, 'docs', 'imports-local', 'savane', 'Catálogo Savane — Vitrine.html'),
-    publicUrl: (process.env.CATALOGO_SAVANE_VITRINE_PUBLIC_URL || 'https://catalogo-savane-vitrine-p38.vercel.app/').replace(
-      /\/?$/,
-      '/',
-    ),
-    title: 'Savane Cerâmica — Vitrine B2B',
-    h1: 'Savane Cerâmica · Vitrine',
-    hint: 'Passe suave entre modelos · revise paletes e total na loja em baixo',
-    pdfPrintTitle: 'Savane Cerâmica — Pedido',
-    classicCatalogUrl: (process.env.CATALOGO_SAVANE_PUBLIC_URL || 'https://catalogo-savane-p38.vercel.app/').replace(
-      /\/?$/,
-      '/',
-    ),
-  };
-} else if (MODO === 'savane') {
-  CFG = {
-    ...CFG,
-    catalogLayout: 'classic',
-    vitrineCatalogUrl: (process.env.CATALOGO_SAVANE_VITRINE_PUBLIC_URL || 'https://catalogo-savane-vitrine-p38.vercel.app/').replace(
-      /\/?$/,
-      '/',
-    ),
-  };
-}
+const VITRINE_BUILD = CATALOG_LAYOUT === 'vitrine';
 
 if (MODO === 'arielle') {
   const marcaSlug =
@@ -562,6 +538,20 @@ if (MODO === 'cejatel') {
   CFG.pdfPrintTitle = 'Cejatel — Pedido';
   CFG.carmeloMarcaSplash = true;
 }
+
+if (VITRINE_BUILD) {
+  if (!catalogSkinSupportsVitrine(CFG.skin)) {
+    console.error(
+      `Layout vitrine indisponível para skin "${CFG.skin}". Suportados: savane, alfagres, rocha, formigres, gabriela, cejatel, marcas Carmelo Fior (modo arielle).`,
+    );
+    process.exit(1);
+  }
+  CFG = applyCatalogVitrineLayoutCfg(CFG);
+} else {
+  CFG = applyCatalogClassicVitrineLinkCfg(CFG);
+}
+
+const VITRINE_SAVANE_TRIM = VITRINE_BUILD && CFG.skin === 'savane';
 
 const CLASSIF_DIR = CFG.classifDir;
 const OUT_HTML = CFG.outHtml;
@@ -2727,11 +2717,11 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   const savaneVitrineMountHtml = cfg.catalogLayout === 'vitrine' ? buildSavaneVitrineCatalogMountHtml() : '';
   const savaneVitrineClientJs = cfg.catalogLayout === 'vitrine' ? buildSavaneVitrineClientJs() : '';
   const savaneCatalogCrossLinkHtml =
-    cfg.skin === 'savane' && cfg.catalogLayout === 'vitrine' && cfg.classicCatalogUrl
+    catalogSkinSupportsVitrine(cfg.skin) && cfg.catalogLayout === 'vitrine' && cfg.classicCatalogUrl
       ? '<a class="savane-vitrine-classic-link" href="' +
         escTpl(cfg.classicCatalogUrl) +
-        '">Lista clássica</a>'
-      : cfg.skin === 'savane' && cfg.catalogLayout !== 'vitrine' && cfg.vitrineCatalogUrl
+        '">Modo clássico</a>'
+      : catalogSkinSupportsVitrine(cfg.skin) && cfg.catalogLayout !== 'vitrine' && cfg.vitrineCatalogUrl
         ? '<a class="savane-vitrine-classic-link" href="' +
           escTpl(cfg.vitrineCatalogUrl) +
           '">Modo vitrine</a>'
@@ -8693,10 +8683,10 @@ async function mainAsync() {
       itens = mergeCarmeloLocalUsoFromSnapshot(itens, CFG.snapshotSlug || 'arielle');
     }
     itens = filterItensByMarcaHub(itens);
-    if (!SAVANE_VITRINE_BUILD) {
-      itens = await enrichItensThumbTrim(itens, path.dirname(OUT_DEPLOY_HTML), CFG);
-    } else {
+    if (VITRINE_SAVANE_TRIM) {
       itens = await enrichSavaneVitrineSelectiveThumbTrim(itens, path.dirname(OUT_DEPLOY_HTML));
+    } else if (!VITRINE_BUILD) {
+      itens = await enrichItensThumbTrim(itens, path.dirname(OUT_DEPLOY_HTML), CFG);
     }
     let pdfThumbs = {};
     let pdfThumbsInline = {};
@@ -8790,10 +8780,10 @@ async function mainAsync() {
   }
   itens = filterItensByMarcaHub(itens);
   if (MODO === 'cejatel') copyCejatelLogosToDeploy();
-  if (!SAVANE_VITRINE_BUILD) {
-    itens = await enrichItensThumbTrim(itens, path.dirname(OUT_DEPLOY_HTML), CFG);
-  } else {
+  if (VITRINE_SAVANE_TRIM) {
     itens = await enrichSavaneVitrineSelectiveThumbTrim(itens, path.dirname(OUT_DEPLOY_HTML));
+  } else if (!VITRINE_BUILD) {
+    itens = await enrichItensThumbTrim(itens, path.dirname(OUT_DEPLOY_HTML), CFG);
   }
   let pdfThumbs = {};
   if (!CFG.skipPdfThumbs) {
