@@ -19,11 +19,26 @@ export function formatKeyFromRaw(fmtRaw = '') {
   return `${m[1].replace(',', '.')}x${m[2].replace(',', '.')}`;
 }
 
-/** @returns {{ aspect: string, ruler: boolean, square: boolean, slimFill: boolean, ratio: number, major: number, minor: number }} */
+/** Palco quadrado só para peças bem alongadas; 7,5×15 e similares usam palco retangular (evita cortar foto). */
+function slimStageKind({ ratio, major }) {
+  const slimSquare = ratio >= 2.35 || major >= 22;
+  return slimSquare ? 'square' : 'bar';
+}
+
+/** @returns {{ aspect: string, ruler: boolean, square: boolean, slimFill: boolean, slimBar: boolean, ratio: number, major: number, minor: number }} */
 export function vitrineFormatAspectMeta(fmtRaw = '') {
   const sides = parseFormatoSides(fmtRaw);
   if (!sides) {
-    return { aspect: '1 / 1', ruler: false, square: true, slimFill: false, ratio: 1, major: 1, minor: 1 };
+    return {
+      aspect: '1 / 1',
+      ruler: false,
+      square: true,
+      slimFill: false,
+      slimBar: false,
+      ratio: 1,
+      major: 1,
+      minor: 1,
+    };
   }
   const w = sides.w;
   const h = sides.h;
@@ -31,26 +46,65 @@ export function vitrineFormatAspectMeta(fmtRaw = '') {
   const major = Math.max(w, h);
   const minor = Math.min(w, h);
   if (ratio >= 0.88 && ratio <= 1.12) {
-    return { aspect: '1 / 1', ruler: false, square: true, slimFill: false, ratio, major, minor };
+    return { aspect: '1 / 1', ruler: false, square: true, slimFill: false, slimBar: false, ratio, major, minor };
   }
   const fmtKey = formatKeyFromRaw(fmtRaw);
   const isLongRuler =
     (ratio > 3 || Object.prototype.hasOwnProperty.call(SAVANE_VITRINE_RULER_FMT, fmtKey)) && major >= 70;
   if (isLongRuler) {
-    return { aspect: `${major} / ${minor}`, ruler: true, square: false, slimFill: false, ratio, major, minor };
+    return {
+      aspect: `${major} / ${minor}`,
+      ruler: true,
+      square: false,
+      slimFill: false,
+      slimBar: false,
+      ratio,
+      major,
+      minor,
+    };
   }
   const isSlimFill =
     minor <= 12.5 ||
     (ratio >= 2 && minor <= 14.5) ||
     (ratio >= 2.5 && major < 70);
   if (isSlimFill) {
-    return { aspect: '1 / 1', ruler: false, square: false, slimFill: true, ratio, major, minor };
+    if (slimStageKind({ ratio, major }) === 'bar') {
+      return {
+        aspect: `${major} / ${minor}`,
+        ruler: false,
+        square: false,
+        slimFill: false,
+        slimBar: true,
+        ratio,
+        major,
+        minor,
+      };
+    }
+    return {
+      aspect: '1 / 1',
+      ruler: false,
+      square: false,
+      slimFill: true,
+      slimBar: false,
+      ratio,
+      major,
+      minor,
+    };
   }
-  return { aspect: `${major} / ${minor}`, ruler: false, square: false, slimFill: false, ratio, major, minor };
+  return {
+    aspect: `${major} / ${minor}`,
+    ruler: false,
+    square: false,
+    slimFill: false,
+    slimBar: false,
+    ratio,
+    major,
+    minor,
+  };
 }
 
 export function vitrineFormatWantsHorizontalThumb(fmtRaw = '') {
   const meta = vitrineFormatAspectMeta(fmtRaw);
-  if (meta.ruler || meta.slimFill) return true;
+  if (meta.ruler || meta.slimFill || meta.slimBar) return true;
   return meta.ratio >= 2.15;
 }

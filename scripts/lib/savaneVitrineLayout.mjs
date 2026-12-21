@@ -328,6 +328,40 @@ export function buildSavaneVitrineCss() {
       transform: rotate(-90deg) scale(var(--vitrine-thumb-zoom, 1.26));
       object-fit: contain;
     }
+    ${s} .savane-vitrine-slide-inner.is-slim-bar,
+    ${s} .savane-vitrine-format-roll-piece-inner.is-slim-bar {
+      width: min(62vw, 236px);
+      max-height: min(32dvh, 220px);
+      height: auto;
+      aspect-ratio: var(--vitrine-fmt-aspect, 2 / 1);
+      --vitrine-thumb-zoom: 1.04;
+    }
+    ${s} .savane-vitrine-slide.is-center .savane-vitrine-slide-inner.is-slim-bar {
+      width: min(68vw, 264px);
+      max-height: min(36dvh, 248px);
+    }
+    ${s} .savane-vitrine-slide:not(.is-center) .savane-vitrine-slide-inner.is-slim-bar {
+      width: min(52vw, 196px);
+      max-height: min(26dvh, 176px);
+    }
+    ${s} .savane-vitrine-format-roll-piece-inner.is-slim-bar {
+      width: min(48vw, 148px);
+      max-height: min(16dvh, 88px);
+    }
+    ${s} .savane-vitrine-slide-inner.is-slim-bar .savane-vitrine-prism-face,
+    ${s} .savane-vitrine-format-roll-piece-inner.is-slim-bar .savane-vitrine-prism-face {
+      overflow: visible;
+      background: #fff;
+      border-radius: 6px;
+    }
+    ${s} .savane-vitrine-slide-inner.is-slim-bar img,
+    ${s} .savane-vitrine-format-roll-piece-inner.is-slim-bar img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transform: scale(var(--vitrine-thumb-zoom, 1.04));
+      transform-origin: center center;
+    }
     ${s} .savane-vitrine-format-roll-piece-inner.is-ruler img.is-ruler-landscape-turn {
       width: 100% !important;
       height: 100% !important;
@@ -451,14 +485,14 @@ export function buildSavaneVitrineCss() {
     ${s} .savane-vitrine-format-roll-piece-inner.is-ruler {
       --vitrine-thumb-zoom: 1.22;
     }
-    ${s} .savane-vitrine-slide-inner:not(.is-ruler) img.savane-vitrine-piece-face,
-    ${s} .savane-vitrine-slide-inner:not(.is-ruler) img.savane-vitrine-piece-light,
-    ${s} .savane-vitrine-slide-inner:not(.is-ruler) img.savane-vitrine-piece-fallback,
-    ${s} .savane-vitrine-slide-inner:not(.is-ruler) img.savane-vitrine-piece-trim,
-    ${s} .savane-vitrine-format-roll-piece-inner:not(.is-ruler) img.savane-vitrine-piece-face,
-    ${s} .savane-vitrine-format-roll-piece-inner:not(.is-ruler) img.savane-vitrine-piece-light,
-    ${s} .savane-vitrine-format-roll-piece-inner:not(.is-ruler) img.savane-vitrine-piece-fallback,
-    ${s} .savane-vitrine-format-roll-piece-inner:not(.is-ruler) img.savane-vitrine-piece-trim {
+    ${s} .savane-vitrine-slide-inner:not(.is-ruler):not(.is-slim-bar) img.savane-vitrine-piece-face,
+    ${s} .savane-vitrine-slide-inner:not(.is-ruler):not(.is-slim-bar) img.savane-vitrine-piece-light,
+    ${s} .savane-vitrine-slide-inner:not(.is-ruler):not(.is-slim-bar) img.savane-vitrine-piece-fallback,
+    ${s} .savane-vitrine-slide-inner:not(.is-ruler):not(.is-slim-bar) img.savane-vitrine-piece-trim,
+    ${s} .savane-vitrine-format-roll-piece-inner:not(.is-ruler):not(.is-slim-bar) img.savane-vitrine-piece-face,
+    ${s} .savane-vitrine-format-roll-piece-inner:not(.is-ruler):not(.is-slim-bar) img.savane-vitrine-piece-light,
+    ${s} .savane-vitrine-format-roll-piece-inner:not(.is-ruler):not(.is-slim-bar) img.savane-vitrine-piece-fallback,
+    ${s} .savane-vitrine-format-roll-piece-inner:not(.is-ruler):not(.is-slim-bar) img.savane-vitrine-piece-trim {
       width: 100% !important;
       height: 100% !important;
       max-width: 100% !important;
@@ -1261,14 +1295,18 @@ export function buildSavaneVitrineClientJs() {
         (ratio >= 2 && minor <= 14.5) ||
         (ratio >= 2.5 && major < 70);
       if (isSlimFill) {
-        return { aspect: '1 / 1', ruler: false, square: false, slimFill: true };
+        const slimSquare = ratio >= 2.35 || major >= 22;
+        if (!slimSquare) {
+          return { aspect: major + ' / ' + minor, ruler: false, square: false, slimFill: false, slimBar: true };
+        }
+        return { aspect: '1 / 1', ruler: false, square: false, slimFill: true, slimBar: false };
       }
-      return { aspect: major + ' / ' + minor, ruler: false, square: false, slimFill: false };
+      return { aspect: major + ' / ' + minor, ruler: false, square: false, slimFill: false, slimBar: false };
     }
 
     function savaneVitrineFormatWantsHorizontalThumb(fmtRaw) {
       const meta = savaneVitrineFormatAspectMeta(fmtRaw);
-      if (meta.ruler || meta.slimFill) return true;
+      if (meta.ruler || meta.slimFill || meta.slimBar) return true;
       const sides = savaneVitrineFormatoSidesFromItem(fmtRaw);
       if (!sides) return false;
       const major = Math.max(sides.w, sides.h);
@@ -1303,8 +1341,9 @@ export function buildSavaneVitrineClientJs() {
       const rulerCls = meta.ruler ? ' is-ruler' : '';
       const squareCls = meta.square ? ' is-square' : '';
       const slimFillCls = meta.slimFill ? ' is-slim-fill' : '';
+      const slimBarCls = meta.slimBar ? ' is-slim-bar' : '';
       const style = '--vitrine-fmt-aspect:' + meta.aspect + ';';
-      return { rulerCls, squareCls, slimFillCls, style };
+      return { rulerCls, squareCls, slimFillCls, slimBarCls, style };
     }
 
     function savaneVitrineInnerFrameAttrs() {
@@ -1751,7 +1790,8 @@ export function buildSavaneVitrineClientJs() {
           const shapeCls =
             (meta.square ? ' is-square' : '') +
             (meta.ruler ? ' is-ruler' : '') +
-            (meta.slimFill ? ' is-slim-fill' : '');
+            (meta.slimFill ? ' is-slim-fill' : '') +
+            (meta.slimBar ? ' is-slim-bar' : '');
           return (
             '<div class="savane-vitrine-format-roll-slot" data-fmt="' +
             esc(k) +
@@ -1887,6 +1927,7 @@ export function buildSavaneVitrineClientJs() {
             innerFrame.rulerCls +
             innerFrame.squareCls +
             innerFrame.slimFillCls +
+            innerFrame.slimBarCls +
             '" data-fmt-key="' +
             esc(itemFmt) +
             '" style="' +
