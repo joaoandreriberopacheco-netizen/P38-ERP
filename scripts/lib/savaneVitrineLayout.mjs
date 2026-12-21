@@ -215,15 +215,9 @@ export function buildSavaneVitrineCss() {
       max-height: min(38vw, 100px);
     }
     ${s} .savane-vitrine-format-roll-piece-inner.is-ruler {
-      width: min(26vw, 76px);
-      max-height: min(32dvh, 220px);
-      height: min(32dvh, 220px);
-    }
-    ${s} .savane-vitrine-format-roll-piece-inner.is-ruler img.savane-vitrine-piece-face {
-      transform: rotate(90deg);
-      width: auto;
-      height: 88%;
-      max-width: 155%;
+      width: min(52vw, 168px);
+      max-height: min(12dvh, 72px);
+      height: auto;
     }
     ${s} .savane-vitrine-format-roll-piece-inner img {
       display: block;
@@ -366,16 +360,17 @@ export function buildSavaneVitrineCss() {
       max-height: min(46vw, 162px, 28dvh);
     }
     ${s} .savane-vitrine-slide-inner.is-ruler {
-      width: min(34vw, 112px) !important;
-      max-height: min(48dvh, 320px) !important;
+      width: min(78vw, 292px) !important;
+      max-height: min(20dvh, 118px) !important;
+      height: auto;
     }
     ${s} .savane-vitrine-slide.is-center .savane-vitrine-slide-inner.is-ruler {
-      width: min(36vw, 118px) !important;
-      max-height: min(50dvh, 332px) !important;
+      width: min(82vw, 308px) !important;
+      max-height: min(22dvh, 128px) !important;
     }
     ${s} .savane-vitrine-slide:not(.is-center) .savane-vitrine-slide-inner.is-ruler {
-      width: min(28vw, 92px) !important;
-      max-height: min(40dvh, 260px) !important;
+      width: min(68vw, 248px) !important;
+      max-height: min(16dvh, 96px) !important;
     }
     ${s} .savane-vitrine-slide img {
       display: block;
@@ -391,13 +386,6 @@ export function buildSavaneVitrineCss() {
     }
     ${s} .savane-vitrine-slide img.savane-vitrine-piece-fallback {
       mix-blend-mode: multiply;
-    }
-    ${s} .savane-vitrine-slide-inner.is-ruler img.savane-vitrine-piece-face,
-    ${s} .savane-vitrine-slide-inner.is-ruler img.savane-vitrine-piece-fallback {
-      transform: rotate(90deg);
-      width: auto;
-      height: 92%;
-      max-width: 160%;
     }
     ${s} .savane-vitrine-nav {
       position: absolute;
@@ -537,11 +525,13 @@ export function buildSavaneVitrineCss() {
     ${s} .savane-vitrine-pack-btn {
       flex: 0 0 auto;
       display: inline-flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      width: 40px;
-      height: 40px;
-      padding: 0;
+      gap: 2px;
+      width: 52px;
+      min-height: 52px;
+      padding: 4px 2px;
       border: 1px solid var(--border);
       border-radius: 10px;
       background: #fff;
@@ -549,9 +539,54 @@ export function buildSavaneVitrineCss() {
       cursor: pointer;
     }
     ${s} .savane-vitrine-pack-btn svg {
-      width: 22px;
-      height: 22px;
-      stroke-width: 2;
+      width: 24px;
+      height: 24px;
+      stroke-width: 1.75;
+    }
+    ${s} .savane-vitrine-pack-btn-label {
+      font-size: 0.48rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      line-height: 1;
+      color: var(--muted);
+    }
+    ${s} .savane-vitrine-dock-zone-vitals {
+      min-height: 2.75rem;
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(0, 0, 0, 0.08);
+    }
+    ${s} .savane-vitrine-dock-vitals {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      width: 100%;
+      min-height: 2.35rem;
+    }
+    ${s} .savane-vitrine-dock-vital {
+      text-align: center;
+      min-width: 0;
+    }
+    ${s} .savane-vitrine-dock-vital-l {
+      display: block;
+      font-size: 0.52rem;
+      font-weight: 600;
+      color: var(--muted);
+      line-height: 1.15;
+      margin-bottom: 2px;
+    }
+    ${s} .savane-vitrine-dock-vital-v {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+      min-height: 1.05rem;
+      color: var(--text-strong);
+    }
+    ${s} .savane-vitrine-dock-vital-v.is-zero {
+      color: var(--muted);
+      font-weight: 500;
     }
     ${s} .savane-vitrine-pack-btn[aria-expanded="true"] {
       background: var(--accent-soft, rgba(166, 108, 62, 0.12));
@@ -820,11 +855,8 @@ export function buildSavaneVitrineClientJs() {
     let savaneVitrineDockPaintIdx = -1;
     let savaneVitrineDockBound = false;
     const SAVANE_VITRINE_PACK_SVG =
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-      '<path d="M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3-4.03 2.42Z"/>' +
-      '<path d="m7 16.5-4.74-2.85"/><path d="m7 16.5 4.74-2.85"/><path d="M7 16.5V19.5"/>' +
-      '<path d="M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3.97-2.38V9.5"/>' +
-      '<path d="M17 10.5 12 8 7 10.5"/><path d="M12 8V13.5"/></svg>';
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M4 14 12 10l8 4v6l-8 4-8-4z"/><path d="M12 10V22"/><path d="m4 14 8 4 8-4"/><path d="M8.5 5.5 12 4l3.5 1.5L12 7 8.5 5.5Z"/><path d="M12 4v6"/></svg>';
 
     function savaneVitrineVelPush(x, y) {
       const t = Date.now();
@@ -998,7 +1030,7 @@ export function buildSavaneVitrineClientJs() {
       if (ratio > 3) {
         const minor = Math.min(w, h);
         const major = Math.max(w, h);
-        return { aspect: minor + ' / ' + major, ruler: true, square: false };
+        return { aspect: major + ' / ' + minor, ruler: true, square: false };
       }
       const major = Math.max(w, h);
       const minor = Math.min(w, h);
@@ -1489,25 +1521,6 @@ export function buildSavaneVitrineClientJs() {
         kgCells.push({ label: 'Kg/pl', text: emb.pesoPl != null ? fd(emb.pesoPl, 1) : '—' });
         rows.push(savaneVitrineDockSpecRowHtml(kgCells));
       }
-      const q = Number(qty) || 0;
-      if (q > 0) {
-        const m2tot = typeof itemM2Total === 'function' ? itemM2Total(item, q) : null;
-        const cxTot = typeof itemCaixasTotal === 'function' ? itemCaixasTotal(item, q) : null;
-        const pesoTot = typeof itemPesoTotal === 'function' ? itemPesoTotal(item, q) : null;
-        rows.push(
-          savaneVitrineDockSpecRowHtml(
-            [
-              { label: 'm² pedido', text: m2tot != null ? fd(m2tot) : '—' },
-              { label: 'Caixas', text: cxTot != null ? fd(cxTot, 0) : '—' },
-              {
-                label: 'Peso est.',
-                text: pesoTot != null ? (typeof fmtKg === 'function' ? fmtKg(pesoTot) : pesoTot + ' kg') : '—',
-              },
-            ],
-            { pedido: true },
-          ),
-        );
-      }
       if (!rows.length) return '<p class="savane-vitrine-pack-empty">Sem dados de embalagem.</p>';
       return '<div class="savane-vitrine-dock-spec" aria-label="Embalagem e palete">' + rows.join('') + '</div>';
     }
@@ -1545,8 +1558,8 @@ export function buildSavaneVitrineClientJs() {
     function savaneVitrineEnsureDockShell() {
       const dock = document.getElementById('savane-vitrine-dock');
       if (!dock) return null;
-      if (dock.dataset.shell === '1') return dock;
-      dock.dataset.shell = '1';
+      if (dock.dataset.shell === '2') return dock;
+      dock.dataset.shell = '2';
       dock.innerHTML =
         '<div class="savane-vitrine-dock-card">' +
         '<div class="savane-vitrine-dock-zone savane-vitrine-dock-zone-copy">' +
@@ -1557,9 +1570,9 @@ export function buildSavaneVitrineClientJs() {
         '<div class="savane-vitrine-dock-preco"><span class="savane-vitrine-dock-preco-val" id="savane-vitrine-dock-preco-val"></span>' +
         '<span class="savane-vitrine-dock-preco-lbl">Preço/m²</span></div>' +
         '<div class="savane-vitrine-dock-shop-row">' +
-        '<button type="button" class="savane-vitrine-pack-btn" id="savane-vitrine-pack-btn" aria-expanded="false" aria-controls="savane-vitrine-pack-sheet" title="Embalagem e palete" aria-label="Embalagem e palete">' +
+        '<button type="button" class="savane-vitrine-pack-btn" id="savane-vitrine-pack-btn" aria-expanded="false" aria-controls="savane-vitrine-pack-sheet" title="Packing — embalagem geral" aria-label="Packing, embalagem geral">' +
         SAVANE_VITRINE_PACK_SVG +
-        '</button>' +
+        '<span class="savane-vitrine-pack-btn-label">PACKING</span></button>' +
         '<div class="savane-vitrine-qty-row">' +
         '<button type="button" class="savane-vitrine-step" data-delta="-1" aria-label="Menos paletes">−</button>' +
         '<input type="number" class="qty-input" id="savane-vitrine-dock-qty" min="0" step="1" inputmode="numeric" value="" aria-label="' +
@@ -1568,7 +1581,16 @@ export function buildSavaneVitrineClientJs() {
         '<button type="button" class="savane-vitrine-step" data-delta="1" aria-label="Mais paletes">+</button></div>' +
         '<div class="savane-vitrine-total-block" title="Total do modelo">' +
         '<span class="savane-vitrine-total-val" id="savane-vitrine-total-val">—</span>' +
-        '<span class="savane-vitrine-total-lbl" aria-hidden="true">Total</span></div></div></div></div>';
+        '<span class="savane-vitrine-total-lbl" aria-hidden="true">Total</span></div></div>' +
+        '<div class="savane-vitrine-dock-zone savane-vitrine-dock-zone-vitals" aria-label="Resumo do pedido">' +
+        '<div class="savane-vitrine-dock-vitals">' +
+        '<div class="savane-vitrine-dock-vital"><span class="savane-vitrine-dock-vital-l">m²</span>' +
+        '<span class="savane-vitrine-dock-vital-v is-zero" id="savane-vitrine-vital-m2">0</span></div>' +
+        '<div class="savane-vitrine-dock-vital"><span class="savane-vitrine-dock-vital-l">Caixas</span>' +
+        '<span class="savane-vitrine-dock-vital-v is-zero" id="savane-vitrine-vital-cx">0</span></div>' +
+        '<div class="savane-vitrine-dock-vital"><span class="savane-vitrine-dock-vital-l">Kg</span>' +
+        '<span class="savane-vitrine-dock-vital-v is-zero" id="savane-vitrine-vital-kg">0</span></div>' +
+        '</div></div></div></div>';
       savaneVitrineBindDockOnce();
       return dock;
     }
@@ -1647,6 +1669,26 @@ export function buildSavaneVitrineClientJs() {
       }
       const totalEl = document.getElementById('savane-vitrine-total-val');
       if (totalEl) totalEl.textContent = sub != null ? fmtMoney(sub) : '—';
+      const fd = typeof fmtDecimal === 'function' ? fmtDecimal : (n) => String(n);
+      const qn = Number(qty) || 0;
+      const m2tot = qn && typeof itemM2Total === 'function' ? itemM2Total(item, qn) : null;
+      const cxTot = qn && typeof itemCaixasTotal === 'function' ? itemCaixasTotal(item, qn) : null;
+      const pesoTot = qn && typeof itemPesoTotal === 'function' ? itemPesoTotal(item, qn) : null;
+      const setVital = (id, text, isZero) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = text;
+        el.classList.toggle('is-zero', !!isZero);
+      };
+      setVital('savane-vitrine-vital-m2', m2tot != null ? fd(m2tot) : '0', !qn || m2tot == null);
+      setVital('savane-vitrine-vital-cx', cxTot != null ? fd(cxTot, 0) : '0', !qn || !cxTot);
+      const kgTxt =
+        pesoTot != null
+          ? typeof fmtKg === 'function'
+            ? fmtKg(pesoTot)
+            : fd(pesoTot, 1)
+          : '0';
+      setVital('savane-vitrine-vital-kg', kgTxt, !qn || pesoTot == null);
       const sheet = document.getElementById('savane-vitrine-pack-sheet');
       if (sheet && !sheet.hidden) {
         const body = document.getElementById('savane-vitrine-pack-body');
