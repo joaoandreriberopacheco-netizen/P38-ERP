@@ -1150,13 +1150,36 @@ function b2bRichCatalogCardCss(scope) {
     ${scope} .pedido-card-pdf .pedido-card-thumb {
       filter: none;
     }
-    ${scope} .catalog-card-carmelo .catalog-card-thumb-btn.catalog-card-thumb-formato,
     ${scope} .catalog-card-carmelo .catalog-card-thumb-btn.catalog-card-thumb-square {
       width: var(--carmelo-card-thumb);
       height: var(--carmelo-card-thumb);
       max-width: var(--carmelo-card-thumb);
       max-height: var(--carmelo-card-thumb);
       aspect-ratio: unset;
+    }
+    ${scope} .catalog-card-carmelo .catalog-card-thumb-btn.catalog-card-thumb-formato {
+      width: var(--carmelo-card-thumb);
+      max-width: var(--carmelo-card-thumb);
+      height: auto;
+      max-height: calc(var(--carmelo-card-thumb) * 1.72);
+      aspect-ratio: var(--thumb-aspect, 1);
+    }
+    ${scope} .catalog-card-carmelo .catalog-card-thumb-btn.catalog-card-thumb-ruler {
+      max-height: calc(var(--carmelo-card-thumb) * 0.52);
+    }
+    ${scope} .catalog-card-carmelo .catalog-card-thumb-btn.catalog-card-thumb-formato .pedido-card-thumb {
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+    }
+    ${scope} .catalog-card-carmelo .pedido-card-thumb.pedido-thumb-ruler-turn {
+      width: auto;
+      height: auto;
+      max-width: none;
+      max-height: none;
+      transform: rotate(-90deg);
+      object-fit: contain;
     }
     ${scope} .catalog-card-carmelo .pedido-card-thumb-empty {
       width: var(--carmelo-card-thumb);

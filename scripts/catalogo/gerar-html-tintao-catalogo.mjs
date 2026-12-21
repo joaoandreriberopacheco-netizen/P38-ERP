@@ -6535,17 +6535,39 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       return sides.w + ' / ' + sides.h;
     }
     /** Moldura do thumb: Alfagrês fotografa a face com o lado maior na horizontal (ex. 31×60 → 60/31). */
+    function catalogFormatoIsRuler(fmtRaw) {
+      const sides = catalogFormatoSides(fmtRaw);
+      if (!sides) return false;
+      const ratio = Math.max(sides.w, sides.h) / Math.min(sides.w, sides.h);
+      const m = String(fmtRaw || '').toLowerCase().match(/(\d+[,.]?\d*)\s*[x×]\s*(\d+[,.]?\d*)/i);
+      const fmtKey = m ? m[1].replace(',', '.') + 'x' + m[2].replace(',', '.') : '';
+      const rulerFmt = { '27x113': 1, '18x113': 1, '56x113': 1 };
+      return ratio > 3 || Object.prototype.hasOwnProperty.call(rulerFmt, fmtKey);
+    }
     function catalogThumbDisplayAspect(fmtRaw) {
       const sides = catalogFormatoSides(fmtRaw);
       if (!sides) return '';
       const w = sides.w;
       const h = sides.h;
-      if (CATALOG_SKIN === 'alfagres' && w !== h) {
+      if (w !== h && ((typeof b2bFacetCardSkins === 'function' && b2bFacetCardSkins()) || CATALOG_SKIN === 'alfagres')) {
         const major = Math.max(w, h);
         const minor = Math.min(w, h);
         return major + ' / ' + minor;
       }
       return w + ' / ' + h;
+    }
+    function catalogThumbFixRulerLandscapeImgs(root) {
+      if (!root) return;
+      root.querySelectorAll('.catalog-card-thumb-btn.catalog-card-thumb-ruler img').forEach((img) => {
+        if (img.dataset.rulerLand === '1') return;
+        img.dataset.rulerLand = '1';
+        const apply = () => {
+          if (!img.naturalWidth || !img.naturalHeight) return;
+          img.classList.toggle('pedido-thumb-ruler-turn', img.naturalHeight > img.naturalWidth * 1.06);
+        };
+        if (img.complete) apply();
+        else img.addEventListener('load', apply, { once: true });
+      });
     }
     function catalogFormatoIsSquareish(fmt) {
       const sides = catalogFormatoSides(fmt);
@@ -6578,8 +6600,9 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         catalogThumbDisplayAspect(item?.dimensao) ||
         '';
       if (fmtAspect) {
+        const rulerCls = catalogFormatoIsRuler(fmtRaw) ? ' catalog-card-thumb-ruler' : '';
         return {
-          cls: ' catalog-card-thumb-formato',
+          cls: ' catalog-card-thumb-formato' + rulerCls,
           style: ' style="--thumb-aspect: ' + fmtAspect + ';"',
         };
       }
@@ -7247,7 +7270,9 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         cardRows.push(renderPedidoSelectionCard(rowData));
       }
       document.getElementById('pedido-body').innerHTML = bodyRows.join('');
-      document.getElementById('pedido-cards').innerHTML = cardRows.join('');
+      const pedidoCards = document.getElementById('pedido-cards');
+      pedidoCards.innerHTML = cardRows.join('');
+      catalogThumbFixRulerLandscapeImgs(pedidoCards);
       document.getElementById('pedido-empty')?.classList.toggle('hidden', rows.length > 0);
       document.getElementById('pedido-list-wrap')?.classList.toggle('hidden', rows.length === 0);
       const caixasStat = QTY_UNIT === 'palete' && totalCaixas
