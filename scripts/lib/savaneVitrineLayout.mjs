@@ -390,7 +390,7 @@ export function buildSavaneVitrineCss() {
     }
     ${s} .savane-vitrine-dock {
       flex: 0 0 auto;
-      max-height: min(34dvh, 280px);
+      max-height: min(32dvh, 260px);
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       margin: 0 12px 6px;
@@ -497,20 +497,54 @@ export function buildSavaneVitrineCss() {
       justify-self: end;
     }
     ${s} .savane-vitrine-dock-spec {
-      margin-top: 10px;
-      padding-top: 8px;
+      margin-top: 8px;
+      padding-top: 6px;
       border-top: 1px solid rgba(0, 0, 0, 0.08);
     }
-    ${s} .savane-vitrine-dock-spec .pedido-card-spec {
-      width: 100%;
-      font-size: 0.68rem;
+    ${s} .savane-vitrine-dock-spec-row + .savane-vitrine-dock-spec-row {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(0, 0, 0, 0.06);
     }
-    ${s} .savane-vitrine-dock-spec .pedido-card-spec-l {
-      font-size: 0.58rem;
-      letter-spacing: 0.04em;
-    }
-    ${s} .savane-vitrine-dock-spec .pedido-card-spec-stacked {
+    ${s} .savane-vitrine-dock-spec .pedido-pdf-spec {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      align-items: stretch;
       width: 100%;
+      box-sizing: border-box;
+    }
+    ${s} .savane-vitrine-dock-spec .pedido-pdf-spec-cell {
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 2px 3px 0;
+      text-align: center;
+      box-sizing: border-box;
+    }
+    ${s} .savane-vitrine-dock-spec .pedido-pdf-spec-cell + .pedido-pdf-spec-cell {
+      border-left: 1px solid rgba(0, 0, 0, 0.08);
+    }
+    ${s} .savane-vitrine-dock-spec .pedido-pdf-spec-l {
+      display: block;
+      font-size: 0.56rem;
+      font-weight: 600;
+      line-height: 1.15;
+      color: var(--muted);
+      margin: 0 0 3px;
+      text-align: center;
+    }
+    ${s} .savane-vitrine-dock-spec .pedido-pdf-spec-v {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 500;
+      line-height: 1.2;
+      color: var(--text-strong);
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+      word-break: break-word;
+    }
+    ${s} .savane-vitrine-dock-spec-row.is-pedido .pedido-pdf-spec-v {
+      font-weight: 600;
     }
     ${s} .savane-vitrine-total-val {
       display: block;
@@ -1217,60 +1251,50 @@ export function buildSavaneVitrineClientJs() {
     }
 
     function savaneVitrineDockPackHtml(item, qty) {
-      if (typeof itemEmbalagem !== 'function') return '';
+      if (typeof itemEmbalagem !== 'function' || typeof renderPedidoSpecTable !== 'function') return '';
       const emb = itemEmbalagem(item);
-      const cells = [];
-      const paleteBits = [];
-      if (emb.cxpl) paleteBits.push(emb.cxpl + ' cx');
-      if (emb.m2pl) paleteBits.push(typeof fmtDecimal === 'function' ? fmtDecimal(emb.m2pl) + ' m²' : emb.m2pl + ' m²');
-      if (emb.pesoPl) {
-        paleteBits.push(typeof fmtDecimal === 'function' ? fmtDecimal(emb.pesoPl, 1) + ' kg' : emb.pesoPl + ' kg');
-      }
-      cells.push({
-        label: 'Por palete',
-        palete: true,
-        text: paleteBits.length ? paleteBits.join(' · ') : '—',
-      });
-      const cxBits = [];
-      if (emb.m2cx) cxBits.push(typeof fmtDecimal === 'function' ? fmtDecimal(emb.m2cx) + ' m²' : emb.m2cx + ' m²');
-      if (emb.pesoCx) {
-        cxBits.push(typeof fmtDecimal === 'function' ? fmtDecimal(emb.pesoCx, 1) + ' kg' : emb.pesoCx + ' kg');
-      }
-      if (cxBits.length) {
-        cells.push({ label: 'Por caixa', text: cxBits.join(' · ') });
+      const fd = typeof fmtDecimal === 'function' ? fmtDecimal : (n) => String(n);
+      const rows = [];
+      const embCells = [
+        { label: 'Cx/pl', text: emb.cxpl != null ? String(emb.cxpl) : '—' },
+        { label: 'm²/cx', text: emb.m2cx != null ? fd(emb.m2cx) : '—' },
+        { label: 'm²/pl', text: emb.m2pl != null ? fd(emb.m2pl) : '—' },
+        { label: 'Kg/pl', text: emb.pesoPl != null ? fd(emb.pesoPl, 1) : '—' },
+      ];
+      const hasEmb = emb.cxpl || emb.m2cx || emb.m2pl || emb.pesoPl || emb.pesoCx;
+      if (hasEmb) {
+        if (emb.pesoCx != null) {
+          embCells.splice(3, 0, { label: 'Kg/cx', text: fd(emb.pesoCx, 1) });
+        }
+        rows.push(
+          '<div class="savane-vitrine-dock-spec-row">' +
+            renderPedidoSpecTable(embCells, { pdf: true }) +
+            '</div>',
+        );
       }
       const q = Number(qty) || 0;
       if (q > 0) {
         const m2tot = typeof itemM2Total === 'function' ? itemM2Total(item, q) : null;
         const cxTot = typeof itemCaixasTotal === 'function' ? itemCaixasTotal(item, q) : null;
         const pesoTot = typeof itemPesoTotal === 'function' ? itemPesoTotal(item, q) : null;
-        if (m2tot != null) {
-          cells.push({
-            label: 'm² pedido',
-            text: typeof fmtDecimal === 'function' ? fmtDecimal(m2tot) : String(m2tot),
-          });
-        }
-        if (cxTot != null) {
-          cells.push({
-            label: 'Caixas',
-            text: typeof fmtDecimal === 'function' ? fmtDecimal(cxTot, 0) : String(cxTot),
-          });
-        }
-        if (pesoTot != null) {
-          cells.push({
-            label: 'Peso est.',
-            peso: true,
-            text: typeof fmtKg === 'function' ? fmtKg(pesoTot) : pesoTot + ' kg',
-          });
-        }
+        rows.push(
+          '<div class="savane-vitrine-dock-spec-row is-pedido">' +
+            renderPedidoSpecTable(
+              [
+                { label: 'm²', text: m2tot != null ? fd(m2tot) : '—' },
+                { label: 'Caixas', text: cxTot != null ? fd(cxTot, 0) : '—' },
+                {
+                  label: 'Peso',
+                  text: pesoTot != null ? (typeof fmtKg === 'function' ? fmtKg(pesoTot) : pesoTot + ' kg') : '—',
+                },
+              ],
+              { pdf: true },
+            ) +
+            '</div>',
+        );
       }
-      if (!cells.length) return '';
-      const table =
-        typeof renderPedidoSpecTable === 'function'
-          ? renderPedidoSpecTable(cells)
-          : '';
-      if (!table) return '';
-      return '<div class="savane-vitrine-dock-spec" aria-label="Embalagem e palete">' + table + '</div>';
+      if (!rows.length) return '';
+      return '<div class="savane-vitrine-dock-spec" aria-label="Embalagem e palete">' + rows.join('') + '</div>';
     }
 
     function savaneVitrineStepFormato(delta) {
