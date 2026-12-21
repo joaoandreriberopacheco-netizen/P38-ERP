@@ -8622,7 +8622,11 @@ async function mainAsync() {
       itens = mergeCarmeloLocalUsoFromSnapshot(itens, CFG.snapshotSlug || 'arielle');
     }
     itens = filterItensByMarcaHub(itens);
-    itens = await enrichItensThumbTrim(itens, path.dirname(OUT_DEPLOY_HTML), CFG);
+    if (!SAVANE_VITRINE_BUILD) {
+      itens = await enrichItensThumbTrim(itens, path.dirname(OUT_DEPLOY_HTML), CFG);
+    } else {
+      console.error('Savane vitrine — faces do site (sem thumb-trim).');
+    }
     let pdfThumbs = {};
     let pdfThumbsInline = {};
     if (!CFG.skipPdfThumbs) {
@@ -8715,7 +8719,11 @@ async function mainAsync() {
   }
   itens = filterItensByMarcaHub(itens);
   if (MODO === 'cejatel') copyCejatelLogosToDeploy();
-  itens = await enrichItensThumbTrim(itens, path.dirname(OUT_DEPLOY_HTML), CFG);
+  if (!SAVANE_VITRINE_BUILD) {
+    itens = await enrichItensThumbTrim(itens, path.dirname(OUT_DEPLOY_HTML), CFG);
+  } else {
+    console.error('Savane vitrine — faces do site (sem thumb-trim).');
+  }
   let pdfThumbs = {};
   if (!CFG.skipPdfThumbs) {
     console.error('A gerar miniaturas leves para PDF…');
