@@ -160,34 +160,22 @@ export function buildSavaneVitrineCss() {
       visibility: visible;
     }
     ${s} .savane-vitrine-format-roll-window {
-      position: relative;
-      width: 100%;
-      height: min(64vh, 420px);
-      overflow: hidden;
-      perspective: 1200px;
-      perspective-origin: 50% 50%;
-      -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
-      mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
-    }
-    ${s} .savane-vitrine-format-roll-window::before,
-    ${s} .savane-vitrine-format-roll-window::after {
-      content: "";
       position: absolute;
-      left: 10%;
-      right: 10%;
-      height: 1px;
-      background: rgba(0, 0, 0, 0.08);
-      z-index: 2;
-      pointer-events: none;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      perspective: 1400px;
+      perspective-origin: 50% 48%;
+      -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+      mask-image: linear-gradient(180deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
     }
-    ${s} .savane-vitrine-format-roll-window::before { top: 38%; }
-    ${s} .savane-vitrine-format-roll-window::after { top: 62%; }
     ${s} .savane-vitrine-format-roll-track {
       will-change: transform;
       transform-style: preserve-3d;
     }
     ${s} .savane-vitrine-format-roll-slot {
-      height: 108px;
+      height: min(16dvh, 118px);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -201,11 +189,16 @@ export function buildSavaneVitrineCss() {
       font-size: 0.72rem;
       letter-spacing: 0.08em;
       color: var(--muted);
-      line-height: 1;
+      line-height: 1.15;
+      width: 5.25rem;
+      max-width: 42vw;
+      text-align: center;
+      white-space: normal;
+      word-break: break-word;
     }
     ${s} .savane-vitrine-format-roll-slot.is-active .savane-vitrine-format-roll-lbl {
       color: var(--text-strong);
-      font-size: 0.82rem;
+      font-size: 0.84rem;
     }
     ${s} .savane-vitrine-format-roll-piece-inner {
       display: flex;
@@ -409,18 +402,40 @@ export function buildSavaneVitrineCss() {
       transition: opacity 0.14s ease;
     }
     ${s} .savane-vitrine-dock-head {
-      display: flex;
-      gap: 10px;
-      align-items: flex-start;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px 12px;
+      align-items: start;
       margin-bottom: 8px;
     }
-    ${s} .savane-vitrine-dock-titles { flex: 1 1 auto; min-width: 0; }
+    ${s} .savane-vitrine-dock-titles { min-width: 0; }
     ${s} .savane-vitrine-dock-title {
       margin: 0;
       font-family: "Montserrat", sans-serif;
       font-size: 1rem;
       font-weight: 700;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+    ${s} .savane-vitrine-dock .catalog-card-badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: flex-start;
+      gap: 6px 8px;
+      width: 100%;
+    }
+    ${s} .savane-vitrine-dock .catalog-card-badge-row > * {
+      flex: 0 1 auto;
+      min-width: 4.1rem;
+      max-width: 6.75rem;
+      text-align: center;
+      white-space: normal;
       line-height: 1.2;
+      word-break: break-word;
+    }
+    ${s} .savane-vitrine-dock .catalog-card-badge-row .pedido-meta-formato {
+      max-width: 5rem;
     }
     ${s} .savane-vitrine-dock-meta {
       margin: 2px 0 0;
@@ -507,6 +522,22 @@ export function buildSavaneVitrineCss() {
       color: var(--accent);
       text-decoration: none;
     }
+    ${s} .lightbox-stage {
+      background: #fff !important;
+      height: min(56dvh, 400px) !important;
+      min-height: min(56dvh, 400px) !important;
+      max-height: min(56dvh, 400px) !important;
+    }
+    ${s} .lightbox-stage img {
+      width: 100% !important;
+      height: 100% !important;
+      max-width: 100% !important;
+      max-height: 100% !important;
+      aspect-ratio: unset !important;
+      object-fit: contain !important;
+      object-position: center center !important;
+      background: #fff;
+    }
     @media (min-width: 721px) {
       ${s} body { overflow: auto; height: auto; max-height: none; }
       ${s} #app-shell.app-shell-b2b-facet { height: auto; max-height: none; overflow: visible; }
@@ -567,7 +598,7 @@ export function buildSavaneVitrineClientJs() {
     const SAVANE_VITRINE_H_DRAG_MAX = 1.08;
     const SAVANE_VITRINE_H_COMMIT = 0.4;
     const SAVANE_VITRINE_VEL_MS = 120;
-    const SAVANE_VITRINE_FORMAT_LINE = 108;
+    const SAVANE_VITRINE_FORMAT_LINE = 116;
     const SAVANE_VITRINE_FORMAT_DRAG_MAX = 3.25;
     const SAVANE_VITRINE_FORMAT_RUBBER = 0.55;
     const SAVANE_VITRINE_FORMAT_VEL_MAX = 2.4;

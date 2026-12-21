@@ -8425,6 +8425,12 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         return;
       }
       const tipo = String(img.tipo || 'principal').toLowerCase();
+      if (typeof SAVANE_VITRINE_LAYOUT !== 'undefined' && SAVANE_VITRINE_LAYOUT) {
+        if (tipo === 'principal' || tipo === 'detalhe') {
+          lb.classList.add('lb-piece-free');
+          return;
+        }
+      }
       if (tipo === 'ambiente' || tipo === 'showcase' || tipo === 'aplicacao') {
         lb.classList.add('lb-piece-free');
         return;
