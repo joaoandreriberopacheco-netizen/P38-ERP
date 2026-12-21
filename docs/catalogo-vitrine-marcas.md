@@ -22,8 +22,23 @@ npm run catalogo:html-todos-vitrine
 
 ## Vercel
 
-Cada pasta `deploy/catalogo-*-vitrine` tem `vercel.json`. Criar projeto Vercel por marca (padrão `catalogo-{marca}-vitrine-p38`) ou apontar subpath no projeto existente.
+```bash
+npm run catalogo:deploy-todos-vitrine
+```
 
-URLs públicas: variáveis `CATALOGO_*_VITRINE_PUBLIC_URL` (ver `scripts/lib/catalogoVitrineBuild.mjs`).
+Cria o projeto na Vercel (se faltar) e faz deploy produção de todas as pastas `*-vitrine`.
+
+| Vitrine live |
+|--------------|
+| https://catalogo-savane-vitrine-p38.vercel.app/ |
+| https://catalogo-alfagres-vitrine-p38.vercel.app/ |
+| https://catalogo-rocha-vitrine-p38.vercel.app/ |
+| https://catalogo-grupo-rocha-vitrine-p38.vercel.app/ → use rocha URL above |
+| https://catalogo-formigres-vitrine-p38.vercel.app/catalogo.html |
+| https://catalogo-gabriella-vitrine-p38.vercel.app/ |
+| https://catalogo-cejatel-vitrine-p38.vercel.app/catalogo.html |
+| https://catalogo-carmelo-fior-vitrine-p38.vercel.app/marcas/{slug}/ |
+
+URLs públicas (override): variáveis `CATALOGO_*_VITRINE_PUBLIC_URL` em `scripts/lib/catalogoVitrineBuild.mjs`.
 
 No catálogo **clássico**, o link **Modo vitrine** aparece no cabeçalho; na vitrine, **Modo clássico** volta à lista.

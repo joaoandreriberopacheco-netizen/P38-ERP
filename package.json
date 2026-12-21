@@ -237,6 +237,7 @@
     "catalogo:html-cejatel-vitrine": "node scripts/catalogo/gerar-html-vitrine-catalogo.mjs --modo cejatel",
     "catalogo:html-carmelo-fior-vitrine": "node scripts/catalogo/gerar-html-carmelo-fior-vitrine.mjs",
     "catalogo:html-todos-vitrine": "node scripts/catalogo/gerar-todos-catalogos-vitrine.mjs",
+    "catalogo:deploy-todos-vitrine": "node scripts/catalogo/deploy-todos-catalogos-vitrine.mjs",
     "catalogo:fetch-savane-logo": "node scripts/catalogo/fetch-savane-logo.mjs",
     "catalogo:test-savane-embalagem": "node scripts/catalogo/test-catalogo-savane-embalagem.mjs",
     "catalogo:test-savane-precos": "node scripts/catalogo/test-catalogo-savane-precos.mjs",
