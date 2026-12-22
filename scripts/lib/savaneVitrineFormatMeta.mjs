@@ -71,8 +71,9 @@ export function vitrineFormatAspectMeta(fmtRaw = '') {
         minor,
       };
     }
+    /** Palco horizontal: régua “deitada” (ex. 27×113 → aspecto 113/27). */
     return {
-      aspect: aspectCssFromSides(w, h),
+      aspect: aspectCssFromSides(major, minor),
       ruler: true,
       square: false,
       slimFill: false,
