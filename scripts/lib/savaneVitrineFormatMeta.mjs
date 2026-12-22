@@ -57,8 +57,11 @@ export function vitrineFormatAspectMeta(fmtRaw = '') {
   const isLongRuler =
     (ratio > 3 || Object.prototype.hasOwnProperty.call(SAVANE_VITRINE_RULER_FMT, fmtKey)) && major >= 70;
   if (isLongRuler) {
-    /** Réguas finas (ex. 20×120 Formigres, 18×113 Savane): palco quadrado em vez de faixa baixa. */
-    const thinPlank = minor <= 21 && ratio >= 4.5;
+    /** Réguas finas genéricas → quadrado; chaves Savane 18/27/56×113 sempre deitadas. */
+    const thinPlank =
+      minor <= 21 &&
+      ratio >= 4.5 &&
+      !Object.prototype.hasOwnProperty.call(SAVANE_VITRINE_RULER_FMT, fmtKey);
     if (thinPlank) {
       return {
         aspect: '1 / 1',

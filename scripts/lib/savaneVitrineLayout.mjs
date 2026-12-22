@@ -289,6 +289,10 @@ export function buildSavaneVitrineCss() {
     ${s} .savane-vitrine-format-roll-piece-inner img.is-ruler-landscape-turn {
       transform: rotate(-90deg);
       object-fit: contain;
+      width: auto !important;
+      max-width: none !important;
+      height: 100% !important;
+      max-height: 100% !important;
     }
     ${s} .savane-vitrine-slide-inner.is-slim-fill {
       width: min(58vw, 220px, 34dvh);
@@ -1054,6 +1058,13 @@ export function buildSavaneVitrineCss() {
       }
       ${s} .savane-vitrine-nav.prev { left: clamp(8px, 2vw, 32px); }
       ${s} .savane-vitrine-nav.next { right: clamp(8px, 2vw, 32px); }
+      ${s} .savane-vitrine-slide.is-peek {
+        pointer-events: auto;
+      }
+      ${s} .savane-vitrine-stage {
+        perspective: 1400px;
+        perspective-origin: 50% 42%;
+      }
       ${s} .savane-vitrine-counter {
         font-size: 0.78rem;
         padding-bottom: 4px;
@@ -1222,10 +1233,16 @@ export function buildSavaneVitrineClientJs() {
     function savaneVitrineFocusIsRuler() {
       return !!savaneVitrineFocusFormatMeta().ruler;
     }
-    function savaneVitrineHorizontalLaneVw(dragFollow) {
-      if (!savaneVitrineIsDesktopVitrine()) return dragFollow ? 40 : 34;
-      if (savaneVitrineFocusIsRuler()) return dragFollow ? 22 : 18;
-      return dragFollow ? 48 : 30;
+    function savaneVitrineSlideLaneOffset(pos, dragFollow) {
+      if (!savaneVitrineIsDesktopVitrine()) {
+        return { tx: pos * (dragFollow ? 40 : 34), txUnit: 'vw' };
+      }
+      const vw = Math.max(320, window.innerWidth || 1200);
+      const ruler = savaneVitrineFocusIsRuler();
+      const ratio = ruler ? 0.072 : 0.085;
+      const cap = ruler ? 108 : 124;
+      const px = Math.round(pos * Math.min(vw * ratio, cap));
+      return { tx: px, txUnit: 'px' };
     }
     function savaneVitrineSyncDesktopUiClass() {
       document.documentElement.classList.toggle('savane-vitrine-desktop-ui', savaneVitrineIsDesktopVitrine());
@@ -1444,7 +1461,10 @@ export function buildSavaneVitrineClientJs() {
         (ratio > 3 || Object.prototype.hasOwnProperty.call(SAVANE_VITRINE_RULER_FMT, fmtKey)) &&
         major >= 70;
       if (isLongRuler) {
-        const thinPlank = minor <= 21 && ratio >= 4.5;
+        const thinPlank =
+          minor <= 21 &&
+          ratio >= 4.5 &&
+          !Object.prototype.hasOwnProperty.call(SAVANE_VITRINE_RULER_FMT, fmtKey);
         if (thinPlank) {
           return { aspect: '1 / 1', ruler: false, square: false, slimFill: true, slimBar: false };
         }
@@ -1564,7 +1584,7 @@ export function buildSavaneVitrineClientJs() {
       if (host.classList.contains('is-ruler')) {
         const meta = savaneVitrineFormatAspectMeta(fmtKey);
         host.style.setProperty('--vitrine-fmt-aspect', meta.aspect);
-        const turn = nh >= nw;
+        const turn = nh >= nw * 0.94;
         img.classList.toggle('is-ruler-landscape-turn', turn);
         host.classList.add('is-thumb-window-lit');
         return;
@@ -1637,18 +1657,18 @@ export function buildSavaneVitrineClientJs() {
       const rulerDesk = desk && savaneVitrineFocusIsRuler();
       if (abs === 0) return { sc: 1, rot: 0, op: 1, z: 12 };
       if (rulerDesk) {
-        if (abs === 1) return { sc: 0.78, rot: 12, op: 0.62, z: 5 };
-        if (abs === 2) return { sc: 0.66, rot: 16, op: 0.4, z: 4 };
-        if (abs === 3) return { sc: 0.56, rot: 20, op: 0.24, z: 2 };
-        if (abs === 4) return { sc: 0.5, rot: 22, op: 0.14, z: 1 };
-        return { sc: 0.46, rot: 24, op: 0.1, z: 1 };
+        if (abs === 1) return { sc: 0.9, rot: 9, op: 0.72, z: 9 };
+        if (abs === 2) return { sc: 0.8, rot: 12, op: 0.5, z: 7 };
+        if (abs === 3) return { sc: 0.7, rot: 15, op: 0.32, z: 5 };
+        if (abs === 4) return { sc: 0.62, rot: 17, op: 0.2, z: 3 };
+        return { sc: 0.56, rot: 18, op: 0.14, z: 2 };
       }
       if (desk) {
-        if (abs === 1) return { sc: 0.82, rot: 20, op: 0.55, z: 4 };
-        if (abs === 2) return { sc: 0.7, rot: 26, op: 0.32, z: 3 };
-        if (abs === 3) return { sc: 0.6, rot: 30, op: 0.2, z: 2 };
-        if (abs === 4) return { sc: 0.54, rot: 32, op: 0.12, z: 1 };
-        return { sc: 0.5, rot: 34, op: 0.08, z: 1 };
+        if (abs === 1) return { sc: 0.9, rot: 10, op: 0.7, z: 9 };
+        if (abs === 2) return { sc: 0.8, rot: 13, op: 0.48, z: 7 };
+        if (abs === 3) return { sc: 0.7, rot: 16, op: 0.3, z: 5 };
+        if (abs === 4) return { sc: 0.62, rot: 18, op: 0.18, z: 3 };
+        return { sc: 0.56, rot: 20, op: 0.12, z: 2 };
       }
       if (abs === 1) return { sc: 0.74, rot: 26, op: 0.44, z: 3 };
       if (abs === 2) return { sc: 0.62, rot: 32, op: 0.22, z: 2 };
@@ -1666,8 +1686,8 @@ export function buildSavaneVitrineClientJs() {
         const rotMag = Math.min(14, abs * 11);
         const rot = pos === 0 ? 0 : pos > 0 ? -rotMag : rotMag;
         const tz = savaneVitrineLerp(56, 14, Math.min(1, abs / 1.4));
-        const tx = pos * savaneVitrineHorizontalLaneVw(true);
-        return { sc, op, z, rot, tz, tx };
+        const lane = savaneVitrineSlideLaneOffset(pos, true);
+        return { sc, op, z, rot, tz, tx: lane.tx, txUnit: lane.txUnit };
       }
       const sign = pos === 0 ? 0 : pos > 0 ? 1 : -1;
       const i0 = Math.floor(abs);
@@ -1680,10 +1700,10 @@ export function buildSavaneVitrineClientJs() {
       const rotMag = Math.abs(savaneVitrineLerp(Math.abs(k0.rot), Math.abs(k1.rot), t));
       const rot =
         pos === 0 ? 0 : pos > 0 ? -rotMag : rotMag;
-      const tzFar = savaneVitrineIsDesktopVitrine() ? 96 : 72;
-      const tz = savaneVitrineLerp(tzFar, 14, Math.min(1, abs / 1.2));
-      const tx = pos * savaneVitrineHorizontalLaneVw(false);
-      return { sc, op, z, rot, tz, tx };
+      const tzFar = savaneVitrineIsDesktopVitrine() ? 42 : 72;
+      const tz = savaneVitrineLerp(tzFar, 6, Math.min(1, abs / 1.35));
+      const lane = savaneVitrineSlideLaneOffset(pos, false);
+      return { sc, op, z, rot, tz, tx: lane.tx, txUnit: lane.txUnit };
     }
 
     function savaneVitrinePrismRotateDegAtPos(pos) {
@@ -1695,7 +1715,8 @@ export function buildSavaneVitrineClientJs() {
       return (
         'translate(-50%, -50%) translateX(' +
         st.tx +
-        'vw) translateZ(' +
+        (st.txUnit || 'vw') +
+        ') translateZ(' +
         st.tz +
         'px) scale(' +
         st.sc +
@@ -1718,10 +1739,14 @@ export function buildSavaneVitrineClientJs() {
       btn.classList.toggle('is-peek-prev', isPeek && pos < 0);
       btn.classList.toggle('is-peek-next', isPeek && pos > 0);
       if (nearCenter) {
-        btn.style.filter = 'drop-shadow(0 18px 26px rgba(0, 0, 0, 0.11))';
+        btn.style.filter = savaneVitrineFocusIsRuler()
+          ? 'none'
+          : 'drop-shadow(0 18px 26px rgba(0, 0, 0, 0.11))';
       } else {
-        const dim = Math.min(1, Math.abs(pos) * 0.55);
-        btn.style.filter = 'saturate(' + (1 - dim * 0.35) + ') brightness(' + (1 - dim * 0.22) + ')';
+        const dimMul = savaneVitrineIsDesktopVitrine() ? 0.38 : 0.55;
+        const dim = Math.min(1, Math.abs(pos) * dimMul);
+        btn.style.filter =
+          'saturate(' + (1 - dim * 0.28) + ') brightness(' + (1 - dim * 0.18) + ')';
       }
     }
 
@@ -2768,11 +2793,26 @@ export function buildSavaneVitrineClientJs() {
         (e) => {
           if (document.getElementById('savane-vitrine-stage')?.classList.contains('is-format-roll')) return;
           if (Math.abs(e.deltaX) < 2 && Math.abs(e.deltaY) < 2) return;
-          const horiz = Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.05;
-          if (!horiz) return;
+          let step = 0;
+          if (savaneVitrineIsDesktopVitrine()) {
+            const dx = e.deltaX;
+            const dy = e.deltaY;
+            if (Math.abs(dx) > Math.abs(dy) * 0.55) {
+              if (dx > 5) step = 1;
+              else if (dx < -5) step = -1;
+            } else if (Math.abs(dy) >= 8) {
+              if (dy > 0) step = 1;
+              else if (dy < 0) step = -1;
+            }
+          } else {
+            const horiz = Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.05;
+            if (!horiz) return;
+            if (e.deltaX > 8) step = 1;
+            else if (e.deltaX < -8) step = -1;
+          }
+          if (!step) return;
           e.preventDefault();
-          if (e.deltaX > 8) savaneVitrineStep(1);
-          else if (e.deltaX < -8) savaneVitrineStep(-1);
+          savaneVitrineStep(step);
         },
         { passive: false },
       );
