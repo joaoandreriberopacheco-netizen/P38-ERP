@@ -188,6 +188,7 @@ function EmbarqueListaCard({
   };
 
   const handleAbrirLogistica = (event) => {
+    event.preventDefault();
     event.stopPropagation();
     if (!pedido?.id) return;
     onAbrirLogistica?.(pedido);
@@ -263,7 +264,8 @@ function EmbarqueListaCard({
                       <button
                         type="button"
                         onClick={handleAbrirLogistica}
-                        className="h-8 w-8 flex items-center justify-center rounded-lg text-teal-600 dark:text-teal-400 hover:text-teal-700 hover:bg-teal-500/10 shrink-0 touch-manipulation"
+                        onPointerDown={(e) => e.stopPropagation()}
+                        className="relative z-20 h-8 w-8 flex items-center justify-center rounded-lg text-teal-600 dark:text-teal-400 hover:text-teal-700 hover:bg-teal-500/10 shrink-0 touch-manipulation"
                         aria-label="Atalhos do pedido"
                         title="Logística, recepção ou financeiro"
                         data-pulse-sensor="pedidos-compra.card-atalho"

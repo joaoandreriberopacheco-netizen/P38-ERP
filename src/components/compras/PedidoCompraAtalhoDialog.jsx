@@ -146,17 +146,21 @@ export default function PedidoCompraAtalhoDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={onOpenChange} modal>
       <DialogContent
+        hideClose
+        overlayClassName="z-[9998]"
         className={cn(
-          'flex flex-col gap-0 overflow-hidden border-0 p-0 font-din-1451 shadow-2xl',
+          'z-[9999] flex flex-col gap-0 overflow-hidden border-0 p-0 font-din-1451 shadow-2xl pointer-events-auto isolate',
           isPhone
-            ? '!fixed !inset-0 !max-w-none !w-screen !h-[100dvh] !rounded-none'
-            : 'h-[92dvh] max-h-[92dvh] w-[96vw] max-w-2xl rounded-2xl',
+            ? '!fixed !inset-0 !left-0 !top-0 !max-w-none !w-screen !h-[100dvh] !translate-x-0 !translate-y-0 !rounded-none'
+            : '!left-[50%] !top-[50%] !translate-x-[-50%] !translate-y-[-50%] h-[92dvh] max-h-[92dvh] w-[96vw] max-w-2xl rounded-2xl',
         )}
+        onPointerDownOutside={(event) => event.preventDefault()}
+        onInteractOutside={(event) => event.preventDefault()}
         data-pulse-sensor="pedidos-compra.atalho-dialog"
       >
-        <div className="flex shrink-0 flex-col gap-2 border-b border-border/25 bg-background/95 px-4 py-3 backdrop-blur-sm">
+        <div className="relative z-10 flex shrink-0 flex-col gap-2 border-b border-border/25 bg-background px-4 py-3">
           <div className="flex items-center gap-2">
             <LayoutGrid className="h-5 w-5 shrink-0 text-teal-600 dark:text-teal-400" aria-hidden />
             <DialogTitle className="min-w-0 flex-1 truncate text-base font-medium text-foreground">
@@ -200,7 +204,7 @@ export default function PedidoCompraAtalhoDialog({
           ) : null}
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-4 py-4 p38-scroll-pad-fab">
+        <div className="relative z-10 min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y px-4 py-4 p38-scroll-pad-fab bg-background">
           {loading && !pedido ? (
             <div className="flex flex-col items-center justify-center gap-3 py-16" aria-busy="true">
               <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
@@ -224,7 +228,7 @@ export default function PedidoCompraAtalhoDialog({
                     key={id}
                     type="button"
                     onClick={() => setAbaAtiva(id)}
-                    className="flex w-full items-center gap-3 rounded-2xl border border-border/20 bg-card/50 px-4 py-3.5 text-left shadow-sm transition-colors hover:bg-muted/30 active:bg-muted/40 touch-manipulation"
+                    className="relative z-10 flex w-full items-center gap-3 rounded-2xl border border-border/20 bg-card px-4 py-3.5 text-left shadow-sm transition-colors hover:bg-muted/30 active:bg-muted/40 touch-manipulation pointer-events-auto"
                     data-pulse-sensor={`pedidos-compra.atalho-escolha-${id}`}
                   >
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-500/10 text-teal-600 dark:text-teal-400">
