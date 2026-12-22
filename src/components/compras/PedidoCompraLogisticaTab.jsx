@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
@@ -221,10 +221,18 @@ function ItensOrfaos({ itens, onAcordo }) {
 
 }
 
-export default function PedidoCompraLogisticaTab({ pedido, produtosMap = {}, onPedidoUpdated, onIrParaRecepcao }) {
+export default function PedidoCompraLogisticaTab({
+  pedido,
+  produtosMap = {},
+  onPedidoUpdated,
+  onIrParaRecepcao,
+  embarqueInicialId = null,
+  abrirInformarEmbarqueAoMontar = false,
+}) {
   const [embarqueOpen, setEmbarqueOpen] = useState(false);
   const [embarqueEditando, setEmbarqueEditando] = useState(null);
   const [acordoOpen, setAcordoOpen] = useState(false);
+  const autoInformarEmbarqueRef = useRef(false);
 
   const embarques = useMemo(
     () => sortEmbarquesParaExibicao(pedido?._embarques || [], pedido),
@@ -269,6 +277,21 @@ export default function PedidoCompraLogisticaTab({ pedido, produtosMap = {}, onP
     setEmbarqueEditando(embarque);
     setEmbarqueOpen(true);
   };
+
+  useEffect(() => {
+    if (!abrirInformarEmbarqueAoMontar || autoInformarEmbarqueRef.current || !pedido?.id) return;
+    autoInformarEmbarqueRef.current = true;
+    if (embarqueInicialId) {
+      const emb = (pedido._embarques || []).find((e) => e.id === embarqueInicialId);
+      if (emb) {
+        setEmbarqueEditando(emb);
+        setEmbarqueOpen(true);
+        return;
+      }
+    }
+    setEmbarqueEditando(null);
+    setEmbarqueOpen(true);
+  }, [abrirInformarEmbarqueAoMontar, embarqueInicialId, pedido?.id, pedido?._embarques]);
 
   const handleSuccess = () => {
     setEmbarqueOpen(false);

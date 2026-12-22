@@ -78,6 +78,7 @@ import ComprasRelatoriosMenu from '@/components/compras/ComprasRelatoriosMenu';
 import ComprasOperacoesMenu from '@/components/compras/ComprasOperacoesMenu';
 import EnvioFinanceiroLoteDialog from '@/components/compras/EnvioFinanceiroLoteDialog';
 import AtualizarPrecosFiltradosDialog from '@/components/compras/AtualizarPrecosFiltradosDialog';
+import PedidoCompraLogisticaDialog from '@/components/compras/PedidoCompraLogisticaDialog';
 import PedidosCompraOrganizer from '@/components/compras/PedidosCompraOrganizer';
 import ComprasListaResumoPopover, {
   ComprasListaResumoConsulta,
@@ -377,6 +378,12 @@ export default function PedidosCompraPage() {
   const [sortOrder, setSortOrder] = useState(filtrosNavInicial.sortOrder);
   const [activeView, setActiveView] = useState(filtrosNavInicial.activeView);
   const [showAtualizarPrecosFiltrados, setShowAtualizarPrecosFiltrados] = useState(false);
+  const [logisticaDialog, setLogisticaDialog] = useState({
+    open: false,
+    pedidoId: null,
+    embarqueId: null,
+    abrirInformarEmbarque: true,
+  });
 
   /** Aba Saldo = mesma lista Embarques, filtro fixo Pendente (regra única pós-desmembramento). */
   useEffect(() => {
@@ -509,6 +516,16 @@ export default function PedidosCompraPage() {
 
   const handleOpenPedido = (pedido) => {
     navigate(`/PedidoCompraDetalhe?id=${pedido.id}${pedido._embarque?.id ? `&embarque=${pedido._embarque.id}` : ''}`);
+  };
+
+  const handleAbrirLogisticaCard = (pedido) => {
+    if (!pedido?.id) return;
+    setLogisticaDialog({
+      open: true,
+      pedidoId: pedido.id,
+      embarqueId: pedido._embarque?.id || null,
+      abrirInformarEmbarque: true,
+    });
   };
 
   const handleNovoPedido = () => {
@@ -1036,6 +1053,7 @@ export default function PedidosCompraPage() {
                   grupos={grupos}
                   loading={loading}
                   onEdit={handleOpenPedido}
+                  onAbrirLogistica={handleAbrirLogisticaCard}
                   onDelete={loadData}
                   onDuplicated={loadData}
                   selecionadosIds={selecionadosIds}
@@ -1222,6 +1240,7 @@ export default function PedidosCompraPage() {
           grupos={grupos}
           loading={loading}
           onEdit={handleOpenPedido}
+          onAbrirLogistica={handleAbrirLogisticaCard}
           onDelete={loadData}
           onDuplicated={loadData}
           selecionadosIds={selecionadosIds}
@@ -1277,6 +1296,22 @@ export default function PedidosCompraPage() {
           if (updated) loadData();
         }}
         pedidosFiltrados={pedidosConsulta}
+      />
+
+      <PedidoCompraLogisticaDialog
+        open={logisticaDialog.open}
+        onOpenChange={(open) => {
+          if (!open) {
+            setLogisticaDialog((prev) => ({ ...prev, open: false }));
+            return;
+          }
+          setLogisticaDialog((prev) => ({ ...prev, open: true }));
+        }}
+        pedidoId={logisticaDialog.pedidoId}
+        embarqueContextoId={logisticaDialog.embarqueId}
+        abrirInformarEmbarque={logisticaDialog.abrirInformarEmbarque}
+        produtosMap={produtosMap}
+        onPedidoAtualizado={() => loadData()}
       />
 
     </>

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { formatarDataCurta } from '@/components/utils/dateUtils';
-import { ChevronDown, Trash2, Check, Package2, CalendarClock, Copy, Loader2 } from 'lucide-react';
+import { ChevronDown, Trash2, Check, Package2, CalendarClock, Copy, Loader2, Ship } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { formatQuantity } from '@/lib/financialUtils';
 import { formatCommercialQuantity } from '@/lib/productUnits';
@@ -152,6 +152,7 @@ function EmbarqueListaCard({
   onEdit,
   onDelete,
   onDuplicated,
+  onAbrirLogistica,
   selecionado,
   desabilitadoSelecao,
   onToggleSelecao,
@@ -184,6 +185,12 @@ function EmbarqueListaCard({
       return;
     }
     onEdit(pedido);
+  };
+
+  const handleAbrirLogistica = (event) => {
+    event.stopPropagation();
+    if (!pedido?.id) return;
+    onAbrirLogistica?.(pedido);
   };
 
   const handleDuplicar = async (event) => {
@@ -252,6 +259,18 @@ function EmbarqueListaCard({
                 )}>{codigo}</p>
                 {!modoSelecao ? (
                   <div className="flex items-center shrink-0 -mr-0.5">
+                    {pedido?.id ? (
+                      <button
+                        type="button"
+                        onClick={handleAbrirLogistica}
+                        className="h-8 w-8 flex items-center justify-center rounded-lg text-teal-600 dark:text-teal-400 hover:text-teal-700 hover:bg-teal-500/10 shrink-0 touch-manipulation"
+                        aria-label="Logística e embarque"
+                        title="Logística / informar despacho"
+                        data-pulse-sensor="pedidos-compra.card-logistica"
+                      >
+                        <Ship className="w-4 h-4" />
+                      </button>
+                    ) : null}
                     <button
                       type="button"
                       onClick={handleDuplicar}
@@ -364,7 +383,7 @@ function EmbarqueListaCard({
   );
 }
 
-function GrupoDia({ label, groupDate, groupCarrier, pedidos, onEdit, onDelete, onDuplicated, selecionadosIds, onToggleSelecao, modoSelecao, className = '', _total_eta = 0 }) {
+function GrupoDia({ label, groupDate, groupCarrier, pedidos, onEdit, onDelete, onDuplicated, onAbrirLogistica, selecionadosIds, onToggleSelecao, modoSelecao, className = '', _total_eta = 0 }) {
   const [open, setOpen] = useState(true);
   const hasStructuredHeader = groupDate != null && groupCarrier != null;
   const headerTextClass = 'text-sm font-light text-foreground/85 leading-relaxed';
@@ -427,6 +446,7 @@ function GrupoDia({ label, groupDate, groupCarrier, pedidos, onEdit, onDelete, o
               onEdit={onEdit}
               onDelete={onDelete}
               onDuplicated={onDuplicated}
+              onAbrirLogistica={onAbrirLogistica}
               modoSelecao={modoSelecao}
               selecionado={selecionadosIds.includes(p.id)}
               desabilitadoSelecao={!pedidoSelecionavelEnvioFinanceiroLote(p)}
@@ -440,7 +460,7 @@ function GrupoDia({ label, groupDate, groupCarrier, pedidos, onEdit, onDelete, o
   );
 }
 
-export default function ListaPedidosCompra({ grupos, loading, onEdit, onDelete, onDuplicated, selecionadosIds = [], onToggleSelecao, modoSelecao = false }) {
+export default function ListaPedidosCompra({ grupos, loading, onEdit, onDelete, onDuplicated, onAbrirLogistica, selecionadosIds = [], onToggleSelecao, modoSelecao = false }) {
   if (loading) {
     return (
       <div className="space-y-3 font-din-1451" aria-busy="true" aria-label="A carregar embarques">
@@ -489,6 +509,7 @@ export default function ListaPedidosCompra({ grupos, loading, onEdit, onDelete, 
           onEdit={onEdit}
           onDelete={onDelete}
           onDuplicated={onDuplicated}
+          onAbrirLogistica={onAbrirLogistica}
           selecionadosIds={selecionadosIds}
             onToggleSelecao={onToggleSelecao}
             modoSelecao={modoSelecao}
