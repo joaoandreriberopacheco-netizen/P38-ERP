@@ -1252,11 +1252,11 @@ export function buildSavaneVitrineClientJs() {
       const vw = Math.max(320, window.innerWidth || 390);
       const ruler = savaneVitrineFocusIsRuler();
       const desk = savaneVitrineIsDesktopVitrine();
-      let ratio = ruler ? 0.048 : 0.056;
-      let cap = ruler ? 72 : 86;
+      let ratio = ruler ? 0.062 : 0.056;
+      let cap = ruler ? 96 : 86;
       if (!desk) {
-        ratio = ruler ? 0.1 : 0.112;
-        cap = ruler ? 48 : 54;
+        ratio = ruler ? 0.13 : 0.112;
+        cap = ruler ? 62 : 54;
       }
       if (dragFollow) {
         ratio *= desk ? 1.06 : 1.04;
@@ -1606,16 +1606,26 @@ export function buildSavaneVitrineClientJs() {
         const meta = savaneVitrineFormatAspectMeta(fmtKey);
         host.style.setProperty('--vitrine-fmt-aspect', meta.aspect);
         const turn = nh >= nw * 0.94;
-        const plankW = turn ? nh : nw;
-        const plankH = turn ? nw : nh;
+        const landRatio = turn ? nh / nw : nw / nh;
         const box = savaneVitrineThumbBoxForHost(host);
-        const cover = Math.max(box.w / plankW, box.h / plankH);
-        img.classList.toggle('is-ruler-landscape-turn', false);
-        img.style.width = plankW + 'px';
-        img.style.height = plankH + 'px';
-        img.style.transform = turn
-          ? 'rotate(-90deg) scale(' + cover + ')'
-          : 'scale(' + cover + ')';
+        let dispW = box.w;
+        let dispH = dispW / landRatio;
+        if (dispH < box.h) {
+          dispH = box.h;
+          dispW = dispH * landRatio;
+        }
+        img.classList.toggle('is-ruler-landscape-turn', turn);
+        img.style.objectFit = 'cover';
+        img.style.objectPosition = 'center center';
+        if (turn) {
+          img.style.width = dispH + 'px';
+          img.style.height = dispW + 'px';
+          img.style.transform = 'rotate(-90deg)';
+        } else {
+          img.style.width = dispW + 'px';
+          img.style.height = dispH + 'px';
+          img.style.transform = 'none';
+        }
         img.style.transformOrigin = 'center center';
         host.classList.add('is-thumb-window-lit');
         return;
