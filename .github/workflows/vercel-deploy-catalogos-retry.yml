@@ -56,6 +56,7 @@ jobs:
             }
           }
           deploy_one "Savane" "deploy/catalogo-savane" "$VERCEL_CATALOGO_SAVANE_PROJECT_ID" "index.html"
+          deploy_one "Savane vitrine" "deploy/catalogo-savane-vitrine" "catalogo-savane-vitrine-p38" "index.html"
           deploy_one "Formigres" "deploy/catalogo-formigres" "$VERCEL_CATALOGO_FORMIGRES_PROJECT_ID" "catalogo.html"
           deploy_one "Carmelo Fior" "deploy/catalogo-carmelo-fior" "$VERCEL_CATALOGO_CARMELO_FIOR_PROJECT_ID" "index.html"
           CEJATEL_PROJECT=$(trim "$VERCEL_CATALOGO_CEJATEL_PROJECT_ID")
