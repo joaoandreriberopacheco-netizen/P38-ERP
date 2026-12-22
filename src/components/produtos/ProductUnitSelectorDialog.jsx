@@ -10,6 +10,8 @@ export default function ProductUnitSelectorDialog({
   product,
   mode = 'sale',
   priceMultiplier = 1,
+  modalOverlayClass = '',
+  modalContentClass = '',
   onClose,
   onConfirm,
 }) {
@@ -30,7 +32,10 @@ export default function ProductUnitSelectorDialog({
 
   return (
     <Dialog open={open} onOpenChange={(value) => !value && onClose?.()}>
-      <CaixaDialogContent className="max-w-lg bg-card border-0 shadow-2xl rounded-3xl">
+      <CaixaDialogContent
+        overlayClassName={modalOverlayClass}
+        className={`max-w-lg bg-card border-0 shadow-2xl rounded-3xl ${modalContentClass}`.trim()}
+      >
         <DialogHeader>
           <DialogTitle className="text-foreground">
             Selecionar unidade

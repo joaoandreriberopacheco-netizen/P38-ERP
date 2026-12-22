@@ -143,3 +143,15 @@ export const COMPRAS_SELECT_HIGHLIGHT = 'bg-[#e8b824]/12 dark:bg-[rgba(99,107,47
 export const COMPRAS_KPI_ACCENT = 'text-[#3a4232] dark:text-[#A8B56E]';
 
 export const COMPRAS_DIVIDER_TOP = 'border-t border-border/35 dark:border-white/10';
+
+/** Pilha de modais sobre o atalho da lista de embarques (evita render atrás / sem clique). */
+export const COMPRAS_MODAL_STACK = {
+  atalhoOverlay: 'z-[9998]',
+  atalhoContent: 'z-[9999]',
+  overlay: 'z-[10030]',
+  content: 'z-[10031]',
+  nestedOverlay: 'z-[10040]',
+  nestedContent: 'z-[10041]',
+  fluvial: 'z-[10070]',
+  successOverlay: 'z-[10071]',
+};

@@ -16,6 +16,7 @@ import AbaRecepção from '@/components/compras/AbaRecepção';
 import { filterEmbarquesVisiveisParaPedido } from '@/components/compras/embarqueFilters';
 import { refreshPedidoCompraComLogistica } from '@/lib/fetchPedidoCompraItens';
 import { cn } from '@/components/utils';
+import { COMPRAS_MODAL_STACK } from '@/lib/comprasP38Theme';
 import { useCompactShell } from '@/hooks/use-breakpoint';
 
 const ATALHOS = [
@@ -159,9 +160,10 @@ export default function PedidoCompraAtalhoDialog({
     <Dialog open={open} onOpenChange={onOpenChange} modal={false}>
       <DialogContent
         hideClose
-        overlayClassName="z-[9998]"
+        overlayClassName={COMPRAS_MODAL_STACK.atalhoOverlay}
         className={cn(
-          'z-[9999] flex flex-col gap-0 overflow-hidden border-0 p-0 font-din-1451 shadow-2xl pointer-events-auto isolate',
+          COMPRAS_MODAL_STACK.atalhoContent,
+          'flex flex-col gap-0 overflow-hidden border-0 p-0 font-din-1451 shadow-2xl pointer-events-auto isolate',
           isPhone
             ? '!fixed !inset-0 !left-0 !top-0 !max-w-none !w-screen !h-[100dvh] !translate-x-0 !translate-y-0 !rounded-none'
             : '!left-[50%] !top-[50%] !translate-x-[-50%] !translate-y-[-50%] h-[92dvh] max-h-[92dvh] w-[96vw] max-w-2xl rounded-2xl',

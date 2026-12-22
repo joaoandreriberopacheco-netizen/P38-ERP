@@ -15,6 +15,7 @@ import FluvialSearchBar from '@/components/logistica-sandbox/mobile/FluvialSearc
 import FluvialExpandableFilters from '@/components/logistica-sandbox/FluvialExpandableFilters';
 import TimelineDayGroup from '@/components/logistica-sandbox/TimelineDayGroup';
 import { Button } from '@/components/ui/button';
+import { COMPRAS_MODAL_STACK } from '@/lib/comprasP38Theme';
 
 export default function FluvialTripSelectorFullscreen({ open, onClose, onSelect }) {
   const [routeType, setRouteType] = useState('Fluvial');
@@ -101,7 +102,7 @@ export default function FluvialTripSelectorFullscreen({ open, onClose, onSelect 
   /* Portal em document.body + z acima do atalho de embarques (9999) e do modal de despacho (10031). */
   return createPortal(
     <div
-      className="fixed inset-0 z-[10070] bg-background overflow-hidden pointer-events-auto touch-manipulation"
+      className={`fixed inset-0 ${COMPRAS_MODAL_STACK.fluvial} bg-background overflow-hidden pointer-events-auto touch-manipulation`}
       role="dialog"
       aria-modal="true"
       aria-label="Itinerário fluvial"

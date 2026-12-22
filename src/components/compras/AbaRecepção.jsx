@@ -15,6 +15,7 @@ import { podeEditarDespachoEmbarque } from '@/lib/embarqueLogisticaHelpers';
 import { resolveEmbarqueCodigoExibicao, sortEmbarquesParaExibicao } from '@/lib/embarqueDisplayUtils';
 import RecepcionarEmbarque from '@/components/compras/RecepcionarEmbarque';
 import InformarEmbarque from '@/components/compras/InformarEmbarque';
+import { COMPRAS_MODAL_STACK } from '@/lib/comprasP38Theme';
 
 function motivoEntradaCompraOk(mov) {
   const m = mov?.motivo;
@@ -460,7 +461,7 @@ export default function AbaRecepção({ pedido, onPedidoUpdated }) {
       )}
 
       {recebimentoSucesso && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/25 backdrop-blur-sm p-4">
+        <div className={`fixed inset-0 ${COMPRAS_MODAL_STACK.successOverlay} flex items-center justify-center bg-black/25 backdrop-blur-sm p-4 pointer-events-auto`}>
           <div className="w-full max-w-md rounded-3xl bg-card shadow-xl p-6 text-center space-y-4">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-green-100 dark:bg-green-900/30">
               <CheckCircle className="w-7 h-7 text-green-600 dark:text-green-400" />

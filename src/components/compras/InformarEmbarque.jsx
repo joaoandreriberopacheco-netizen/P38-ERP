@@ -51,6 +51,7 @@ import {
 } from '@/components/compras/PedidoCompraItensListaP38';
 import { P38_CHIP_INACTIVE } from '@/components/financeiro/fluxo/financeiroP38';
 import { cn } from '@/lib/utils';
+import { COMPRAS_MODAL_STACK } from '@/lib/comprasP38Theme';
 
 // ── helpers ───────────────────────────────────────────────────────────────────
 
@@ -672,8 +673,11 @@ export default function InformarEmbarque({ pedido, isOpen, onClose, onSuccess, o
       <Dialog open={isOpen} onOpenChange={onClose} modal={!bloquearFecharPorPortalAberto}>
         <DialogContent
           hideClose
-          overlayClassName="z-[10030]"
-          className="z-[10031] max-w-2xl max-h-[92vh] flex flex-col overflow-hidden p-0 gap-0 rounded-2xl bg-card border border-border/40 text-foreground shadow-2xl pointer-events-auto"
+          overlayClassName={COMPRAS_MODAL_STACK.overlay}
+          className={cn(
+            COMPRAS_MODAL_STACK.content,
+            'max-w-2xl max-h-[92vh] flex flex-col overflow-hidden p-0 gap-0 rounded-2xl bg-card border border-border/40 text-foreground shadow-2xl pointer-events-auto',
+          )}
           onInteractOutside={(e) => {
             if (bloquearFecharPorPortalAberto) {
               e.preventDefault();
@@ -1023,6 +1027,8 @@ export default function InformarEmbarque({ pedido, isOpen, onClose, onSuccess, o
         open={unitSelector.open}
         product={unitSelector.product}
         mode="purchase"
+        modalOverlayClass={COMPRAS_MODAL_STACK.nestedOverlay}
+        modalContentClass={COMPRAS_MODAL_STACK.nestedContent}
         onClose={() => setUnitSelector({ open: false, produtoId: null, product: null })}
         onConfirm={handleConfirmUnitDespacho}
       />
