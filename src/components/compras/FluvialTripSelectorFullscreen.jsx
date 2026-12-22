@@ -98,9 +98,14 @@ export default function FluvialTripSelectorFullscreen({ open, onClose, onSelect 
 
   const viewModeLabel = viewMode === 'chegada_manaus' ? 'Chegada Manaus' : viewMode === 'chegada_tabatinga' ? 'Chegada Tabatinga' : 'Saída Manaus';
 
-  /* Portal em document.body + z alto: o modal de despacho (Radix z-50) ficava por cima quando o seletor era filho de #root */
+  /* Portal em document.body + z acima do atalho de embarques (9999) e do modal de despacho (10031). */
   return createPortal(
-    <div className="fixed inset-0 z-[10050] bg-background overflow-hidden">
+    <div
+      className="fixed inset-0 z-[10070] bg-background overflow-hidden pointer-events-auto touch-manipulation"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Itinerário fluvial"
+    >
       <div className="flex h-full flex-col w-full md:max-w-2xl md:mx-auto">
         <div className="sticky top-0 z-30 bg-muted/40/95 dark:bg-background/95 backdrop-blur-sm px-3 pt-3 pb-2 space-y-3">
           <div className="flex items-center gap-3">

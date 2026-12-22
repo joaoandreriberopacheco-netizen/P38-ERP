@@ -91,6 +91,16 @@ export default function PedidoCompraAtalhoDialog({
     void carregarPedido();
   }, [open, pedidoId, carregarPedido]);
 
+  /** modal=false evita Radix bloquear pointer-events em portais (itinerário fluvial) no body. */
+  useEffect(() => {
+    if (!open) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [open]);
+
   const handlePedidoUpdated = async (pedidoParcial) => {
     if (pedidoParcial && typeof pedidoParcial === 'object' && pedidoParcial.id) {
       setPedido(pedidoParcial);
@@ -146,7 +156,7 @@ export default function PedidoCompraAtalhoDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} modal>
+    <Dialog open={open} onOpenChange={onOpenChange} modal={false}>
       <DialogContent
         hideClose
         overlayClassName="z-[9998]"

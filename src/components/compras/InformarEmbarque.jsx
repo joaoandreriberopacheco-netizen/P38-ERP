@@ -671,7 +671,9 @@ export default function InformarEmbarque({ pedido, isOpen, onClose, onSuccess, o
       {/* modal=false enquanto há portal por cima: Radix bloqueia pointer-events no resto da página em modal=true */}
       <Dialog open={isOpen} onOpenChange={onClose} modal={!bloquearFecharPorPortalAberto}>
         <DialogContent
-          className="max-w-2xl max-h-[92vh] flex flex-col overflow-hidden p-0 gap-0 rounded-2xl bg-card border border-border/40 text-foreground shadow-2xl"
+          hideClose
+          overlayClassName="z-[10030]"
+          className="z-[10031] max-w-2xl max-h-[92vh] flex flex-col overflow-hidden p-0 gap-0 rounded-2xl bg-card border border-border/40 text-foreground shadow-2xl pointer-events-auto"
           onInteractOutside={(e) => {
             if (bloquearFecharPorPortalAberto) {
               e.preventDefault();
