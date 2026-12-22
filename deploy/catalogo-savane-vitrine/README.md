@@ -36,3 +36,14 @@ Se aparecer *api-deployments-free-per-day*, o HTML já está no repo — o cron 
 cd deploy/catalogo-savane-vitrine
 npx vercel deploy --prod --yes --archive=tgz --project catalogo-savane-vitrine-p38
 ```
+
+### Pré-visualizar local (Cursor Cloud / porta 3460)
+
+O proxy do ambiente escuta a **porta 3460** — o servidor tem de usar **`0.0.0.0`**, não só `127.0.0.1`:
+
+```bash
+cd deploy/catalogo-savane-vitrine
+python3 -m http.server 3460 --bind 0.0.0.0
+```
+
+Abre o link **Port 3460** que o Cursor mostra no browser, ou `http://localhost:3460/` na VM.
