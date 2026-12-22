@@ -39,15 +39,17 @@ function railButtonsHtml({
   discountInSidebar = false,
   skin = '',
   railIcons = null,
+  facetBar = false,
 } = {}) {
+  const idAttr = (base) => (facetBar ? '' : ` id="${base}"`);
   const regimeBtn = regimeInSidebar
-    ? `<button type="button" class="savane-filter-rail-btn savane-filter-rail-regime" data-savane-filter-group="regime" id="savane-filter-rail-regime" title="Regime especial Suframa" aria-label="Regime especial Suframa">
+    ? `<button type="button" class="savane-filter-rail-btn savane-filter-rail-regime" data-savane-filter-group="regime"${idAttr('savane-filter-rail-regime')} title="Regime especial Suframa" aria-label="Regime especial Suframa">
         ${railIconHtml('regime', railIcons)}
         <span class="savane-filter-rail-label">Regime especial</span>
       </button>`
     : '';
   const descontoBtn = discountInSidebar
-    ? `<button type="button" class="savane-filter-rail-btn savane-filter-rail-desconto" data-savane-filter-group="desconto" id="savane-filter-rail-desconto" title="Desconto comercial" aria-label="Desconto comercial">
+    ? `<button type="button" class="savane-filter-rail-btn savane-filter-rail-desconto" data-savane-filter-group="desconto"${idAttr('savane-filter-rail-desconto')} title="Desconto comercial" aria-label="Desconto comercial">
         ${railIconHtml('desconto', railIcons)}
         <span class="savane-filter-rail-label">Desc. comercial</span>
       </button>`
@@ -55,7 +57,10 @@ function railButtonsHtml({
   const head = regimeInSidebar || discountInSidebar
     ? `${regimeBtn}${descontoBtn}${(regimeBtn || descontoBtn) ? '<div class="savane-filter-rail-divider" role="separator" aria-hidden="true"></div>' : ''}`
     : '';
-  const body = railItemsForSkin(skin).map(
+  const railItems = facetBar
+    ? railItemsForSkin(skin).filter((it) => it.group !== 'clear')
+    : railItemsForSkin(skin);
+  const body = railItems.map(
     (it) =>
       `<button type="button" class="savane-filter-rail-btn" data-savane-filter-group="${it.group}" title="${it.label}" aria-label="${it.label}">` +
       railIconHtml(it.group, railIcons) +
@@ -63,7 +68,7 @@ function railButtonsHtml({
   ).join('');
   const tourFooter = tourInSidebar
     ? `<div class="savane-filter-rail-divider" role="separator" aria-hidden="true"></div>` +
-      `<button type="button" class="savane-filter-rail-btn savane-filter-rail-tour" data-savane-filter-group="tour" id="savane-filter-rail-tour" title="Tour guiado do catálogo" aria-label="Tour guiado do catálogo">` +
+      `<button type="button" class="savane-filter-rail-btn savane-filter-rail-tour" data-savane-filter-group="tour"${idAttr('savane-filter-rail-tour')} title="Tour guiado do catálogo" aria-label="Tour guiado do catálogo">` +
       railIconHtml('tour', railIcons) +
       `<span class="savane-filter-rail-label">Tour guiado</span></button>`
     : '';
@@ -224,6 +229,20 @@ export function buildSavaneFilterToolbarMobileHtml() {
   return '';
 }
 
+/** Savane vitrine desktop — barra horizontal (mockup); mesmos ícones do rail lateral. */
+export function buildSavaneVitrineFacetBarHtml(options = {}) {
+  const inner = railButtonsHtml({ ...options, facetBar: true });
+  return (
+    '<div class="savane-vitrine-facet-bar-wrap" id="savane-vitrine-facet-bar-wrap" hidden>' +
+    '<nav class="savane-vitrine-facet-bar" id="savane-vitrine-facet-bar" aria-label="Filtros do catálogo">' +
+    '<div class="savane-filter-rail savane-vitrine-facet-rail">' +
+    inner +
+    '</div></nav>' +
+    '<div class="savane-filter-rail-active savane-vitrine-facet-rail-active" id="savane-vitrine-facet-rail-active" hidden aria-label="Filtros selecionados"></div>' +
+    '</div>'
+  );
+}
+
 export function buildSavaneFilterSheetHtml(skin = '') {
   const textureTab = savaneFacetTextureUiLabel(skin);
   const linhaTab =
@@ -375,9 +394,35 @@ export function buildSavaneFilterClientJs(meta, copy) {
         '<span class="savane-filter-tag-copy">' + esc(detail) + '</span>' +
         '</button>';
     }
+    function savaneVitrineFacetBarEnabled() {
+      return (
+        document.documentElement.getAttribute('data-savane-layout') === 'vitrine' &&
+        document.documentElement.getAttribute('data-skin') === 'savane' &&
+        typeof b2bCatalogViewportMobile === 'function' &&
+        !b2bCatalogViewportMobile()
+      );
+    }
+    function savaneFilterSyncFacetBarVisibility() {
+      const wrap = document.getElementById('savane-vitrine-facet-bar-wrap');
+      if (!wrap) return;
+      const on = savaneVitrineFacetBarEnabled();
+      wrap.hidden = !on;
+      document.documentElement.classList.toggle('savane-vitrine-facet-bar-on', on);
+      if (on) savaneSyncSidebarTop();
+    }
     function savaneFilterRenderRailActiveBadges() {
-      const el = document.getElementById('savane-filter-rail-active');
-      if (!el) return;
+      const chipHtml = savaneFilterBuildRailActiveChipHtml();
+      const targets = [
+        document.getElementById('savane-filter-rail-active'),
+        document.getElementById('savane-vitrine-facet-rail-active'),
+      ].filter(Boolean);
+      if (!targets.length) return;
+      for (const el of targets) {
+        el.hidden = !chipHtml;
+        el.innerHTML = chipHtml || '';
+      }
+    }
+    function savaneFilterBuildRailActiveChipHtml() {
       const chips = [];
       for (const group of SAVANE_FILTER_GROUPS) {
         const set = savaneFilterActiveSet(group);
@@ -392,12 +437,8 @@ export function buildSavaneFilterClientJs(meta, copy) {
       const inc = typeof descontoIncentivoPct === 'function' ? descontoIncentivoPct() : 0;
       if (com > 0) chips.push({ group: 'desconto', id: 'comercial', label: 'Desc. ' + fmtDecimal(com, 1) + '%' });
       if (inc > 0) chips.push({ group: 'desconto', id: 'suframa', label: 'Suframa ' + fmtDecimal(inc, 1) + '%' });
-      el.hidden = chips.length === 0;
-      if (!chips.length) {
-        el.innerHTML = '';
-        return;
-      }
-      el.innerHTML = chips
+      if (!chips.length) return '';
+      return chips
         .map(
           (c) =>
             '<button type="button" class="savane-filter-rail-chip" data-savane-rail-chip-group="' +
@@ -632,11 +673,21 @@ export function buildSavaneFilterClientJs(meta, copy) {
       savaneFilterRenderRailActiveBadges();
     }
     function savaneSyncSidebarTop() {
-      const wrap =
+      const masthead =
         document.getElementById('b2b-facet-masthead-wrap') ||
         document.querySelector('.savane-masthead');
-      if (!wrap) return;
-      const h = Math.max(0, Math.round(wrap.getBoundingClientRect().height));
+      let h = 0;
+      if (masthead) h = Math.max(h, Math.round(masthead.getBoundingClientRect().bottom));
+      const facetWrap = document.getElementById('savane-vitrine-facet-bar-wrap');
+      if (facetWrap && !facetWrap.hidden) {
+        h = Math.max(h, Math.round(facetWrap.getBoundingClientRect().bottom));
+      } else if (masthead) {
+        h = Math.max(0, Math.round(masthead.getBoundingClientRect().height));
+      }
+      const tool = document.querySelector('#app-shell .wrap.savane-wrap-with-filters > .toolbar');
+      if (facetWrap && !facetWrap.hidden && tool) {
+        h = Math.max(h, Math.round(tool.getBoundingClientRect().bottom));
+      }
       document.documentElement.style.setProperty('--savane-masthead-h', h + 'px');
     }
     function savaneFilterCloseLevel2Panel() {
@@ -938,10 +989,10 @@ export function buildSavaneFilterClientJs(meta, copy) {
       });
       rail?.addEventListener('mouseover', (e) => {
         const btn = e.target.closest('[data-savane-filter-group]');
-        if (!btn || savaneFilterMediaMobile()) return;
+        if (!btn || savaneFilterMediaMobile() || savaneVitrineFacetBarEnabled()) return;
         savaneFilterHoverDesktopGroup(btn.getAttribute('data-savane-filter-group'));
       });
-      document.getElementById('savane-filter-rail-active')?.addEventListener('click', (e) => {
+      function savaneFilterOnRailChipClick(e) {
         const chip = e.target.closest('[data-savane-rail-chip-group]');
         if (!chip) return;
         e.preventDefault();
@@ -949,8 +1000,11 @@ export function buildSavaneFilterClientJs(meta, copy) {
           chip.getAttribute('data-savane-rail-chip-group'),
           chip.getAttribute('data-savane-rail-chip-id'),
         );
-      });
-      rail?.addEventListener('click', (e) => {
+      }
+      document.getElementById('savane-filter-rail-active')?.addEventListener('click', savaneFilterOnRailChipClick);
+      document.getElementById('savane-vitrine-facet-rail-active')?.addEventListener('click', savaneFilterOnRailChipClick);
+      function savaneFilterOnRailBtnClick(e, opts) {
+        opts = opts || {};
         const btn = e.target.closest('[data-savane-clear-all]');
         if (btn) {
           savaneFilterClearAll();
@@ -984,8 +1038,22 @@ export function buildSavaneFilterClientJs(meta, copy) {
           savaneFilterOpenDesktop(group);
           return;
         }
-        if (savaneFilterMediaMobile()) savaneFilterOpenDesktop(group);
-      });
+        if (savaneFilterMediaMobile()) {
+          savaneFilterOpenDesktop(group);
+          return;
+        }
+        if (opts.vitrineFacetBar && savaneVitrineFacetBarEnabled()) {
+          e.preventDefault();
+          savaneToggleFilterMenu(true);
+          savaneFilterOpenDesktop(group);
+        }
+      }
+      rail?.addEventListener('click', (e) => savaneFilterOnRailBtnClick(e, { vitrineFacetBar: false }));
+      document
+        .querySelector('#savane-vitrine-facet-bar .savane-vitrine-facet-rail')
+        ?.addEventListener('click', (e) => savaneFilterOnRailBtnClick(e, { vitrineFacetBar: true }));
+      window.addEventListener('resize', savaneFilterSyncFacetBarVisibility, { passive: true });
+      savaneFilterSyncFacetBarVisibility();
       document.getElementById('savane-filter-sheet-tabs')?.addEventListener('click', (e) => {
         const tab = e.target.closest('[data-savane-filter-group]');
         if (!tab) return;

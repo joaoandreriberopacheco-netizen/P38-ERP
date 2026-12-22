@@ -3,6 +3,8 @@
  * Mobile: 100dvh, sem scroll de página; gestos 2D no palco.
  */
 
+import { B2B_MQ_DESKTOP_TABLET } from './b2bCatalogViewport.mjs';
+
 const VITRINE_SNAP_MS = 620;
 /** Snap horizontal — curto o suficiente para encadear swipes sem “vidro”. */
 const VITRINE_H_SNAP_MS = 380;
@@ -901,6 +903,98 @@ export function buildSavaneVitrineCss() {
       object-fit: contain !important;
       object-position: center center !important;
       background: #fff;
+    }
+    html[data-savane-layout="vitrine"][data-skin="savane"] .savane-vitrine-facet-bar-wrap[hidden] {
+      display: none !important;
+    }
+    @media ${B2B_MQ_DESKTOP_TABLET} {
+      html[data-savane-layout="vitrine"][data-skin="savane"].savane-vitrine-facet-bar-on .savane-masthead-menu-btn {
+        display: none !important;
+      }
+      html[data-savane-layout="vitrine"][data-skin="savane"].savane-vitrine-facet-bar-on .b2b-facet-filter-fab {
+        display: none !important;
+      }
+      html[data-savane-layout="vitrine"][data-skin="savane"] .savane-vitrine-facet-bar-wrap {
+        flex: 0 0 auto;
+        background: #fff;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+      }
+      html[data-savane-layout="vitrine"][data-skin="savane"] .savane-vitrine-facet-bar {
+        max-width: 1120px;
+        margin: 0 auto;
+      }
+      html[data-savane-layout="vitrine"][data-skin="savane"] .savane-vitrine-facet-rail {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: stretch;
+        justify-content: center;
+        gap: 4px 8px;
+        padding: 8px 12px 10px;
+        overflow: visible;
+      }
+      html[data-savane-layout="vitrine"][data-skin="savane"] .savane-vitrine-facet-rail .savane-filter-rail-btn {
+        flex: 0 1 auto;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-width: 4.5rem;
+        min-height: 0;
+        padding: 8px 10px;
+        border-radius: 10px;
+        background: transparent;
+        color: #3d3d3a;
+      }
+      html[data-savane-layout="vitrine"][data-skin="savane"] .savane-vitrine-facet-rail .savane-filter-rail-btn:hover,
+      html[data-savane-layout="vitrine"][data-skin="savane"] .savane-vitrine-facet-rail .savane-filter-rail-btn.is-open,
+      html[data-savane-layout="vitrine"][data-skin="savane"] .savane-vitrine-facet-rail .savane-filter-rail-btn.is-active {
+        background: rgba(0, 0, 0, 0.04);
+      }
+      html[data-savane-layout="vitrine"][data-skin="savane"] .savane-vitrine-facet-rail .savane-filter-rail-ico-img {
+        filter: none;
+        opacity: 0.9;
+      }
+      html[data-savane-layout="vitrine"][data-skin="savane"] .savane-vitrine-facet-rail .savane-filter-rail-label {
+        color: #5c5c58;
+        font-size: 0.62rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        text-align: center;
+        line-height: 1.2;
+        max-width: 5.5rem;
+      }
+      html[data-savane-layout="vitrine"][data-skin="savane"] .savane-vitrine-facet-rail .savane-filter-rail-divider {
+        display: none;
+      }
+      html[data-savane-layout="vitrine"][data-skin="savane"] .savane-vitrine-facet-rail-active {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        justify-content: center;
+        padding: 0 12px 10px;
+        border-top: none;
+        max-height: none;
+      }
+      html[data-savane-layout="vitrine"][data-skin="savane"] .savane-vitrine-facet-rail-active .savane-filter-rail-chip {
+        background: #f3f2f0;
+        color: #2a2a28;
+        border: 1px solid rgba(0, 0, 0, 0.1);
+      }
+      html[data-savane-layout="vitrine"][data-skin="savane"].savane-vitrine-facet-bar-on
+        .savane-filter-sidebar.is-menu-open .savane-filter-layer-1 {
+        flex: 0 0 0 !important;
+        width: 0 !important;
+        min-width: 0 !important;
+        opacity: 0;
+        overflow: hidden;
+        pointer-events: none;
+      }
+      html[data-savane-layout="vitrine"][data-skin="savane"].savane-vitrine-facet-bar-on
+        .savane-filter-sidebar.is-menu-open.is-level2-open {
+        max-width: min(420px, 92vw);
+        box-shadow: 0 18px 50px rgba(0, 0, 0, 0.22);
+      }
     }
     @media (min-width: 721px) {
       ${s} body { overflow: auto; height: auto; max-height: none; }

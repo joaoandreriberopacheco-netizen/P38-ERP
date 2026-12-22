@@ -127,6 +127,7 @@ import {
   buildSavaneFilterRailHtml,
   buildSavaneFilterSheetHtml,
   buildSavaneFilterToolbarMobileHtml,
+  buildSavaneVitrineFacetBarHtml,
   buildSavaneMastheadMenuBtnHtml,
   buildB2bFacetFilterFabHtml,
   savaneFilterGroupCopy,
@@ -2717,6 +2718,16 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   const savaneFilterClientJs = b2bFacetFilterLayout
     ? buildSavaneFilterClientJs(savaneFilterMeta, savaneFilterGroupCopy(cfg.skin || ''))
   : '';
+  const savaneVitrineFacetBarHtml =
+    cfg.skin === 'savane' && cfg.catalogLayout === 'vitrine' && b2bFacetFilterLayout
+      ? buildSavaneVitrineFacetBarHtml({
+          regimeInSidebar: b2bFacetLeanChrome,
+          tourInSidebar: catalogTourEnabled && b2bFacetFilterLayout,
+          discountInSidebar: b2bFacetLeanChrome,
+          skin: cfg.skin || '',
+          railIcons: b2bFacetRailIcons,
+        })
+      : '';
   const savaneVitrineLayoutCss = cfg.catalogLayout === 'vitrine' ? buildSavaneVitrineCss() : '';
   const savaneVitrineMountHtml = cfg.catalogLayout === 'vitrine' ? buildSavaneVitrineCatalogMountHtml() : '';
   const savaneVitrineClientJs = cfg.catalogLayout === 'vitrine' ? buildSavaneVitrineClientJs() : '';
@@ -4705,6 +4716,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         <button type="button" class="btn" id="collapse-all-d">Fechar tudo</button>
       </div>`}
     </div>
+    ${savaneVitrineFacetBarHtml}
     ${savaneMobileQtyBarHtml}
 
     ${catalogMobileStickyHeadHtml}
