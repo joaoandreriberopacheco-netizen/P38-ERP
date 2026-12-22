@@ -976,14 +976,29 @@ export function buildSavaneVitrineCss() {
         perspective: 2200px;
         perspective-origin: 50% 44%;
       }
+      ${s} .savane-vitrine-stage.is-ruler-format {
+        flex: 0 1 auto;
+        min-height: 0;
+        max-height: none;
+        height: auto;
+        padding: 4px 0 6px;
+        overflow: visible !important;
+      }
       ${s} .savane-vitrine-track-wrap {
         width: 100%;
         max-width: none;
+      }
+      ${s} .savane-vitrine-stage.is-ruler-format .savane-vitrine-track-wrap {
+        overflow: visible;
       }
       ${s} .savane-vitrine-track {
         height: 100% !important;
         max-height: none !important;
         width: 100%;
+      }
+      ${s} .savane-vitrine-stage.is-ruler-format .savane-vitrine-track {
+        height: min(30vh, 260px) !important;
+        overflow: visible;
       }
       ${s} .savane-vitrine-slide.is-center .savane-vitrine-prism-face {
         border-radius: 16px;
@@ -1010,13 +1025,20 @@ export function buildSavaneVitrineCss() {
         max-height: min(28vh, 280px);
       }
       ${s} .savane-vitrine-slide.is-center .savane-vitrine-slide-inner.is-ruler {
-        width: min(78vw, 980px) !important;
-        max-height: min(38vh, 340px) !important;
+        width: min(54vw, 680px) !important;
+        max-height: min(22vh, 200px) !important;
+        filter: none;
+      }
+      ${s} .savane-vitrine-slide.is-center .savane-vitrine-slide-inner.is-ruler .savane-vitrine-prism-face {
+        overflow: visible;
+        background: transparent;
+        box-shadow: none;
+        border-radius: 0;
       }
       ${s} .savane-vitrine-slide:not(.is-center) .savane-vitrine-slide-inner.is-ruler,
       ${s} .savane-vitrine-slide.is-peek .savane-vitrine-slide-inner.is-ruler {
-        width: min(44vw, 560px) !important;
-        max-height: min(26vh, 240px) !important;
+        width: min(38vw, 460px) !important;
+        max-height: min(16vh, 150px) !important;
       }
       ${s} .savane-vitrine-slide.is-peek .savane-vitrine-prism-face {
         clip-path: none;
@@ -1191,6 +1213,19 @@ export function buildSavaneVitrineClientJs() {
     }
     function savaneVitrineEffectiveHSnapMs() {
       return savaneVitrineIsDesktopVitrine() ? SAVANE_VITRINE_H_SNAP_MS_DESKTOP : SAVANE_VITRINE_H_SNAP_MS;
+    }
+    function savaneVitrineFocusFormatMeta() {
+      const item = savaneVitrineVisible[savaneVitrineFocusIdx];
+      const fmt = item?.filter_fmt || item?.formato || savaneVitrineFormatoFilter || '';
+      return savaneVitrineFormatAspectMeta(fmt);
+    }
+    function savaneVitrineFocusIsRuler() {
+      return !!savaneVitrineFocusFormatMeta().ruler;
+    }
+    function savaneVitrineHorizontalLaneVw(dragFollow) {
+      if (!savaneVitrineIsDesktopVitrine()) return dragFollow ? 40 : 34;
+      if (savaneVitrineFocusIsRuler()) return dragFollow ? 22 : 18;
+      return dragFollow ? 48 : 30;
     }
     function savaneVitrineSyncDesktopUiClass() {
       document.documentElement.classList.toggle('savane-vitrine-desktop-ui', savaneVitrineIsDesktopVitrine());
@@ -1478,8 +1513,8 @@ export function buildSavaneVitrineClientJs() {
       if (host.classList.contains('is-ruler')) {
         if (savaneVitrineIsDesktopVitrine()) {
           return {
-            w: center ? Math.min(vw * 0.78, 980) : Math.min(vw * 0.44, 560),
-            h: center ? Math.min(vh * 0.38, 340) : Math.min(vh * 0.26, 240),
+            w: center ? Math.min(vw * 0.54, 680) : Math.min(vw * 0.38, 460),
+            h: center ? Math.min(vh * 0.22, 200) : Math.min(vh * 0.16, 150),
             square: false,
           };
         }
@@ -1599,7 +1634,15 @@ export function buildSavaneVitrineClientJs() {
     function savaneVitrineSlideProgressStyle(off) {
       const abs = Math.abs(off);
       const desk = savaneVitrineIsDesktopVitrine();
+      const rulerDesk = desk && savaneVitrineFocusIsRuler();
       if (abs === 0) return { sc: 1, rot: 0, op: 1, z: 12 };
+      if (rulerDesk) {
+        if (abs === 1) return { sc: 0.78, rot: 12, op: 0.62, z: 5 };
+        if (abs === 2) return { sc: 0.66, rot: 16, op: 0.4, z: 4 };
+        if (abs === 3) return { sc: 0.56, rot: 20, op: 0.24, z: 2 };
+        if (abs === 4) return { sc: 0.5, rot: 22, op: 0.14, z: 1 };
+        return { sc: 0.46, rot: 24, op: 0.1, z: 1 };
+      }
       if (desk) {
         if (abs === 1) return { sc: 0.82, rot: 20, op: 0.55, z: 4 };
         if (abs === 2) return { sc: 0.7, rot: 26, op: 0.32, z: 3 };
@@ -1623,7 +1666,7 @@ export function buildSavaneVitrineClientJs() {
         const rotMag = Math.min(14, abs * 11);
         const rot = pos === 0 ? 0 : pos > 0 ? -rotMag : rotMag;
         const tz = savaneVitrineLerp(56, 14, Math.min(1, abs / 1.4));
-        const tx = pos * (savaneVitrineIsDesktopVitrine() ? 48 : 40);
+        const tx = pos * savaneVitrineHorizontalLaneVw(true);
         return { sc, op, z, rot, tz, tx };
       }
       const sign = pos === 0 ? 0 : pos > 0 ? 1 : -1;
@@ -1639,8 +1682,7 @@ export function buildSavaneVitrineClientJs() {
         pos === 0 ? 0 : pos > 0 ? -rotMag : rotMag;
       const tzFar = savaneVitrineIsDesktopVitrine() ? 96 : 72;
       const tz = savaneVitrineLerp(tzFar, 14, Math.min(1, abs / 1.2));
-      const txLane = savaneVitrineIsDesktopVitrine() ? 52 : 34;
-      const tx = pos * txLane;
+      const tx = pos * savaneVitrineHorizontalLaneVw(false);
       return { sc, op, z, rot, tz, tx };
     }
 
@@ -2226,6 +2268,8 @@ export function buildSavaneVitrineClientJs() {
         return;
       }
       mount.hidden = false;
+      const stage = document.getElementById('savane-vitrine-stage');
+      stage?.classList.toggle('is-ruler-format', savaneVitrineFocusIsRuler());
       savaneVitrinePreloadAround();
       savaneVitrineUpdateFormatPeeks();
       const slides = [];
