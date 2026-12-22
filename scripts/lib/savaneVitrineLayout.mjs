@@ -7,7 +7,9 @@ import { B2B_MQ_DESKTOP_LARGE, B2B_MQ_DESKTOP_TABLET } from './b2bCatalogViewpor
 
 const VITRINE_SNAP_MS = 620;
 const VITRINE_H_SNAP_MS_DESKTOP = 520;
-const VITRINE_DESKTOP_SLIDE_RADIUS = 4;
+/** GutSlider 3D Carousel: centro + 2 de cada lado (= 5 cartões). */
+const VITRINE_GUTSLIDER_SLIDE_RADIUS = 2;
+const VITRINE_DESKTOP_SLIDE_RADIUS = VITRINE_GUTSLIDER_SLIDE_RADIUS;
 /** Snap horizontal — curto o suficiente para encadear swipes sem “vidro”. */
 const VITRINE_H_SNAP_MS = 380;
 const VITRINE_FORMAT_SETTLE_MS = 460;
@@ -98,8 +100,8 @@ export function buildSavaneVitrineCss() {
       display: flex;
       align-items: center;
       justify-content: center;
-      perspective: 1200px;
-      perspective-origin: 50% 46%;
+      perspective: 1180px;
+      perspective-origin: 50% 44%;
       touch-action: none;
       user-select: none;
       overflow: hidden;
@@ -1226,7 +1228,14 @@ export function buildSavaneVitrineClientJs() {
       return ((idx % n) + n) % n;
     }
     function savaneVitrineSlideRadius() {
-      return savaneVitrineIsDesktopVitrine() ? ${VITRINE_DESKTOP_SLIDE_RADIUS} : 3;
+      return ${VITRINE_GUTSLIDER_SLIDE_RADIUS};
+    }
+    function savaneVitrineGutsliderProgress(abs, ruler) {
+      if (abs === 0) return { sc: 1, rot: 0, op: 1, z: 12 };
+      const rotMul = ruler ? 0.55 : 1;
+      if (abs === 1) return { sc: 0.86, rot: 22 * rotMul, op: 0.68, z: 8 };
+      if (abs === 2) return { sc: 0.72, rot: 32 * rotMul, op: 0.38, z: 5 };
+      return { sc: 0.62, rot: 36 * rotMul, op: 0.2, z: 2 };
     }
     function savaneVitrineEffectiveHSnapMs() {
       return savaneVitrineIsDesktopVitrine() ? SAVANE_VITRINE_H_SNAP_MS_DESKTOP : SAVANE_VITRINE_H_SNAP_MS;
@@ -1240,13 +1249,19 @@ export function buildSavaneVitrineClientJs() {
       return !!savaneVitrineFocusFormatMeta().ruler;
     }
     function savaneVitrineSlideLaneOffset(pos, dragFollow) {
-      if (!savaneVitrineIsDesktopVitrine()) {
-        return { tx: pos * (dragFollow ? 40 : 34), txUnit: 'vw' };
-      }
-      const vw = Math.max(320, window.innerWidth || 1200);
+      const vw = Math.max(320, window.innerWidth || 390);
       const ruler = savaneVitrineFocusIsRuler();
-      const ratio = ruler ? 0.072 : 0.085;
-      const cap = ruler ? 108 : 124;
+      const desk = savaneVitrineIsDesktopVitrine();
+      let ratio = ruler ? 0.048 : 0.056;
+      let cap = ruler ? 72 : 86;
+      if (!desk) {
+        ratio = ruler ? 0.1 : 0.112;
+        cap = ruler ? 48 : 54;
+      }
+      if (dragFollow) {
+        ratio *= desk ? 1.06 : 1.04;
+        cap = Math.round(cap * 1.05);
+      }
       const px = Math.round(pos * Math.min(vw * ratio, cap));
       return { tx: px, txUnit: 'px' };
     }
@@ -1669,39 +1684,23 @@ export function buildSavaneVitrineClientJs() {
 
     function savaneVitrineSlideProgressStyle(off) {
       const abs = Math.abs(off);
-      const desk = savaneVitrineIsDesktopVitrine();
-      const rulerDesk = desk && savaneVitrineFocusIsRuler();
-      if (abs === 0) return { sc: 1, rot: 0, op: 1, z: 12 };
-      if (rulerDesk) {
-        if (abs === 1) return { sc: 0.9, rot: 9, op: 0.72, z: 9 };
-        if (abs === 2) return { sc: 0.8, rot: 12, op: 0.5, z: 7 };
-        if (abs === 3) return { sc: 0.7, rot: 15, op: 0.32, z: 5 };
-        if (abs === 4) return { sc: 0.62, rot: 17, op: 0.2, z: 3 };
-        return { sc: 0.56, rot: 18, op: 0.14, z: 2 };
-      }
-      if (desk) {
-        if (abs === 1) return { sc: 0.9, rot: 10, op: 0.7, z: 9 };
-        if (abs === 2) return { sc: 0.8, rot: 13, op: 0.48, z: 7 };
-        if (abs === 3) return { sc: 0.7, rot: 16, op: 0.3, z: 5 };
-        if (abs === 4) return { sc: 0.62, rot: 18, op: 0.18, z: 3 };
-        return { sc: 0.56, rot: 20, op: 0.12, z: 2 };
-      }
-      if (abs === 1) return { sc: 0.74, rot: 26, op: 0.44, z: 3 };
-      if (abs === 2) return { sc: 0.62, rot: 32, op: 0.22, z: 2 };
-      if (abs === 3) return { sc: 0.54, rot: 36, op: 0.12, z: 1 };
-      return { sc: 0.48, rot: 38, op: 0.06, z: 1 };
+      const ruler = savaneVitrineFocusIsRuler();
+      return savaneVitrineGutsliderProgress(abs, ruler);
     }
 
     function savaneVitrineSlideStyleAtPos(pos, dragFollow) {
-      const absCap = savaneVitrineIsDesktopVitrine() ? 5 : 4;
+      const absCap = ${VITRINE_GUTSLIDER_SLIDE_RADIUS} + 0.35;
       const abs = Math.min(Math.abs(pos), absCap);
       if (dragFollow) {
-        const sc = Math.max(0.84, 1 - abs * 0.1);
-        const op = Math.max(0.42, 1 - abs * 0.26);
-        const z = Math.round(12 - Math.min(9, abs * 4));
-        const rotMag = Math.min(14, abs * 11);
+        const g0 = savaneVitrineGutsliderProgress(abs, savaneVitrineFocusIsRuler());
+        const g1 = savaneVitrineGutsliderProgress(Math.min(2, abs + 0.35), savaneVitrineFocusIsRuler());
+        const t = abs - Math.floor(abs);
+        const sc = savaneVitrineLerp(g0.sc, g1.sc, t * 0.4);
+        const op = savaneVitrineLerp(g0.op, g1.op, t * 0.4);
+        const z = Math.round(savaneVitrineLerp(g0.z, g1.z, t * 0.4));
+        const rotMag = Math.abs(savaneVitrineLerp(g0.rot, g1.rot, t * 0.4));
         const rot = pos === 0 ? 0 : pos > 0 ? -rotMag : rotMag;
-        const tz = savaneVitrineLerp(56, 14, Math.min(1, abs / 1.4));
+        const tz = savaneVitrineLerp(48, 4, Math.min(1, abs / 1.5));
         const lane = savaneVitrineSlideLaneOffset(pos, true);
         return { sc, op, z, rot, tz, tx: lane.tx, txUnit: lane.txUnit };
       }
@@ -1716,8 +1715,8 @@ export function buildSavaneVitrineClientJs() {
       const rotMag = Math.abs(savaneVitrineLerp(Math.abs(k0.rot), Math.abs(k1.rot), t));
       const rot =
         pos === 0 ? 0 : pos > 0 ? -rotMag : rotMag;
-      const tzFar = savaneVitrineIsDesktopVitrine() ? 42 : 72;
-      const tz = savaneVitrineLerp(tzFar, 6, Math.min(1, abs / 1.35));
+      const tzFar = savaneVitrineIsDesktopVitrine() ? 52 : 44;
+      const tz = savaneVitrineLerp(tzFar, 4, Math.min(1, abs / 1.25));
       const lane = savaneVitrineSlideLaneOffset(pos, false);
       return { sc, op, z, rot, tz, tx: lane.tx, txUnit: lane.txUnit };
     }

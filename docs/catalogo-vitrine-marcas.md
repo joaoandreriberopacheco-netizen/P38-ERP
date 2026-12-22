@@ -1,6 +1,6 @@
 # Catálogo B2B — modo vitrine (todas as marcas facet)
 
-Mesmo motor da [Savane vitrine](https://catalogo-savane-vitrine-p38.vercel.app/): coverflow horizontal, rolo vertical de formatos, dock de pedido.
+Mesmo motor da [Savane vitrine](https://catalogo-savane-vitrine-p38.vercel.app/): coverflow horizontal (preset inspirado no [GutSlider 3D Carousel](https://demos.gutslider.com/3d-carousel/) — 5 peças visíveis, centro em destaque), rolo vertical de formatos, dock de pedido.
 
 **Thumb (regra geral):** `object-fit: contain` — cresce até **encostar** numa borda, sem esticar nem cortar. **Retrato ou paisagem:** após carregar a foto, o palco (e rotação 90° se preciso) escolhe a orientação que **maximiza** o tamanho no vão disponível. Até carregar, usa o formato do produto como pista.
 
