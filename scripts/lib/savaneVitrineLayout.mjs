@@ -1614,17 +1614,26 @@ export function buildSavaneVitrineClientJs() {
           dispH = box.h;
           dispW = dispH * landRatio;
         }
+        const unit = 1000;
         img.classList.toggle('is-ruler-landscape-turn', turn);
         img.style.objectFit = 'cover';
         img.style.objectPosition = 'center center';
+        img.style.maxWidth = 'none';
+        img.style.maxHeight = 'none';
         if (turn) {
-          img.style.width = dispH + 'px';
-          img.style.height = dispW + 'px';
-          img.style.transform = 'rotate(-90deg)';
+          const imgW = (nw / nh) * unit;
+          const imgH = unit;
+          const cover = Math.max(dispW / imgH, dispH / imgW);
+          img.style.width = imgW + 'px';
+          img.style.height = imgH + 'px';
+          img.style.transform = 'rotate(-90deg) scale(' + cover + ')';
         } else {
-          img.style.width = dispW + 'px';
-          img.style.height = dispH + 'px';
-          img.style.transform = 'none';
+          const imgW = unit;
+          const imgH = unit / landRatio;
+          const cover = Math.max(dispW / imgW, dispH / imgH);
+          img.style.width = imgW + 'px';
+          img.style.height = imgH + 'px';
+          img.style.transform = 'scale(' + cover + ')';
         }
         img.style.transformOrigin = 'center center';
         host.classList.add('is-thumb-window-lit');
