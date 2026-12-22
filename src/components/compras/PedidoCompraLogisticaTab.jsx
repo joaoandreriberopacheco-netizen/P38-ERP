@@ -228,6 +228,7 @@ export default function PedidoCompraLogisticaTab({
   onIrParaRecepcao,
   embarqueInicialId = null,
   abrirInformarEmbarqueAoMontar = false,
+  onFecharAposSalvarEmbarque = undefined,
 }) {
   const [embarqueOpen, setEmbarqueOpen] = useState(false);
   const [embarqueEditando, setEmbarqueEditando] = useState(null);
@@ -297,6 +298,7 @@ export default function PedidoCompraLogisticaTab({
     setEmbarqueOpen(false);
     setEmbarqueEditando(null);
     onPedidoUpdated?.();
+    onFecharAposSalvarEmbarque?.();
   };
 
   return (

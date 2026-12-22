@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { formatarDataCurta } from '@/components/utils/dateUtils';
-import { ChevronDown, Trash2, Check, Package2, CalendarClock, Copy, Loader2, Ship } from 'lucide-react';
+import { ChevronDown, Trash2, Check, Package2, CalendarClock, Copy, Loader2, LayoutGrid } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { formatQuantity } from '@/lib/financialUtils';
 import { formatCommercialQuantity } from '@/lib/productUnits';
@@ -264,11 +264,11 @@ function EmbarqueListaCard({
                         type="button"
                         onClick={handleAbrirLogistica}
                         className="h-8 w-8 flex items-center justify-center rounded-lg text-teal-600 dark:text-teal-400 hover:text-teal-700 hover:bg-teal-500/10 shrink-0 touch-manipulation"
-                        aria-label="Logística e embarque"
-                        title="Logística / informar despacho"
-                        data-pulse-sensor="pedidos-compra.card-logistica"
+                        aria-label="Atalhos do pedido"
+                        title="Logística, recepção ou financeiro"
+                        data-pulse-sensor="pedidos-compra.card-atalho"
                       >
-                        <Ship className="w-4 h-4" />
+                        <LayoutGrid className="w-4 h-4" />
                       </button>
                     ) : null}
                     <button
