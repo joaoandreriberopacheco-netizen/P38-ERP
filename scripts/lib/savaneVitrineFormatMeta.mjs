@@ -131,3 +131,51 @@ export function vitrineFormatWantsHorizontalThumb(fmtRaw = '') {
   if (meta.ruler || meta.slimFill || meta.slimBar) return true;
   return meta.ratio >= 2.15;
 }
+
+/**
+ * Orientação da foto no palco: o formato (ex. 37×64) manda; rota 90° só para casar paisagem/retrato.
+ * @returns {{ turn: boolean, aspect: string }}
+ */
+export function vitrineThumbOrientFromPhoto(nw, nh, fmtRaw = '', { forceSquare = false } = {}) {
+  const sides = parseFormatoSides(fmtRaw);
+  const meta = vitrineFormatAspectMeta(fmtRaw);
+  let aspect = meta.aspect;
+  if (!nw || !nh) return { turn: false, aspect };
+
+  if (meta.ruler) {
+    const imgLand = nw >= nh * 0.94;
+    return { turn: !imgLand, aspect: meta.aspect };
+  }
+
+  if (sides) {
+    const fmtW = sides.w;
+    const fmtH = sides.h;
+    const imgLand = nw >= nh * 0.92;
+    const fmtLand = fmtW >= fmtH * 0.92;
+    if (meta.slimBar) {
+      aspect = aspectCssFromSides(fmtW, fmtH);
+      return { turn: imgLand !== fmtLand, aspect };
+    }
+    if (forceSquare || meta.slimFill || meta.square) {
+      aspect = '1 / 1';
+      return { turn: imgLand !== fmtLand, aspect };
+    }
+    aspect = aspectCssFromSides(fmtW, fmtH);
+    return { turn: imgLand !== fmtLand, aspect };
+  }
+
+  let turn = false;
+  aspect = `${nw} / ${nh}`;
+  if (forceSquare) {
+    turn = nh > nw * 1.008;
+    aspect = '1 / 1';
+  }
+  return { turn, aspect };
+}
+
+/** Passo angular da roda d’água desktop (graus entre vizinhos), limitado ao arco visível. */
+export function vitrineDesktopWheelStepDeg(modelCount = 1) {
+  const n = Math.max(1, Number(modelCount) || 1);
+  if (n <= 1) return 18;
+  return Math.min(32, Math.max(14, 360 / n));
+}

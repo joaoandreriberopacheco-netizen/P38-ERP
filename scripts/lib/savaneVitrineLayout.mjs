@@ -407,7 +407,7 @@ export function buildSavaneVitrineCss() {
       background: transparent;
       border-radius: 0;
       box-shadow: none;
-      overflow: visible;
+      overflow: hidden;
       box-sizing: border-box;
       width: min(68vw, 268px);
       height: auto;
@@ -494,10 +494,8 @@ export function buildSavaneVitrineCss() {
       overflow: hidden;
     }
     ${s} .savane-vitrine-slide-inner.is-ruler .savane-vitrine-prism-face img {
-      object-fit: cover !important;
+      object-fit: contain !important;
       object-position: center center;
-      max-width: none !important;
-      max-height: none !important;
     }
     ${s} .savane-vitrine-slide img.savane-vitrine-piece-face,
     ${s} .savane-vitrine-slide img.savane-vitrine-piece-trim {
@@ -1040,7 +1038,7 @@ export function buildSavaneVitrineCss() {
         filter: none;
       }
       ${s} .savane-vitrine-slide.is-center .savane-vitrine-slide-inner.is-ruler .savane-vitrine-prism-face {
-        overflow: visible;
+        overflow: hidden;
         background: transparent;
         box-shadow: none;
         border-radius: 0;
@@ -1219,6 +1217,11 @@ export function buildSavaneVitrineClientJs() {
     }
     function savaneVitrineLoopEnabled() {
       return savaneVitrineIsDesktopVitrine() && savaneVitrineVisible.length > 1;
+    }
+    function savaneVitrineDesktopWheelStepDeg() {
+      const n = savaneVitrineVisible.length;
+      if (n <= 1) return 18;
+      return Math.min(32, Math.max(14, 360 / n));
     }
     function savaneVitrineWrapIdx(idx) {
       const n = savaneVitrineVisible.length;
@@ -1577,6 +1580,41 @@ export function buildSavaneVitrineClientJs() {
       return w * h;
     }
 
+    function savaneVitrineClearThumbInlineStyles(img) {
+      img.style.width = '';
+      img.style.height = '';
+      img.style.transform = '';
+      img.style.transformOrigin = '';
+    }
+
+    /** Palco segue o formato do produto; rota 90° só para alinhar foto retrato/paisagem ao formato. */
+    function savaneVitrineThumbOrientFromPhoto(nw, nh, fmtKey, forceSquare) {
+      const sides = savaneVitrineFormatoSidesFromItem(fmtKey);
+      const meta = savaneVitrineFormatAspectMeta(fmtKey);
+      if (meta.ruler) {
+        const imgLand = nw >= nh * 0.94;
+        return { turn: !imgLand, aspect: meta.aspect };
+      }
+      if (sides) {
+        const fmtW = sides.w;
+        const fmtH = sides.h;
+        const imgLand = nw >= nh * 0.92;
+        const fmtLand = fmtW >= fmtH * 0.92;
+        if (meta.slimBar) {
+          return { turn: imgLand !== fmtLand, aspect: fmtW + ' / ' + fmtH };
+        }
+        if (forceSquare || meta.slimFill || meta.square) {
+          return { turn: imgLand !== fmtLand, aspect: '1 / 1' };
+        }
+        return { turn: imgLand !== fmtLand, aspect: fmtW + ' / ' + fmtH };
+      }
+      if (forceSquare) {
+        return { turn: nh > nw * 1.008, aspect: '1 / 1' };
+      }
+      const upright = nw / nh;
+      return { turn: nh > nw * 1.008 && nh / nw > upright * 1.008, aspect: nw + ' / ' + nh };
+    }
+
     function savaneVitrineApplyThumbWindow(img) {
       const host = img.closest('.savane-vitrine-slide-inner, .savane-vitrine-format-roll-piece-inner');
       if (!host || !img.naturalWidth || !img.naturalHeight) return;
@@ -1587,44 +1625,23 @@ export function buildSavaneVitrineClientJs() {
         host.dataset.fmtKey ||
         savaneVitrineFormatoFilter ||
         '';
-      if (host.classList.contains('is-ruler')) {
-        const meta = savaneVitrineFormatAspectMeta(fmtKey);
-        host.style.setProperty('--vitrine-fmt-aspect', meta.aspect);
-        const turn = nh >= nw * 0.94;
-        const plankW = turn ? nh : nw;
-        const plankH = turn ? nw : nh;
-        const box = savaneVitrineThumbBoxForHost(host);
-        const cover = Math.max(box.w / plankW, box.h / plankH);
-        img.classList.toggle('is-ruler-landscape-turn', false);
-        img.style.width = plankW + 'px';
-        img.style.height = plankH + 'px';
-        img.style.transform = turn
-          ? 'rotate(-90deg) scale(' + cover + ')'
-          : 'scale(' + cover + ')';
-        img.style.transformOrigin = 'center center';
-        host.classList.add('is-thumb-window-lit');
-        return;
-      }
+      savaneVitrineClearThumbInlineStyles(img);
       const box = savaneVitrineThumbBoxForHost(host);
       const forceSquare =
         box.square || host.classList.contains('is-slim-fill') || host.classList.contains('is-square');
-      let turn = false;
-      let aspect = nw + ' / ' + nh;
-      if (forceSquare) {
-        const scale0 = Math.min(box.w / nw, box.h / nh);
-        const scale90 = Math.min(box.w / nh, box.h / nw);
-        turn = scale90 > scale0 * 1.008;
-        aspect = '1 / 1';
-      } else {
-        const upright = savaneVitrineContainArea(box.w, box.h, nw, nh);
-        const rotated = savaneVitrineContainArea(box.w, box.h, nh, nw);
-        if (rotated > upright * 1.008) {
-          turn = true;
-          aspect = nh + ' / ' + nw;
-        }
+      const orient = savaneVitrineThumbOrientFromPhoto(nw, nh, fmtKey, forceSquare);
+      host.style.setProperty('--vitrine-fmt-aspect', orient.aspect);
+      img.classList.toggle('is-ruler-landscape-turn', orient.turn);
+      if (host.classList.contains('is-ruler') && orient.turn) {
+        const arW = nh;
+        const arH = nw;
+        const contain = Math.min(box.w / arW, box.h / arH);
+        img.style.transform = 'rotate(-90deg) scale(' + contain + ')';
+        img.style.transformOrigin = 'center center';
+      } else if (host.classList.contains('is-ruler')) {
+        const contain = Math.min(box.w / nw, box.h / nh);
+        if (contain < 0.999) img.style.transform = 'scale(' + contain + ')';
       }
-      host.style.setProperty('--vitrine-fmt-aspect', aspect);
-      img.classList.toggle('is-ruler-landscape-turn', turn);
       host.classList.add('is-thumb-window-lit');
     }
 
@@ -1672,19 +1689,14 @@ export function buildSavaneVitrineClientJs() {
       const desk = savaneVitrineIsDesktopVitrine();
       const rulerDesk = desk && savaneVitrineFocusIsRuler();
       if (abs === 0) return { sc: 1, rot: 0, op: 1, z: 12 };
-      if (rulerDesk) {
-        if (abs === 1) return { sc: 0.9, rot: 9, op: 0.72, z: 9 };
-        if (abs === 2) return { sc: 0.8, rot: 12, op: 0.5, z: 7 };
-        if (abs === 3) return { sc: 0.7, rot: 15, op: 0.32, z: 5 };
-        if (abs === 4) return { sc: 0.62, rot: 17, op: 0.2, z: 3 };
-        return { sc: 0.56, rot: 18, op: 0.14, z: 2 };
-      }
-      if (desk) {
-        if (abs === 1) return { sc: 0.9, rot: 10, op: 0.7, z: 9 };
-        if (abs === 2) return { sc: 0.8, rot: 13, op: 0.48, z: 7 };
-        if (abs === 3) return { sc: 0.7, rot: 16, op: 0.3, z: 5 };
-        if (abs === 4) return { sc: 0.62, rot: 18, op: 0.18, z: 3 };
-        return { sc: 0.56, rot: 20, op: 0.12, z: 2 };
+      if (rulerDesk || desk) {
+        const step = savaneVitrineDesktopWheelStepDeg();
+        const rotMag = Math.min(72, step * abs);
+        const rot = off > 0 ? -rotMag : rotMag;
+        const sc = Math.max(0.56, 1 - abs * 0.09);
+        const op = Math.max(rulerDesk ? 0.14 : 0.12, 1 - abs * 0.22);
+        const z = Math.round(12 - abs * (rulerDesk ? 1.9 : 1.85));
+        return { sc, rot, op, z };
       }
       if (abs === 1) return { sc: 0.74, rot: 26, op: 0.44, z: 3 };
       if (abs === 2) return { sc: 0.62, rot: 32, op: 0.22, z: 2 };
@@ -1716,8 +1728,16 @@ export function buildSavaneVitrineClientJs() {
       const rotMag = Math.abs(savaneVitrineLerp(Math.abs(k0.rot), Math.abs(k1.rot), t));
       const rot =
         pos === 0 ? 0 : pos > 0 ? -rotMag : rotMag;
-      const tzFar = savaneVitrineIsDesktopVitrine() ? 42 : 72;
-      const tz = savaneVitrineLerp(tzFar, 6, Math.min(1, abs / 1.35));
+      let tzFar = 72;
+      let tzNear = 6;
+      if (savaneVitrineIsDesktopVitrine()) {
+        const stepDeg = savaneVitrineDesktopWheelStepDeg();
+        const angRad = (Math.min(4.5, abs) * stepDeg * Math.PI) / 180;
+        const cyl = Math.round(240 * (1 - Math.cos(angRad)));
+        tzFar = Math.max(48, cyl);
+        tzNear = 8;
+      }
+      const tz = savaneVitrineLerp(tzFar, tzNear, Math.min(1, abs / 1.35));
       const lane = savaneVitrineSlideLaneOffset(pos, false);
       return { sc, op, z, rot, tz, tx: lane.tx, txUnit: lane.txUnit };
     }
@@ -1728,11 +1748,15 @@ export function buildSavaneVitrineClientJs() {
 
     function savaneVitrineSlideTransformAtPos(pos, dragFollow) {
       const st = savaneVitrineSlideStyleAtPos(pos, dragFollow);
+      const desk = savaneVitrineIsDesktopVitrine();
+      const rotY = desk && st.rot ? ' rotateY(' + st.rot + 'deg)' : '';
       return (
         'translate(-50%, -50%) translateX(' +
         st.tx +
         (st.txUnit || 'vw') +
-        ') translateZ(' +
+        ')' +
+        rotY +
+        ' translateZ(' +
         st.tz +
         'px) scale(' +
         st.sc +
@@ -1746,7 +1770,9 @@ export function buildSavaneVitrineClientJs() {
       btn.style.opacity = String(st.op);
       btn.style.zIndex = String(st.z);
       const prism = btn.querySelector('.savane-vitrine-prism');
-      if (prism) prism.style.transform = 'rotateY(' + st.rot + 'deg)';
+      if (prism) {
+        prism.style.transform = savaneVitrineIsDesktopVitrine() ? '' : 'rotateY(' + st.rot + 'deg)';
+      }
       const nearCenter = Math.abs(pos) < 0.28;
       const peekMax = savaneVitrineIsDesktopVitrine() ? 2.6 : 1.35;
       const isPeek = Math.abs(pos) >= 0.62 && Math.abs(pos) <= peekMax;
@@ -2327,7 +2353,7 @@ export function buildSavaneVitrineClientJs() {
         const center = off === 0;
         const itemFmt = item.filter_fmt || item.formato || savaneVitrineFormatoFilter;
         const innerFrame = savaneVitrineInnerFrameAttrsForFmt(itemFmt);
-        const prismRot = savaneVitrinePrismRotateDegAtPos(off);
+        const prismRot = savaneVitrineIsDesktopVitrine() ? 0 : savaneVitrinePrismRotateDegAtPos(off);
         const faceHtml = src
           ? '<img class="' + imgCls + '" src="' + esc(src) + '" alt="" loading="' + (center ? 'eager' : 'lazy') +
             '" decoding="async" fetchpriority="' + (center ? 'high' : 'low') + '" />'
