@@ -1,8 +1,9 @@
 {
-  "geradoEm": "2026-12-21T21:57:36.424Z",
+  "geradoEm": "2026-12-23T15:40:20.555Z",
   "estoque": "ESTOQUE DE PISO ate 21 12 26.XLSX",
-  "base_cruzada": 255,
-  "catalogo_ativo": 155,
+  "estoque_savane": "ESTOQUE SAVANE ATE 22 12 26.XLSX",
+  "base_cruzada": 262,
+  "catalogo_ativo": 162,
   "sairam_do_catalogo": 100,
   "codigos_removidos": [
     "26091",

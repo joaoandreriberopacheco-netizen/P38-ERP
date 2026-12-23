@@ -121,3 +121,40 @@ export async function loadCodigosEstoqueAtivo(filePath = resolveEstoqueCasaIsrae
   }
   return { filePath, ativos, rows: map };
 }
+
+/**
+ * Estoque PagLeve = piso SIAH + linha Savane (planilha separada).
+ * Itens Savane entram no catálogo mesmo fora do cruzamento 510×PRE_OS.
+ */
+export async function loadCodigosEstoquePagLeveAtivo() {
+  const piso = await loadCodigosEstoqueAtivo();
+  const ativos = new Set(piso.ativos);
+  const rows = new Map(piso.rows);
+
+  let estoqueSavane = '';
+  try {
+    const { loadSavaneEstoqueSiah } = await import('./savaneEstoqueSiah.mjs');
+    const sav = await loadSavaneEstoqueSiah();
+    estoqueSavane = sav.filePath ? path.basename(sav.filePath) : '';
+    for (const r of sav.rows) {
+      if ((r.qtd ?? 0) <= 0 || !r.codigo_siah) continue;
+      ativos.add(r.codigo_siah);
+      const fmt = String(r.descricao_erp || '').match(/(\d{2,3})\s*[xX×]\s*(\d{2,3})/);
+      rows.set(r.codigo_siah, {
+        codigo: r.codigo_siah,
+        formato: fmt ? `${fmt[1]}x${fmt[2]}` : '',
+        descricao: r.descricao_erp,
+        qtd: r.qtd,
+      });
+    }
+  } catch {
+    /* Savane opcional */
+  }
+
+  return {
+    filePath: piso.filePath,
+    estoqueSavane,
+    ativos,
+    rows,
+  };
+}

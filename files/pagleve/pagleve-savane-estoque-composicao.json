@@ -1,0 +1,57 @@
+{
+  "geradoEm": "2026-12-23T15:40:20.235Z",
+  "estoque": "ESTOQUE SAVANE ATE 22 12 26.XLSX",
+  "added": 7,
+  "updated": 0,
+  "audit": [
+    {
+      "codigo_siah": "35169",
+      "site_id": "123",
+      "titulo": "CLASSIC MARMO",
+      "url": "https://www.savane.com.br/produto/classic-marmo-02",
+      "fotos": 3
+    },
+    {
+      "codigo_siah": "35084",
+      "site_id": "187",
+      "titulo": "CLASSIC NAVONA BROWN",
+      "url": "https://www.savane.com.br/produto/classic-navona-brown-550",
+      "fotos": 5
+    },
+    {
+      "codigo_siah": "35108",
+      "site_id": "128",
+      "titulo": "PIETRA DI TRULLI",
+      "url": "https://www.savane.com.br/produto/pietra-di-trulli-222",
+      "fotos": 6
+    },
+    {
+      "codigo_siah": "35107",
+      "site_id": "132",
+      "titulo": "ROCK FACE TRULLI",
+      "url": "https://www.savane.com.br/produto/rock-face-trulli-449",
+      "fotos": 2
+    },
+    {
+      "codigo_siah": "35143",
+      "site_id": "18",
+      "titulo": "OÁSIS ÁVILA",
+      "url": "https://www.savane.com.br/produto/oasis-avila-179",
+      "fotos": 7
+    },
+    {
+      "codigo_siah": "35142",
+      "site_id": "15",
+      "titulo": "OÁSIS GRANADA",
+      "url": "https://www.savane.com.br/produto/oasis-granada-172",
+      "fotos": 2
+    },
+    {
+      "codigo_siah": "35145",
+      "site_id": "74",
+      "titulo": "OÁSIS TULUM",
+      "url": "https://www.savane.com.br/produto/oasis-tulum-418",
+      "fotos": 7
+    }
+  ]
+}

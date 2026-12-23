@@ -1,8 +1,8 @@
 {
-  "geradoEm": "2026-12-21T21:57:36.066Z",
+  "geradoEm": "2026-12-23T15:40:20.228Z",
   "fonte": "/workspace/files/pagleve/fonte/PRE_OS_0973.pdf",
   "tipo": "pre_os",
-  "count": 255,
+  "count": 262,
   "itens": [
     {
       "codigo_siah": "19919",
@@ -1263,6 +1263,41 @@
       "descricao": "PISO 82X82 GRAN COTTON ROCHAMAXX (2,70) RET POLIDO PEI LC ROCHAPRIME",
       "preco_varejo_m2": 59.5,
       "descricao_norm": "PISO 82X82 GRAN COTTON ROCHAMAXX 2 70 RET POLIDO PEI LC ROCHAPRIME"
+    },
+    {
+      "codigo_siah": "35084",
+      "descricao": "PISO 53X53 CLASSIC NAVONA BROWN \"A\"(2,53) RET RUST PEI LG",
+      "preco_varejo_m2": 36
+    },
+    {
+      "codigo_siah": "35107",
+      "descricao": "PORCELANATO 56X113 ROCK FACE TRULLI  (2,50) RET MATE PEI:LF",
+      "preco_varejo_m2": 99.9
+    },
+    {
+      "codigo_siah": "35108",
+      "descricao": "PORCELANATO 56X113 PIETRA DI TRULLI  (2,50) RET MATE PEI:LF",
+      "preco_varejo_m2": 99.9
+    },
+    {
+      "codigo_siah": "35142",
+      "descricao": "REVESTIMENTO 31X54 OASIS GRANADA (1,51) RETA ESM PEI: LF",
+      "preco_varejo_m2": 46.9
+    },
+    {
+      "codigo_siah": "35143",
+      "descricao": "REVESTIMENTO 31X54 OASIS ÁVILA (1,51) RETA ESM PEI: LF",
+      "preco_varejo_m2": 46.9
+    },
+    {
+      "codigo_siah": "35145",
+      "descricao": "REVESTIMENTO 31X54 OASIS TULUM (1,51) RÚSTICO PEI: LF",
+      "preco_varejo_m2": 46.9
+    },
+    {
+      "codigo_siah": "35169",
+      "descricao": "PISO 53X53 CLASSIC MARMO \"A\"(2,53) RET ACET PEI:LD",
+      "preco_varejo_m2": 36
     },
     {
       "codigo_siah": "35397",

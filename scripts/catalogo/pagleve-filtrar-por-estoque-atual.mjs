@@ -7,7 +7,10 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { loadCodigosEstoqueAtivo, resolveEstoqueCasaIsraelPath } from '../lib/pagleveEstoqueCasaIsrael.mjs';
+import {
+  loadCodigosEstoquePagLeveAtivo,
+  resolveEstoqueCasaIsraelPath,
+} from '../lib/pagleveEstoqueCasaIsrael.mjs';
 
 const ROOT = process.cwd();
 const BASE_CSV = path.join(ROOT, 'files', 'pagleve', 'pagleve-base-cruzada.csv');
@@ -74,7 +77,7 @@ async function main() {
     process.exit(1);
   }
 
-  const { ativos, rows: estoqueMap } = await loadCodigosEstoqueAtivo(estoquePath);
+  const { ativos, rows: estoqueMap, estoqueSavane } = await loadCodigosEstoquePagLeveAtivo();
   const { headers, rows } = parseCsv(fs.readFileSync(BASE_CSV, 'utf8'));
 
   const prevCodes = new Set(rows.map((r) => String(r.codigo || '').trim()));
@@ -87,6 +90,7 @@ async function main() {
   const meta = {
     geradoEm: new Date().toISOString(),
     estoque: path.basename(estoquePath),
+    estoque_savane: estoqueSavane || null,
     base_cruzada: rows.length,
     catalogo_ativo: kept.length,
     sairam_do_catalogo: removed.length,
