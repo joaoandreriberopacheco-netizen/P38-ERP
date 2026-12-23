@@ -106,8 +106,6 @@ import {
   alfagresFaviconPath,
   alfagresLogoPath,
   alfagresFormatoGuidePath,
-  alfagresMarkPath,
-  buildAlfagresMastheadLogoLinkInner,
 } from '../lib/alfagresBrand.mjs';
 import {
   buildB2bFacetFilterRailIconCss,
@@ -133,7 +131,21 @@ import {
   buildB2bFacetFilterFabHtml,
   savaneFilterGroupCopy,
 } from '../lib/savaneFilterUi.mjs';
+import {
+  buildSavaneVitrineCatalogMountHtml,
+  buildSavaneVitrineClientJs,
+  buildSavaneVitrineCss,
+} from '../lib/savaneVitrineLayout.mjs';
 import { buildB2bCatalogViewportClientJs, B2B_MQ_MOBILE_LIKE } from '../lib/b2bCatalogViewport.mjs';
+import {
+  buildCatalogoThumbWindowCss,
+  buildCatalogoThumbWindowClientJs,
+} from '../lib/catalogoThumbWindow.mjs';
+import {
+  applyCatalogClassicVitrineLinkCfg,
+  applyCatalogVitrineLayoutCfg,
+  catalogSkinSupportsVitrine,
+} from '../lib/catalogoVitrineBuild.mjs';
 
 const ROOT = process.cwd();
 const args = process.argv.slice(2);
@@ -498,6 +510,8 @@ const CONFIGS = {
 };
 
 let CFG = { ...(CONFIGS[MODO] || CONFIGS.tintao) };
+const CATALOG_LAYOUT = argValue('--layout') || 'classic';
+const VITRINE_BUILD = CATALOG_LAYOUT === 'vitrine';
 
 if (MODO === 'arielle') {
   const marcaSlug =
@@ -528,6 +542,20 @@ if (MODO === 'cejatel') {
   CFG.pdfPrintTitle = 'Cejatel — Pedido';
   CFG.carmeloMarcaSplash = true;
 }
+
+if (VITRINE_BUILD) {
+  if (!catalogSkinSupportsVitrine(CFG.skin)) {
+    console.error(
+      `Layout vitrine indisponível para skin "${CFG.skin}". Suportados: savane, alfagres, rocha, formigres, gabriela, cejatel, marcas Carmelo Fior (modo arielle).`,
+    );
+    process.exit(1);
+  }
+  CFG = applyCatalogVitrineLayoutCfg(CFG);
+} else {
+  CFG = applyCatalogClassicVitrineLinkCfg(CFG);
+}
+
+const VITRINE_SAVANE_TRIM = VITRINE_BUILD && CFG.skin === 'savane';
 
 const CLASSIF_DIR = CFG.classifDir;
 const OUT_HTML = CFG.outHtml;
@@ -823,6 +851,35 @@ function b2bThumbShadowEnabled(cfg = CFG) {
   );
 }
 
+/** Vitrine: recorte+sombra só em peças com fundo branco de fábrica (ex. NATURA BRANCO) ou grupo piloto. */
+const SAVANE_VITRINE_LIGHT_FACE_CODS = new Set(['2']);
+
+async function enrichSavaneVitrineSelectiveThumbTrim(itens, deployDir) {
+  let out = (itens || []).map((item) => {
+    const cod = String(item?.codigo_tintao ?? '');
+    if (SAVANE_VITRINE_LIGHT_FACE_CODS.has(cod)) {
+      const next = { ...item, vitrine_light_face: true };
+      delete next.vitrine_use_trim;
+      delete next.thumb_card_src;
+      return next;
+    }
+    return item;
+  });
+  const pickTrim = (item) => String(item?.formato ?? '').toLowerCase() === '30x53';
+  const subset = out.filter(pickTrim);
+  if (!subset.length) return out;
+  const urls = subset.map(firstCatalogImageUrl).filter(Boolean);
+  console.error(`Savane vitrine — recorte seletivo (${urls.length} fotos, sombra sem fundo branco)…`);
+  const trimMap = await buildThumbTrimFileMap(urls, deployDir);
+  out = out.map((item) => {
+    if (!pickTrim(item)) return item;
+    const url = firstCatalogImageUrl(item);
+    const rel = url ? trimMap[url] : '';
+    return rel ? { ...item, thumb_card_src: rel, vitrine_use_trim: true } : item;
+  });
+  return out;
+}
+
 async function enrichItensThumbTrim(itens, deployDir, cfg = CFG) {
   if (!b2bThumbShadowEnabled(cfg)) return itens;
   const urls = (itens || []).map((item) => firstCatalogImageUrl(item)).filter(Boolean);
@@ -985,6 +1042,8 @@ function slimItem(item) {
     colecao_slug: item.colecao_slug || '',
     pecas_por_caixa: item.pecas_por_caixa ?? null,
     thumb_card_src: item.thumb_card_src || '',
+    vitrine_use_trim: !!item.vitrine_use_trim,
+    vitrine_light_face: !!item.vitrine_light_face,
     filter_fmt: savaneFormatoKey(formatoCatalogo === '—' ? '' : formatoCatalogo),
     filter_linha: savaneLinhaKey(item),
     filter_material: String(item.subtipo || '').toLowerCase(),
@@ -2293,8 +2352,6 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       : headerLogo;
   const alfagresMastheadLogoDataUri =
     cfg.skin === 'alfagres' ? loadImageDataUri(alfagresLogoPath()) || headerLogo : headerLogo;
-  const alfagresMarkDataUri =
-    cfg.skin === 'alfagres' ? loadImageDataUri(alfagresMarkPath()) : '';
   const b2bFamilySplashLogoDataUri =
     cfg.skin === 'savane'
       ? savaneMastheadLogoDataUri
@@ -2414,15 +2471,6 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   const b2bFacetStatBelowHtml = b2bFacetLeanChrome
     ? `<div class="b2b-facet-masthead-stat" aria-live="polite">${siteStatHtml}</div>`
     : '';
-  const alfagresMastheadLogoInnerHtml =
-    cfg.skin === 'alfagres' && alfagresMastheadLogoDataUri && alfagresMarkDataUri
-      ? buildAlfagresMastheadLogoLinkInner({
-          fullLogoSrc: alfagresMastheadLogoDataUri,
-          markSrc: alfagresMarkDataUri,
-          lockupCls: 'savane-masthead-lockup savane-masthead-lockup-white',
-          logoAlt: escTpl(headBrandName),
-        })
-      : '';
   const b2bFacetMastheadHtml =
     b2bFacetFilterLayout && b2bFacetMastheadLogoSrc
       ? buildB2bFacetMastheadHtml({
@@ -2450,7 +2498,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         brandDarkBar: savaneHeaderLayout && b2bFacetLeanChrome,
         statBelowHtml: b2bFacetStatBelowHtml,
         hubNavHtml: b2bFacetHubNavHtml,
-        logoLinkInnerHtml: alfagresMastheadLogoInnerHtml,
+        logoIntrinsicWidth: cfg.skin === 'alfagres' ? 110 : 200,
+        logoIntrinsicHeight: cfg.skin === 'alfagres' ? 90 : 45,
       })
       : '';
   const savaneExploreHeroHtml = '';
@@ -2668,6 +2717,19 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   const savaneFilterClientJs = b2bFacetFilterLayout
     ? buildSavaneFilterClientJs(savaneFilterMeta, savaneFilterGroupCopy(cfg.skin || ''))
   : '';
+  const savaneVitrineLayoutCss = cfg.catalogLayout === 'vitrine' ? buildSavaneVitrineCss() : '';
+  const savaneVitrineMountHtml = cfg.catalogLayout === 'vitrine' ? buildSavaneVitrineCatalogMountHtml() : '';
+  const savaneVitrineClientJs = cfg.catalogLayout === 'vitrine' ? buildSavaneVitrineClientJs() : '';
+  const savaneCatalogCrossLinkHtml =
+    catalogSkinSupportsVitrine(cfg.skin) && cfg.catalogLayout === 'vitrine' && cfg.classicCatalogUrl
+      ? '<a class="savane-vitrine-classic-link" href="' +
+        escTpl(cfg.classicCatalogUrl) +
+        '">Modo clássico</a>'
+      : catalogSkinSupportsVitrine(cfg.skin) && cfg.catalogLayout !== 'vitrine' && cfg.vitrineCatalogUrl
+        ? '<a class="savane-vitrine-classic-link" href="' +
+          escTpl(cfg.vitrineCatalogUrl) +
+          '">Modo vitrine</a>'
+        : '';
   const b2bFacetLayoutCss = b2bFacetFilterLayout
     ? (cfg.skin === 'savane'
         ? buildSavaneB2bLayoutCss(savaneHeroBgDataUri)
@@ -2681,13 +2743,14 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
               : buildCarmeloMarcaFacetCss(cfg.marcaSlug || '', hubMarcaMeta)))
       + buildSavaneFilterNavCss()
       + b2bFacetRailIconCss
+      + savaneVitrineLayoutCss
     : '';
   const b2bMarcaDataAttr = cfg.skin === 'cejatel'
     ? `data-cejatel-marca="${escTpl(cfg.marcaSlug || '')}"`
     : `data-carmelo-marca="${escTpl(cfg.marcaSlug || '')}"`;
 
   return `<!DOCTYPE html>
-<html lang="pt-BR" data-theme="light" data-skin="${escTpl(cfg.skin || 'default')}" ${b2bMarcaDataAttr} data-savane-splash="${savaneMarcaSplash ? '1' : ''}">
+<html lang="pt-BR" data-theme="light" data-skin="${escTpl(cfg.skin || 'default')}" data-savane-layout="${escTpl(cfg.catalogLayout === 'vitrine' ? 'vitrine' : 'classic')}" ${b2bMarcaDataAttr} data-savane-splash="${savaneMarcaSplash ? '1' : ''}">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -2771,6 +2834,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     ${isB2bSkin ? `\n/* b2b-dark */\n${buildB2bCatalogDarkCss()}` : ''}
     ${isPagleveSkin ? PAGLEVE_SKIN_CSS : ''}
     ${catalogTourEnabled ? buildCatalogTourCss(cfg.skin, catalogTourHelpFab) : ''}
+    /* thumb-window (catálogo + carrinho) */
+    ${buildCatalogoThumbWindowCss()}
     .load-logo-ant {
       position: relative;
       width: min(200px, 58vw);
@@ -3516,6 +3581,13 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       overflow-x: hidden;
       max-width: 100%;
     }
+    .pedido-overlay--rich-cards .catalog-card-carmelo .catalog-card-thumb-btn {
+      border: none;
+      box-shadow: none;
+    }
+    .pedido-overlay--rich-cards .catalog-card-carmelo .pedido-card-thumb.pedido-card-thumb-shadow {
+      filter: none;
+    }
     .pedido-overlay--rich-cards .catalog-card-carmelo .pedido-card-spec-v.catalog-card-spec-sub {
       font-weight: 700;
       color: var(--accent);
@@ -3823,13 +3895,16 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       font-variant-numeric: tabular-nums;
       color: var(--text-strong);
     }
-    .pedido-card-thumb {
+    .pedido-card-thumb-wrap {
       width: 52px;
       height: 52px;
       border-radius: 8px;
-      object-fit: cover;
       flex-shrink: 0;
       background: var(--surface-2);
+    }
+    .pedido-card-thumb {
+      border-radius: 8px;
+      background: transparent;
     }
     .pedido-card-thumb-empty {
       display: flex;
@@ -4050,7 +4125,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     .thumb-btn img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
+      object-position: center center;
     }
     .thumb-btn:hover { border-color: var(--accent-dim); box-shadow: 0 0 0 2px var(--accent-ring); }
     .thumb-btn.has-gallery { position: relative; }
@@ -4145,6 +4221,32 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     .lightbox-stage img {
       max-width: 100%; max-height: 72vh; object-fit: contain; display: block;
     }
+  .lightbox.lb-piece-square .lightbox-stage img {
+    width: min(92vw, 72vh);
+    height: auto;
+    max-height: min(72vh, 92vw);
+    aspect-ratio: 1;
+    object-fit: contain;
+    object-position: center;
+  }
+  .lightbox.lb-piece-formato .lightbox-stage img {
+    aspect-ratio: var(--lb-piece-aspect, 1);
+    width: auto;
+    max-width: min(92vw, 100%);
+    max-height: 72vh;
+    height: auto;
+    object-fit: contain;
+    object-position: center;
+  }
+  .lightbox.lb-piece-free .lightbox-stage img {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 72vh;
+    aspect-ratio: unset;
+    object-fit: contain;
+    object-position: center;
+  }
     .gallery-nav {
       position: absolute; top: 50%; transform: translateY(-50%);
       background: rgba(0,0,0,.55); border: 1px solid var(--border);
@@ -4435,7 +4537,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       .pedido-card-spec-v,
       .pedido-card-spec-v.pedido-card-spec-preco:not(.has-desc),
       .pedido-card-spec-v.pedido-card-spec-palete { font-size: .58rem; line-height: 1.25; }
-      .pedido-card-thumb { width: 48px; height: 48px; }
+      .pedido-card-thumb-wrap { width: 48px; height: 48px; }
       .pedido-total {
         margin-top: 10px;
         padding: 10px 0 12px;
@@ -4606,7 +4708,9 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     ${savaneMobileQtyBarHtml}
 
     ${catalogMobileStickyHeadHtml}
-    <section class="catalogo" id="catalogo"></section>
+    ${savaneVitrineMountHtml}
+    ${savaneCatalogCrossLinkHtml ? '<div class="wrap savane-catalog-crosslink">' + savaneCatalogCrossLinkHtml + '</div>' : ''}
+    <section class="catalogo${cfg.catalogLayout === 'vitrine' ? ' catalogo-classic-fallback' : ''}" id="catalogo"></section>
     <footer class="catalog-powered" aria-label="Créditos">
       Powered by <strong>P38 sistemas</strong>
     </footer>
@@ -4770,6 +4874,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     const CARMELO_MARCA_SPLASH = ${carmeloMarcaSplash ? 'true' : 'false'};
     const CARMELO_MARCA_CATALOG = ${cfg.marcaSlug ? 'true' : 'false'};
     const B2B_RICH_CARD = ${b2bFacetFilterLayout && isB2bSkin ? 'true' : 'false'};
+    const SAVANE_VITRINE_LAYOUT = ${cfg.catalogLayout === 'vitrine' ? 'true' : 'false'};
     const CARMELO_MARCA_SLUG = ${JSON.stringify(cfg.marcaSlug || '')};
     const CEJATEL_CONSOLIDADO = ${cfg.marcaFilter?.consolidado ? 'true' : 'false'};
     ${suframaClientJs ? `${suframaClientJs}\n    ` : ''}const GROUP_KEY = '${cfg.groupKey}';
@@ -5095,7 +5200,9 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     let gabriellaFilterLinha = '';
     let gabriellaFilterFormato = '';
     ${b2bViewportClientJs}
+    ${buildCatalogoThumbWindowClientJs()}
     ${savaneFilterClientJs}
+    ${savaneVitrineClientJs}
     let precoCatalogBounds = { min: 0, max: 0, step: 1 };
     let filterPrecoMin = 0;
     let filterPrecoMax = 0;
@@ -6071,7 +6178,17 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     function renderTexturaBadge(item) {
       const label = catalogTexturaBadgeLabel(item);
       if (!label) return '';
-      return '<span class="pedido-meta-textura" title="' + esc(catalogFacetTextureBadgeTitle(item)) + '">' + esc(label) + '</span>';
+      const chipCls =
+        CATALOG_SKIN === 'alfagres' ? ' pedido-meta-textura catalog-textura-badge' : ' pedido-meta-textura';
+      return (
+        '<span class="' +
+        chipCls.trim() +
+        '" title="' +
+        esc(catalogFacetTextureBadgeTitle(item)) +
+        '">' +
+        esc(label) +
+        '</span>'
+      );
     }
     function renderMarcaNomeBadge(item) {
       if (CATALOG_SKIN !== 'cejatel' || !CEJATEL_CONSOLIDADO) return '';
@@ -6119,8 +6236,22 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       );
     }
     /** Código que o representante usa no lançamento — por marca (nunca id interno P38 / «tintão»). */
+    function alfagresCodigoModelo(item) {
+      if (!item) return '';
+      const idPart = String(item.formigres_id || item.codigo_tintao || '')
+        .split(':')[0]
+        .trim();
+      if (/^(\\d{2,6})$/.test(idPart)) return idPart;
+      const m = String(item.produto_url || '').match(/\\/produto\\/([^/]+)\\/?/i);
+      const slug = m ? m[1].trim() : '';
+      if (/^(\\d{2,6})$/.test(slug)) return slug;
+      return idPart || slug || '';
+    }
     function catalogCodigoFabricante(item) {
       if (!item) return '';
+      if (CATALOG_SKIN === 'alfagres') {
+        return alfagresCodigoModelo(item);
+      }
       if (CATALOG_SKIN === 'savane') {
         return String(item.referencia || '').trim();
       }
@@ -6147,7 +6278,15 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       return '<span class="catalog-meta-colecao" title="Coleção / linha">' + esc(col) + '</span>';
     }
     function renderFabricanteCatalogMeta(item) {
-      if (CATALOG_SKIN === 'alfagres') return '';
+      if (CATALOG_SKIN === 'alfagres') {
+        const code = alfagresCodigoModelo(item);
+        if (!code) return '';
+        return (
+          '<span class="catalog-meta-fabricante catalog-meta-alfagres-cod" title="Código do modelo Alfagrês (site / pedido)">Cód. ' +
+          esc(code) +
+          '</span>'
+        );
+      }
       if (CATALOG_SKIN === 'gabriela') return renderGabriellaCatalogMeta(item);
       if (CATALOG_SKIN === 'rocha') {
         const ref = catalogCodigoFabricante(item);
@@ -6396,6 +6535,24 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       if (!sides) return '';
       return sides.w + ' / ' + sides.h;
     }
+    /** Moldura do thumb: Alfagrês fotografa a face com o lado maior na horizontal (ex. 31×60 → 60/31). */
+    function catalogFormatoIsRuler(fmtRaw) {
+      const sides = catalogFormatoSides(fmtRaw);
+      if (!sides) return false;
+      const ratio = Math.max(sides.w, sides.h) / Math.min(sides.w, sides.h);
+      const m = String(fmtRaw || '').toLowerCase().match(/(\d+[,.]?\d*)\s*[x×]\s*(\d+[,.]?\d*)/i);
+      const fmtKey = m ? m[1].replace(',', '.') + 'x' + m[2].replace(',', '.') : '';
+      const rulerFmt = { '27x113': 1, '18x113': 1, '56x113': 1 };
+      return ratio > 3 || Object.prototype.hasOwnProperty.call(rulerFmt, fmtKey);
+    }
+    function catalogThumbDisplayAspect(fmtRaw) {
+      const sides = catalogFormatoSides(fmtRaw);
+      if (!sides) return '';
+      return sides.w + ' / ' + sides.h;
+    }
+    function catalogThumbFixRulerLandscapeImgs(root) {
+      catalogBindThumbWindowImgs(root);
+    }
     function catalogFormatoIsSquareish(fmt) {
       const sides = catalogFormatoSides(fmt);
       if (!sides) return false;
@@ -6422,13 +6579,14 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         return { cls: ' catalog-card-thumb-square', style: '' };
       }
       const fmtAspect =
-        catalogFormatoAspectRatio(item?.formato) ||
-        catalogFormatoAspectRatio(item?.formato_label) ||
-        catalogFormatoAspectRatio(item?.dimensao) ||
+        catalogThumbDisplayAspect(fmtRaw) ||
+        catalogThumbDisplayAspect(item?.formato_label) ||
+        catalogThumbDisplayAspect(item?.dimensao) ||
         '';
       if (fmtAspect) {
+        const rulerCls = catalogFormatoIsRuler(fmtRaw) ? ' catalog-card-thumb-ruler' : '';
         return {
-          cls: ' catalog-card-thumb-formato',
+          cls: ' catalog-card-thumb-formato' + rulerCls,
           style: ' style="--thumb-aspect: ' + fmtAspect + ';"',
         };
       }
@@ -6504,20 +6662,15 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       }
       return renderResistenciaBold(item) + parts.join(' · ');
     }
+    function pedidoPdfThumbSlotHtml(imgSrc) {
+      if (!imgSrc) {
+        return '<span class="pedido-card-thumb-slot" aria-hidden="true"><span class="pedido-card-thumb pedido-card-thumb-empty">—</span></span>';
+      }
+      return '<span class="pedido-card-thumb-slot"><img class="pedido-card-thumb" src="' + esc(imgSrc) + '" alt="" /></span>';
+    }
     function renderCatalogCardThumbPdf(img, thumbs, item) {
       const imgSrc = pdfImgSrcForPrint(img, thumbs, item);
-      if (!imgSrc) {
-        return '<span class="pedido-card-thumb pedido-card-thumb-empty" aria-hidden="true">—</span>';
-      }
-      return (
-        '<img class="pedido-card-thumb" src="' +
-        esc(imgSrc) +
-        '" alt="" width="' +
-        PDF_PRINT_THUMB_PX +
-        '" height="' +
-        PDF_PRINT_THUMB_PX +
-        '" />'
-      );
+      return pedidoPdfThumbSlotHtml(imgSrc);
     }
     function renderCatalogCardCarmelo(item, opts) {
       opts = opts || {};
@@ -6747,6 +6900,10 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         '<div class="acc-inner">' + inner + '</div></details>';
     }
     function renderCatalogo() {
+      if (typeof SAVANE_VITRINE_LAYOUT !== 'undefined' && SAVANE_VITRINE_LAYOUT) {
+        if (typeof savaneVitrineInit === 'function') savaneVitrineInit();
+        return;
+      }
       const tree = buildTree(CATALOGO.itens);
       const order = (CATALOGO.config && CATALOGO.config.linhaOrder) || [];
       const keys = gabrielaColecaoCatalog()
@@ -6756,6 +6913,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       document.getElementById('catalogo').innerHTML = html;
       refreshDom();
       applySearch(document.getElementById('search').value);
+      catalogBindThumbWindowImgs(document.getElementById('catalogo'));
     }
     function catalogUsesMobileLayout() {
       if (typeof b2bCatalogViewportMobile === 'function') return b2bCatalogViewportMobile();
@@ -6847,6 +7005,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       updateModelosCount();
       updateAccordionCounts();
       if (typeof savaneFilterUpdateSidebarSummary === 'function') savaneFilterUpdateSidebarSummary();
+      catalogBindThumbWindowImgs(document.getElementById('catalogo'));
     }
     function formatAccCount(visible, total, suffix) {
       if (visible === total) return suffix ? (visible + ' ' + suffix) : String(visible);
@@ -6979,10 +7138,13 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const emb = itemEmbalagem(item);
       const rowMeta = renderItemMetaHtml(item);
       const imgSrc = forPdf ? pdfImgSrcForPrint(img, thumbs, item) : pdfImgSrc(img, thumbs, item) || img;
-      const thumbPx = forPdf ? PDF_PRINT_THUMB_PX : 48;
-      const thumbCell = imgSrc
-        ? '<img src="' + esc(imgSrc) + '" alt="" width="' + thumbPx + '" height="' + thumbPx + '" style="object-fit:cover;border-radius:6px" />'
-        : '—';
+      const thumbCell = forPdf
+        ? (imgSrc ? pedidoPdfThumbSlotHtml(imgSrc) : '—')
+        : imgSrc
+          ? '<span class="thumb-window-slot pedido-card-thumb-wrap" style="width:48px;height:48px;border-radius:6px"><img class="pedido-card-thumb" src="' +
+            esc(imgSrc) +
+            '" alt="" loading="lazy" /></span>'
+          : '—';
       const precoCell = fmtPrecoHtml(item.preco_m2, forPdf ? { pdf: true } : null);
       if (QTY_UNIT === 'palete') {
         const embParts = [];
@@ -7031,9 +7193,13 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const forPdf = opts && opts.pdf;
       const thumbs = opts && opts.thumbs;
       const imgSrc = forPdf ? (pdfImgSrcForPrint(img, thumbs, item) || '') : img;
-      const thumb = imgSrc
-        ? '<img class="pedido-card-thumb" src="' + esc(imgSrc) + '" alt=""' + (forPdf ? ' width="64" height="64"' : ' loading="lazy"') + ' />'
-        : '<span class="pedido-card-thumb pedido-card-thumb-empty" aria-hidden="true">—</span>';
+      const thumb = forPdf
+        ? pedidoPdfThumbSlotHtml(imgSrc)
+        : imgSrc
+          ? '<span class="thumb-window-slot pedido-card-thumb-wrap"><img class="pedido-card-thumb" src="' +
+            esc(imgSrc) +
+            '" alt="" loading="lazy" /></span>'
+          : '<span class="pedido-card-thumb pedido-card-thumb-empty thumb-window-slot" aria-hidden="true">—</span>';
       const row1 = renderPedidoCardRow1({ thumb, titulo, item, qty, marked, m2tot, sub });
       const precoOpts = forPdf ? { pdf: true } : null;
       const cardClass = 'pedido-card' + (forPdf ? ' pedido-card-pdf' : '');
@@ -7094,7 +7260,9 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         cardRows.push(renderPedidoSelectionCard(rowData));
       }
       document.getElementById('pedido-body').innerHTML = bodyRows.join('');
-      document.getElementById('pedido-cards').innerHTML = cardRows.join('');
+      const pedidoCards = document.getElementById('pedido-cards');
+      pedidoCards.innerHTML = cardRows.join('');
+      catalogBindThumbWindowImgs(document.getElementById('pedido-panel') || document.body);
       document.getElementById('pedido-empty')?.classList.toggle('hidden', rows.length > 0);
       document.getElementById('pedido-list-wrap')?.classList.toggle('hidden', rows.length === 0);
       const caixasStat = QTY_UNIT === 'palete' && totalCaixas
@@ -7326,6 +7494,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     }
     function printPedidoPrintCss(pageWmm, pageHmm) {
       const savanePdf = CATALOG_SKIN === 'savane';
+      const alfagresPdf = CATALOG_SKIN === 'alfagres';
       const accent = PDF_PRINT_ACCENT ? PDF_PRINT_ACCENT : '#b01219';
       const headColor = PDF_PRINT_HEAD ? PDF_PRINT_HEAD : '#2f2f2f';
       const fontStack = savanePdf
@@ -7339,7 +7508,25 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const pageRule = pageHmm != null
         ? '@page { size: ' + pageWmm + 'mm ' + pageHmm + 'mm; margin: 3mm 2mm; }'
         : '@page { size: A4 portrait; margin: 8mm 6mm; }';
+      const printColorExact =
+        '.print-sheet, .print-sheet * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }';
+      const alfagresPdfBadgeCss = alfagresPdf
+        ? '.print-cards .catalog-card-print .catalog-card-alfagres-uso-ph { display: none !important; visibility: hidden !important; }' +
+          '.print-cards .catalog-card-print .catalog-card-alfagres-spec { display: block !important; width: 100%; margin-top: 5px; }' +
+          '.print-cards .catalog-card-print .catalog-card-alfagres-fmt-uso { display: flex !important; align-items: center; justify-content: space-between; gap: 8px; }' +
+          '.print-cards .catalog-card-print .pedido-meta-uso-sq { display: inline-flex !important; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 3px; background: ' +
+          accent +
+          ' !important; color: #fff !important; font-family: Montserrat, sans-serif; font-weight: 700; font-size: 9px; line-height: 1; border-radius: 2px; }' +
+          '.print-cards .catalog-card-print .catalog-card-alfagres-textura-row { display: block !important; margin-top: 4px; }' +
+          '.print-cards .catalog-card-print .catalog-card-alfagres-textura-row .pedido-meta-textura,' +
+          '.print-cards .catalog-card-print .catalog-card-alfagres-textura-row .catalog-textura-badge { display: inline-block !important; font-size: 8px; font-weight: 600; padding: 2px 6px; line-height: 1.25; color: ' +
+          accent +
+          ' !important; background: rgba(235,49,55,.12) !important; border: 1px solid rgba(235,49,55,.28) !important; border-radius: 999px; }' +
+          '.print-cards .catalog-card-print .catalog-meta-alfagres-cod { display: block !important; font-size: 9px; font-weight: 700; color: #5a5a5a; margin-top: 3px; letter-spacing: .04em; }'
+        : '';
       return pageRule +
+        printColorExact +
+        alfagresPdfBadgeCss +
         '*, *::before, *::after { box-sizing: border-box; }' +
         'html { margin: 0; padding: 0; color-scheme: only light; background: #ffffff !important; }' +
         'body { margin: 0; padding: 0; background: #ffffff !important; color: #5a5a5a !important; }' +
@@ -7370,8 +7557,10 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         '.pedido-card-pdf .pedido-card-total { text-align: right; min-width: 0; }' +
         '.pedido-card-pdf .pedido-card-total .pedido-card-hero { display: block; font-size: 12px; font-weight: 700; color: ' + accent + '; white-space: nowrap; font-variant-numeric: tabular-nums; }' +
         '.pedido-card-pdf .pedido-card-total-label { display: block; font-size: 8px; text-transform: uppercase; letter-spacing: .05em; color: #767676; margin-top: 2px; }' +
-        '.pedido-card-pdf .pedido-card-thumb { width: ' + thumbPx + 'px; height: ' + thumbPx + 'px; border-radius: 6px; object-fit: cover; flex-shrink: 0; background: #fafafa; display: block; }' +
-        '.pedido-card-pdf .pedido-card-thumb-empty { display: flex; align-items: center; justify-content: center; color: #767676; font-size: 11px; }' +
+        '.pedido-card-pdf .pedido-card-thumb-slot { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: ' + thumbPx + 'px; height: ' + thumbPx + 'px; border-radius: 6px; background: #fafafa; overflow: hidden; box-sizing: border-box; }' +
+        '.pedido-card-pdf .pedido-card-thumb-slot .pedido-card-thumb { width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; object-position: center; display: block; border-radius: 0; background: transparent; filter: none; }' +
+        '.pedido-card-pdf .pedido-card-thumb-slot .pedido-card-thumb-empty { width: 100%; height: 100%; border-radius: 0; }' +
+        '.pedido-card-pdf > .pedido-card-thumb, .pedido-card-pdf .pedido-card-head > .pedido-card-thumb { width: ' + thumbPx + 'px; height: ' + thumbPx + 'px; object-fit: contain; }' +
         '.pedido-card-pdf .pedido-card-spec { width: 100%; max-width: 100%; box-sizing: border-box; border-collapse: collapse; margin-top: 10px; padding-top: 10px; border-top: 1px solid ' + rowLine + '; table-layout: fixed; }' +
         '.pedido-card-pdf .pedido-card-spec td { width: 25%; padding: 6px 3px; vertical-align: top; text-align: left; border: 0; overflow: hidden; word-break: break-word; }' +
         '.pedido-card-pdf .pedido-card-spec.pedido-card-spec-cols-5 td { width: 20%; }' +
@@ -7492,7 +7681,9 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         '.pedido-pdf-spec { display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; width: 100% !important; }' +
         '.pedido-pdf-spec-cell { flex: 1 1 0 !important; min-width: 0 !important; text-align: center !important; }' +
         '.pedido-pdf-spec-l, .pedido-pdf-spec-v { display: block !important; text-align: center !important; }' +
-        '.pedido-card-spec, .pedido-card-spec-stacked { display: none !important; }';
+        '.pedido-card-spec, .pedido-card-spec-stacked { display: none !important; }' +
+        '.pedido-card-thumb-slot { display: flex !important; align-items: center !important; justify-content: center !important; overflow: hidden !important; }' +
+        '.pedido-card-thumb-slot .pedido-card-thumb { object-fit: contain !important; max-width: 100% !important; max-height: 100% !important; width: auto !important; height: auto !important; filter: none !important; border: 0 !important; }';
       clonedDoc.head.appendChild(style);
     }
     function stripUnsafePrintImages(root) {
@@ -8261,6 +8452,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     const btnNext = document.getElementById('gallery-next');
     let galeriaAtual = [];
     let galeriaIdx = 0;
+    let galeriaItem = null;
     const lbFabricanteLink = document.getElementById('lightbox-fabricante-link');
 
     function syncLightboxThumbShadow() {
@@ -8280,6 +8472,36 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       }
     }
 
+    function syncLightboxPieceFrame(item, img) {
+      lb.classList.remove('lb-piece-square', 'lb-piece-formato', 'lb-piece-free');
+      lb.style.removeProperty('--lb-piece-aspect');
+      if (!item || !img) {
+        lb.classList.add('lb-piece-free');
+        return;
+      }
+      const tipo = String(img.tipo || 'principal').toLowerCase();
+      if (typeof SAVANE_VITRINE_LAYOUT !== 'undefined' && SAVANE_VITRINE_LAYOUT) {
+        if (tipo === 'principal' || tipo === 'detalhe') {
+          lb.classList.add('lb-piece-free');
+          return;
+        }
+      }
+      if (tipo === 'ambiente' || tipo === 'showcase' || tipo === 'aplicacao') {
+        lb.classList.add('lb-piece-free');
+        return;
+      }
+      const fmt = catalogThumbFormatForItem(item);
+      if (fmt.cls.indexOf('catalog-card-thumb-square') >= 0) {
+        lb.classList.add('lb-piece-square');
+      } else if (fmt.cls.indexOf('catalog-card-thumb-formato') >= 0) {
+        lb.classList.add('lb-piece-formato');
+        const m = String(fmt.style || '').match(/--thumb-aspect:\\s*([^;"]+)/);
+        if (m) lb.style.setProperty('--lb-piece-aspect', m[1].trim());
+      } else {
+        lb.classList.add('lb-piece-free');
+      }
+    }
+
     function renderGaleriaIdx(idx) {
       if (!galeriaAtual.length) return;
       galeriaIdx = ((idx % galeriaAtual.length) + galeriaAtual.length) % galeriaAtual.length;
@@ -8288,6 +8510,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       lbImg.alt = lbTitle.textContent;
       lbMeta.textContent = (galeriaAtual.length > 1 ? (galeriaIdx + 1) + ' / ' + galeriaAtual.length + ' · ' : '') + (TIPO_LABEL_GAL[img.tipo] || img.tipo);
       lbMeta.classList.remove('loading');
+      syncLightboxPieceFrame(galeriaItem, img);
       lb.classList.toggle('has-multi', galeriaAtual.length > 1);
       lbDots.hidden = galeriaAtual.length <= 1;
       lbDots.innerHTML = galeriaAtual.map((_, i) =>
@@ -8295,12 +8518,10 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       ).join('');
     }
 
-    function openGaleria(imagens, title, loadingMore, produtoUrl, thumbCardSrc) {
+    function openGaleria(imagens, title, loadingMore, produtoUrl, contextItem) {
+      galeriaItem = contextItem || null;
       galeriaAtual = imagens.length ? imagens : [];
       galeriaIdx = 0;
-      if (thumbCardSrc && galeriaAtual.length) {
-        galeriaAtual = galeriaAtual.map((im, i) => (i === 0 ? Object.assign({}, im, { url: thumbCardSrc }) : im));
-      }
       lbTitle.textContent = title || 'Modelo';
       if (loadingMore) {
         lbMeta.textContent = 'A carregar mais fotos…';
@@ -8314,10 +8535,12 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     }
 
     function closeLightbox() {
-      lb.classList.remove('open', 'has-multi', 'b2b-formato-guide-lb');
+      lb.classList.remove('open', 'has-multi', 'b2b-formato-guide-lb', 'lb-piece-square', 'lb-piece-formato', 'lb-piece-free');
+      lb.style.removeProperty('--lb-piece-aspect');
       lbImg.src = '';
       syncLightboxThumbShadow();
       galeriaAtual = [];
+      galeriaItem = null;
       syncLightboxFabricanteLink('');
       syncBodyScrollLock();
     }
@@ -8390,7 +8613,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const title = btn.dataset.title || 'Modelo';
       const item = itemsByCode.get(String(btn.dataset.cod || ''));
       const imagens = item ? getGaleria(item) : [];
-      openGaleria(imagens, title, false, resolveFabricanteProdutoUrl(item), item && item.thumb_card_src);
+      openGaleria(imagens, title, false, resolveFabricanteProdutoUrl(item), item);
     }
 
     btnPrev.addEventListener('click', () => renderGaleriaIdx(galeriaIdx - 1));
@@ -8460,7 +8683,11 @@ async function mainAsync() {
       itens = mergeCarmeloLocalUsoFromSnapshot(itens, CFG.snapshotSlug || 'arielle');
     }
     itens = filterItensByMarcaHub(itens);
-    itens = await enrichItensThumbTrim(itens, path.dirname(OUT_DEPLOY_HTML), CFG);
+    if (VITRINE_SAVANE_TRIM) {
+      itens = await enrichSavaneVitrineSelectiveThumbTrim(itens, path.dirname(OUT_DEPLOY_HTML));
+    } else if (!VITRINE_BUILD) {
+      itens = await enrichItensThumbTrim(itens, path.dirname(OUT_DEPLOY_HTML), CFG);
+    }
     let pdfThumbs = {};
     let pdfThumbsInline = {};
     if (!CFG.skipPdfThumbs) {
@@ -8553,7 +8780,11 @@ async function mainAsync() {
   }
   itens = filterItensByMarcaHub(itens);
   if (MODO === 'cejatel') copyCejatelLogosToDeploy();
-  itens = await enrichItensThumbTrim(itens, path.dirname(OUT_DEPLOY_HTML), CFG);
+  if (VITRINE_SAVANE_TRIM) {
+    itens = await enrichSavaneVitrineSelectiveThumbTrim(itens, path.dirname(OUT_DEPLOY_HTML));
+  } else if (!VITRINE_BUILD) {
+    itens = await enrichItensThumbTrim(itens, path.dirname(OUT_DEPLOY_HTML), CFG);
+  }
   let pdfThumbs = {};
   if (!CFG.skipPdfThumbs) {
     console.error('A gerar miniaturas leves para PDF…');

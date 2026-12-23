@@ -128,11 +128,17 @@ export function buildRochaCatalogLayoutCss() {
       border-color: ${b.primaryDark};
     }
     ${s} .savane-masthead-menu-btn {
-      background: rgba(0,0,0,.22);
+      background: ${b.primary};
     }
     ${s} .savane-masthead-menu-btn:hover,
     ${s} .savane-masthead-menu-btn.is-open {
-      background: ${b.charcoalDeep};
+      background: ${b.primaryDark};
+    }
+    ${s} .b2b-facet-filter-fab {
+      background: ${b.primary};
+    }
+    ${s} .b2b-facet-filter-fab:hover {
+      background: ${b.primaryDark};
     }
     ${s} .b2b-facet-masthead-logo img {
       max-height: 40px;

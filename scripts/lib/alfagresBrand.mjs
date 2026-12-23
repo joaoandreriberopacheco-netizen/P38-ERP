@@ -134,10 +134,23 @@ export function buildAlfagresCatalogLayoutCss() {
     ${s} .b2b-facet-filter-fab:hover {
       background: ${b.primaryDark};
     }
+    ${s} .savane-masthead-logo .savane-masthead-lockup,
+    ${s} .savane-masthead-logo .savane-masthead-lockup-white,
     ${s} .b2b-facet-masthead-logo img {
-      max-height: 42px;
+      filter: none;
+      height: auto;
       width: auto;
-      filter: brightness(0) invert(1);
+      max-width: min(120px, 36vw);
+      max-height: 52px;
+      object-fit: contain;
+      object-position: left center;
+    }
+    @media (max-width: 899px) {
+      ${s} .savane-masthead-logo .savane-masthead-lockup,
+      ${s} .savane-masthead-logo .savane-masthead-lockup-white {
+        max-height: 48px;
+        max-width: min(110px, 40vw);
+      }
     }
     ${s} .load-logo-alfagres img {
       max-width: min(260px, 70vw);
@@ -150,6 +163,10 @@ export function buildAlfagresCatalogLayoutCss() {
     }
     ${s} .catalog-card-thumb-btn .pedido-card-thumb {
       object-fit: contain;
+    }
+    ${s} .catalog-card-carmelo .catalog-card-thumb-btn.catalog-card-thumb-formato .pedido-card-thumb {
+      object-fit: contain;
+      object-position: center;
     }
     ${s} .savane-filter-tag--legend .savane-filter-tag-badge {
       background: ${b.primary};
@@ -178,8 +195,48 @@ export function buildAlfagresCatalogLayoutCss() {
       justify-content: flex-end;
       align-items: center;
     }
+    ${s} .pedido-meta-uso-sq {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      min-width: 30px;
+      height: 30px;
+      padding: 0 4px;
+      background: ${b.primary};
+      color: #fff;
+      font-family: "Montserrat", "Inter", sans-serif;
+      font-weight: 700;
+      font-size: 0.62rem;
+      letter-spacing: 0.02em;
+      line-height: 1;
+      border-radius: 2px;
+      vertical-align: middle;
+    }
     ${s} .catalog-card-alfagres-uso .pedido-meta-uso-sq {
       margin: 0;
+    }
+    ${s} .pedido-meta-textura,
+    ${s} .catalog-textura-badge {
+      display: inline-block;
+      font-weight: 600;
+      font-size: 0.68rem;
+      letter-spacing: 0.02em;
+      color: ${b.primaryDark};
+      background: rgba(${b.primaryRgb}, 0.12);
+      border: 1px solid rgba(${b.primaryRgb}, 0.22);
+      border-radius: 999px;
+      padding: 2px 8px;
+      vertical-align: middle;
+      line-height: 1.25;
+      max-width: 100%;
+    }
+    ${s} .catalog-meta-alfagres-cod {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: ${b.muted};
     }
     ${s} .catalog-card-alfagres-uso-ph {
       visibility: hidden;
@@ -207,14 +264,4 @@ export function buildAlfagresCatalogLayoutCss() {
       letter-spacing: 0.04em;
     }
   `;
-}
-
-/** Compat com gerador HTML B2B (skin Alfagrês). */
-export function alfagresMarkPath() {
-  return alfagresLogoPath();
-}
-
-export function buildAlfagresMastheadLogoLinkInner(logoDataUri = '') {
-  if (!logoDataUri) return '';
-  return `<img class="site-logo" src="${logoDataUri}" alt="Alfagrês" width="160" height="48" decoding="async" />`;
 }

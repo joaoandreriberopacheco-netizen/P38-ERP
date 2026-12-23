@@ -1,0 +1,85 @@
+# Deploy estático — catálogo Savane modo vitrine (projecto Vercel separado).
+
+name: Vercel Deploy — Catálogo Savane vitrine
+
+concurrency:
+  group: vercel-deploy-catalogo-savane-vitrine
+  cancel-in-progress: false
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'deploy/catalogo-savane-vitrine/**'
+      - 'scripts/lib/savaneVitrineLayout.mjs'
+      - '.github/workflows/vercel-deploy-catalogo-savane-vitrine.yml'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sanitizar secrets Vercel
+        id: vercel_secrets
+        shell: bash
+        env:
+          RAW_VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          RAW_VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          RAW_VERCEL_PROJECT_ID: ${{ secrets.VERCEL_CATALOGO_SAVANE_VITRINE_PROJECT_ID }}
+        run: |
+          set -e
+          trim() { printf '%s' "$1" | tr -d '\n\r'; }
+          token=$(trim "$RAW_VERCEL_TOKEN")
+          org=$(trim "$RAW_VERCEL_ORG_ID")
+          project=$(trim "$RAW_VERCEL_PROJECT_ID")
+          if [ -z "$project" ]; then
+            project="catalogo-savane-vitrine-p38"
+          fi
+          if [ -z "$token" ] || [ -z "$org" ]; then
+            echo "::warning::VERCEL_TOKEN / VERCEL_ORG_ID em falta — deploy ignorado."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          {
+            echo "VERCEL_TOKEN=$token"
+            echo "VERCEL_ORG_ID=$org"
+            echo "VERCEL_PROJECT_ID=$project"
+          } >> "$GITHUB_ENV"
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - name: Validar index.html
+        run: |
+          set -e
+          if [ ! -f deploy/catalogo-savane-vitrine/index.html ]; then
+            echo "::error::deploy/catalogo-savane-vitrine/index.html em falta. Rode npm run catalogo:html-savane-vitrine"
+            exit 1
+          fi
+          bytes=$(wc -c < deploy/catalogo-savane-vitrine/index.html)
+          if [ "$bytes" -lt 100000 ]; then
+            echo "::error::index.html demasiado pequeno ($bytes bytes)."
+            exit 1
+          fi
+          echo "OK: index.html ($bytes bytes)"
+
+      - name: Vercel deploy (catálogo Savane vitrine)
+        if: steps.vercel_secrets.outputs.ready == 'true'
+        working-directory: deploy/catalogo-savane-vitrine
+        shell: bash
+        run: |
+          set +e
+          out=$(npx --yes vercel@latest deploy --prod --yes --archive=tgz --token "$VERCEL_TOKEN" --project "$VERCEL_PROJECT_ID" 2>&1)
+          code=$?
+          printf '%s\n' "$out"
+          if [ "$code" -eq 0 ]; then
+            echo "Deploy URL: $out"
+            exit 0
+          fi
+          if printf '%s' "$out" | grep -q 'api-deployments-free-per-day'; then
+            echo "::warning::Quota diária Vercel (API deploys). Código já está no Git; tenta de novo em ~24h ou dispara o workflow «Vercel Deploy — catálogos retry»."
+            echo "Alternativa: ligar o projecto Vercel ao GitHub (root deploy/catalogo-savane-vitrine) — deploy por Git pode não contar no mesmo limite."
+            exit 0
+          fi
+          exit "$code"

@@ -13,6 +13,7 @@ import { dataHoje, formatarLogTime } from '@/components/utils/dateUtils';
 import { roundToTwoDecimals } from '@/lib/financialUtils';
 import { saveEmbarqueItem } from '@/functions/saveEmbarqueItem';
 import ProductUnitSelectorDialog from '@/components/produtos/ProductUnitSelectorDialog';
+import { COMPRAS_MODAL_STACK } from '@/lib/comprasP38Theme';
 import {
   buildPurchaseUnitOptions,
   calculateBaseQuantity,
@@ -561,7 +562,14 @@ export default function RecepcionarEmbarque({ isOpen, onClose, embarque, pedido,
   return (
     <>
       <Dialog open={isOpen} onOpenChange={onClose}>
-        <DialogContent className="max-w-4xl w-[calc(100vw-1rem)] md:w-full h-[calc(100vh-1rem)] md:h-[90vh] bg-card border-0 rounded-3xl p-0 overflow-hidden flex flex-col">
+        <DialogContent
+          hideClose
+          overlayClassName={COMPRAS_MODAL_STACK.overlay}
+          className={cn(
+            COMPRAS_MODAL_STACK.content,
+            'pointer-events-auto max-w-4xl w-[calc(100vw-1rem)] md:w-full h-[calc(100vh-1rem)] md:h-[90vh] bg-card border-0 rounded-3xl p-0 overflow-hidden flex flex-col',
+          )}
+        >
           {/* Header */}
           <div className="sticky top-0 bg-gradient-to-b from-white to-muted/60 dark:from-muted/40 dark:to-muted/60 px-6 py-5 border-b border-border/40/50 flex items-center justify-between z-10">
             <div className="flex items-center gap-3">
@@ -784,12 +792,17 @@ export default function RecepcionarEmbarque({ isOpen, onClose, embarque, pedido,
         open={unitSelector.open}
         product={unitSelector.product}
         mode="purchase"
+        modalOverlayClass={COMPRAS_MODAL_STACK.nestedOverlay}
+        modalContentClass={COMPRAS_MODAL_STACK.nestedContent}
         onClose={() => setUnitSelector({ open: false, produtoId: null, product: null })}
         onConfirm={handleConfirmUnitRecepcao}
       />
 
       <AlertDialog open={showRevertDialog} onOpenChange={setShowRevertDialog}>
-        <AlertDialogContent className="max-w-lg bg-card border-0 rounded-3xl">
+        <AlertDialogContent
+          overlayClassName={COMPRAS_MODAL_STACK.nestedOverlay}
+          className={cn(COMPRAS_MODAL_STACK.nestedContent, 'max-w-lg bg-card border-0 rounded-3xl')}
+        >
           <AlertDialogHeader>
             <AlertDialogTitle className="text-lg font-semibold text-foreground">Reverter recebimento?</AlertDialogTitle>
             <AlertDialogDescription className="text-sm text-muted-foreground leading-relaxed">
@@ -821,7 +834,11 @@ export default function RecepcionarEmbarque({ isOpen, onClose, embarque, pedido,
 
       {/* Dialog de Divergência - PDV Style */}
       <Dialog open={showDivergenciaDialog} onOpenChange={setShowDivergenciaDialog}>
-        <DialogContent className="max-w-lg bg-card border-0 rounded-3xl p-0 overflow-hidden">
+        <DialogContent
+          hideClose
+          overlayClassName={COMPRAS_MODAL_STACK.nestedOverlay}
+          className={cn(COMPRAS_MODAL_STACK.nestedContent, 'max-w-lg bg-card border-0 rounded-3xl p-0 overflow-hidden pointer-events-auto')}
+        >
           {/* Header */}
           <div className="bg-gradient-to-b from-white to-muted/60 dark:from-muted/40 dark:to-muted/60 px-6 py-5 border-b border-border/40/50">
             <h2 className="font-quicksand text-lg font-semibold text-foreground">Registrar Divergência</h2>
@@ -925,7 +942,10 @@ export default function RecepcionarEmbarque({ isOpen, onClose, embarque, pedido,
 
       {/* Dialog Seleção de Modo */}
       <AlertDialog open={showModoDialog} onOpenChange={setShowModoDialog}>
-        <AlertDialogContent className="max-w-lg bg-card border-0 rounded-3xl">
+        <AlertDialogContent
+          overlayClassName={COMPRAS_MODAL_STACK.nestedOverlay}
+          className={cn(COMPRAS_MODAL_STACK.nestedContent, 'max-w-lg bg-card border-0 rounded-3xl')}
+        >
           <AlertDialogHeader>
             <AlertDialogTitle className="text-lg font-semibold text-foreground">Como deseja proceder?</AlertDialogTitle>
           </AlertDialogHeader>
@@ -953,7 +973,11 @@ export default function RecepcionarEmbarque({ isOpen, onClose, embarque, pedido,
 
       {/* Dialog Código Conferência Cega */}
       <Dialog open={showCodigoConferencia} onOpenChange={setShowCodigoConferencia}>
-        <DialogContent className="max-w-lg bg-card border-0 rounded-3xl p-0 overflow-hidden">
+        <DialogContent
+          hideClose
+          overlayClassName={COMPRAS_MODAL_STACK.nestedOverlay}
+          className={cn(COMPRAS_MODAL_STACK.nestedContent, 'max-w-lg bg-card border-0 rounded-3xl p-0 overflow-hidden pointer-events-auto')}
+        >
           <div className="bg-gradient-to-b from-white to-muted/60 dark:from-muted/40 dark:to-muted/60 px-6 py-5 border-b border-border/40/50">
             <h2 className="font-quicksand text-lg font-semibold text-foreground">Código Conferência Cega</h2>
           </div>

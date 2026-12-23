@@ -10,6 +10,30 @@ import {
 } from './catalogoCejatelDeploy.mjs';
 const ASSETS = path.join(process.cwd(), 'scripts', 'catalogo', 'assets');
 const FORMATO_GUIDE = 'cejatel-referencia-formatos.jpg';
+const FAVICON_32 = 'cejatel-favicon-32.png';
+const FAVICON_64 = 'cejatel-favicon-64.png';
+
+export function cejatelFaviconPath() {
+  return path.join(ASSETS, FAVICON_32);
+}
+
+export function cejatelFaviconLgPath() {
+  return path.join(ASSETS, FAVICON_64);
+}
+
+export function buildCejatelFaviconLinksHtml(favicon32DataUri, favicon64DataUri) {
+  const lg = favicon64DataUri || favicon32DataUri;
+  const sm = favicon32DataUri || favicon64DataUri;
+  if (!sm && !lg) return '';
+  return [
+    lg ? `<link rel="icon" type="image/png" sizes="180x180" href="${lg}" />` : '',
+    sm ? `<link rel="icon" type="image/png" sizes="32x32" href="${sm}" />` : '',
+    lg ? `<link rel="apple-touch-icon" href="${lg}" />` : '',
+    lg ? `<link rel="shortcut icon" href="${lg}" />` : '',
+  ]
+    .filter(Boolean)
+    .join('\n  ');
+}
 
 /** @typedef {{ slug: string, label: string, shortLabel?: string, marcaMatch?: string[], consolidado?: boolean, accent: string, accentBright: string, accentRgb: string, demoBg: string, logoFile?: string, logoSourcePdf?: string, formatoGuideFile?: string, brandSiteUrl?: string, fabricanteUf: string, poloLabel: string, fabricanteNome?: string, hint?: string }} CejatelMarca */
 

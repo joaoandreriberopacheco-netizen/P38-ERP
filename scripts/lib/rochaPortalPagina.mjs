@@ -52,7 +52,7 @@ export function parseRochaTipologiaFromHtml(html) {
   return m?.[1]?.trim() || '';
 }
 
-/** Variantes por formato (ex. "Acetinado | 70x70cm"). */
+/** Variantes por formato (legado: "Acetinado | 70x70cm" no HTML antigo). */
 export function parseRochaTexturasPorFormato(html) {
   const map = new Map();
   for (const m of String(html || '').matchAll(
@@ -62,6 +62,58 @@ export function parseRochaTexturasPorFormato(html) {
     if (!map.has(fmt)) map.set(fmt, m[1]);
   }
   return map;
+}
+
+/** Botões «82×82cm» na ficha Nuxt — formatos reais do produto (não dimensões soltas na página). */
+export function parseRochaFormatosFromHtml(html) {
+  const raw = String(html || '');
+  const map = new Map();
+  const tipologia = parseRochaTipologiaFromHtml(raw) || '';
+  for (const m of raw.matchAll(/(\d{1,3})\s*x\s*(\d{1,3})\s*cm\s*<\/button>/gi)) {
+    const fmt = `${m[1]}x${m[2]}`.toLowerCase();
+    if (!map.has(fmt)) map.set(fmt, tipologia);
+  }
+  if (map.size) return map;
+  return parseRochaTexturasPorFormato(raw);
+}
+
+/** Todos os códigos LU visíveis na ficha (pode haver mais de um). */
+export function parseRochaLuListFromHtml(html) {
+  const raw = String(html || '');
+  const byCode = new Map();
+  const ingest = (chunk) => {
+    const text = String(chunk || '').trim();
+    const m = text.match(/\b(LA|LB|LC|LD|LE|LF|LG|LR|LS|LV|LCI|LEI|LP)\s*-\s*(.+)$/i);
+    if (!m) return;
+    const codigo = m[1].toUpperCase();
+    const texto = m[2].replace(/["\\].*$/, '').trim();
+    if (!byCode.has(codigo)) byCode.set(codigo, { codigo, texto });
+  };
+  for (const m of raw.matchAll(/text-muted-foreground">((?:LA|LB|LC|LD|LE|LF|LG|LR|LS|LV|LCI|LEI|LP)\s*-\s*[^<]+)/gi)) {
+    ingest(m[1]);
+  }
+  for (const m of raw.matchAll(
+    /Locais de Uso(?:\s*\(LU\))?:<\/span><span[^>]*>((?:LA|LB|LC|LD|LE|LF|LG|LR|LS|LV|LCI|LEI|LP)\s*-\s*[^<]+)/gi,
+  )) {
+    ingest(m[1]);
+  }
+  const order = ['LA', 'LB', 'LC', 'LD', 'LE', 'LF', 'LG', 'LR', 'LS', 'LV', 'LCI', 'LEI', 'LP'];
+  return [...byCode.values()].sort(
+    (a, b) => order.indexOf(a.codigo) - order.indexOf(b.codigo) || a.codigo.localeCompare(b.codigo),
+  );
+}
+
+export function formatRochaLocalUsoField(luList = []) {
+  return luList.map((lu) => (lu.codigo ? `${lu.codigo} — ${lu.texto}` : lu.texto)).filter(Boolean).join(' | ');
+}
+
+export function rochaPeiUsoFromLuList(luList = []) {
+  return luList.map((lu) => lu.codigo).filter(Boolean).join(' ');
+}
+
+/** Código comercial no portal (`?c=820861` na URL da ficha). */
+export function parseRochaRefFromUrl(url = '') {
+  return String(url || '').match(/[?&]c=(\d{5,})/)?.[1] || '';
 }
 
 /**
@@ -135,6 +187,165 @@ export function rochaSlugCandidatesFromErp(desc) {
   return [...out];
 }
 
+/** Primeiro LU (compat). */
+export function parseRochaLuFromHtml(html) {
+  const list = parseRochaLuListFromHtml(html);
+  if (!list.length) return { codigo: '', texto: '' };
+  return list[0];
+}
+
+/** Embalagem padrão exibida na ficha (pode variar por formato no site). */
+export function parseRochaEmbalagemFromHtml(html) {
+  const raw = String(html || '');
+  const num = (label) => {
+    const m = raw.match(
+      new RegExp(
+        `${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}:<\\/span><span[^>]*>([^<]+)`,
+        'i',
+      ),
+    );
+    if (!m) return null;
+    const n = Number(String(m[1]).replace(',', '.').trim());
+    return Number.isFinite(n) && n > 0 ? n : null;
+  };
+  const m2 = num('M²/Caixa');
+  const cx = num('Caixas/Pallet');
+  const kg = num('Peso/Caixa \\(kg\\)');
+  const m2Pl = m2 && cx ? Math.round(m2 * cx * 100) / 100 : null;
+  return {
+    m2_caixa: m2,
+    cx_pallet: cx,
+    m2_pallet: m2Pl,
+    kg_caixa: kg,
+    kg_pallet: kg && cx ? Math.round(kg * cx * 100) / 100 : null,
+  };
+}
+
+/**
+ * Material oficial no payload Nuxt da ficha (como no portal: abas Cerâmica / Porcelanato).
+ * @returns {'ceramica'|'porcelanato'|''}
+ */
+export function parseRochaMaterialFromProductHtml(html, slug = '') {
+  const raw = String(html || '');
+  const s = String(slug || '').toLowerCase().replace(/\?.*$/, '');
+  if (s) {
+    const needle = `"${s}"`;
+    let pos = 0;
+    while ((pos = raw.indexOf(needle, pos)) >= 0) {
+      const window = raw.slice(pos, pos + 320);
+      if (/"porcelanato","Porcelanato"/i.test(window)) return 'porcelanato';
+      if (/"ceramica","Cerâmica"/i.test(window)) return 'ceramica';
+      pos += needle.length;
+    }
+  }
+  if (/"porcelanato","Porcelanato"/i.test(raw)) return 'porcelanato';
+  return 'ceramica';
+}
+
+export function rochaMaterialLabel(key = '') {
+  if (key === 'porcelanato') return 'Porcelanato';
+  if (key === 'ceramica') return 'Cerâmica';
+  return 'Cerâmica';
+}
+
+/** Linhas de design no portal (filtro «Linha»: Cimento, Mármore, …). */
+export const ROCHA_LINHA_LABELS = {
+  cimento: 'Cimento',
+  decorado: 'Decorado',
+  essencial: 'Essencial',
+  madeira: 'Madeira',
+  marmore: 'Mármore',
+  pedra: 'Pedra',
+};
+
+export const ROCHA_LINHA_ORDER = [
+  'cimento',
+  'decorado',
+  'essencial',
+  'madeira',
+  'marmore',
+  'pedra',
+  'outro',
+];
+
+function rochaLinhaSlugFromLabel(label = '') {
+  const n = String(label || '')
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .trim();
+  if (/marmore/.test(n)) return 'marmore';
+  for (const slug of ROCHA_LINHA_ORDER) {
+    if (n === slug || n.includes(slug)) return slug;
+  }
+  if (!n) return '';
+  return n.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'outro';
+}
+
+/** Ex.: «Mármore» na ficha SSR / payload Nuxt. */
+export function parseRochaLinhaFromHtml(html, slug = '') {
+  const raw = String(html || '');
+  const span = raw.match(/Linha:<\/span><span[^>]*>([^<]+)</i)?.[1]?.trim();
+  if (span && !/^linha$/i.test(span)) {
+    return { label: span, slug: rochaLinhaSlugFromLabel(span) };
+  }
+  const s = String(slug || '').toLowerCase().replace(/\?.*$/, '');
+  if (s) {
+    const needle = `"${s}"`;
+    let pos = 0;
+    while ((pos = raw.indexOf(needle, pos)) >= 0) {
+      const window = raw.slice(pos, pos + 420);
+      const m = window.match(/"linha","Linha","([^"]+)"/i);
+      if (m?.[1]) {
+        const label = m[1].trim();
+        return { label, slug: rochaLinhaSlugFromLabel(label) };
+      }
+      pos += needle.length;
+    }
+  }
+  const m = raw.match(/"linha","Linha","([^"]+)"/i);
+  if (m?.[1]) {
+    const label = m[1].trim();
+    return { label, slug: rochaLinhaSlugFromLabel(label) };
+  }
+  return { label: '', slug: '' };
+}
+
+function rochaImageFileRole(fileName = '', slug = '') {
+  const file = String(fileName || '').toLowerCase();
+  const s = String(slug || '').toLowerCase().replace(/\?.*$/, '');
+  if (/-f1-/i.test(file)) return 'principal';
+  if (/-f[2-9]-/i.test(file)) return 'ambiente';
+  const slugVariants = rochaSlugVariants(s);
+  for (const v of slugVariants) {
+    if (!v) continue;
+    const core = v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (new RegExp(`^${core}-\\d{9,}\\.(webp|jpg|jpeg|png)$`).test(file) && !/-f\d+-/i.test(file)) {
+      return 'ambiente';
+    }
+  }
+  return 'detalhe';
+}
+
+/** Separa faces do ambiente (ficha completa como em portalgruporocha.com.br). */
+export function pickRochaImagesStructured(html, slug = '') {
+  const urls = pickRochaImagesFromHtml(html, slug);
+  const s = String(slug || '').toLowerCase().replace(/\?.*$/, '');
+  const structured = urls.map((url) => {
+    const file = url.split('/').pop()?.split('?')[0] || '';
+    const tipo = rochaImageFileRole(file, s);
+    return { url, tipo };
+  });
+  const principal = structured.find((i) => i.tipo === 'principal') || structured[0];
+  const ambientes = structured.filter((i) => i.tipo === 'ambiente');
+  const dedicatedAmb =
+    ambientes.find((i) => !/-f\d+-/i.test(i.url)) ||
+    ambientes[0];
+  const imagem_url = principal?.url || '';
+  const imagem_amb_url = dedicatedAmb?.url || ambientes[0]?.url || '';
+  return { structured, imagem_url, imagem_amb_url };
+}
+
 export function parseRochaCMapFromProdutosHtml(html) {
   const map = new Map();
   for (const m of String(html || '').matchAll(/produtos\/([a-z0-9-]+)\?c=(\d+)/gi)) {
@@ -200,6 +411,8 @@ function rochaSlugVariants(slug = '') {
     slugVariants.add('loft-beg-ext');
     slugVariants.add('loft-bege-ext');
   }
+  /** Ficha `loft-cinza-ext` → ambiente em CDN `loft-cinza-{ts}.webp`. */
+  if (/-ext$/i.test(s)) slugVariants.add(s.replace(/-ext$/i, ''));
   return slugVariants;
 }
 
@@ -231,11 +444,9 @@ export function pickRochaImagesFromHtml(html, slug = '') {
     );
     for (const m of raw.matchAll(re)) found.add(m[0]);
   }
-  if (!found.size && s) {
-    const reLoose = /https:\/\/api\.portalgruporocha\.com\.br\/storage\/images\/[^"'\\s]+\.(webp|jpg|jpeg|png)/gi;
-    for (const m of raw.matchAll(reLoose)) {
-      if (rochaStorageFileMatchesSlug(m[0], slugVariants)) found.add(m[0]);
-    }
+  const reLoose = /https:\/\/api\.portalgruporocha\.com\.br\/storage\/images\/[^"'\\s]+\.(webp|jpg|jpeg|png)/gi;
+  for (const m of raw.matchAll(reLoose)) {
+    if (rochaStorageFileMatchesSlug(m[0], slugVariants)) found.add(m[0]);
   }
   const og = raw.match(/<meta property="og:image" content="([^"]+)"/i)?.[1]?.trim();
   if (og && !isRochaOgPlaceholder(og) && rochaStorageFileMatchesSlug(og, slugVariants)) found.add(og);
@@ -263,7 +474,19 @@ export function isRochaProductHtmlValid(html) {
 /**
  * Busca HTML da ficha: muitos slugs (Fenix, Loft, Breccia) só respondem com ?c= do índice /produtos.
  */
-export function fetchRochaProductPage(slug, cMap, curlGet) {
+const ROCHA_FETCH_UA = 'P38-ERP-catalogo/1.0';
+
+async function defaultRochaCurlGet(url) {
+  const res = await fetch(url, {
+    headers: { 'User-Agent': ROCHA_FETCH_UA, Accept: 'text/html' },
+  });
+  return res.text();
+}
+
+/**
+ * @returns {Promise<{ html: string, url: string }>}
+ */
+export async function fetchRochaProductPage(slug, cMap = new Map(), curlGet = defaultRochaCurlGet) {
   const s = String(slug || '').toLowerCase().replace(/\?.*$/, '');
   if (!s || typeof curlGet !== 'function') return { html: '', url: '' };
   const urls = [];
@@ -272,11 +495,11 @@ export function fetchRochaProductPage(slug, cMap, curlGet) {
   const bare = `${ROCHA_PORTAL_BASE}/produtos/${s}`;
   if (!urls.includes(bare)) urls.push(bare);
   for (const url of urls) {
-    const html = curlGet(url);
+    const html = await curlGet(url);
     if (isRochaProductHtmlValid(html)) return { html, url };
   }
   const fallback = urls[0] || bare;
-  return { html: curlGet(fallback), url: fallback };
+  return { html: await curlGet(fallback), url: fallback };
 }
 
 /** Slugs por código Tintão / nome comercial (Rochamaxx 61×116, Loft 82×82). */

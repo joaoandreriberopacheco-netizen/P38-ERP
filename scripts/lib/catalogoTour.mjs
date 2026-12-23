@@ -132,6 +132,7 @@ function buildCatalogTourStepsB2bFacet({
     savane: { marca: 'Savane Cerâmica', regime: 'Origem São Paulo (SP) — Savane Cerâmica.' },
     arielle: { marca: 'Carmelo Fior', regime: 'Origem conforme a fábrica da marca.' },
     cejatel: { marca: 'Cejatel', regime: 'Origem Santa Catarina (Jaguaruna/SC).' },
+    rocha: { marca: 'Grupo Rocha', regime: 'Origem conforme o polo da linha.' },
   };
   const def = defaults[skin] || defaults.formigres;
   const marca = tourMarcaLabel || def.marca;
@@ -248,7 +249,7 @@ export function buildCatalogTourSteps({
   const facetTour = b2bFacetLayout || carmeloFacetLayout;
   if (
     facetTour &&
-    (skin === 'arielle' || skin === 'formigres' || skin === 'savane' || skin === 'cejatel')
+    (skin === 'arielle' || skin === 'formigres' || skin === 'savane' || skin === 'cejatel' || skin === 'rocha')
   ) {
     return buildCatalogTourStepsB2bFacet({ skin, qtyLabelPl, tourMarcaLabel, tourRegimeOrigem });
   }

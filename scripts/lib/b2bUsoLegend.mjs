@@ -46,6 +46,15 @@ export const B2B_USO_LEGEND_GABRIELLA = {
 };
 
 /** Formigres — referência NBR / PEI no catálogo B2B. */
+/** Alfagrês — classes institucionais 1 a 5 (não PEI NBR). */
+export const B2B_USO_LEGEND_ALFAGRES = {
+  '1': 'Sem tráfego — só revestimento de parede interna (não piso nem parede externa).',
+  '2': 'Tráfego baixo — residencial interno sem acesso a área externa; não cozinha, corredor, garagem nem área descoberta.',
+  '3': 'Tráfego médio — áreas residenciais internas; não garagem nem área descoberta (inclui onde também vale a classe 2).',
+  '4': 'Tráfego moderado — comercial interno baixo/médio e todo residencial; externo ou molhável só com CoF > 0,4.',
+  '5': 'Tráfego alto — residencial e comercial intenso; externo/molhável só com CoF > 0,4.',
+};
+
 export const B2B_USO_LEGEND_FORMIGRES = {
   LA: 'Uso LA — áreas secas, tráfego residencial leve.',
   LB: 'Uso LB — residencial, tráfego médio.',
@@ -62,7 +71,9 @@ export const B2B_USO_LEGEND_FORMIGRES = {
 const NBR_CODE_RE = /^[A-Z]{2,3}$/;
 
 export function b2bUsoLegendBadge(id = '') {
-  const c = String(id || '').trim().toUpperCase();
+  const raw = String(id || '').trim();
+  if (/^[1-5]$/.test(raw)) return raw;
+  const c = raw.toUpperCase();
   return NBR_CODE_RE.test(c) ? c : c.slice(0, 3).toUpperCase() || '—';
 }
 
@@ -75,6 +86,7 @@ export function getB2bUsoLegendMap(ctx = {}) {
   if (skin === 'savane') return B2B_USO_LEGEND_SAVANE;
   if (skin === 'formigres') return B2B_USO_LEGEND_FORMIGRES;
   if (skin === 'gabriela') return B2B_USO_LEGEND_GABRIELLA;
+  if (skin === 'alfagres') return B2B_USO_LEGEND_ALFAGRES;
   return B2B_USO_LEGEND_CARMELO;
 }
 

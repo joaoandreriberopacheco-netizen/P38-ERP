@@ -12,25 +12,43 @@ export function savaneFacetTextureUiLabel(skin = '') {
 
 function railItemsForSkin(skin = '') {
   const textureLabel = savaneFacetTextureUiLabel(skin);
-  return [
+  const items = [
     { group: 'formato', label: 'Formato' },
-    { group: 'linha', label: 'Linha' },
+    ...(skin === 'alfagres' ? [] : [{ group: 'linha', label: 'Linha' }]),
     { group: 'textura', label: textureLabel },
     { group: 'uso', label: 'Local de uso' },
     { group: 'clear', label: 'Limpar filtros' },
   ];
+  return items;
 }
 
 const FILTER_LIST_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></svg>`;
 
-function railButtonsHtml({ regimeInSidebar = false, tourInSidebar = false, discountInSidebar = false, skin = '' } = {}) {
+function railIconHtml(group, railIcons) {
+  const uri = railIcons?.[group];
+  if (!uri) return '';
+  return (
+    `<img class="savane-filter-rail-ico-img" src="${uri}" width="24" height="24" alt="" decoding="async" ` +
+    'aria-hidden="true" />'
+  );
+}
+
+function railButtonsHtml({
+  regimeInSidebar = false,
+  tourInSidebar = false,
+  discountInSidebar = false,
+  skin = '',
+  railIcons = null,
+} = {}) {
   const regimeBtn = regimeInSidebar
     ? `<button type="button" class="savane-filter-rail-btn savane-filter-rail-regime" data-savane-filter-group="regime" id="savane-filter-rail-regime" title="Regime especial Suframa" aria-label="Regime especial Suframa">
+        ${railIconHtml('regime', railIcons)}
         <span class="savane-filter-rail-label">Regime especial</span>
       </button>`
     : '';
   const descontoBtn = discountInSidebar
     ? `<button type="button" class="savane-filter-rail-btn savane-filter-rail-desconto" data-savane-filter-group="desconto" id="savane-filter-rail-desconto" title="Desconto comercial" aria-label="Desconto comercial">
+        ${railIconHtml('desconto', railIcons)}
         <span class="savane-filter-rail-label">Desc. comercial</span>
       </button>`
     : '';
@@ -40,11 +58,13 @@ function railButtonsHtml({ regimeInSidebar = false, tourInSidebar = false, disco
   const body = railItemsForSkin(skin).map(
     (it) =>
       `<button type="button" class="savane-filter-rail-btn" data-savane-filter-group="${it.group}" title="${it.label}" aria-label="${it.label}">` +
+      railIconHtml(it.group, railIcons) +
       `<span class="savane-filter-rail-label">${it.label}</span></button>`,
   ).join('');
   const tourFooter = tourInSidebar
     ? `<div class="savane-filter-rail-divider" role="separator" aria-hidden="true"></div>` +
       `<button type="button" class="savane-filter-rail-btn savane-filter-rail-tour" data-savane-filter-group="tour" id="savane-filter-rail-tour" title="Tour guiado do catálogo" aria-label="Tour guiado do catálogo">` +
+      railIconHtml('tour', railIcons) +
       `<span class="savane-filter-rail-label">Tour guiado</span></button>`
     : '';
   return head + body + tourFooter;
@@ -87,6 +107,9 @@ export function buildB2bFacetMastheadHtml({
   brandDarkBar = false,
   statBelowHtml = '',
   hubNavHtml = '',
+  logoLinkInnerHtml = '',
+  logoIntrinsicWidth = 200,
+  logoIntrinsicHeight = 45,
 }) {
   const lockupCls = logoWhite
     ? 'savane-masthead-lockup savane-masthead-lockup-white'
@@ -110,7 +133,11 @@ export function buildB2bFacetMastheadHtml({
           <div class="savane-masthead-logo">
             ${menuBtnHtml}
             <a class="savane-masthead-logo-link" href="${brandUrl}" target="_blank" rel="noopener noreferrer" aria-label="${brandLabel}">
-              <img class="${lockupCls}" src="${logoSrc}" alt="${logoAlt}" width="200" height="45" />
+              ${
+                logoLinkInnerHtml
+                  ? logoLinkInnerHtml
+                  : `<img class="${lockupCls}" src="${logoSrc}" alt="${logoAlt}" width="${logoIntrinsicWidth}" height="${logoIntrinsicHeight}" />`
+              }
             </a>
           </div>
           ${hubBlock}
@@ -152,6 +179,7 @@ export function buildSavaneFilterRailHtml(extraFilterPanelHtml = '', options = {
     discountInSidebar = false,
     regimePanelHtml = '',
     skin = '',
+    railIcons = null,
   } = options;
   const descontoPanelHtml = discountInSidebar
     ? `<div class="savane-filter-desconto-body" id="savane-filter-desconto-body" hidden>
@@ -168,7 +196,7 @@ export function buildSavaneFilterRailHtml(extraFilterPanelHtml = '', options = {
     <div class="savane-filter-layer savane-filter-layer-1" id="savane-filter-layer-1" aria-label="Menu principal">
       <button type="button" class="savane-filter-mobile-close" id="savane-filter-mobile-close" aria-label="Fechar menu">×</button>
       <nav class="savane-filter-rail" id="savane-filter-rail">
-        ${railButtonsHtml({ regimeInSidebar, tourInSidebar, discountInSidebar, skin })}
+        ${railButtonsHtml({ regimeInSidebar, tourInSidebar, discountInSidebar, skin, railIcons })}
       </nav>
       <div class="savane-filter-rail-active" id="savane-filter-rail-active" hidden aria-label="Filtros selecionados"></div>
     </div>
@@ -176,7 +204,6 @@ export function buildSavaneFilterRailHtml(extraFilterPanelHtml = '', options = {
       <header class="savane-filter-panel-head">
         <button type="button" class="savane-filter-panel-back" id="savane-filter-panel-back" aria-label="Voltar ao menu principal">
           <span class="savane-filter-panel-back-icon" aria-hidden="true">‹</span>
-          <span class="savane-filter-panel-back-label">Menu</span>
         </button>
         <h2 class="savane-filter-panel-title" id="savane-filter-panel-title">Filtros</h2>
       </header>
@@ -199,6 +226,10 @@ export function buildSavaneFilterToolbarMobileHtml() {
 
 export function buildSavaneFilterSheetHtml(skin = '') {
   const textureTab = savaneFacetTextureUiLabel(skin);
+  const linhaTab =
+    skin === 'alfagres'
+      ? ''
+      : '<button type="button" class="savane-filter-sheet-tab" role="tab" data-savane-filter-group="linha">Linha</button>';
   return `
   <div class="savane-filter-sheet" id="savane-filter-sheet" aria-hidden="true" hidden>
     <div class="savane-filter-sheet-backdrop" id="savane-filter-sheet-backdrop"></div>
@@ -209,7 +240,7 @@ export function buildSavaneFilterSheetHtml(skin = '') {
       </header>
       <div class="savane-filter-sheet-tabs" id="savane-filter-sheet-tabs" role="tablist" aria-label="Grupos de filtro">
         <button type="button" class="savane-filter-sheet-tab" role="tab" data-savane-filter-group="formato">Formato</button>
-        <button type="button" class="savane-filter-sheet-tab" role="tab" data-savane-filter-group="linha">Linha</button>
+        ${linhaTab}
         <button type="button" class="savane-filter-sheet-tab" role="tab" data-savane-filter-group="textura">${textureTab}</button>
         <button type="button" class="savane-filter-sheet-tab" role="tab" data-savane-filter-group="uso">Uso</button>
       </div>
@@ -230,6 +261,9 @@ export function buildSavaneFilterClientJs(meta, copy) {
   return `
     const SAVANE_FILTER_META = ${metaJs};
     const SAVANE_FILTER_COPY = ${copyJs};
+    const SAVANE_FILTER_GROUPS = (SAVANE_FILTER_COPY._filterGroups && SAVANE_FILTER_COPY._filterGroups.length)
+      ? SAVANE_FILTER_COPY._filterGroups
+      : ['formato', 'linha', 'textura', 'uso'];
     let savaneFilterFormato = new Set();
     let savaneFilterLinha = new Set();
     let savaneFilterTextura = new Set();
@@ -295,17 +329,31 @@ export function buildSavaneFilterClientJs(meta, copy) {
       if (sec === 'retangular') return 'Retangular';
       return 'Outros formatos';
     }
+    const SAVANE_FORMATO_RULER_KEYS = { '27x113': 1, '18x113': 1, '56x113': 1 };
     function savaneFormatoSortMeta(id) {
       const m = String(id || '').match(/^(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)$/i);
-      if (!m) return { minSide: Number.POSITIVE_INFINITY, maxSide: Number.POSITIVE_INFINITY, area: Number.POSITIVE_INFINITY };
+      if (!m) {
+        return {
+          ruler: false,
+          minSide: Number.POSITIVE_INFINITY,
+          maxSide: Number.POSITIVE_INFINITY,
+          area: Number.POSITIVE_INFINITY,
+        };
+      }
       const w = Number(m[1]);
       const h = Number(m[2]);
-      return { minSide: Math.min(w, h), maxSide: Math.max(w, h), area: w * h };
+      const minSide = Math.min(w, h);
+      const maxSide = Math.max(w, h);
+      const ratio = maxSide / minSide;
+      const fmtKey = w + 'x' + h;
+      const ruler = ratio > 3 || Object.prototype.hasOwnProperty.call(SAVANE_FORMATO_RULER_KEYS, fmtKey);
+      return { ruler, minSide, maxSide, area: w * h };
     }
     function savaneFilterSortFormatoList(list) {
       return [...list].sort((a, b) => {
         const ka = savaneFormatoSortMeta(a.id);
         const kb = savaneFormatoSortMeta(b.id);
+        if (ka.ruler !== kb.ruler) return ka.ruler ? -1 : 1;
         if (ka.minSide !== kb.minSide) return ka.minSide - kb.minSide;
         if (ka.maxSide !== kb.maxSide) return ka.maxSide - kb.maxSide;
         if (ka.area !== kb.area) return ka.area - kb.area;
@@ -331,7 +379,7 @@ export function buildSavaneFilterClientJs(meta, copy) {
       const el = document.getElementById('savane-filter-rail-active');
       if (!el) return;
       const chips = [];
-      for (const group of ['formato', 'linha', 'textura', 'uso']) {
+      for (const group of SAVANE_FILTER_GROUPS) {
         const set = savaneFilterActiveSet(group);
         for (const id of set) {
           chips.push({ group, id, label: savaneFilterTagLabel(group, id) });
@@ -421,7 +469,7 @@ export function buildSavaneFilterClientJs(meta, copy) {
         ['linha', savaneFilterLinha, 'linhas'],
         ['textura', savaneFilterTextura, 'texturas'],
         ['uso', savaneFilterUso, 'usos'],
-      ];
+      ].filter(([group]) => SAVANE_FILTER_GROUPS.indexOf(group) >= 0);
       for (const [, set, metaKey] of map) {
         if (!set.size) continue;
         const list = (SAVANE_FILTER_META && SAVANE_FILTER_META[metaKey]) || [];
@@ -976,11 +1024,28 @@ export function savaneFilterGroupCopy(skin = '') {
       ? 'Tipologia Savane (ex.: Brilhante, Acetinado, Rústicos) — como no site oficial; não altera a ordem da lista.'
       : 'Rótulos do fabricante (não altera a ordem da lista).';
   const clearTextureWord = skin === 'savane' ? 'tipologia' : 'textura';
-  return {
+  const linhaHint =
+    skin === 'rocha'
+      ? 'Linhas de design do portal (Cimento, Mármore, Madeira, …) — como em portalgruporocha.com.br.'
+      : 'Bold ou Retificada — conforme classificação do catálogo.';
+  const usoHint =
+    skin === 'alfagres'
+      ? 'Classes institucionais Alfagrês (1 a 5) — um badge por produto (regra «quem pode mais, pode menos»).'
+      : 'Código NBR ou texto do fabricante, quando existir.';
+  const texturaHintAlfagres =
+    skin === 'alfagres'
+      ? 'Linhas visuais do site (Madeira, Marmorizada, Granilhada, …) — não confundir com Mate/Brilhante superficial.'
+      : textureHint;
+  const out = {
     formato: { title: 'Formato', hint: 'Marque um ou vários formatos (ex.: 90×90, 45×45).' },
-    linha: { title: 'Linha', hint: 'Bold ou Retificada — conforme classificação do catálogo.' },
-    textura: { title: textureTitle, hint: textureHint },
+    textura: { title: textureTitle, hint: texturaHintAlfagres },
     _clearHintTextureWord: clearTextureWord,
-    uso: { title: 'Local de uso', hint: 'Código NBR ou texto do fabricante, quando existir.' },
+    uso: { title: 'Local de uso', hint: usoHint },
   };
+  if (skin !== 'alfagres') {
+    out.linha = { title: 'Linha', hint: linhaHint };
+  } else {
+    out._filterGroups = ['formato', 'textura', 'uso'];
+  }
+  return out;
 }

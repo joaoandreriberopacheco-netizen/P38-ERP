@@ -46,10 +46,11 @@ const checks = {
   thumbShowFullPiece:
     html.includes('catalogThumbFormatForItem') &&
     html.includes('catalog-card-thumb-square') &&
-    html.includes("catalogFormatoAspectRatio(item?.formato)") &&
+    html.includes('pedido-card-thumb-slot') &&
+    html.includes('pedidoPdfThumbSlotHtml') &&
     html.includes('html[data-skin="savane"] .catalog-card-carmelo .catalog-card-thumb-btn .pedido-card-thumb') &&
     html.includes('object-fit: contain') &&
-    html.includes('pedido-card-thumb-shadow') &&
+    html.includes('pedido-overlay--rich-cards .catalog-card-carmelo .pedido-card-thumb.pedido-card-thumb-shadow') &&
     html.includes('grid-template-columns: auto minmax(0, 1fr) minmax(252px, 36%)'),
 };
 
