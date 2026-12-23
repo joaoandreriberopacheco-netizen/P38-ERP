@@ -157,6 +157,14 @@ export function resolveRochaTexturaCatalogo(html, { descricaoErp = '', formato =
   return { label: '', fonte: '', erpKey: '', tipologia: '' };
 }
 
+export function formatRochaLocalUsoField(luList = []) {
+  return luList.map((lu) => (lu.codigo ? `${lu.codigo} — ${lu.texto}` : lu.texto)).filter(Boolean).join(' | ');
+}
+
+export function rochaPeiUsoFromLuList(luList = []) {
+  return luList.map((lu) => lu.codigo).filter(Boolean).join(' ');
+}
+
 /** PR701001 no SIAH → pr70100 (remove dígito final opcional; não truncar a 4 dígitos). */
 export function rochaSlugFromSiahDesc(desc) {
   const m = String(desc || '').match(/\b(PR|R)(\d{4,})\b/i);

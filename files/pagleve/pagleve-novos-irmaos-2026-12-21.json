@@ -1,0 +1,113 @@
+{
+  "geradoEm": "2026-12-21T21:58:00.000Z",
+  "estoque": "ESTOQUE DE PISO ate 21 12 26.XLSX",
+  "itens": [
+    {
+      "codigo_novo": "31896",
+      "qtd": 2217.6,
+      "descricao_erp": "PISO 57X57 CIMENTO MATE \"A\" (3,30) PEI 4",
+      "formato": "57x57",
+      "ficha_propria_historica": {
+        "tipo": "ficha_site_carmelo",
+        "url": "https://www.carmelofior.com.br/produto/cimento-mate",
+        "modelo": "Cimento Mate",
+        "marca": "Cecafi",
+        "fabricante": "Carmelo Fior"
+      },
+      "irmao_recomendado": {
+        "codigo": "33939",
+        "modelo": "Dritto Bege",
+        "formato": "57x57",
+        "marca": "Cecafi",
+        "fabricante": "Carmelo Fior",
+        "url": "https://www.carmelofior.com.br/produto/dritto-bege-mre",
+        "imagem": "https://www.carmelofior.com.br/public/images/product/833ebe6d3b9a31877683c1282db40f4a.webp",
+        "score": 85
+      }
+    },
+    {
+      "codigo_novo": "32093",
+      "qtd": 159.58,
+      "descricao_erp": "REVESTIMENTO 33X59 TAIKO MR \"A\" (2,02)RE",
+      "formato": "33x59",
+      "ficha_propria_historica": {
+        "tipo": "ficha_historica_lookup",
+        "codigo": "INDF-133",
+        "modelo": "Taiko Mr",
+        "marca": "Formigres",
+        "fabricante": "Grupo Formigres",
+        "url": "https://www.formigres.com.br/produto/57",
+        "imagem": "https://www.formigres.com.br/uploads/produtos/formigres/taikomrhd34x60-acetinado.jpg",
+        "imagens_json": [
+          "https://www.formigres.com.br/uploads/produtos/formigres/taikomrhd34x60-acetinado.jpg",
+          "https://www.formigres.com.br/uploads/produtos/formigres/amb-taikomrhd34x59.jpg",
+          "https://www.formigres.com.br/uploads/produtos/formigres/taikomrhd34x60-faces.jpg"
+        ]
+      },
+      "irmao_recomendado": {
+        "codigo": "32092",
+        "modelo": "Taiko Cafe",
+        "formato": "33x59",
+        "marca": "Formigres",
+        "fabricante": "Grupo Formigres",
+        "url": "https://www.formigres.com.br/produto/55",
+        "imagem": "https://www.formigres.com.br/uploads/produtos/formigres/taikocafehd34x60-acetinado.jpg",
+        "score": 95
+      }
+    },
+    {
+      "codigo_novo": "33115",
+      "qtd": 1945.09,
+      "descricao_erp": "PISO 57X57 THEO HD \"A\" (2,59) PEI LB JUN",
+      "formato": "57x57",
+      "ficha_propria_historica": {
+        "tipo": "ficha_historica_mesmo_codigo",
+        "codigo": "INDF-105",
+        "modelo": "Theo",
+        "marca": "Cecafi",
+        "fabricante": "Carmelo Fior",
+        "url": "https://www.carmelofior.com.br/produto/theo",
+        "imagem": "https://www.carmelofior.com.br/public/images/product/0520543f3acb30b8c3e563372061cd33.webp",
+        "imagens_json": [
+          "https://www.carmelofior.com.br/public/images/product/0520543f3acb30b8c3e563372061cd33.webp",
+          "https://www.carmelofior.com.br/public/images/product/366bb8da2342258e117746601d55bb9c.webp"
+        ]
+      },
+      "irmao_recomendado": {
+        "codigo": "33200",
+        "modelo": "Branco Neve",
+        "formato": "57x57",
+        "marca": "Cecafi",
+        "fabricante": "Carmelo Fior",
+        "url": "https://www.carmelofior.com.br/produto/branco-neve-57x57",
+        "imagem": "https://www.carmelofior.com.br/public/images/product/b6b0522dd57e8938f4181cf150ecefef.webp",
+        "score": 80
+      }
+    },
+    {
+      "codigo_novo": "34797",
+      "qtd": 181.64,
+      "descricao_erp": "PISO 22X90 SUGI BAN CARV RELEV//OUTS \"A\"",
+      "formato": "22x90",
+      "ficha_propria_historica": {
+        "tipo": "ficha_historica_lookup",
+        "codigo": "INDF-043",
+        "modelo": "Sugi Ban Carv",
+        "marca": "Lume",
+        "fabricante": "Lume Cerâmica",
+        "url": "https://lumeceramica.com.br/portfolio-item/sugi-ban-carvalho-2/",
+        "imagem": "https://lumeceramica.com.br/wp-content/uploads/2026/07/Sugi-Ban-Perfil-Site.jpg"
+      },
+      "irmao_recomendado": {
+        "codigo": "",
+        "modelo": "",
+        "formato": "22x90",
+        "marca": "Lume",
+        "fabricante": "Lume Cerâmica",
+        "url": "https://lumeceramica.com.br/portfolio-item/sugi-ban-carvalho-2/",
+        "imagem": "https://lumeceramica.com.br/wp-content/uploads/2026/07/Sugi-Ban-Perfil-Site.jpg",
+        "score": 90
+      }
+    }
+  ]
+}

@@ -1,8 +1,8 @@
 {
-  "geradoEm": "2026-12-10T19:21:00.253Z",
+  "geradoEm": "2026-12-23T15:40:20.228Z",
   "fonte": "/workspace/files/pagleve/fonte/PRE_OS_0973.pdf",
   "tipo": "pre_os",
-  "count": 251,
+  "count": 262,
   "itens": [
     {
       "codigo_siah": "19919",
@@ -671,6 +671,12 @@
       "descricao_norm": "PISO 70X70 R70601 ROCHAPRIME A 3 43 RT MATE PEI4 ROCHAPRIME ROCHAMAXX ROCHAPRIME"
     },
     {
+      "codigo_siah": "31896",
+      "descricao": "PISO 57X57 CIMENTO MATE \"A\" (3,30) PEI 4",
+      "preco_varejo_m2": 32,
+      "descricao_norm": "PISO 57X57 CIMENTO MATE A 3 30 PEI 4"
+    },
+    {
       "codigo_siah": "31918",
       "descricao": "PISO 82X82 BIANCO SUPREME ROCHAMAXX (2,70) RT POLIDO PEI LC ROCHAPRIME",
       "preco_varejo_m2": 59.5,
@@ -717,6 +723,12 @@
       "descricao": "32093",
       "preco_varejo_m2": 38.9,
       "descricao_norm": "32093"
+    },
+    {
+      "codigo_siah": "32093",
+      "descricao": "REVESTIMENTO 33X59 TAIKO MR \"A\" (2,02)RE",
+      "preco_varejo_m2": 37.9,
+      "descricao_norm": "REVESTIMENTO 33X59 TAIKO MR A 2 02 RE"
     },
     {
       "codigo_siah": "32094",
@@ -921,6 +933,12 @@
       "descricao": "PISO 70X70 R70631 ROCHAPRIME \"A\" (3,43)RT ACETINADOROCHAPRIME PEI4 ROCHAPRIME",
       "preco_varejo_m2": 39.9,
       "descricao_norm": "PISO 70X70 R70631 ROCHAPRIME A 3 43 RT ACETINADOROCHAPRIME PEI4 ROCHAPRIME"
+    },
+    {
+      "codigo_siah": "33115",
+      "descricao": "PISO 57X57 THEO HD \"A\" (2,59) PEI LB JUN",
+      "preco_varejo_m2": 32.9,
+      "descricao_norm": "PISO 57X57 THEO HD A 2 59 PEI LB JUN"
     },
     {
       "codigo_siah": "33200",
@@ -1193,6 +1211,12 @@
       "descricao_norm": "PISO 75X75 ASPHALT A 2 25 ACETINADO RT PEI LC JUNTA 2MM FIOR"
     },
     {
+      "codigo_siah": "34797",
+      "descricao": "PISO 22X90 SUGI BAN CARV RELEV//OUTS \"A\"",
+      "preco_varejo_m2": 49.9,
+      "descricao_norm": "PISO 22X90 SUGI BAN CARV RELEV OUTS A"
+    },
+    {
       "codigo_siah": "35039",
       "descricao": "PISO 61X116 FENIX HD ROCHAMAXX (2,83) RT POLIDO PEIROCHAPRIME LC ROCHAPRIME",
       "preco_varejo_m2": 59.9,
@@ -1239,6 +1263,41 @@
       "descricao": "PISO 82X82 GRAN COTTON ROCHAMAXX (2,70) RET POLIDO PEI LC ROCHAPRIME",
       "preco_varejo_m2": 59.5,
       "descricao_norm": "PISO 82X82 GRAN COTTON ROCHAMAXX 2 70 RET POLIDO PEI LC ROCHAPRIME"
+    },
+    {
+      "codigo_siah": "35084",
+      "descricao": "PISO 53X53 CLASSIC NAVONA BROWN \"A\"(2,53) RET RUST PEI LG",
+      "preco_varejo_m2": 36
+    },
+    {
+      "codigo_siah": "35107",
+      "descricao": "PORCELANATO 56X113 ROCK FACE TRULLI  (2,50) RET MATE PEI:LF",
+      "preco_varejo_m2": 99.9
+    },
+    {
+      "codigo_siah": "35108",
+      "descricao": "PORCELANATO 56X113 PIETRA DI TRULLI  (2,50) RET MATE PEI:LF",
+      "preco_varejo_m2": 99.9
+    },
+    {
+      "codigo_siah": "35142",
+      "descricao": "REVESTIMENTO 31X54 OASIS GRANADA (1,51) RETA ESM PEI: LF",
+      "preco_varejo_m2": 46.9
+    },
+    {
+      "codigo_siah": "35143",
+      "descricao": "REVESTIMENTO 31X54 OASIS ÁVILA (1,51) RETA ESM PEI: LF",
+      "preco_varejo_m2": 46.9
+    },
+    {
+      "codigo_siah": "35145",
+      "descricao": "REVESTIMENTO 31X54 OASIS TULUM (1,51) RÚSTICO PEI: LF",
+      "preco_varejo_m2": 46.9
+    },
+    {
+      "codigo_siah": "35169",
+      "descricao": "PISO 53X53 CLASSIC MARMO \"A\"(2,53) RET ACET PEI:LD",
+      "preco_varejo_m2": 36
     },
     {
       "codigo_siah": "35397",
