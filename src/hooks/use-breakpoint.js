@@ -41,10 +41,16 @@ export function canUseHoverSidebar() {
   return window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 }
 
-/** compact = menu de baixo; sidebar = menu lateral (só com rato). */
-export function resolveShell(layout, hoverSidebar) {
+/**
+ * compact = menu de baixo; sidebar = menu lateral.
+ * Monitor (≥1024px): sidebar mesmo sem `pointer: fine` (portátil touchscreen, etc.).
+ * Tablet em paisagem sem rato: mantém menu de baixo (não há hover para recolher).
+ */
+export function resolveShell(layout, hoverSidebar, width) {
+  if (layout !== 'desktop') return 'compact';
+  if (width >= DESKTOP_MIN) return 'sidebar';
   if (!hoverSidebar) return 'compact';
-  return layout === 'desktop' ? 'sidebar' : 'compact';
+  return 'sidebar';
 }
 
 /** Legado: phone | tablet | desktop por largura só. */
@@ -80,7 +86,7 @@ function readViewport() {
     height,
     layout,
     breakpoint: resolveBreakpoint(width),
-    shell: resolveShell(layout, hoverSidebar),
+    shell: resolveShell(layout, hoverSidebar, width),
   };
 }
 
