@@ -5224,6 +5224,17 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     }
     let pdfThumbsCache = null;
     let pdfThumbsFetchPromise = null;
+    function resolveCatalogAssetUrl(rel) {
+      if (!rel) return '';
+      if (/^https?:\\/\\//i.test(rel)) return rel;
+      const rootPath = '/' + String(rel).replace(/^\\.\\//, '').replace(/^\\//, '');
+      if (location.protocol === 'file:') {
+        try {
+          return new URL(String(rel).replace(/^\\//, ''), location.href).href;
+        } catch { /* ignore */ }
+      }
+      return rootPath;
+    }
     function loadPdfThumbs() {
       if (pdfThumbsCache) return pdfThumbsCache;
       try {
@@ -5242,7 +5253,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const rel = CFG && CFG.pdfThumbsUrl;
       if (!rel) return base;
       if (!pdfThumbsFetchPromise) {
-        pdfThumbsFetchPromise = fetch(rel, { cache: 'force-cache' })
+        const thumbsUrl = resolveCatalogAssetUrl(rel);
+        pdfThumbsFetchPromise = fetch(thumbsUrl, { cache: 'force-cache' })
           .then((res) => (res.ok ? res.json() : {}))
           .catch(() => ({}));
       }
