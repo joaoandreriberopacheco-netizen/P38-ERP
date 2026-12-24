@@ -4,7 +4,9 @@ Referências visuais em `docs/exports/`:
 
 | Ficheiro | Uso |
 |----------|-----|
-| `smart-supply-desktop-dark-v2-sugestao.jpg` | **Alvo UI** modo escuro + coluna Sugestão |
+| `smart-supply-desktop-dark-v2-sugestao.jpg` | Mockup escuro + coluna Sugestão |
+| `smart-supply-cotacao-dialog-click.jpg` | Diálogo «Cotações abertas» (clique na coluna Cot.) |
+| `smart-supply-desktop-dark-v2-sugestao.jpg` | **Alvo UI** modo escuro (grelha) |
 | `smart-supply-desktop-dark-reference.jpg` | Mockup escuro v1 (sem Sugestão) |
 | `smart-supply-desktop-reference.jpg` | Variante clara (rascunho inicial) |
 | `smart-supply-desktop-dark-reference.html` | Pré-visualização local (atualizar img se necessário) |
@@ -23,7 +25,8 @@ Referências visuais em `docs/exports/`:
 - **Estoque virtual:** pedido **aprovado** e **não recepcionado** soma ao físico (sem ETA).
 - **Efetivo** = físico + virtual (toggle «Estoque virtual» ligado por defeito).
 - **PF<sub>30</sub>** = efetivo − média×30.
-- **Lista → cotação:** quantidade sugerida = `max(0, −PF) + média×20` (editável na bandeja).
+- **Sugestão (coluna):** mesma fórmula da lista — `max(0, −PF) + média×20`; tooltip explica **30d + 20d = até 50d de venda**.
+- **Lista → cotação:** copia a sugestão das linhas marcadas (editável na bandeja).
 - **Cotação:** rascunho sem fornecedor obrigatório; logística assume recepção ~20d (regra de equipa, exceções no chão).
 
 ## Integração compra
