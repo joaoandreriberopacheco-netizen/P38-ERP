@@ -18,7 +18,8 @@ Referências visuais em `docs/exports/`:
 4. **Estoque** — físico; sublinha `+N virt` quando há pendente aprovado.
 5. **Média/dia** — velocidade (base para PF e cotação).
 6. **Ponto futuro (30d)** — projeção com estoque efetivo.
-7. **Sugestão** — quantidade a pedir (`max(0, −PF) + média×20`). **Hover só no título da coluna** (ícone ⓘ no header): *até **50 dias de venda** — horizonte PF (**30d**) + colchão (**20d**).* Células sem tooltip.
+7. **Sugestão** — quantidade **calculada pelo sistema** (`max(0, −PF) + média×20`), **somente leitura** na grelha. **Hover só no título** (ⓘ): *até **50 dias de venda** (30d + 20d).*
+8. **Qtd. comprador** (coluna extra, folha) — opcional. **Vazia** → usa a Sugestão. **Preenchida** → **sobrescreve** para lista/cotação/envio. Relatórios guardam **Sugerida** + **Efetiva** (comprador ou igual à sugerida).
 
 ### Diálogo «Cotações abertas» (clique em Cot. = 1)
 
