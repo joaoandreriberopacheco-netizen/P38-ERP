@@ -16,7 +16,7 @@ import { ShoppingCart, PlusCircle, Search, Edit, Eye, Truck, DollarSign, Calenda
 import { format, startOfDay, endOfDay, isWithinInterval, parseISO } from 'date-fns';
 import { toast } from 'sonner';
 import PedidoCompraForm from '../components/compras/PedidoCompraForm';
-import SugestaoCompra from '../components/compras/SugestaoCompra';
+import SmartSupply from '@/components/compras/SmartSupply';
 import CotacoesManager from '../components/compras/CotacoesManager';
 import ImportadorNotaFiscal from '../components/compras/ImportadorNotaFiscal';
 import GestaoCodigosConferencia from '../components/logistica/GestaoCodigosConferencia';
@@ -389,7 +389,7 @@ export default function ComprasPage() {
   };
 
   const tabs = [
-    { value: 'sugestoes', label: 'Sugestões', icon: ShoppingCart },
+    { value: 'sugestoes', label: 'SMART SUPPLY', icon: ShoppingCart },
     { value: 'cotacoes', label: 'Cotações', icon: FileText },
     { value: 'pedidos', label: 'Pedidos', icon: DollarSign },
     { value: 'hub-logistico', label: 'Hub Logístico', icon: Truck },
@@ -450,7 +450,7 @@ export default function ComprasPage() {
             : 'px-4 md:px-0 pt-4 min-w-0 max-w-full overflow-x-clip',
         )}
       >
-        {activeTab === 'sugestoes' && <SugestaoCompra key={sugestaoKey} />}
+        {activeTab === 'sugestoes' && <SmartSupply key={sugestaoKey} />}
         {activeTab === 'cotacoes' && <CotacoesManager />}
         {activeTab === 'pedidos' && <PedidosCompraTab />}
         {activeTab === 'hub-logistico' && (

@@ -10,7 +10,12 @@ import {
   TREE_GRID_EXPAND_ALL_LEVEL,
 } from '@/components/produtos/treegrid/useTreeGrid';
 import { cn } from '@/components/utils';
-import { p38Table } from '@/lib/p38TableSurfaces';
+import {
+  smartSupplyBodyCell,
+  smartSupplyHeadCell,
+  smartSupplyInputClass,
+  smartSupplyRow,
+} from '@/components/compras/smartSupplyTheme';
 import { formatCatalogMedia30d } from '@/lib/catalogSalesVelocity';
 import { sugestaoProjecaoEstoque30dTexto } from '@/lib/calcularSugestaoCompraVelocidade';
 import { formatEstoqueApresentacao, formatQuantidadeCatalogoApresentacao } from '@/lib/productUnits';
@@ -145,17 +150,19 @@ export default function SmartSupplyTreeGrid({
 
   return (
     <TooltipProvider>
-      <div className="rounded-xl border border-border/50 dark:border-[#2A3441] bg-card dark:bg-[#12181F] overflow-auto max-h-[min(70vh,720px)]">
-        <table className="w-full text-xs min-w-[960px]">
-          <thead className={cn(p38Table.headerSolid, 'sticky top-0 z-10')}>
-            <tr className="border-b border-border/40">
-              <th className="w-10 p-2" aria-label="Status" />
-              <th className="w-10 p-2 text-center">Cot.</th>
-              <th className="text-left p-2 min-w-[200px]">Descrição (consolidada)</th>
-              <th className="text-right p-2 w-24">Estoque</th>
-              <th className="text-right p-2 w-24">Média/dia</th>
-              <th className="text-right p-2 w-28">Ponto Futuro</th>
-              <th className="text-right p-2 w-28">
+      <div className="overflow-auto max-h-[min(calc(100vh-16rem),780px)] min-w-0">
+        <table className="w-full min-w-[920px] border-collapse">
+          <thead className="sticky top-0 z-10 bg-background/95 dark:bg-[#0B0F14]/95 backdrop-blur-sm">
+            <tr className="border-b border-border/10 dark:border-white/[0.08]">
+              <th className={cn(smartSupplyHeadCell, 'w-9')} aria-label="Status" />
+              <th className={cn(smartSupplyHeadCell, 'w-9 text-center')}>Cot.</th>
+              <th className={cn(smartSupplyHeadCell, 'text-left min-w-[220px]')}>
+                Descrição (consolidada)
+              </th>
+              <th className={cn(smartSupplyHeadCell, 'text-right w-24')}>Estoque</th>
+              <th className={cn(smartSupplyHeadCell, 'text-right w-24')}>Média/dia</th>
+              <th className={cn(smartSupplyHeadCell, 'text-right w-28')}>Ponto Futuro</th>
+              <th className={cn(smartSupplyHeadCell, 'text-right w-32')}>
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <span className="inline-flex items-center justify-end gap-1 cursor-help w-full">
@@ -169,7 +176,7 @@ export default function SmartSupplyTreeGrid({
                   </TooltipContent>
                 </Tooltip>
               </th>
-              <th className="text-right p-2 w-28">Qtd ajustada</th>
+              <th className={cn(smartSupplyHeadCell, 'text-right w-28')}>Qtd ajustada</th>
             </tr>
           </thead>
           <tbody>
@@ -181,25 +188,25 @@ export default function SmartSupplyTreeGrid({
               if (isGroup) {
                 const agg = rollupGroupMetrics(row.node);
                 return (
-                  <tr key={row.key} className="border-b border-border/30 hover:bg-muted/20">
-                    <td className="p-2 text-center">
+                  <tr key={row.key} className={smartSupplyRow}>
+                    <td className={cn(smartSupplyBodyCell, 'text-center')}>
                       {agg ? <SupplyStatusLed tone={agg.led} /> : null}
                     </td>
                     <td />
-                    <td className="p-2" style={{ paddingLeft: 8 + depth * 16 }}>
+                    <td className={smartSupplyBodyCell} style={{ paddingLeft: 8 + depth * 16 }}>
                       <button
                         type="button"
-                        className="flex items-center gap-1.5 text-left font-medium uppercase tracking-wide"
+                        className="flex items-center gap-1.5 text-left font-medium text-foreground/85"
                         onClick={() => handleToggle(row.key)}
                       >
                         <ChevronRight className={cn('w-3.5 h-3.5 transition-transform', isExpanded && 'rotate-90')} />
                         {row.label}
                       </button>
                     </td>
-                    <td className="p-2 text-right tabular-nums text-muted-foreground">—</td>
-                    <td className="p-2 text-right text-muted-foreground">—</td>
-                    <td className="p-2 text-right text-muted-foreground">—</td>
-                    <td className="p-2 text-right text-muted-foreground">—</td>
+                    <td className={cn(smartSupplyBodyCell, 'text-right text-muted-foreground/50')}>—</td>
+                    <td className={cn(smartSupplyBodyCell, 'text-right text-muted-foreground/50')}>—</td>
+                    <td className={cn(smartSupplyBodyCell, 'text-right text-muted-foreground/50')}>—</td>
+                    <td className={cn(smartSupplyBodyCell, 'text-right text-muted-foreground/50')}>—</td>
                     <td />
                   </tr>
                 );
@@ -218,11 +225,11 @@ export default function SmartSupplyTreeGrid({
               const pfNeg = ss.pontoFuturoBase < 0;
 
               return (
-                <tr key={row.key} className="border-b border-border/20 hover:bg-muted/15 h-9">
-                  <td className="p-2 text-center">
+                <tr key={row.key} className={cn(smartSupplyRow, 'h-9')}>
+                  <td className={cn(smartSupplyBodyCell, 'text-center')}>
                     <SupplyStatusLed tone={ss.led} />
                   </td>
-                  <td className="p-2 text-center">
+                  <td className={cn(smartSupplyBodyCell, 'text-center')}>
                     {emCot ? (
                       <button
                         type="button"
@@ -234,8 +241,8 @@ export default function SmartSupplyTreeGrid({
                       <span className="text-muted-foreground/30">·</span>
                     )}
                   </td>
-                  <td className="p-2 min-w-0" style={{ paddingLeft: 8 + depth * 16 + 20 }}>
-                    <div className="truncate text-muted-foreground">
+                  <td className={cn(smartSupplyBodyCell, 'min-w-0')} style={{ paddingLeft: 8 + depth * 16 + 20 }}>
+                    <div className="truncate text-foreground/80">
                       {p.campo_hierarquico_5 || p.nome}
                     </div>
                   </td>
@@ -247,16 +254,17 @@ export default function SmartSupplyTreeGrid({
                       </span>
                     ) : null}
                   </td>
-                  <td className="p-2 text-right tabular-nums">{mediaTxt}</td>
+                  <td className={cn(smartSupplyBodyCell, 'text-right')}>{mediaTxt}</td>
                   <td
                     className={cn(
-                      'p-2 text-right tabular-nums font-medium',
+                      smartSupplyBodyCell,
+                      'text-right font-medium',
                       pfNeg && 'text-red-600 dark:text-red-400',
                     )}
                   >
                     {fmtPf(p, ss.pontoFuturoBase)}
                   </td>
-                  <td className="p-2 text-right tabular-nums text-orange-600 dark:text-orange-400">
+                  <td className={cn(smartSupplyBodyCell, 'text-right text-orange-600 dark:text-orange-400')}>
                     {ss.sugestaoCompraBase > 0 ? (
                       <>
                         {sugDisp.quantidade}
@@ -266,9 +274,9 @@ export default function SmartSupplyTreeGrid({
                       '—'
                     )}
                   </td>
-                  <td className="p-2">
+                  <td className={smartSupplyBodyCell}>
                     <Input
-                      className="h-7 text-right text-xs tabular-nums ml-auto w-20"
+                      className={smartSupplyInputClass}
                       placeholder="—"
                       value={qtdAjustada[p.id] ?? ''}
                       onChange={(e) => onQtdAjustadaChange?.(p.id, e.target.value)}

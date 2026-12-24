@@ -28,6 +28,10 @@ import { mergeCotacaoItemsByProduct } from '@/lib/cotacaoExpressUtils';
 import { buildSnapshotExibicaoComercial, resolveCommercialDisplay } from '@/lib/productUnits';
 import { readPortalSupplyBridge } from '@/lib/hierarquiaPortal/portalSupplyBridge';
 import { SMART_SUPPLY_TITLE } from '@/config/smartSupplyFlags';
+import {
+  SMART_SUPPLY_FONT,
+  smartSupplyShellClass,
+} from '@/components/compras/smartSupplyTheme';
 
 function buildCotacaoItemFromProduto(produto, qtdBaseEfetiva, qtdSugeridaSistema) {
   const snap = buildSnapshotExibicaoComercial(produto);
@@ -186,29 +190,27 @@ export default function SmartSupply() {
 
   return (
     <div
-      className={cn(
-        'flex flex-col gap-3 min-h-0',
-        'dark:bg-[#0B0F14] dark:rounded-xl dark:p-3',
-      )}
+      className={cn('flex flex-col gap-4 min-h-0', smartSupplyShellClass)}
+      style={{ fontFamily: SMART_SUPPLY_FONT }}
       data-pulse-sensor="smart-supply.shell"
     >
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <Input
           placeholder="Buscar na árvore"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="max-w-xs h-9 dark:bg-[#161D26] dark:border-[#2A3441]"
+          className="max-w-sm h-9 flex-1 min-w-[200px] bg-muted/20 dark:bg-white/[0.04] border-border/20 dark:border-white/[0.08] rounded-md shadow-none focus-visible:ring-1 focus-visible:ring-orange-500/30"
         />
-        <Label className="flex items-center gap-2 text-xs cursor-pointer">
+        <Label className="flex items-center gap-2 text-[12px] text-muted-foreground cursor-pointer">
           <Switch checked={somenteAlertas} onCheckedChange={setSomenteAlertas} />
           <AlertCircle className="w-3.5 h-3.5 text-red-500" />
           Só alertas
         </Label>
-        <Label className="flex items-center gap-2 text-xs cursor-pointer">
+        <Label className="flex items-center gap-2 text-[12px] text-muted-foreground cursor-pointer">
           <Switch checked={estoqueVirtual} onCheckedChange={setEstoqueVirtual} />
           Estoque virtual
         </Label>
-        <Label className="flex items-center gap-2 text-xs cursor-pointer">
+        <Label className="flex items-center gap-2 text-[12px] text-muted-foreground cursor-pointer">
           <Switch checked={incluirJaEmCotacao} onCheckedChange={setIncluirJaEmCotacao} />
           Incluir já em cotação
         </Label>
@@ -236,7 +238,7 @@ export default function SmartSupply() {
         />
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border/50 dark:border-[#2A3441] dark:bg-[#1A2230] px-3 py-2 sticky bottom-0">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/10 dark:border-white/[0.08] pt-3 mt-1 sticky bottom-0 bg-background/90 dark:bg-[#0B0F14]/90 backdrop-blur-sm">
         <span className="text-xs text-muted-foreground">
           Lista de compras: <strong>{candidatosEnvio.length}</strong> item(ns)
           {ignoradosCotacao > 0 ? ` · ${ignoradosCotacao} ignorado(s) (já em cotação)` : ''}
