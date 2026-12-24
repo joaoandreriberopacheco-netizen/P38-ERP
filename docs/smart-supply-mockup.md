@@ -4,9 +4,8 @@ Referências visuais em `docs/exports/`:
 
 | Ficheiro | Uso |
 |----------|-----|
-| `smart-supply-desktop-dark-v2-sugestao.jpg` | Mockup escuro + coluna Sugestão |
+| `smart-supply-desktop-dark-v2-sugestao.jpg` | **Alvo UI** — grelha escura + Sugestão |
 | `smart-supply-cotacao-dialog-click.jpg` | Diálogo «Cotações abertas» (clique na coluna Cot.) |
-| `smart-supply-desktop-dark-v2-sugestao.jpg` | **Alvo UI** modo escuro (grelha) |
 | `smart-supply-desktop-dark-reference.jpg` | Mockup escuro v1 (sem Sugestão) |
 | `smart-supply-desktop-reference.jpg` | Variante clara (rascunho inicial) |
 | `smart-supply-desktop-dark-reference.html` | Pré-visualização local (atualizar img se necessário) |
@@ -14,11 +13,20 @@ Referências visuais em `docs/exports/`:
 ## Colunas (tree grid)
 
 1. **LED** — semáforo à esquerda (🔴 ruptura · 🟡 PF 30d ruim · ⚪ ok), sobe nos ramos.
-2. **Descrição (consolidada)** — árvore camp hier 01–05 (fase 1); depois 4×3.
-3. **Estoque** — físico; sublinha `+N virt` quando há pendente aprovado.
-4. **Média/dia** — velocidade (base para PF e cotação).
-5. **Ponto futuro (30d)** — projeção com estoque efetivo.
-6. **Sugestão** — quantidade a pedir na unidade vitrine (`max(0, −PF) + média×20`), editável ao ir para a lista. **Hover / tooltip:** *«Equivalente a até **50 dias de venda**: cobre o horizonte do PF (**30d**) + **20d** de colchão (regra logística).»* No cenário **efetivo ≈ 0**, a sugestão ≈ `média×50`.
+2. **Cot.** (binário, folha) — `0` vazio; `1` indicador âmbar clicável se o SKU está em cotação **aberta** (`Rascunho` | `Em Análise`, ver `COTACAO_ABERTA_STATUSES`). **Clique** abre diálogo (não hover).
+3. **Descrição (consolidada)** — árvore camp hier 01–05 (fase 1); depois 4×3.
+4. **Estoque** — físico; sublinha `+N virt` quando há pendente aprovado.
+5. **Média/dia** — velocidade (base para PF e cotação).
+6. **Ponto futuro (30d)** — projeção com estoque efetivo.
+7. **Sugestão** — quantidade a pedir (`max(0, −PF) + média×20`). **Hover** no cabeçalho/célula: *até **50 dias de venda** (PF **30d** + colchão **20d**).*
+
+### Diálogo «Cotações abertas» (clique em Cot. = 1)
+
+- Título: SKU / descrição curta.
+- Lista: `numero` · status · qtd · data · **Abrir** (vai à cotação).
+- Rodapé: total em cotações; comparação com **Sugestão** Smart Supply (se já cobre, nota «só acompanhar»).
+- Acções: **Adicionar sugestão à COT-…** (rascunho preferencial), **Criar nova cotação**, **Cancelar**.
+- Cot. = 0: célula não clicável.
 
 ## Regras de negócio v1 (contrato de simplicidade)
 
@@ -29,6 +37,13 @@ Referências visuais em `docs/exports/`:
 - **Lista → cotação:** copia a sugestão das linhas marcadas (editável na bandeja).
 - **Cotação:** rascunho sem fornecedor obrigatório; logística assume recepção ~20d (regra de equipa, exceções no chão).
 
+## Envio para cotação (quem entra)
+
+- Universo = **filtros activos** → folhas com **Sugestão > 0** (árvore recolhida não esconde folhas do recorte).
+- **Por defeito:** excluir SKUs com **Cot. = 1** (já em cotação aberta).
+- Chip opcional: **Incluir já em cotação**.
+- Resumo no envio: *N novos · M ignorados (em cotação)*.
+
 ## Integração compra
 
-Bandeja fixa **Lista de compras** → botão **Enviar para cotação (N)**.
+Bandeja **Lista de compras** → **Enviar para cotação (N)** (quantidades editáveis).
