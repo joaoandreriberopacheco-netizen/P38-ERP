@@ -28,10 +28,26 @@ import { mergeCotacaoItemsByProduct } from '@/lib/cotacaoExpressUtils';
 import { buildSnapshotExibicaoComercial, resolveCommercialDisplay } from '@/lib/productUnits';
 import { readPortalSupplyBridge } from '@/lib/hierarquiaPortal/portalSupplyBridge';
 import { SMART_SUPPLY_TITLE } from '@/config/smartSupplyFlags';
+import SmartSupplyLevelControl from '@/components/compras/SmartSupplyLevelControl';
+import { TREE_GRID_EXPAND_ALL_LEVEL } from '@/components/produtos/treegrid/LevelControl';
 import {
-  SMART_SUPPLY_FONT,
+  smartSupplySearchClass,
   smartSupplyShellClass,
+  smartSupplyStatsClass,
 } from '@/components/compras/smartSupplyTheme';
+
+const SMART_SUPPLY_TREE_LEVEL_KEY = 'smartSupply.treeLevel';
+
+function readSmartSupplyTreeLevel() {
+  try {
+    const v = parseInt(localStorage.getItem(SMART_SUPPLY_TREE_LEVEL_KEY), 10);
+    if (v >= 1 && v <= 4) return v;
+    if (v === TREE_GRID_EXPAND_ALL_LEVEL) return v;
+  } catch {
+    /* ignore */
+  }
+  return 3;
+}
 
 function buildCotacaoItemFromProduto(produto, qtdBaseEfetiva, qtdSugeridaSistema) {
   const snap = buildSnapshotExibicaoComercial(produto);
@@ -58,7 +74,28 @@ export default function SmartSupply() {
   const [qtdAjustada, setQtdAjustada] = useState({});
   const [cotDialog, setCotDialog] = useState(null);
   const [enviando, setEnviando] = useState(false);
+  const [treeLevel, setTreeLevel] = useState(readSmartSupplyTreeLevel);
   const { toast } = useToast();
+
+  const handleTreeLevelChange = useCallback((level) => {
+    setTreeLevel(level);
+    try {
+      localStorage.setItem(SMART_SUPPLY_TREE_LEVEL_KEY, String(level));
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
+  const layoutStats = useMemo(() => {
+    let total = 0;
+    let abaixoPf = 0;
+    for (const p of produtos) {
+      if (!p?._smartSupply) continue;
+      total += 1;
+      if (produtoSmartSupplyEmAlerta(p)) abaixoPf += 1;
+    }
+    return { total, abaixoPf };
+  }, [produtos]);
 
   const loadData = useCallback(async () => {
     setIsLoading(true);
@@ -190,33 +227,61 @@ export default function SmartSupply() {
 
   return (
     <div
-      className={cn('flex flex-col gap-4 min-h-0', smartSupplyShellClass)}
-      style={{ fontFamily: SMART_SUPPLY_FONT }}
+      data-preserve-case="true"
+      className={cn(
+        'dark flex flex-col gap-3 min-h-0 text-[#c9d1d9]',
+        smartSupplyShellClass,
+      )}
+      style={{ colorScheme: 'dark' }}
       data-pulse-sensor="smart-supply.shell"
     >
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <Input
-          placeholder="Buscar na árvore"
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          className="max-w-sm h-9 flex-1 min-w-[200px] bg-muted/20 dark:bg-white/[0.04] border-border/20 dark:border-white/[0.08] rounded-md shadow-none focus-visible:ring-1 focus-visible:ring-orange-500/30"
-        />
-        <Label className="flex items-center gap-2 text-[12px] text-muted-foreground cursor-pointer">
-          <Switch checked={somenteAlertas} onCheckedChange={setSomenteAlertas} />
-          <AlertCircle className="w-3.5 h-3.5 text-red-500" />
-          Só alertas
-        </Label>
-        <Label className="flex items-center gap-2 text-[12px] text-muted-foreground cursor-pointer">
-          <Switch checked={estoqueVirtual} onCheckedChange={setEstoqueVirtual} />
-          Estoque virtual
-        </Label>
-        <Label className="flex items-center gap-2 text-[12px] text-muted-foreground cursor-pointer">
-          <Switch checked={incluirJaEmCotacao} onCheckedChange={setIncluirJaEmCotacao} />
-          Incluir já em cotação
-        </Label>
-        <Button variant="ghost" size="sm" onClick={loadData} disabled={isLoading}>
-          <RefreshCw className={cn('w-4 h-4', isLoading && 'animate-spin')} />
-        </Button>
+      <div className={cn('flex flex-wrap items-baseline gap-x-5 gap-y-1', smartSupplyStatsClass)}>
+        <span>
+          <span className="text-[#e6edf3] font-semibold">{layoutStats.total.toLocaleString('pt-BR')}</span>
+          {' '}
+          itens
+        </span>
+        <span>
+          <span className="text-red-400 font-semibold">{layoutStats.abaixoPf.toLocaleString('pt-BR')}</span>
+          {' '}
+          abaixo do ponto futuro
+        </span>
+      </div>
+
+      <Input
+        placeholder="Buscar na árvore"
+        value={searchTerm}
+        onChange={(e) => setSearchTerm(e.target.value)}
+        className={smartSupplySearchClass}
+        data-pulse-sensor="smart-supply.search"
+      />
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <Label className="flex items-center gap-2 text-[12px] text-[#8b949e] cursor-pointer normal-case">
+            <Switch checked={somenteAlertas} onCheckedChange={setSomenteAlertas} />
+            <AlertCircle className="w-3.5 h-3.5 text-red-500" />
+            Só alertas
+          </Label>
+          <Label className="flex items-center gap-2 text-[12px] text-[#8b949e] cursor-pointer normal-case">
+            <Switch checked={estoqueVirtual} onCheckedChange={setEstoqueVirtual} />
+            Estoque virtual
+          </Label>
+          <Label className="flex items-center gap-2 text-[12px] text-[#8b949e] cursor-pointer normal-case">
+            <Switch checked={incluirJaEmCotacao} onCheckedChange={setIncluirJaEmCotacao} />
+            Incluir já em cotação
+          </Label>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-8 w-8 p-0 text-[#8b949e] hover:text-[#e6edf3] hover:bg-white/[0.06]"
+            onClick={loadData}
+            disabled={isLoading}
+          >
+            <RefreshCw className={cn('w-4 h-4', isLoading && 'animate-spin')} />
+          </Button>
+        </div>
+        <SmartSupplyLevelControl level={treeLevel} onChange={handleTreeLevelChange} />
       </div>
 
       {isLoading ? (
@@ -224,6 +289,7 @@ export default function SmartSupply() {
       ) : (
         <SmartSupplyTreeGrid
           produtos={produtos}
+          treeLevel={treeLevel}
           cotacaoIndex={cotacaoIndex}
           somenteAlertas={somenteAlertas}
           searchTerm={searchTerm}
@@ -238,9 +304,10 @@ export default function SmartSupply() {
         />
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/10 dark:border-white/[0.08] pt-3 mt-1 sticky bottom-0 bg-background/90 dark:bg-[#0B0F14]/90 backdrop-blur-sm">
-        <span className="text-xs text-muted-foreground">
-          Lista de compras: <strong>{candidatosEnvio.length}</strong> item(ns)
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-3 mt-2 sticky bottom-0 bg-[#0B0F14]/95 backdrop-blur-sm z-10">
+        <span className="text-xs text-[#8b949e] normal-case">
+          Lista de compras:{' '}
+          <strong className="text-[#e6edf3] font-medium">{candidatosEnvio.length}</strong> item(ns)
           {ignoradosCotacao > 0 ? ` · ${ignoradosCotacao} ignorado(s) (já em cotação)` : ''}
         </span>
         <Button

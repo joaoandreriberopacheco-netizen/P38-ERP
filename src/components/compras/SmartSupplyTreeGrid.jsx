@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useCallback } from 'react';
+import React, { useMemo, useState, useCallback, useEffect } from 'react';
 import { ChevronRight, Info } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -7,7 +7,8 @@ import {
   mergeAdjacentDuplicateGroupHeaders,
   useCatalogTreeGrid,
   collectSkus,
-  TREE_GRID_EXPAND_ALL_LEVEL,
+  catalogProdutosStructureSig,
+  resolveExpandedKeysForMasterLevel,
 } from '@/components/produtos/treegrid/useTreeGrid';
 import { cn } from '@/components/utils';
 import {
@@ -93,26 +94,17 @@ export default function SmartSupplyTreeGrid({
 }) {
   const tree = useCatalogTreeGrid(produtos, { groupByCategory: false });
   const [expandedKeys, setExpandedKeys] = useState(() => new Set());
+  const structureSig = useMemo(
+    () => catalogProdutosStructureSig(produtos, { groupByCategory: false }),
+    [produtos],
+  );
 
-  const expandedForLevel = useMemo(() => {
-    if (treeLevel >= TREE_GRID_EXPAND_ALL_LEVEL) {
-      const keys = new Set();
-      const walk = (node, prefix = '') => {
-        for (const [key, child] of Object.entries(node)) {
-          if (key === '_rootSkus' || key === '_agg') continue;
-          const path = prefix ? `${prefix}\x00${key}` : key;
-          keys.add(path);
-          if (child && typeof child === 'object') walk(child, path);
-        }
-      };
-      walk(tree);
-      return keys;
-    }
-    return expandedKeys;
-  }, [tree, treeLevel, expandedKeys]);
+  useEffect(() => {
+    setExpandedKeys(resolveExpandedKeysForMasterLevel(tree, treeLevel, false));
+  }, [tree, treeLevel, structureSig]);
 
   const rows = useMemo(() => {
-    let flat = flattenTree(tree, expandedForLevel, '', 0, 'az', { groupByCategory: false });
+    let flat = flattenTree(tree, expandedKeys, '', 0, 'az', { groupByCategory: false });
     flat = mergeAdjacentDuplicateGroupHeaders(flat);
     const q = String(searchTerm || '').trim().toLowerCase();
     return flat.filter((row) => {
@@ -137,7 +129,7 @@ export default function SmartSupplyTreeGrid({
       }
       return true;
     });
-  }, [tree, expandedForLevel, somenteAlertas, searchTerm]);
+  }, [tree, expandedKeys, somenteAlertas, searchTerm]);
 
   const handleToggle = useCallback((key) => {
     setExpandedKeys((prev) => {
@@ -150,9 +142,9 @@ export default function SmartSupplyTreeGrid({
 
   return (
     <TooltipProvider>
-      <div className="overflow-auto max-h-[min(calc(100vh-16rem),780px)] min-w-0">
+      <div className="overflow-auto max-h-[min(calc(100vh-14rem),820px)] min-w-0 -mx-1 px-1">
         <table className="w-full min-w-[920px] border-collapse">
-          <thead className="sticky top-0 z-10 bg-background/95 dark:bg-[#0B0F14]/95 backdrop-blur-sm">
+          <thead className="sticky top-0 z-10 bg-[#0B0F14]/95 backdrop-blur-sm">
             <tr className="border-b border-border/10 dark:border-white/[0.08]">
               <th className={cn(smartSupplyHeadCell, 'w-9')} aria-label="Status" />
               <th className={cn(smartSupplyHeadCell, 'w-9 text-center')}>Cot.</th>
@@ -182,7 +174,7 @@ export default function SmartSupplyTreeGrid({
           <tbody>
             {rows.map((row) => {
               const isGroup = row.type === 'group';
-              const isExpanded = expandedForLevel.has(row.key);
+              const isExpanded = expandedKeys.has(row.key);
               const depth = Math.max(0, (row.level ?? 1) - 1);
 
               if (isGroup) {
@@ -203,10 +195,26 @@ export default function SmartSupplyTreeGrid({
                         {row.label}
                       </button>
                     </td>
-                    <td className={cn(smartSupplyBodyCell, 'text-right text-muted-foreground/50')}>—</td>
-                    <td className={cn(smartSupplyBodyCell, 'text-right text-muted-foreground/50')}>—</td>
-                    <td className={cn(smartSupplyBodyCell, 'text-right text-muted-foreground/50')}>—</td>
-                    <td className={cn(smartSupplyBodyCell, 'text-right text-muted-foreground/50')}>—</td>
+                    <td className={cn(smartSupplyBodyCell, 'text-right text-[#8b949e]')}>
+                      {agg ? agg.estoque.toLocaleString('pt-BR') : '—'}
+                    </td>
+                    <td className={cn(smartSupplyBodyCell, 'text-right text-[#8b949e]')}>—</td>
+                    <td
+                      className={cn(
+                        smartSupplyBodyCell,
+                        'text-right font-medium',
+                        agg?.pontoFuturoBase < 0 && 'text-red-400',
+                      )}
+                    >
+                      {agg && Number.isFinite(agg.pontoFuturoBase)
+                        ? agg.pontoFuturoBase.toLocaleString('pt-BR', { maximumFractionDigits: 0 })
+                        : '—'}
+                    </td>
+                    <td className={cn(smartSupplyBodyCell, 'text-right text-orange-400/90')}>
+                      {agg && agg.sugestaoCompraBase > 0
+                        ? agg.sugestaoCompraBase.toLocaleString('pt-BR', { maximumFractionDigits: 0 })
+                        : '—'}
+                    </td>
                     <td />
                   </tr>
                 );
@@ -242,7 +250,7 @@ export default function SmartSupplyTreeGrid({
                     )}
                   </td>
                   <td className={cn(smartSupplyBodyCell, 'min-w-0')} style={{ paddingLeft: 8 + depth * 16 + 20 }}>
-                    <div className="truncate text-foreground/80">
+                    <div className="truncate text-[#e6edf3]/90">
                       {p.campo_hierarquico_5 || p.nome}
                     </div>
                   </td>

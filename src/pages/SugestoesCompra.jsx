@@ -10,6 +10,7 @@ import {
 } from '@/config/smartSupplyFlags';
 import {
   SMART_SUPPLY_FONT,
+  smartSupplyPageRootClass,
   smartSupplyPageTitleClass,
   smartSupplyShellClass,
 } from '@/components/compras/smartSupplyTheme';
@@ -18,16 +19,22 @@ export default function SugestoesCompraPage() {
   const [sugestaoKey, setSugestaoKey] = useState(0);
 
   return (
-    <div className="min-h-screen bg-background dark:bg-[#0B0F14] pb-[var(--p38-scroll-pad-below-nav)] md:pb-6">
-      <div
-        className={cn('max-w-[1400px] mx-auto px-4 md:px-8 py-4 md:py-6 space-y-4', smartSupplyShellClass)}
-        style={{ fontFamily: SMART_SUPPLY_FONT }}
-      >
+    <div
+      data-preserve-case="true"
+      className={cn(
+        smartSupplyPageRootClass,
+        smartSupplyShellClass,
+        'pb-[var(--p38-scroll-pad-below-nav)] md:pb-6',
+      )}
+      style={{ fontFamily: SMART_SUPPLY_FONT, colorScheme: 'dark' }}
+    >
+      <div className="max-w-[1400px] mx-auto px-4 md:px-8 py-4 md:py-6 space-y-4">
         <P38PageHeader
           variant="page"
           title={SMART_SUPPLY_TITLE}
           description={SMART_SUPPLY_SUBTITLE}
           titleClassName={smartSupplyPageTitleClass}
+          className="[&_.p38-page-subtitle]:text-[#8b949e]"
         >
           <div className="flex flex-wrap gap-2 shrink-0">
             <ModeloCatalogoEntry className="shrink-0" />
