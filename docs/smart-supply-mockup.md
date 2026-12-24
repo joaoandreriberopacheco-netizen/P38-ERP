@@ -25,7 +25,7 @@ Referências visuais em `docs/exports/`:
 
 - Título: SKU / descrição curta.
 - Lista: `numero` · status · qtd · data · **Abrir** (vai à cotação).
-- Rodapé: total em cotações; comparação com **Sugestão** Smart Supply (se já cobre, nota «só acompanhar»).
+- Rodapé: total em cotações; comparação com **Sugestão de compra** (se já cobre, nota «só acompanhar»).
 - Acções: **Adicionar sugestão à COT-…** (rascunho preferencial), **Criar nova cotação**, **Cancelar**.
 - Cot. = 0: célula não clicável.
 
@@ -34,13 +34,13 @@ Referências visuais em `docs/exports/`:
 - **Estoque virtual:** pedido **aprovado** e **não recepcionado** soma ao físico (sem ETA).
 - **Efetivo** = físico + virtual (toggle «Estoque virtual» ligado por defeito).
 - **PF<sub>30</sub>** = efetivo − média×30.
-- **Sugestão (coluna):** mesma fórmula da lista — `max(0, −PF) + média×20`; explicação **30d + 20d** apenas no **hover do cabeçalho** da coluna.
+- **Sugestão de compra:** `max(0, −PF) + média×20`; explicação 50d só no **hover do cabeçalho** (ⓘ).
 - **Lista → cotação:** copia a sugestão das linhas marcadas (editável na bandeja).
 - **Cotação:** rascunho sem fornecedor obrigatório; logística assume recepção ~20d (regra de equipa, exceções no chão).
 
 ## Envio para cotação (quem entra)
 
-- Universo = **filtros activos** → folhas com **Sugestão > 0** (árvore recolhida não esconde folhas do recorte).
+- Universo = **filtros activos** → folhas com **Sugestão de compra > 0** (árvore recolhida não esconde folhas do recorte).
 - **Por defeito:** excluir SKUs com **Cot. = 1** (já em cotação aberta).
 - Chip opcional: **Incluir já em cotação**.
 - Resumo no envio: *N novos · M ignorados (em cotação)*.
@@ -49,18 +49,18 @@ Referências visuais em `docs/exports/`:
 
 Bandeja **Lista de compras** → **Enviar para cotação (N)**.
 
-### Sugestão vs coluna «Qtd. comprador» (override)
+### Sugestão de compra vs «Qtd ajustada» (override)
 
-| Qtd. comprador | O que vai para lista / cotação | Coluna Sugestão |
-|----------------|-------------------------------|-----------------|
-| vazia | valor da **Sugestão** | intacta (referência) |
-| preenchida | valor do **comprador** | **não muda** (continua o cálculo do sistema) |
+| Qtd ajustada | Vai para lista / cotação | Sugestão de compra |
+|--------------|--------------------------|-------------------|
+| vazia | valor da **Sugestão de compra** | intacta (referência) |
+| preenchida | valor **ajustado** | **não muda** (cálculo do sistema) |
 
-- **Efetiva** enviada = `coalesce(qtd_comprador, sugestao_sistema)`.
-- Bandeja pode repetir os dois campos ou só editar «Qtd. comprador».
+- **Efetiva** enviada = `coalesce(qtd_ajustada, sugestao_compra_sistema)`.
+- Bandeja pode repetir os dois campos ou só editar **Qtd ajustada**.
 
 ### Auditoria em relatórios
 
 - Gravar no envio: **`quantidade_sugerida_sistema`** (snapshot) + **`quantidade_efetiva`** (após override).
 - PDF/Excel: **Sugerida | Comprador | Efetiva | Δ** (omitir coluna Comprador se vazia em todo o lote).
-- Nota: *«Sugestão automática; override opcional na coluna Qtd. comprador.»*
+- Nota: *«Sugestão de compra automática; override opcional em Qtd ajustada.»*
