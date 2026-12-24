@@ -49,12 +49,18 @@ Referências visuais em `docs/exports/`:
 
 Bandeja **Lista de compras** → **Enviar para cotação (N)**.
 
-### Quantidade editável vs auditoria (relatórios)
+### Sugestão vs coluna «Qtd. comprador» (override)
 
-- Na UI, o comprador **pode alterar** a quantidade (bandeja, e opcionalmente inline na coluna Sugestão) por **intuição de mercado** — o sistema não bloqueia.
-- Ao gravar na cotação (ou no registo do envio Smart Supply), persistir **sempre dois valores** por linha:
-  - **`quantidade_sugerida_sistema`** — calculada por `max(0, −PF) + média×20` **no momento do envio** (imutável depois).
-  - **`quantidade`** / **`quantidade_comercial`** — o que o comprador **efetivamente** mandou (editável).
-- **Relatórios e PDFs** (cotação, ritmo de compra, export diretoria) mostram **as duas colunas** quando diferem, ex.: `Sugerida (sistema) | Pedida (comprador) | Δ`.
-- Tooltip/nota padrão nos relatórios: *«A sugestão é referência automática; a quantidade pedida é decisão do comprador.»*
-- Objetivo: **rastreabilidade** — não «culpar o sistema» se a reposição falhar após alteração manual.
+| Qtd. comprador | O que vai para lista / cotação | Coluna Sugestão |
+|----------------|-------------------------------|-----------------|
+| vazia | valor da **Sugestão** | intacta (referência) |
+| preenchida | valor do **comprador** | **não muda** (continua o cálculo do sistema) |
+
+- **Efetiva** enviada = `coalesce(qtd_comprador, sugestao_sistema)`.
+- Bandeja pode repetir os dois campos ou só editar «Qtd. comprador».
+
+### Auditoria em relatórios
+
+- Gravar no envio: **`quantidade_sugerida_sistema`** (snapshot) + **`quantidade_efetiva`** (após override).
+- PDF/Excel: **Sugerida | Comprador | Efetiva | Δ** (omitir coluna Comprador se vazia em todo o lote).
+- Nota: *«Sugestão automática; override opcional na coluna Qtd. comprador.»*
