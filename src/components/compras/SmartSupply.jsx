@@ -27,7 +27,7 @@ import {
 import { mergeCotacaoItemsByProduct } from '@/lib/cotacaoExpressUtils';
 import { buildSnapshotExibicaoComercial, resolveCommercialDisplay } from '@/lib/productUnits';
 import { readPortalSupplyBridge } from '@/lib/hierarquiaPortal/portalSupplyBridge';
-import { SMART_SUPPLY_TITLE } from '@/config/smartSupplyFlags';
+import { SMART_SUPPLY_SUBTITLE, SMART_SUPPLY_TITLE } from '@/config/smartSupplyFlags';
 import { TREE_GRID_EXPAND_ALL_LEVEL } from '@/components/produtos/treegrid/LevelControl';
 import {
   COMPRAS_BTN_PRIMARY,
@@ -243,7 +243,10 @@ export default function SmartSupply() {
       data-pulse-sensor="smart-supply.shell"
     >
       <div className={cn(P38_SHELL_DESC, 'flex flex-wrap items-center gap-x-3 gap-y-0.5 min-w-0')}>
-        <span className="truncate tabular-nums">{layoutStats.total.toLocaleString('pt-BR')} produtos</span>
+        <span className="truncate opacity-90 w-full sm:w-auto">{SMART_SUPPLY_SUBTITLE}</span>
+        <span className="truncate tabular-nums">
+          {layoutStats.total.toLocaleString('pt-BR')} produtos
+        </span>
         {layoutStats.abaixoPf > 0 ? (
           <span className="text-red-500 flex-shrink-0 tabular-nums">
             {layoutStats.abaixoPf.toLocaleString('pt-BR')} abaixo do ponto futuro
@@ -256,7 +259,7 @@ export default function SmartSupply() {
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none desktop-layout:left-3" />
           <CatalogSearchInput
             data-pulse-sensor="smart-supply.search"
-            placeholder="Buscar na árvore (nome, hierarquia, código…)"
+            placeholder="Nome ou descrição na árvore…"
             className={PRODUTOS_SEARCH_INPUT}
             value={searchTerm}
             onChange={setSearchTerm}

@@ -1,6 +1,7 @@
 import React, { useMemo, useState, useCallback, useEffect } from 'react';
-import { ChevronRight, Info } from 'lucide-react';
+import { Info } from 'lucide-react';
 import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import {
   flattenTree,
@@ -10,23 +11,35 @@ import {
   catalogProdutosStructureSig,
   resolveExpandedKeysForMasterLevel,
 } from '@/components/produtos/treegrid/useTreeGrid';
+import {
+  CatalogProdutoCell,
+  catalogTreeHierDepth,
+} from '@/components/produtos/treegrid/catalogTreeGridChrome';
 import { cn } from '@/components/utils';
 import {
   CATALOG_CHILD_LABEL_CLASS,
   CATALOG_GROUP_LABEL_CLASS,
   CATALOG_ROW_DESC_CLASS,
+  CATALOG_ROW_LABEL_CLASS,
   p38Table,
   smartSupplyCell,
-  smartSupplyCellText,
-  smartSupplyHead,
   smartSupplyInputClass,
 } from '@/components/compras/smartSupplyTheme';
 import { SmartSupplyCotacaoLed, SmartSupplyStatusLed } from '@/components/compras/SmartSupplyStatusLed';
+import {
+  CATALOG_PRODUTO_COL_MIN,
+  CATALOG_PRODUTO_STICKY_CELL,
+  CATALOG_PRODUTO_STICKY_HEAD,
+  catalogProdutoColStyle,
+} from '@/lib/catalogProdutoColumnLayout';
 import { formatCatalogMedia30d } from '@/lib/catalogSalesVelocity';
 import { sugestaoProjecaoEstoque30dTexto } from '@/lib/calcularSugestaoCompraVelocidade';
 import { formatEstoqueApresentacao, formatQuantidadeCatalogoApresentacao } from '@/lib/productUnits';
 import { produtoSmartSupplyEmAlerta } from '@/lib/smartSupplyMetrics';
 import { produtoTemCotacaoAberta as cotIndexHas } from '@/lib/smartSupplyCotacaoIndex';
+
+const PRODUTO_WIDTH = CATALOG_PRODUTO_COL_MIN;
+const produtoCellStyle = catalogProdutoColStyle(PRODUTO_WIDTH);
 
 function worstLed(skus) {
   let w = 'white';
@@ -42,15 +55,15 @@ function rollupGroupMetrics(node) {
   const skus = collectSkus(node);
   if (!skus.length) return null;
   let estoque = 0;
-  let efetivo = 0;
   let pf = 0;
   let sug = 0;
   let hasPf = false;
+  let criticos = 0;
   for (const s of skus) {
     const ss = s._smartSupply;
     if (!ss) continue;
     estoque += ss.fisico;
-    efetivo += ss.efetivo;
+    if (ss.led === 'red') criticos += 1;
     if (Number.isFinite(ss.pontoFuturoBase)) {
       pf += ss.pontoFuturoBase;
       hasPf = true;
@@ -59,8 +72,8 @@ function rollupGroupMetrics(node) {
   }
   return {
     led: worstLed(skus),
+    criticos,
     estoque,
-    efetivo,
     pontoFuturoBase: hasPf ? pf : null,
     sugestaoCompraBase: sug,
     skus,
@@ -130,161 +143,209 @@ export default function SmartSupplyTreeGrid({
     });
   }, []);
 
-  return (
-    <div className="flex flex-col flex-1 min-h-0 min-w-0">
-      <TooltipProvider>
-      <div
-        className="flex-1 min-h-0 overflow-auto p38-catalog-table-scroll overscroll-contain [scrollbar-gutter:stable]"
-        style={{ WebkitOverflowScrolling: 'touch' }}
-      >
-        <table className="w-full min-w-[920px] border-collapse">
-          <thead className={p38Table.headerSolid}>
-            <tr>
-              <th className={cn(smartSupplyHead, 'w-9 text-center')} aria-label="Status" />
-              <th className={cn(smartSupplyHead, 'w-9 text-center')}>Cot.</th>
-              <th className={cn(smartSupplyHead, 'text-left min-w-[220px]')}>Descrição (consolidada)</th>
-              <th className={cn(smartSupplyHead, p38Table.headRight, 'w-24')}>Estoque</th>
-              <th className={cn(smartSupplyHead, p38Table.headRight, 'w-24')}>Média/dia</th>
-              <th className={cn(smartSupplyHead, p38Table.headRight, 'w-28')}>Ponto Futuro</th>
-              <th className={cn(smartSupplyHead, p38Table.headRight, 'w-32')}>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <span className="inline-flex items-center justify-end gap-1 cursor-help w-full">
-                      Sugestão de compra
-                      <Info className="w-3.5 h-3.5 opacity-60" />
-                    </span>
-                  </TooltipTrigger>
-                  <TooltipContent side="bottom" className="max-w-xs text-xs font-normal">
-                    Equivalente a até 50 dias de venda: cobre o Ponto Futuro (30d) + 20d de colchão.
-                    Fórmula: max(0, −PF) + média×20.
-                  </TooltipContent>
-                </Tooltip>
-              </th>
-              <th className={cn(smartSupplyHead, p38Table.headRight, 'w-28')}>Qtd ajustada</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => {
-              const isGroup = row.type === 'group';
-              const isExpanded = expandedKeys.has(row.key);
-              const depth = Math.max(0, (row.level ?? 1) - 1);
+  const headMetric = cn(p38Table.head, p38Table.headRight, CATALOG_ROW_LABEL_CLASS, 'py-2 whitespace-nowrap');
 
-              if (isGroup) {
-                const agg = rollupGroupMetrics(row.node);
-                return (
-                  <tr key={row.key} className={p38Table.row}>
-                    <td className={cn(smartSupplyCellText, 'text-center')}>
-                      {agg ? <SmartSupplyStatusLed tone={agg.led} /> : null}
-                    </td>
-                    <td />
-                    <td className={smartSupplyCellText} style={{ paddingLeft: 8 + depth * 16 }}>
-                      <button
-                        type="button"
-                        className={cn('flex items-center gap-1.5 text-left w-full min-w-0', CATALOG_GROUP_LABEL_CLASS)}
-                        onClick={() => handleToggle(row.key)}
+  return (
+    <div className="flex flex-col flex-1 min-h-0 min-w-0 font-din-1451">
+      <TooltipProvider>
+        <div
+          className="flex-1 min-h-0 overflow-auto p38-catalog-table-scroll overscroll-contain [scrollbar-gutter:stable]"
+          style={{ WebkitOverflowScrolling: 'touch' }}
+        >
+          <table
+            style={{
+              tableLayout: 'fixed',
+              borderCollapse: 'separate',
+              borderSpacing: 0,
+              width: PRODUTO_WIDTH + 88 + 56 + 96 * 4 + 108,
+              minWidth: '100%',
+            }}
+          >
+            <thead className={p38Table.headerSolid}>
+              <tr>
+                <th
+                  className={cn(CATALOG_PRODUTO_STICKY_HEAD, p38Table.head, CATALOG_ROW_LABEL_CLASS, 'text-left py-2')}
+                  style={{ left: 0, paddingLeft: 8, paddingRight: 8, ...produtoCellStyle }}
+                >
+                  Descrição (consolidada)
+                </th>
+                <th className={cn(headMetric, 'w-[88px]')}>Status</th>
+                <th className={cn(headMetric, 'w-14')}>Cot.</th>
+                <th className={cn(headMetric, 'w-24')}>Estoque</th>
+                <th className={cn(headMetric, 'w-24')}>Média/dia</th>
+                <th className={cn(headMetric, 'w-28')}>Ponto futuro</th>
+                <th className={cn(headMetric, 'w-32')}>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <span className="inline-flex items-center justify-end gap-1 cursor-help w-full">
+                        Sugestão
+                        <Info className="w-3 h-3 opacity-60" />
+                      </span>
+                    </TooltipTrigger>
+                    <TooltipContent side="bottom" className="max-w-xs text-xs font-normal normal-case">
+                      Até 50 dias de venda (30d PF + 20d colchão). max(0, −PF) + média×20.
+                    </TooltipContent>
+                  </Tooltip>
+                </th>
+                <th className={cn(headMetric, 'w-28')}>Qtd ajustada</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => {
+                const isGroup = row.type === 'group';
+                const isExpanded = expandedKeys.has(row.key);
+                const isPrimeiroNivel = row.level === 1;
+                const hierDepth = catalogTreeHierDepth(row.level);
+
+                if (isGroup) {
+                  const agg = rollupGroupMetrics(row.node);
+                  return (
+                    <tr
+                      key={row.key}
+                      className={cn(p38Table.row, p38Table.rowInteractive, 'select-none')}
+                      onClick={() => handleToggle(row.key)}
+                    >
+                      <td
+                        className={cn(CATALOG_PRODUTO_STICKY_CELL, 'py-2 px-2 align-top')}
+                        style={{ left: 0, ...produtoCellStyle }}
                       >
-                        <ChevronRight className={cn('w-3.5 h-3.5 shrink-0 transition-transform', isExpanded && 'rotate-90')} />
-                        <span className="truncate">{row.label}</span>
-                      </button>
+                        <CatalogProdutoCell
+                          hierDepth={hierDepth}
+                          showChevron
+                          isExpanded={isExpanded}
+                          showTierDot={isPrimeiroNivel}
+                          showIcon={false}
+                        >
+                          <div className="flex items-start gap-1 min-w-0 w-full">
+                            <span className={cn(CATALOG_GROUP_LABEL_CLASS, 'flex-1 min-w-0')}>{row.label}</span>
+                            <Badge
+                              variant="outline"
+                              className="h-5 px-1.5 text-[10px] font-medium border-border/40 text-muted-foreground flex-shrink-0"
+                            >
+                              {row.count}
+                            </Badge>
+                          </div>
+                        </CatalogProdutoCell>
+                      </td>
+                      <td className={cn(smartSupplyCell, 'text-left py-2')}>
+                        {agg?.criticos > 0 ? (
+                          <SmartSupplyStatusLed tone="red" />
+                        ) : agg ? (
+                          <SmartSupplyStatusLed tone="white" />
+                        ) : null}
+                      </td>
+                      <td className={cn(smartSupplyCell, p38Table.cellMuted)}>—</td>
+                      <td className={cn(smartSupplyCell, p38Table.cellMuted)}>
+                        {agg ? agg.estoque.toLocaleString('pt-BR') : '—'}
+                      </td>
+                      <td className={cn(smartSupplyCell, p38Table.cellMuted)}>—</td>
+                      <td
+                        className={cn(
+                          smartSupplyCell,
+                          agg?.pontoFuturoBase < 0 && 'text-red-600 dark:text-red-400 font-semibold',
+                        )}
+                      >
+                        {agg && Number.isFinite(agg.pontoFuturoBase)
+                          ? agg.pontoFuturoBase.toLocaleString('pt-BR', { maximumFractionDigits: 0 })
+                          : '—'}
+                      </td>
+                      <td className={cn(smartSupplyCell, p38Table.cellAccent)}>
+                        {agg && agg.sugestaoCompraBase > 0
+                          ? agg.sugestaoCompraBase.toLocaleString('pt-BR', { maximumFractionDigits: 0 })
+                          : '—'}
+                      </td>
+                      <td />
+                    </tr>
+                  );
+                }
+
+                const p = row.produto;
+                const ss = p?._smartSupply;
+                if (!ss) return null;
+                const estAp = formatEstoqueApresentacao({ ...p, estoque_atual: ss.fisico });
+                const emCot = cotIndexHas(cotacaoIndex, p.id);
+                const sugDisp = formatQuantidadeCatalogoApresentacao(p, ss.sugestaoCompraBase);
+                const mediaTxt =
+                  ss.mediaDia > 0
+                    ? formatCatalogMedia30d({ mediaDia: ss.mediaDia }) ||
+                      ss.mediaDia.toLocaleString('pt-BR', { maximumFractionDigits: 2 })
+                    : '—';
+                const pfNeg = ss.pontoFuturoBase < 0;
+                const label = p.campo_hierarquico_5 || p.nome;
+
+                return (
+                  <tr key={row.key} className={cn(p38Table.row, 'group')}>
+                    <td
+                      className={cn(CATALOG_PRODUTO_STICKY_CELL, 'py-2 px-2 align-top')}
+                      style={{ left: 0, ...produtoCellStyle }}
+                    >
+                      <CatalogProdutoCell
+                        hierDepth={hierDepth}
+                        showTierDot={isPrimeiroNivel}
+                        showIcon
+                        produto={p}
+                      >
+                        <span className={isPrimeiroNivel ? CATALOG_ROW_DESC_CLASS : CATALOG_CHILD_LABEL_CLASS}>
+                          {label}
+                        </span>
+                        {p.codigo_interno ? (
+                          <span className="text-[10px] font-mono text-muted-foreground break-all leading-tight">
+                            {p.codigo_interno}
+                          </span>
+                        ) : null}
+                      </CatalogProdutoCell>
                     </td>
-                    <td className={cn(smartSupplyCell, p38Table.cellMuted)}>
-                      {agg ? agg.estoque.toLocaleString('pt-BR') : '—'}
+                    <td className={cn(smartSupplyCell, 'text-left py-2')}>
+                      <SmartSupplyStatusLed tone={ss.led} />
                     </td>
-                    <td className={cn(smartSupplyCell, p38Table.cellMuted)}>—</td>
+                    <td className={cn(smartSupplyCell, 'text-right py-2')}>
+                      <SmartSupplyCotacaoLed active={emCot} onClick={() => onCotacaoClick?.(p)} />
+                    </td>
+                    <td className={cn(smartSupplyCell, 'py-2')}>
+                      <span className="text-xs text-foreground/90 tabular-nums">
+                        {estAp?.quantidade ?? ss.fisico}
+                        {estAp?.sigla ? ` ${estAp.sigla}` : ''}
+                      </span>
+                      {ss.pendente > 0 ? (
+                        <span className="block text-[10px] text-amber-600/90 dark:text-amber-400">
+                          +{ss.pendente} virt
+                        </span>
+                      ) : null}
+                    </td>
+                    <td className={cn(smartSupplyCell, p38Table.cellMuted, 'py-2')}>{mediaTxt}</td>
                     <td
                       className={cn(
                         smartSupplyCell,
-                        agg?.pontoFuturoBase < 0 && 'text-red-600 dark:text-red-400 font-semibold',
+                        'py-2',
+                        pfNeg && 'text-red-600 dark:text-red-400 font-semibold',
                       )}
                     >
-                      {agg && Number.isFinite(agg.pontoFuturoBase)
-                        ? agg.pontoFuturoBase.toLocaleString('pt-BR', { maximumFractionDigits: 0 })
-                        : '—'}
+                      {fmtPf(p, ss.pontoFuturoBase)}
                     </td>
-                    <td className={cn(smartSupplyCell, p38Table.cellAccent)}>
-                      {agg && agg.sugestaoCompraBase > 0
-                        ? agg.sugestaoCompraBase.toLocaleString('pt-BR', { maximumFractionDigits: 0 })
-                        : '—'}
+                    <td className={cn(smartSupplyCell, p38Table.cellAccent, 'py-2')}>
+                      {ss.sugestaoCompraBase > 0 ? (
+                        <>
+                          {sugDisp.quantidade}
+                          {sugDisp.sigla ? ` ${sugDisp.sigla}` : ''}
+                        </>
+                      ) : (
+                        '—'
+                      )}
                     </td>
-                    <td />
+                    <td className={cn(smartSupplyCell, 'py-2')}>
+                      <Input
+                        className={smartSupplyInputClass}
+                        placeholder="—"
+                        value={qtdAjustada[p.id] ?? ''}
+                        onChange={(e) => onQtdAjustadaChange?.(p.id, e.target.value)}
+                      />
+                    </td>
                   </tr>
                 );
-              }
-
-              const p = row.produto;
-              const ss = p?._smartSupply;
-              if (!ss) return null;
-              const estAp = formatEstoqueApresentacao({ ...p, estoque_atual: ss.fisico });
-              const emCot = cotIndexHas(cotacaoIndex, p.id);
-              const sugDisp = formatQuantidadeCatalogoApresentacao(p, ss.sugestaoCompraBase);
-              const mediaTxt =
-                ss.mediaDia > 0
-                  ? formatCatalogMedia30d({ mediaDia: ss.mediaDia }) || ss.mediaDia.toLocaleString('pt-BR', { maximumFractionDigits: 2 })
-                  : '—';
-              const pfNeg = ss.pontoFuturoBase < 0;
-
-              return (
-                <tr key={row.key} className={p38Table.row}>
-                  <td className={cn(smartSupplyCellText, 'text-center')}>
-                    <SmartSupplyStatusLed tone={ss.led} />
-                  </td>
-                  <td className={cn(smartSupplyCellText, 'text-center')}>
-                    <SmartSupplyCotacaoLed active={emCot} onClick={() => onCotacaoClick?.(p)} />
-                  </td>
-                  <td
-                    className={cn(smartSupplyCellText, 'min-w-0 max-w-[1px]')}
-                    style={{ paddingLeft: 8 + depth * 16 + 20 }}
-                  >
-                    <div
-                      className={cn(
-                        'truncate',
-                        depth <= 0 ? CATALOG_ROW_DESC_CLASS : CATALOG_CHILD_LABEL_CLASS,
-                      )}
-                    >
-                      {p.campo_hierarquico_5 || p.nome}
-                    </div>
-                  </td>
-                  <td className={smartSupplyCell}>
-                    <span>{estAp?.quantidade ?? ss.fisico}</span>
-                    {ss.pendente > 0 ? (
-                      <span className="block text-[10px] text-amber-600/90 dark:text-amber-400 font-din-1451">
-                        +{ss.pendente} virt
-                      </span>
-                    ) : null}
-                  </td>
-                  <td className={cn(smartSupplyCell, p38Table.cellMuted)}>{mediaTxt}</td>
-                  <td
-                    className={cn(
-                      smartSupplyCell,
-                      pfNeg && 'text-red-600 dark:text-red-400 font-semibold',
-                    )}
-                  >
-                    {fmtPf(p, ss.pontoFuturoBase)}
-                  </td>
-                  <td className={cn(smartSupplyCell, p38Table.cellAccent)}>
-                    {ss.sugestaoCompraBase > 0 ? (
-                      <>
-                        {sugDisp.quantidade}
-                        {sugDisp.sigla ? ` ${sugDisp.sigla}` : ''}
-                      </>
-                    ) : (
-                      '—'
-                    )}
-                  </td>
-                  <td className={smartSupplyCellText}>
-                    <Input
-                      className={smartSupplyInputClass}
-                      placeholder="—"
-                      value={qtdAjustada[p.id] ?? ''}
-                      onChange={(e) => onQtdAjustadaChange?.(p.id, e.target.value)}
-                    />
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+              })}
+            </tbody>
+          </table>
+        </div>
       </TooltipProvider>
     </div>
   );

@@ -1,8 +1,8 @@
 import React from 'react';
 import { cn } from '@/components/utils';
 
-/** LED alinhado ao catálogo (`StatusDot` / `p38-catalog-dot-ok`). */
-export function SmartSupplyStatusLed({ tone, showLabel = false, className }) {
+/** LED + rótulo — mesmo layout que `StatusDot` na TreeGrid do catálogo. */
+export function SmartSupplyStatusLed({ tone, showLabel = true, className }) {
   const cls =
     tone === 'red'
       ? 'bg-red-500 animate-pulse'
@@ -13,34 +13,30 @@ export function SmartSupplyStatusLed({ tone, showLabel = false, className }) {
           : 'p38-catalog-dot-ok';
 
   const label =
-    tone === 'red' ? 'Crítico' : tone === 'yellow' ? 'Atenção' : tone === 'white' ? 'Ok' : 'Ok';
+    tone === 'red' ? 'Crítico' : tone === 'yellow' ? 'Baixo' : tone === 'white' ? 'Ok' : 'OK';
 
   return (
-    <div className={cn('flex items-center justify-center gap-1', className)}>
-      <span
-        className={cn('inline-block w-1.5 h-1.5 rounded-full flex-shrink-0', cls)}
-        aria-hidden
-      />
-      {showLabel ? <span className="text-[10px] text-muted-foreground">{label}</span> : null}
+    <div className={cn('flex items-center justify-start gap-1 min-w-0', className)}>
+      <span className={cn('inline-block w-1.5 h-1.5 rounded-full flex-shrink-0', cls)} aria-hidden />
+      {showLabel ? <span className="text-[10px] text-muted-foreground uppercase tracking-wide">{label}</span> : null}
     </div>
   );
 }
 
-/** Indicador âmbar — cotação aberta (mesma escala visual do catálogo). */
 export function SmartSupplyCotacaoLed({ active, onClick, className }) {
   if (!active) {
-    return <span className={cn('text-muted-foreground/35 text-xs', className)}>·</span>;
+    return <span className={cn('text-[10px] text-muted-foreground', className)}>—</span>;
   }
   return (
     <button
       type="button"
       onClick={onClick}
       className={cn(
-        'inline-block w-1.5 h-1.5 rounded-full flex-shrink-0 bg-amber-500',
-        'ring-2 ring-amber-500/25 hover:ring-amber-500/45 transition-shadow',
+        'text-[10px] font-medium uppercase tracking-wide text-amber-600 dark:text-amber-400 hover:underline',
         className,
       )}
-      aria-label="Ver cotações abertas"
-    />
+    >
+      Sim
+    </button>
   );
 }

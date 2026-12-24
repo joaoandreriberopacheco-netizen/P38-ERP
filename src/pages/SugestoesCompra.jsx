@@ -2,10 +2,7 @@ import React, { useState } from 'react';
 import SmartSupply from '@/components/compras/SmartSupply';
 import HierarquiaPortalEntry from '@/components/hierarquia-portal/HierarquiaPortalEntry';
 import ModeloCatalogoEntry from '@/components/modelo-catalogo/ModeloCatalogoEntry';
-import {
-  SMART_SUPPLY_SUBTITLE,
-  SMART_SUPPLY_TITLE,
-} from '@/config/smartSupplyFlags';
+import { SMART_SUPPLY_TITLE } from '@/config/smartSupplyFlags';
 import { PRODUTOS_PAGE_HEADER } from '@/lib/produtosP38Theme';
 import { P38_SHELL_DESC, P38_SHELL_TITLE } from '@/lib/p38FormTypography';
 import { cn } from '@/lib/utils';
@@ -25,7 +22,6 @@ export default function SugestoesCompraPage() {
           <div className="flex items-center gap-2">
             <div className="flex-1 min-w-0">
               <h1 className={cn(P38_SHELL_TITLE, 'truncate')}>{SMART_SUPPLY_TITLE}</h1>
-              <p className={cn(P38_SHELL_DESC, 'truncate opacity-90')}>{SMART_SUPPLY_SUBTITLE}</p>
             </div>
             <div className="flex items-center gap-1 flex-shrink-0">
               <ModeloCatalogoEntry size="icon" className="h-9 w-9 px-0" variant="ghost" />

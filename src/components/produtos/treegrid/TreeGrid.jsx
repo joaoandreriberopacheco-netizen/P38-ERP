@@ -20,6 +20,12 @@ import {
   CATALOG_ROW_DESC_CLASS,
   CATALOG_ROW_LABEL_CLASS,
 } from '@/lib/catalogTreeGridTypography';
+import {
+  CatalogProdutoCell,
+  catalogTreeHierDepth,
+  CATALOG_TREE_CELL_PAD,
+  CATALOG_TREE_HIER_STEP,
+} from '@/components/produtos/treegrid/catalogTreeGridChrome';
 import { computeTreeGridColumnLayout } from './treeGridColumnLayout';
 import {
   aggregateCatalogPontoEsperadoLt,
@@ -163,8 +169,8 @@ export const ALL_COLS     = COL_DEFS;
 export const DEFAULT_COLS = ['preco_venda', 'preco_custo', 'markup', 'inventario_valorizado'];
 export { TREE_GRID_EXPAND_ALL_LEVEL };
 
-const HIER_STEP = 20;    // recuo por nível hierárquico (filhos vs pais/solteiros)
-const CELL_PAD = 4;
+const HIER_STEP = CATALOG_TREE_HIER_STEP;
+const CELL_PAD = CATALOG_TREE_CELL_PAD;
 function VirtualPaddingRow({ height, produtoWidth, activeCols }) {
   if (height <= 0) return null;
   const padStyle = { height, padding: 0, border: 0, lineHeight: 0, fontSize: 0 };
@@ -178,75 +184,7 @@ function VirtualPaddingRow({ height, produtoWidth, activeCols }) {
   );
 }
 
-const catalogHierDepth = (level) => Math.max(0, (level ?? 1) - 1);
-
-/** Marcador verde mediterrâneo — pais e solteiros de 1º nível na árvore */
-function CatalogTierDot() {
-  return (
-    <span
-      className="inline-block w-1.5 h-1.5 rounded-full flex-shrink-0 p38-catalog-dot-ok"
-      aria-hidden="true"
-    />
-  );
-}
-
-/**
- * Coluna Produto: trilho compacto (chevron | dot | ícone só quando usados).
- * Texto de pais (1º nível) e solteiros alinha no mesmo eixo; filhos recuam HIER_STEP.
- */
-function CatalogProdutoCell({
-  hierDepth = 0,
-  showChevron = false,
-  isExpanded = false,
-  showTierDot = false,
-  showIcon = false,
-  produto = null,
-  children,
-}) {
-  const hasRail = showChevron || showTierDot || showIcon;
-
-  return (
-    <div
-      className="flex items-start min-w-0 w-full"
-      style={{ paddingLeft: CELL_PAD + hierDepth * HIER_STEP }}
-    >
-      {hasRail && (
-        <div className="flex items-start gap-1.5 flex-shrink-0 pt-0.5">
-          {showChevron && (
-            <span className="w-3.5 h-3.5 inline-flex items-center justify-center flex-shrink-0">
-              <ChevronRight
-                className={cn(
-                  'w-3.5 h-3.5 text-muted-foreground transition-transform duration-150',
-                  isExpanded && 'rotate-90',
-                )}
-              />
-            </span>
-          )}
-          {showTierDot && (
-            <span className="w-1.5 inline-flex items-center justify-center flex-shrink-0">
-              <CatalogTierDot />
-            </span>
-          )}
-          {showIcon && (
-            <span
-              className="rounded bg-muted overflow-hidden inline-flex items-center justify-center flex-shrink-0"
-              style={{ width: 32, height: 32 }}
-            >
-              {produto?.imagem_url ? (
-                <img src={produto.imagem_url} alt="" className="w-full h-full object-cover" />
-              ) : (
-                <Package className="w-3.5 h-3.5 text-muted-foreground" />
-              )}
-            </span>
-          )}
-        </div>
-      )}
-      <div className={cn('flex flex-col min-w-0 flex-1 gap-0.5', hasRail && 'ml-1.5')}>
-        {children}
-      </div>
-    </div>
-  );
-}
+const catalogHierDepth = catalogTreeHierDepth;
 
 function CatalogRowActions({ onEdit, onDelete, produto }) {
   return (
