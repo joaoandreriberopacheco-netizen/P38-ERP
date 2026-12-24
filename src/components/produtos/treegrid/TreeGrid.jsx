@@ -14,6 +14,12 @@ import { CATALOGO_VIRTUALIZE_MIN_ROWS } from '@/lib/p38VirtualList';
 import { cn } from '@/components/utils';
 import { catalogProdutoColStyle, computeCatalogProdutoColWidth, estimateCatalogProdutoRowHeight, CATALOG_PRODUTO_STICKY_CELL, CATALOG_PRODUTO_STICKY_HEAD } from '@/lib/catalogProdutoColumnLayout';
 import { p38Table } from '@/lib/p38TableSurfaces';
+import {
+  CATALOG_CHILD_LABEL_CLASS,
+  CATALOG_GROUP_LABEL_CLASS,
+  CATALOG_ROW_DESC_CLASS,
+  CATALOG_ROW_LABEL_CLASS,
+} from '@/lib/catalogTreeGridTypography';
 import { computeTreeGridColumnLayout } from './treeGridColumnLayout';
 import {
   aggregateCatalogPontoEsperadoLt,
@@ -173,22 +179,6 @@ function VirtualPaddingRow({ height, produtoWidth, activeCols }) {
 }
 
 const catalogHierDepth = (level) => Math.max(0, (level ?? 1) - 1);
-
-/** Rótulo principal — pais, solteiros de 1º nível e cabeçalho da tabela */
-const CATALOG_ROW_LABEL_CLASS =
-  'text-xs font-semibold text-foreground/90 dark:text-foreground whitespace-nowrap uppercase tracking-wide';
-
-/** Descrição do produto em linhas de dados — no escuro, tom igual às demais células */
-const CATALOG_ROW_DESC_CLASS =
-  'text-xs font-semibold text-foreground/90 dark:text-muted-foreground uppercase tracking-wide break-words leading-snug';
-
-/** Filhos (nível ≥ 2) — tom mais suave que o pai */
-const CATALOG_CHILD_LABEL_CLASS =
-  'text-xs font-normal text-muted-foreground uppercase break-words leading-snug';
-
-/** Grupos na árvore — quebra dentro da coluna fixa */
-const CATALOG_GROUP_LABEL_CLASS =
-  'text-xs font-semibold text-foreground/90 dark:text-foreground uppercase tracking-wide break-words leading-snug';
 
 /** Marcador verde mediterrâneo — pais e solteiros de 1º nível na árvore */
 function CatalogTierDot() {

@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Switch } from '@/components/ui/switch';
-import { Label } from '@/components/ui/label';
 import { useToast } from '@/components/ui/use-toast';
-import { RefreshCw, AlertCircle } from 'lucide-react';
+import { RefreshCw, AlertCircle, Search, ClipboardList } from 'lucide-react';
+import CatalogSearchInput from '@/components/produtos/CatalogSearchInput';
+import ProdutosEstoqueVirtualToggle from '@/components/produtos/ProdutosEstoqueVirtualToggle';
+import { LevelControl } from '@/components/produtos/treegrid/TreeGrid';
 import { dataHoje } from '@/components/utils/dateUtils';
 import { cn } from '@/components/utils';
 import SmartSupplyTreeGrid from '@/components/compras/SmartSupplyTreeGrid';
@@ -28,13 +28,16 @@ import { mergeCotacaoItemsByProduct } from '@/lib/cotacaoExpressUtils';
 import { buildSnapshotExibicaoComercial, resolveCommercialDisplay } from '@/lib/productUnits';
 import { readPortalSupplyBridge } from '@/lib/hierarquiaPortal/portalSupplyBridge';
 import { SMART_SUPPLY_TITLE } from '@/config/smartSupplyFlags';
-import SmartSupplyLevelControl from '@/components/compras/SmartSupplyLevelControl';
 import { TREE_GRID_EXPAND_ALL_LEVEL } from '@/components/produtos/treegrid/LevelControl';
 import {
-  smartSupplySearchClass,
-  smartSupplyShellClass,
-  smartSupplyStatsClass,
+  COMPRAS_BTN_PRIMARY,
+  PRODUTOS_FILTER_OPEN,
+  PRODUTOS_FILTER_PANEL,
+  PRODUTOS_ICON_BTN,
+  PRODUTOS_SEARCH_INPUT,
+  PRODUTOS_SEARCH_SHELL,
 } from '@/components/compras/smartSupplyTheme';
+import { P38_SHELL_DESC } from '@/lib/p38FormTypography';
 
 const SMART_SUPPLY_TREE_LEVEL_KEY = 'smartSupply.treeLevel';
 
@@ -225,63 +228,99 @@ export default function SmartSupply() {
     }
   };
 
+  const estoqueVirtualFilters = useMemo(() => ({ estoqueVirtual }), [estoqueVirtual]);
+  const setEstoqueVirtualFilters = useCallback(
+    (updater) => {
+      const next = typeof updater === 'function' ? updater(estoqueVirtualFilters) : updater;
+      if (next && typeof next.estoqueVirtual === 'boolean') setEstoqueVirtual(next.estoqueVirtual);
+    },
+    [estoqueVirtualFilters],
+  );
+
   return (
     <div
-      data-preserve-case="true"
-      className={cn(
-        'dark flex flex-col gap-3 min-h-0 text-[#c9d1d9]',
-        smartSupplyShellClass,
-      )}
-      style={{ colorScheme: 'dark' }}
+      className="flex flex-col flex-1 min-h-0 gap-2 w-full min-w-0 font-din-1451"
       data-pulse-sensor="smart-supply.shell"
     >
-      <div className={cn('flex flex-wrap items-baseline gap-x-5 gap-y-1', smartSupplyStatsClass)}>
-        <span>
-          <span className="text-[#e6edf3] font-semibold">{layoutStats.total.toLocaleString('pt-BR')}</span>
-          {' '}
-          itens
-        </span>
-        <span>
-          <span className="text-red-400 font-semibold">{layoutStats.abaixoPf.toLocaleString('pt-BR')}</span>
-          {' '}
-          abaixo do ponto futuro
-        </span>
+      <div className={cn(P38_SHELL_DESC, 'flex flex-wrap items-center gap-x-3 gap-y-0.5 min-w-0')}>
+        <span className="truncate tabular-nums">{layoutStats.total.toLocaleString('pt-BR')} produtos</span>
+        {layoutStats.abaixoPf > 0 ? (
+          <span className="text-red-500 flex-shrink-0 tabular-nums">
+            {layoutStats.abaixoPf.toLocaleString('pt-BR')} abaixo do ponto futuro
+          </span>
+        ) : null}
       </div>
 
-      <Input
-        placeholder="Buscar na árvore"
-        value={searchTerm}
-        onChange={(e) => setSearchTerm(e.target.value)}
-        className={smartSupplySearchClass}
-        data-pulse-sensor="smart-supply.search"
-      />
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <Label className="flex items-center gap-2 text-[12px] text-[#8b949e] cursor-pointer normal-case">
-            <Switch checked={somenteAlertas} onCheckedChange={setSomenteAlertas} />
-            <AlertCircle className="w-3.5 h-3.5 text-red-500" />
-            Só alertas
-          </Label>
-          <Label className="flex items-center gap-2 text-[12px] text-[#8b949e] cursor-pointer normal-case">
-            <Switch checked={estoqueVirtual} onCheckedChange={setEstoqueVirtual} />
-            Estoque virtual
-          </Label>
-          <Label className="flex items-center gap-2 text-[12px] text-[#8b949e] cursor-pointer normal-case">
-            <Switch checked={incluirJaEmCotacao} onCheckedChange={setIncluirJaEmCotacao} />
-            Incluir já em cotação
-          </Label>
+      <div className="flex flex-col gap-1.5 desktop-layout:gap-2 min-w-0 flex-none">
+        <div className={cn('relative w-full min-w-0', PRODUTOS_SEARCH_SHELL)}>
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none desktop-layout:left-3" />
+          <CatalogSearchInput
+            data-pulse-sensor="smart-supply.search"
+            placeholder="Buscar na árvore (nome, hierarquia, código…)"
+            className={PRODUTOS_SEARCH_INPUT}
+            value={searchTerm}
+            onChange={setSearchTerm}
+          />
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5 desktop-layout:gap-2 min-w-0">
           <Button
+            type="button"
             variant="ghost"
-            size="sm"
-            className="h-8 w-8 p-0 text-[#8b949e] hover:text-[#e6edf3] hover:bg-white/[0.06]"
+            size="icon"
+            className={cn(
+              'h-10 w-10 flex-shrink-0 rounded-xl',
+              PRODUTOS_ICON_BTN,
+              somenteAlertas && PRODUTOS_FILTER_OPEN,
+              somenteAlertas && 'text-red-600 dark:text-red-400',
+            )}
+            onClick={() => setSomenteAlertas((v) => !v)}
+            title={somenteAlertas ? 'Só alertas — clique para ver todos' : 'Mostrar só alertas de reposição'}
+            aria-pressed={somenteAlertas}
+          >
+            <AlertCircle className={cn('w-4 h-4', somenteAlertas ? 'text-current' : 'text-muted-foreground')} />
+          </Button>
+          <ProdutosEstoqueVirtualToggle filters={estoqueVirtualFilters} setFilters={setEstoqueVirtualFilters} />
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className={cn(
+              'h-10 w-10 flex-shrink-0 rounded-xl',
+              PRODUTOS_ICON_BTN,
+              incluirJaEmCotacao && PRODUTOS_FILTER_OPEN,
+              incluirJaEmCotacao && 'text-[#a8942e] dark:text-[#a4ce33]',
+            )}
+            onClick={() => setIncluirJaEmCotacao((v) => !v)}
+            title={
+              incluirJaEmCotacao
+                ? 'Inclui SKUs já em cotação — clique para excluir'
+                : 'Excluir SKUs já em cotação aberta'
+            }
+            aria-pressed={incluirJaEmCotacao}
+          >
+            <ClipboardList
+              className={cn('w-4 h-4', incluirJaEmCotacao ? 'text-current' : 'text-muted-foreground')}
+            />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className={cn('h-10 w-10 flex-shrink-0 rounded-xl', PRODUTOS_ICON_BTN)}
             onClick={loadData}
             disabled={isLoading}
+            title="Atualizar árvore"
           >
-            <RefreshCw className={cn('w-4 h-4', isLoading && 'animate-spin')} />
+            <RefreshCw className={cn('w-4 h-4 text-muted-foreground', isLoading && 'animate-spin')} />
           </Button>
         </div>
-        <SmartSupplyLevelControl level={treeLevel} onChange={handleTreeLevelChange} />
+      </div>
+
+      <div className={cn('flex items-center gap-2 px-3 h-9 min-w-0 flex-none', PRODUTOS_FILTER_PANEL)}>
+        <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground flex-shrink-0">
+          Nível TreeGrid
+        </span>
+        <LevelControl level={treeLevel} onChange={handleTreeLevelChange} />
       </div>
 
       {isLoading ? (
@@ -304,14 +343,13 @@ export default function SmartSupply() {
         />
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-3 mt-2 sticky bottom-0 bg-[#0B0F14]/95 backdrop-blur-sm z-10">
-        <span className="text-xs text-[#8b949e] normal-case">
-          Lista de compras:{' '}
-          <strong className="text-[#e6edf3] font-medium">{candidatosEnvio.length}</strong> item(ns)
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/35 dark:border-white/10 pt-3 mt-auto flex-none sticky bottom-0 bg-background/95 backdrop-blur-sm z-10">
+        <span className={cn(P38_SHELL_DESC, 'tabular-nums')}>
+          Lista de compras: <strong className="text-foreground">{candidatosEnvio.length}</strong> item(ns)
           {ignoradosCotacao > 0 ? ` · ${ignoradosCotacao} ignorado(s) (já em cotação)` : ''}
         </span>
         <Button
-          className="bg-orange-600 hover:bg-orange-700 text-white"
+          className={cn(COMPRAS_BTN_PRIMARY, 'h-10 rounded-xl px-4')}
           disabled={candidatosEnvio.length === 0 || enviando}
           onClick={handleEnviarCotacao}
           data-pulse-sensor="smart-supply.enviar-cotacao"

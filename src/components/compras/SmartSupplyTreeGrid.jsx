@@ -12,31 +12,21 @@ import {
 } from '@/components/produtos/treegrid/useTreeGrid';
 import { cn } from '@/components/utils';
 import {
-  smartSupplyBodyCell,
-  smartSupplyHeadCell,
+  CATALOG_CHILD_LABEL_CLASS,
+  CATALOG_GROUP_LABEL_CLASS,
+  CATALOG_ROW_DESC_CLASS,
+  p38Table,
+  smartSupplyCell,
+  smartSupplyCellText,
+  smartSupplyHead,
   smartSupplyInputClass,
-  smartSupplyRow,
 } from '@/components/compras/smartSupplyTheme';
+import { SmartSupplyCotacaoLed, SmartSupplyStatusLed } from '@/components/compras/SmartSupplyStatusLed';
 import { formatCatalogMedia30d } from '@/lib/catalogSalesVelocity';
 import { sugestaoProjecaoEstoque30dTexto } from '@/lib/calcularSugestaoCompraVelocidade';
 import { formatEstoqueApresentacao, formatQuantidadeCatalogoApresentacao } from '@/lib/productUnits';
 import { produtoSmartSupplyEmAlerta } from '@/lib/smartSupplyMetrics';
 import { produtoTemCotacaoAberta as cotIndexHas } from '@/lib/smartSupplyCotacaoIndex';
-
-const LED_CLASS = {
-  red: 'bg-red-500 shadow-[0_0_0_3px_rgba(239,68,68,0.35)]',
-  yellow: 'bg-yellow-400 shadow-[0_0_0_3px_rgba(250,204,21,0.35)]',
-  white: 'bg-muted-foreground/20 border border-muted-foreground/30',
-};
-
-function SupplyStatusLed({ tone }) {
-  return (
-    <span
-      className={cn('inline-block w-2.5 h-2.5 rounded-full shrink-0', LED_CLASS[tone] || LED_CLASS.white)}
-      aria-hidden
-    />
-  );
-}
 
 function worstLed(skus) {
   let w = 'white';
@@ -141,20 +131,22 @@ export default function SmartSupplyTreeGrid({
   }, []);
 
   return (
-    <TooltipProvider>
-      <div className="overflow-auto max-h-[min(calc(100vh-14rem),820px)] min-w-0 -mx-1 px-1">
+    <div className="flex flex-col flex-1 min-h-0 min-w-0">
+      <TooltipProvider>
+      <div
+        className="flex-1 min-h-0 overflow-auto p38-catalog-table-scroll overscroll-contain [scrollbar-gutter:stable]"
+        style={{ WebkitOverflowScrolling: 'touch' }}
+      >
         <table className="w-full min-w-[920px] border-collapse">
-          <thead className="sticky top-0 z-10 bg-[#0B0F14]/95 backdrop-blur-sm">
-            <tr className="border-b border-border/10 dark:border-white/[0.08]">
-              <th className={cn(smartSupplyHeadCell, 'w-9')} aria-label="Status" />
-              <th className={cn(smartSupplyHeadCell, 'w-9 text-center')}>Cot.</th>
-              <th className={cn(smartSupplyHeadCell, 'text-left min-w-[220px]')}>
-                Descrição (consolidada)
-              </th>
-              <th className={cn(smartSupplyHeadCell, 'text-right w-24')}>Estoque</th>
-              <th className={cn(smartSupplyHeadCell, 'text-right w-24')}>Média/dia</th>
-              <th className={cn(smartSupplyHeadCell, 'text-right w-28')}>Ponto Futuro</th>
-              <th className={cn(smartSupplyHeadCell, 'text-right w-32')}>
+          <thead className={p38Table.headerSolid}>
+            <tr>
+              <th className={cn(smartSupplyHead, 'w-9 text-center')} aria-label="Status" />
+              <th className={cn(smartSupplyHead, 'w-9 text-center')}>Cot.</th>
+              <th className={cn(smartSupplyHead, 'text-left min-w-[220px]')}>Descrição (consolidada)</th>
+              <th className={cn(smartSupplyHead, p38Table.headRight, 'w-24')}>Estoque</th>
+              <th className={cn(smartSupplyHead, p38Table.headRight, 'w-24')}>Média/dia</th>
+              <th className={cn(smartSupplyHead, p38Table.headRight, 'w-28')}>Ponto Futuro</th>
+              <th className={cn(smartSupplyHead, p38Table.headRight, 'w-32')}>
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <span className="inline-flex items-center justify-end gap-1 cursor-help w-full">
@@ -168,7 +160,7 @@ export default function SmartSupplyTreeGrid({
                   </TooltipContent>
                 </Tooltip>
               </th>
-              <th className={cn(smartSupplyHeadCell, 'text-right w-28')}>Qtd ajustada</th>
+              <th className={cn(smartSupplyHead, p38Table.headRight, 'w-28')}>Qtd ajustada</th>
             </tr>
           </thead>
           <tbody>
@@ -180,37 +172,36 @@ export default function SmartSupplyTreeGrid({
               if (isGroup) {
                 const agg = rollupGroupMetrics(row.node);
                 return (
-                  <tr key={row.key} className={smartSupplyRow}>
-                    <td className={cn(smartSupplyBodyCell, 'text-center')}>
-                      {agg ? <SupplyStatusLed tone={agg.led} /> : null}
+                  <tr key={row.key} className={p38Table.row}>
+                    <td className={cn(smartSupplyCellText, 'text-center')}>
+                      {agg ? <SmartSupplyStatusLed tone={agg.led} /> : null}
                     </td>
                     <td />
-                    <td className={smartSupplyBodyCell} style={{ paddingLeft: 8 + depth * 16 }}>
+                    <td className={smartSupplyCellText} style={{ paddingLeft: 8 + depth * 16 }}>
                       <button
                         type="button"
-                        className="flex items-center gap-1.5 text-left font-medium text-foreground/85"
+                        className={cn('flex items-center gap-1.5 text-left w-full min-w-0', CATALOG_GROUP_LABEL_CLASS)}
                         onClick={() => handleToggle(row.key)}
                       >
-                        <ChevronRight className={cn('w-3.5 h-3.5 transition-transform', isExpanded && 'rotate-90')} />
-                        {row.label}
+                        <ChevronRight className={cn('w-3.5 h-3.5 shrink-0 transition-transform', isExpanded && 'rotate-90')} />
+                        <span className="truncate">{row.label}</span>
                       </button>
                     </td>
-                    <td className={cn(smartSupplyBodyCell, 'text-right text-[#8b949e]')}>
+                    <td className={cn(smartSupplyCell, p38Table.cellMuted)}>
                       {agg ? agg.estoque.toLocaleString('pt-BR') : '—'}
                     </td>
-                    <td className={cn(smartSupplyBodyCell, 'text-right text-[#8b949e]')}>—</td>
+                    <td className={cn(smartSupplyCell, p38Table.cellMuted)}>—</td>
                     <td
                       className={cn(
-                        smartSupplyBodyCell,
-                        'text-right font-medium',
-                        agg?.pontoFuturoBase < 0 && 'text-red-400',
+                        smartSupplyCell,
+                        agg?.pontoFuturoBase < 0 && 'text-red-600 dark:text-red-400 font-semibold',
                       )}
                     >
                       {agg && Number.isFinite(agg.pontoFuturoBase)
                         ? agg.pontoFuturoBase.toLocaleString('pt-BR', { maximumFractionDigits: 0 })
                         : '—'}
                     </td>
-                    <td className={cn(smartSupplyBodyCell, 'text-right text-orange-400/90')}>
+                    <td className={cn(smartSupplyCell, p38Table.cellAccent)}>
                       {agg && agg.sugestaoCompraBase > 0
                         ? agg.sugestaoCompraBase.toLocaleString('pt-BR', { maximumFractionDigits: 0 })
                         : '—'}
@@ -233,46 +224,44 @@ export default function SmartSupplyTreeGrid({
               const pfNeg = ss.pontoFuturoBase < 0;
 
               return (
-                <tr key={row.key} className={cn(smartSupplyRow, 'h-9')}>
-                  <td className={cn(smartSupplyBodyCell, 'text-center')}>
-                    <SupplyStatusLed tone={ss.led} />
+                <tr key={row.key} className={p38Table.row}>
+                  <td className={cn(smartSupplyCellText, 'text-center')}>
+                    <SmartSupplyStatusLed tone={ss.led} />
                   </td>
-                  <td className={cn(smartSupplyBodyCell, 'text-center')}>
-                    {emCot ? (
-                      <button
-                        type="button"
-                        onClick={() => onCotacaoClick?.(p)}
-                        className="w-2.5 h-2.5 rounded-full bg-amber-500 hover:ring-2 ring-amber-500/40"
-                        aria-label="Ver cotações abertas"
-                      />
-                    ) : (
-                      <span className="text-muted-foreground/30">·</span>
-                    )}
+                  <td className={cn(smartSupplyCellText, 'text-center')}>
+                    <SmartSupplyCotacaoLed active={emCot} onClick={() => onCotacaoClick?.(p)} />
                   </td>
-                  <td className={cn(smartSupplyBodyCell, 'min-w-0')} style={{ paddingLeft: 8 + depth * 16 + 20 }}>
-                    <div className="truncate text-[#e6edf3]/90">
+                  <td
+                    className={cn(smartSupplyCellText, 'min-w-0 max-w-[1px]')}
+                    style={{ paddingLeft: 8 + depth * 16 + 20 }}
+                  >
+                    <div
+                      className={cn(
+                        'truncate',
+                        depth <= 0 ? CATALOG_ROW_DESC_CLASS : CATALOG_CHILD_LABEL_CLASS,
+                      )}
+                    >
                       {p.campo_hierarquico_5 || p.nome}
                     </div>
                   </td>
-                  <td className="p-2 text-right tabular-nums">
+                  <td className={smartSupplyCell}>
                     <span>{estAp?.quantidade ?? ss.fisico}</span>
                     {ss.pendente > 0 ? (
-                      <span className="block text-[10px] text-amber-600/90 dark:text-amber-400">
+                      <span className="block text-[10px] text-amber-600/90 dark:text-amber-400 font-din-1451">
                         +{ss.pendente} virt
                       </span>
                     ) : null}
                   </td>
-                  <td className={cn(smartSupplyBodyCell, 'text-right')}>{mediaTxt}</td>
+                  <td className={cn(smartSupplyCell, p38Table.cellMuted)}>{mediaTxt}</td>
                   <td
                     className={cn(
-                      smartSupplyBodyCell,
-                      'text-right font-medium',
-                      pfNeg && 'text-red-600 dark:text-red-400',
+                      smartSupplyCell,
+                      pfNeg && 'text-red-600 dark:text-red-400 font-semibold',
                     )}
                   >
                     {fmtPf(p, ss.pontoFuturoBase)}
                   </td>
-                  <td className={cn(smartSupplyBodyCell, 'text-right text-orange-600 dark:text-orange-400')}>
+                  <td className={cn(smartSupplyCell, p38Table.cellAccent)}>
                     {ss.sugestaoCompraBase > 0 ? (
                       <>
                         {sugDisp.quantidade}
@@ -282,7 +271,7 @@ export default function SmartSupplyTreeGrid({
                       '—'
                     )}
                   </td>
-                  <td className={smartSupplyBodyCell}>
+                  <td className={smartSupplyCellText}>
                     <Input
                       className={smartSupplyInputClass}
                       placeholder="—"
@@ -296,6 +285,7 @@ export default function SmartSupplyTreeGrid({
           </tbody>
         </table>
       </div>
-    </TooltipProvider>
+      </TooltipProvider>
+    </div>
   );
 }
