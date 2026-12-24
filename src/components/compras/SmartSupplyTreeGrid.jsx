@@ -146,10 +146,10 @@ export default function SmartSupplyTreeGrid({
   const headMetric = cn(p38Table.head, p38Table.headRight, CATALOG_ROW_LABEL_CLASS, 'py-2 whitespace-nowrap');
 
   return (
-    <div className="flex flex-col flex-1 min-h-0 min-w-0 font-din-1451">
+    <div className="flex flex-col flex-1 min-h-0 h-full w-full min-w-0 font-din-1451 overflow-hidden">
       <TooltipProvider>
         <div
-          className="flex-1 min-h-0 overflow-auto p38-catalog-table-scroll overscroll-contain [scrollbar-gutter:stable]"
+          className="flex-1 min-h-0 overflow-x-auto overflow-y-auto p38-catalog-table-scroll overscroll-y-contain touch-pan-y [overflow-anchor:none] [scrollbar-gutter:stable]"
           style={{ WebkitOverflowScrolling: 'touch' }}
         >
           <table

@@ -239,7 +239,7 @@ export default function SmartSupply() {
 
   return (
     <div
-      className="flex flex-col flex-1 min-h-0 gap-2 w-full min-w-0 font-din-1451"
+      className="flex flex-col flex-1 min-h-0 h-full overflow-hidden gap-2 w-full min-w-0 font-din-1451"
       data-pulse-sensor="smart-supply.shell"
     >
       <div className={cn(P38_SHELL_DESC, 'flex flex-wrap items-center gap-x-3 gap-y-0.5 min-w-0')}>
@@ -327,26 +327,28 @@ export default function SmartSupply() {
       </div>
 
       {isLoading ? (
-        <p className="text-sm text-muted-foreground py-8 text-center">Carregando árvore…</p>
+        <p className="text-sm text-muted-foreground py-8 text-center flex-none">Carregando árvore…</p>
       ) : (
-        <SmartSupplyTreeGrid
-          produtos={produtos}
-          treeLevel={treeLevel}
-          cotacaoIndex={cotacaoIndex}
-          somenteAlertas={somenteAlertas}
-          searchTerm={searchTerm}
-          qtdAjustada={qtdAjustada}
-          onQtdAjustadaChange={(id, v) => setQtdAjustada((prev) => ({ ...prev, [id]: v }))}
-          onCotacaoClick={(p) =>
-            setCotDialog({
-              produto: p,
-              cotacoes: listCotacoesAbertasProduto(cotacaoIndex, p.id),
-            })
-          }
-        />
+        <div className="flex flex-1 flex-col min-h-0 overflow-hidden w-full">
+          <SmartSupplyTreeGrid
+            produtos={produtos}
+            treeLevel={treeLevel}
+            cotacaoIndex={cotacaoIndex}
+            somenteAlertas={somenteAlertas}
+            searchTerm={searchTerm}
+            qtdAjustada={qtdAjustada}
+            onQtdAjustadaChange={(id, v) => setQtdAjustada((prev) => ({ ...prev, [id]: v }))}
+            onCotacaoClick={(p) =>
+              setCotDialog({
+                produto: p,
+                cotacoes: listCotacoesAbertasProduto(cotacaoIndex, p.id),
+              })
+            }
+          />
+        </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/35 dark:border-white/10 pt-3 mt-auto flex-none sticky bottom-0 bg-background/95 backdrop-blur-sm z-10">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/35 dark:border-white/10 pt-3 flex-none shrink-0 bg-background z-10">
         <span className={cn(P38_SHELL_DESC, 'tabular-nums')}>
           Lista de compras: <strong className="text-foreground">{candidatosEnvio.length}</strong> item(ns)
           {ignoradosCotacao > 0 ? ` · ${ignoradosCotacao} ignorado(s) (já em cotação)` : ''}

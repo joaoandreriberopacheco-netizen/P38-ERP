@@ -13,7 +13,7 @@ export default function SugestoesCompraPage() {
   return (
     <div
       className={cn(
-        'flex flex-col flex-1 min-h-0 w-full max-w-full overflow-hidden bg-background',
+        'flex flex-col flex-1 min-h-0 h-full w-full max-w-full overflow-hidden bg-background',
         'pb-[var(--p38-scroll-pad-below-nav)] md:pb-3',
       )}
     >
