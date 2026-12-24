@@ -33,7 +33,7 @@ Referências visuais em `docs/exports/`:
 - **Estoque virtual:** pedido **aprovado** e **não recepcionado** soma ao físico (sem ETA).
 - **Efetivo** = físico + virtual (toggle «Estoque virtual» ligado por defeito).
 - **PF<sub>30</sub>** = efetivo − média×30.
-- **Sugestão (coluna):** mesma fórmula da lista — `max(0, −PF) + média×20`; tooltip explica **30d + 20d = até 50d de venda**.
+- **Sugestão (coluna):** mesma fórmula da lista — `max(0, −PF) + média×20`; explicação **30d + 20d** apenas no **hover do cabeçalho** da coluna.
 - **Lista → cotação:** copia a sugestão das linhas marcadas (editável na bandeja).
 - **Cotação:** rascunho sem fornecedor obrigatório; logística assume recepção ~20d (regra de equipa, exceções no chão).
 
@@ -46,4 +46,14 @@ Referências visuais em `docs/exports/`:
 
 ## Integração compra
 
-Bandeja **Lista de compras** → **Enviar para cotação (N)** (quantidades editáveis).
+Bandeja **Lista de compras** → **Enviar para cotação (N)**.
+
+### Quantidade editável vs auditoria (relatórios)
+
+- Na UI, o comprador **pode alterar** a quantidade (bandeja, e opcionalmente inline na coluna Sugestão) por **intuição de mercado** — o sistema não bloqueia.
+- Ao gravar na cotação (ou no registo do envio Smart Supply), persistir **sempre dois valores** por linha:
+  - **`quantidade_sugerida_sistema`** — calculada por `max(0, −PF) + média×20` **no momento do envio** (imutável depois).
+  - **`quantidade`** / **`quantidade_comercial`** — o que o comprador **efetivamente** mandou (editável).
+- **Relatórios e PDFs** (cotação, ritmo de compra, export diretoria) mostram **as duas colunas** quando diferem, ex.: `Sugerida (sistema) | Pedida (comprador) | Δ`.
+- Tooltip/nota padrão nos relatórios: *«A sugestão é referência automática; a quantidade pedida é decisão do comprador.»*
+- Objetivo: **rastreabilidade** — não «culpar o sistema» se a reposição falhar após alteração manual.
