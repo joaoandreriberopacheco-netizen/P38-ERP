@@ -8548,6 +8548,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       lbMeta.textContent = (galeriaAtual.length > 1 ? (galeriaIdx + 1) + ' / ' + galeriaAtual.length + ' · ' : '') + (TIPO_LABEL_GAL[img.tipo] || img.tipo);
       lbMeta.classList.remove('loading');
       syncLightboxPieceFrame(galeriaItem, img);
+      if (typeof savaneVitrineSyncLightboxImg === 'function') savaneVitrineSyncLightboxImg(galeriaItem);
       lb.classList.toggle('has-multi', galeriaAtual.length > 1);
       lbDots.hidden = galeriaAtual.length <= 1;
       lbDots.innerHTML = galeriaAtual.map((_, i) =>
@@ -8572,7 +8573,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     }
 
     function closeLightbox() {
-      lb.classList.remove('open', 'has-multi', 'b2b-formato-guide-lb', 'lb-piece-square', 'lb-piece-formato', 'lb-piece-free');
+      lb.classList.remove('open', 'has-multi', 'b2b-formato-guide-lb', 'lb-piece-square', 'lb-piece-formato', 'lb-piece-free', 'lb-piece-savane-exhibit');
       lb.style.removeProperty('--lb-piece-aspect');
       lbImg.src = '';
       syncLightboxThumbShadow();
