@@ -11,6 +11,15 @@ export const SMART_SUPPLY_DIAS_COLCHAO = 20;
 
 /** @typedef {'red'|'yellow'|'white'} SmartSupplyLed */
 
+/** Estoque atual (físico) para alerta vermelho — mesmo critério do legado «estoque_atual». */
+export function resolveEstoqueFisicoProduto(produto) {
+  const fisico = Number(produto?.estoque_fisico);
+  if (Number.isFinite(fisico)) return fisico;
+  const atual = Number(produto?.estoque_atual);
+  if (Number.isFinite(atual)) return atual;
+  return 0;
+}
+
 /**
  * @param {number} estoqueFisico
  * @param {number} pendenteVirtual
@@ -49,12 +58,18 @@ export function computeSmartSupplyQuantities(produto, mediaDia, estoque) {
 }
 
 /**
- * @param {number} estoqueFisico
- * @param {number} pontoFuturoBase
+ * LEDs de reposição (regra João André / legado PFUT):
+ * - Vermelho: estoque atual físico ≤ 0 (zero ou negativo).
+ * - Amarelo: ponto futuro (projeção 30d) < 0, com estoque físico > 0.
+ * - Branco (OK): restante.
+ *
+ * @param {number} estoqueAtualFisico
+ * @param {number} pontoFuturoBase projeção 30d (estoque base − média×30)
  * @returns {SmartSupplyLed}
  */
-export function resolveSmartSupplyLed(estoqueFisico, pontoFuturoBase) {
-  const fisico = Number(estoqueFisico) || 0;
+export function resolveSmartSupplyLed(estoqueAtualFisico, pontoFuturoBase) {
+  const atual = Number(estoqueAtualFisico);
+  const fisico = Number.isFinite(atual) ? atual : 0;
   const pf = Number(pontoFuturoBase);
   if (fisico <= 0) return 'red';
   if (Number.isFinite(pf) && pf < 0) return 'yellow';
@@ -68,8 +83,7 @@ export function resolveSmartSupplyLed(estoqueFisico, pontoFuturoBase) {
  */
 export function enrichProdutoSmartSupply(produto, ctx) {
   const pendente = resolvePendentePorProduto(ctx.pendentePorProduto, produto?.id);
-  const fisico = Number(produto?.estoque_fisico);
-  const estoqueFisico = Number.isFinite(fisico) ? fisico : Number(produto?.estoque_atual) || 0;
+  const estoqueFisico = resolveEstoqueFisicoProduto(produto);
   const estoque = resolveEstoqueEfetivoBase(estoqueFisico, pendente, ctx.useVirtual === true);
   const media = calcularMediaDiaVendas60dCalendario(produto, ctx.pedidos90d || []);
   const qty = computeSmartSupplyQuantities(produto, media.mediaDia, estoque);

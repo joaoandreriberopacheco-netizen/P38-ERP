@@ -228,11 +228,7 @@ export default function SmartSupplyTreeGrid({
                         </CatalogProdutoCell>
                       </td>
                       <td className={cn(smartSupplyCell, 'text-left py-2')}>
-                        {agg?.criticos > 0 ? (
-                          <SmartSupplyStatusLed tone="red" />
-                        ) : agg ? (
-                          <SmartSupplyStatusLed tone="white" />
-                        ) : null}
+                        {agg?.led ? <SmartSupplyStatusLed tone={agg.led} /> : null}
                       </td>
                       <td className={cn(smartSupplyCell, p38Table.cellMuted)}>—</td>
                       <td className={cn(smartSupplyCell, p38Table.cellMuted)}>

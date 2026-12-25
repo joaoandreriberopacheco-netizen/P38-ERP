@@ -7,10 +7,10 @@ export function SmartSupplyStatusLed({ tone, showLabel = true, className }) {
     tone === 'red'
       ? 'bg-red-500 animate-pulse'
       : tone === 'yellow'
-        ? 'bg-orange-400'
+        ? 'bg-amber-400 dark:bg-yellow-400'
         : tone === 'white'
-          ? 'bg-muted-foreground/40'
-          : 'p38-catalog-dot-ok';
+          ? 'bg-muted-foreground/35'
+          : 'bg-muted-foreground/25';
 
   const label =
     tone === 'red' ? 'Crítico' : tone === 'yellow' ? 'Baixo' : tone === 'white' ? 'Ok' : 'OK';
