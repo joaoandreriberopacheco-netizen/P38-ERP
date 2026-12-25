@@ -157,7 +157,7 @@ export default function SmartSupplyTreeGrid({
               tableLayout: 'fixed',
               borderCollapse: 'separate',
               borderSpacing: 0,
-              width: PRODUTO_WIDTH + 88 + 56 + 96 * 4 + 108,
+              width: PRODUTO_WIDTH + 56 + 96 * 4 + 108,
               minWidth: '100%',
             }}
           >
@@ -169,7 +169,6 @@ export default function SmartSupplyTreeGrid({
                 >
                   Descrição (consolidada)
                 </th>
-                <th className={cn(headMetric, 'w-[88px]')}>Status</th>
                 <th className={cn(headMetric, 'w-14')}>Cot.</th>
                 <th className={cn(headMetric, 'w-24')}>Estoque</th>
                 <th className={cn(headMetric, 'w-24')}>Média/dia</th>
@@ -214,6 +213,9 @@ export default function SmartSupplyTreeGrid({
                           showChevron
                           isExpanded={isExpanded}
                           showIcon={false}
+                          leadingSlot={
+                            agg?.led ? <SmartSupplyStatusLed tone={agg.led} showLabel={false} /> : null
+                          }
                         >
                           <div className="flex items-start gap-1 min-w-0 w-full">
                             <span className={cn(CATALOG_GROUP_LABEL_CLASS, 'flex-1 min-w-0')}>{row.label}</span>
@@ -225,11 +227,6 @@ export default function SmartSupplyTreeGrid({
                             </Badge>
                           </div>
                         </CatalogProdutoCell>
-                      </td>
-                      <td className={cn(smartSupplyCell, 'text-left py-2')}>
-                        {agg?.led ? (
-                          <SmartSupplyStatusLed tone={agg.led} showLabel={false} />
-                        ) : null}
                       </td>
                       <td className={cn(smartSupplyCell, p38Table.cellMuted)}>—</td>
                       <td className={cn(smartSupplyCell, p38Table.cellMuted)}>
@@ -276,7 +273,12 @@ export default function SmartSupplyTreeGrid({
                       className={cn(CATALOG_PRODUTO_STICKY_CELL, 'py-2 px-2 align-top')}
                       style={{ left: 0, ...produtoCellStyle }}
                     >
-                      <CatalogProdutoCell hierDepth={hierDepth} showIcon produto={p}>
+                      <CatalogProdutoCell
+                        hierDepth={hierDepth}
+                        showIcon
+                        produto={p}
+                        leadingSlot={<SmartSupplyStatusLed tone={ss.led} showLabel={false} />}
+                      >
                         <span className={isPrimeiroNivel ? CATALOG_ROW_DESC_CLASS : CATALOG_CHILD_LABEL_CLASS}>
                           {label}
                         </span>
@@ -286,9 +288,6 @@ export default function SmartSupplyTreeGrid({
                           </span>
                         ) : null}
                       </CatalogProdutoCell>
-                    </td>
-                    <td className={cn(smartSupplyCell, 'text-left py-2')}>
-                      <SmartSupplyStatusLed tone={ss.led} showLabel={false} />
                     </td>
                     <td className={cn(smartSupplyCell, 'text-right py-2')}>
                       <SmartSupplyCotacaoLed active={emCot} onClick={() => onCotacaoClick?.(p)} />

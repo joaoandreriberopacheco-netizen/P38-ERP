@@ -26,6 +26,7 @@ export function CatalogProdutoCell({
   showTierDot = false,
   showIcon = false,
   produto = null,
+  leadingSlot = null,
   children,
 }) {
   const hasRail = showChevron || showTierDot || showIcon;
@@ -35,6 +36,11 @@ export function CatalogProdutoCell({
       className="flex items-start min-w-0 w-full"
       style={{ paddingLeft: CATALOG_TREE_CELL_PAD + hierDepth * CATALOG_TREE_HIER_STEP }}
     >
+      {leadingSlot ? (
+        <span className="inline-flex flex-shrink-0 items-center justify-center self-start pt-0.5 mr-1">
+          {leadingSlot}
+        </span>
+      ) : null}
       {hasRail && (
         <div className="flex items-start gap-1.5 flex-shrink-0 pt-0.5">
           {showChevron && (
