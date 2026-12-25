@@ -33,11 +33,18 @@ import {
   CATALOG_PRODUTO_STICKY_HEAD,
   catalogProdutoColStyle,
 } from '@/lib/catalogProdutoColumnLayout';
-import { formatCatalogMedia30d } from '@/lib/catalogSalesVelocity';
-import { sugestaoProjecaoEstoque30dTexto } from '@/lib/calcularSugestaoCompraVelocidade';
+import { formatCatalogSalesQuantity } from '@/lib/catalogSalesVelocity';
 import { formatEstoqueApresentacao, formatQuantidadeCatalogoApresentacao } from '@/lib/productUnits';
 import { produtoSmartSupplyEmAlerta } from '@/lib/smartSupplyMetrics';
 import { produtoTemCotacaoAberta as cotIndexHas } from '@/lib/smartSupplyCotacaoIndex';
+import {
+  aggregateSmartSupplyQuantidadeVitrine,
+  formatGroupPontoFuturoCell,
+  formatSmartSupplyMediaDiaVitrine,
+  formatSmartSupplyPontoFuturoVitrine,
+  formatVitrineQuantidadeCell,
+  rollupGroupPontoFuturoVitrine,
+} from '@/lib/smartSupplyVitrineDisplay';
 
 const PRODUTO_WIDTH = CATALOG_PRODUTO_COL_MIN;
 const produtoCellStyle = catalogProdutoColStyle(PRODUTO_WIDTH);
@@ -67,33 +74,51 @@ function rollupGroupEstoqueVitrine(skus) {
 function rollupGroupMetrics(node) {
   const skus = collectSkus(node);
   if (!skus.length) return null;
-  let pf = 0;
-  let sug = 0;
-  let hasPf = false;
   let criticos = 0;
   for (const s of skus) {
-    const ss = s._smartSupply;
-    if (!ss) continue;
-    if (ss.led === 'red') criticos += 1;
-    if (Number.isFinite(ss.pontoFuturoBase)) {
-      pf += ss.pontoFuturoBase;
-      hasPf = true;
-    }
-    sug += ss.sugestaoCompraBase;
+    if (s._smartSupply?.led === 'red') criticos += 1;
   }
+  const estoqueDisplay = rollupGroupEstoqueVitrine(skus);
+  const mediaDisplay = aggregateSmartSupplyQuantidadeVitrine(skus, (p) => p._smartSupply?.mediaDia || 0);
+  const media30Display = aggregateSmartSupplyQuantidadeVitrine(
+    skus,
+    (p) => (p._smartSupply?.mediaDia || 0) * 30,
+  );
+  const sugestaoDisplay = aggregateSmartSupplyQuantidadeVitrine(
+    skus,
+    (p) => p._smartSupply?.sugestaoCompraBase || 0,
+  );
   return {
     led: worstLed(skus),
     criticos,
-    estoqueDisplay: rollupGroupEstoqueVitrine(skus),
-    pontoFuturoBase: hasPf ? pf : null,
-    sugestaoCompraBase: sug,
+    estoqueDisplay,
+    mediaDisplay,
+    pontoFuturoDisplay: rollupGroupPontoFuturoVitrine(estoqueDisplay, media30Display),
+    sugestaoDisplay,
     skus,
   };
 }
 
-function fmtPf(produto, base) {
-  if (!Number.isFinite(base)) return '—';
-  return sugestaoProjecaoEstoque30dTexto({ projecao_estoque_30d_base: base, estoque_atual: 0, produto });
+function SmartSupplyVitrineQty({ disp, className, accent = false, neg = false }) {
+  const cell = formatVitrineQuantidadeCell(disp, { maximumFractionDigits: accent ? 0 : 2 });
+  if (cell === '—' || typeof cell === 'string') {
+    return <span className={cn('text-xs tabular-nums', className)}>{cell}</span>;
+  }
+  return (
+    <>
+      <span
+        className={cn(
+          'text-xs tabular-nums',
+          accent ? p38Table.cellAccent : 'text-foreground/90',
+          neg && 'text-red-600 dark:text-red-400 font-semibold',
+          className,
+        )}
+      >
+        {cell.main}
+      </span>
+      {cell.hint ? <span className="block text-[10px] text-muted-foreground">{cell.hint}</span> : null}
+    </>
+  );
 }
 
 export default function SmartSupplyTreeGrid({
@@ -241,39 +266,46 @@ export default function SmartSupplyTreeGrid({
                       </td>
                       <td className={cn(smartSupplyCell, p38Table.cellMuted)}>—</td>
                       <td className={cn(smartSupplyCell, p38Table.cellMuted, 'py-2')}>
-                        {agg?.estoqueDisplay && agg.estoqueDisplay.mode !== 'empty' ? (
-                          <>
-                            <span className="text-xs text-foreground/90 tabular-nums">
-                              {agg.estoqueDisplay.quantidade.toLocaleString('pt-BR', {
-                                maximumFractionDigits: 2,
-                              })}
-                              {agg.estoqueDisplay.mode !== 'mixed' && agg.estoqueDisplay.sigla
-                                ? ` ${agg.estoqueDisplay.sigla}`
-                                : ''}
-                            </span>
-                            {agg.estoqueDisplay.mode === 'mixed' ? (
-                              <span className="block text-[10px] text-muted-foreground">un. base (mistura)</span>
-                            ) : null}
-                          </>
+                        <SmartSupplyVitrineQty disp={agg?.estoqueDisplay} />
+                      </td>
+                      <td className={cn(smartSupplyCell, p38Table.cellMuted, 'py-2')}>
+                        {agg?.mediaDisplay?.mode !== 'empty' && agg.mediaDisplay.mode !== 'mixed' ? (
+                          <span className="text-xs text-muted-foreground tabular-nums">
+                            {formatCatalogSalesQuantity(agg.mediaDisplay.quantidade, agg.mediaDisplay.sigla, {
+                              tilde: true,
+                              dashIfZero: false,
+                            }) || '—'}
+                          </span>
+                        ) : agg?.mediaDisplay?.mode === 'mixed' ? (
+                          <SmartSupplyVitrineQty disp={agg.mediaDisplay} />
                         ) : (
                           '—'
                         )}
                       </td>
-                      <td className={cn(smartSupplyCell, p38Table.cellMuted)}>—</td>
-                      <td
-                        className={cn(
-                          smartSupplyCell,
-                          agg?.pontoFuturoBase < 0 && 'text-red-600 dark:text-red-400 font-semibold',
-                        )}
-                      >
-                        {agg && Number.isFinite(agg.pontoFuturoBase)
-                          ? agg.pontoFuturoBase.toLocaleString('pt-BR', { maximumFractionDigits: 0 })
-                          : '—'}
+                      <td className={cn(smartSupplyCell, 'py-2')}>
+                        {(() => {
+                          const pf = formatGroupPontoFuturoCell(agg?.pontoFuturoDisplay);
+                          return (
+                            <span
+                              className={cn(
+                                'text-xs tabular-nums',
+                                pf.neg && 'text-red-600 dark:text-red-400 font-semibold',
+                              )}
+                            >
+                              {pf.main}
+                              {pf.hint ? (
+                                <span className="block text-[10px] text-muted-foreground font-normal">{pf.hint}</span>
+                              ) : null}
+                            </span>
+                          );
+                        })()}
                       </td>
-                      <td className={cn(smartSupplyCell, p38Table.cellAccent)}>
-                        {agg && agg.sugestaoCompraBase > 0
-                          ? agg.sugestaoCompraBase.toLocaleString('pt-BR', { maximumFractionDigits: 0 })
-                          : '—'}
+                      <td className={cn(smartSupplyCell, p38Table.cellAccent, 'py-2')}>
+                        {agg?.sugestaoDisplay?.quantidade > 0 ? (
+                          <SmartSupplyVitrineQty disp={agg.sugestaoDisplay} accent />
+                        ) : (
+                          '—'
+                        )}
                       </td>
                       <td />
                     </tr>
@@ -286,12 +318,10 @@ export default function SmartSupplyTreeGrid({
                 const estAp = formatEstoqueApresentacao({ ...p, estoque_atual: ss.fisico });
                 const emCot = cotIndexHas(cotacaoIndex, p.id);
                 const sugDisp = formatQuantidadeCatalogoApresentacao(p, ss.sugestaoCompraBase);
-                const mediaTxt =
-                  ss.mediaDia > 0
-                    ? formatCatalogMedia30d({ mediaDia: ss.mediaDia }) ||
-                      ss.mediaDia.toLocaleString('pt-BR', { maximumFractionDigits: 2 })
-                    : '—';
+                const mediaTxt = formatSmartSupplyMediaDiaVitrine(p, ss.mediaDia);
                 const pfNeg = ss.pontoFuturoBase < 0;
+                const pendAp =
+                  ss.pendente > 0 ? formatQuantidadeCatalogoApresentacao(p, ss.pendente) : null;
                 const label = p.campo_hierarquico_5 || p.nome;
 
                 return (
@@ -324,9 +354,10 @@ export default function SmartSupplyTreeGrid({
                         {estAp?.quantidade ?? ss.fisico}
                         {estAp?.sigla ? ` ${estAp.sigla}` : ''}
                       </span>
-                      {ss.pendente > 0 ? (
+                      {pendAp ? (
                         <span className="block text-[10px] text-amber-600/90 dark:text-amber-400">
-                          +{ss.pendente} virt
+                          +{pendAp.quantidade}
+                          {pendAp.sigla ? ` ${pendAp.sigla}` : ''} virt
                         </span>
                       ) : null}
                     </td>
@@ -338,7 +369,7 @@ export default function SmartSupplyTreeGrid({
                         pfNeg && 'text-red-600 dark:text-red-400 font-semibold',
                       )}
                     >
-                      {fmtPf(p, ss.pontoFuturoBase)}
+                      {formatSmartSupplyPontoFuturoVitrine(p, ss.pontoFuturoBase)}
                     </td>
                     <td className={cn(smartSupplyCell, p38Table.cellAccent, 'py-2')}>
                       {ss.sugestaoCompraBase > 0 ? (
