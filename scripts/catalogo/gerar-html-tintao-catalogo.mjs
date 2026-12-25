@@ -111,6 +111,7 @@ import {
   buildB2bFacetFilterRailIconCss,
   loadB2bFacetRailIconDataUris,
 } from '../lib/rochaRailIcons.mjs';
+import { loadSavaneViewModeIconDataUris } from '../lib/savaneViewModeIcons.mjs';
 import {
   buildSavaneFilterMeta,
   savaneFormatoKey,
@@ -2719,9 +2720,14 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   : '';
   const savaneVitrineLayoutCss = cfg.catalogLayout === 'vitrine' ? buildSavaneVitrineCss() : '';
   const savaneVitrineMountHtml = cfg.catalogLayout === 'vitrine' ? buildSavaneVitrineCatalogMountHtml() : '';
+  const savaneViewModeIcons =
+    cfg.catalogLayout === 'vitrine' ? loadSavaneViewModeIconDataUris() : null;
   const savaneVitrineClientJs =
     cfg.catalogLayout === 'vitrine'
-      ? buildSavaneVitrineClientJs({ formatoFabIconSrc: b2bFacetRailIcons?.formato || '' })
+      ? buildSavaneVitrineClientJs({
+          formatoFabIconSrc: b2bFacetRailIcons?.formato || '',
+          viewModeIcons: savaneViewModeIcons || {},
+        })
       : '';
   const savaneCatalogCrossLinkHtml =
     catalogSkinSupportsVitrine(cfg.skin) && cfg.catalogLayout === 'vitrine' && cfg.classicCatalogUrl
