@@ -192,7 +192,11 @@ export default function SmartSupplyTreeGrid({
   }, [tree, treeLevel, structureSig]);
 
   const rows = useMemo(() => {
-    let flat = flattenTree(tree, expandedKeys, '', 0, 'az', { groupByCategory: false });
+    let flat = flattenTree(tree, expandedKeys, '', 0, 'az', {
+      groupByCategory: false,
+      collapseSoloSkuBranches: true,
+      autoExpandLeafGroups: true,
+    });
     flat = mergeAdjacentDuplicateGroupHeaders(flat);
     const q = String(searchTerm || '').trim().toLowerCase();
     return flat.filter((row) => {
@@ -339,14 +343,19 @@ export default function SmartSupplyTreeGrid({
                 const hierDepth = catalogTreeHierDepth(row.level);
 
                 if (isGroup) {
-                  const showGroupTotals = !isExpanded;
+                  const leafGroup = Boolean(row.isLeafGroup);
+                  const showGroupTotals = !isExpanded && !leafGroup;
                   const agg = showGroupTotals ? rollupGroupMetrics(row.node, salesVelocityMap) : null;
                   const groupLed = agg?.led ?? worstLed(collectSkus(row.node));
                   return (
                     <tr
                       key={row.key}
-                      className={cn(p38Table.row, p38Table.rowInteractive, 'select-none')}
-                      onClick={() => handleToggle(row.key)}
+                      className={cn(
+                        p38Table.row,
+                        'select-none',
+                        leafGroup ? '' : cn(p38Table.rowInteractive),
+                      )}
+                      onClick={leafGroup ? undefined : () => handleToggle(row.key)}
                     >
                       <td
                         className={cn(CATALOG_PRODUTO_STICKY_CELL, 'py-2 px-2 align-top')}
@@ -354,8 +363,8 @@ export default function SmartSupplyTreeGrid({
                       >
                         <CatalogProdutoCell
                           hierDepth={hierDepth}
-                          showChevron
-                          isExpanded={isExpanded}
+                          showChevron={!leafGroup}
+                          isExpanded={leafGroup ? true : isExpanded}
                           showIcon={false}
                           leadingSlot={
                             groupLed && groupLed !== 'white' ? (
