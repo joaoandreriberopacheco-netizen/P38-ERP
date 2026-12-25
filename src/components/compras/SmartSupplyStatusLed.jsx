@@ -1,8 +1,8 @@
 import React from 'react';
 import { cn } from '@/components/utils';
 
-/** LED + rótulo — mesmo layout que `StatusDot` na TreeGrid do catálogo. */
-export function SmartSupplyStatusLed({ tone, showLabel = true, className }) {
+/** Um único LED por linha (coluna Status); rótulo opcional. */
+export function SmartSupplyStatusLed({ tone, showLabel = false, className }) {
   const cls =
     tone === 'red'
       ? 'bg-red-500 animate-pulse'
@@ -16,7 +16,11 @@ export function SmartSupplyStatusLed({ tone, showLabel = true, className }) {
     tone === 'red' ? 'Crítico' : tone === 'yellow' ? 'Baixo' : tone === 'white' ? 'Ok' : 'OK';
 
   return (
-    <div className={cn('flex items-center justify-start gap-1 min-w-0', className)}>
+    <div
+      className={cn('flex items-center justify-start gap-1 min-w-0', className)}
+      title={label}
+      aria-label={label}
+    >
       <span className={cn('inline-block w-1.5 h-1.5 rounded-full flex-shrink-0', cls)} aria-hidden />
       {showLabel ? <span className="text-[10px] text-muted-foreground uppercase tracking-wide">{label}</span> : null}
     </div>
