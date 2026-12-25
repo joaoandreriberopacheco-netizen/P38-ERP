@@ -10,6 +10,7 @@ import {
   collectSkus,
   catalogProdutosStructureSig,
   resolveExpandedKeysForMasterLevel,
+  aggregateEstoqueDisplay,
 } from '@/components/produtos/treegrid/useTreeGrid';
 import {
   CatalogProdutoCell,
@@ -51,10 +52,21 @@ function worstLed(skus) {
   return w;
 }
 
+function skusComEstoqueFisicoParaVitrine(skus) {
+  return (skus || []).map((p) => {
+    const fisico = p?._smartSupply?.fisico;
+    const estoque_atual = Number.isFinite(Number(fisico)) ? Number(fisico) : Number(p?.estoque_atual) || 0;
+    return { ...p, estoque_atual };
+  });
+}
+
+function rollupGroupEstoqueVitrine(skus) {
+  return aggregateEstoqueDisplay(skusComEstoqueFisicoParaVitrine(skus));
+}
+
 function rollupGroupMetrics(node) {
   const skus = collectSkus(node);
   if (!skus.length) return null;
-  let estoque = 0;
   let pf = 0;
   let sug = 0;
   let hasPf = false;
@@ -62,7 +74,6 @@ function rollupGroupMetrics(node) {
   for (const s of skus) {
     const ss = s._smartSupply;
     if (!ss) continue;
-    estoque += ss.fisico;
     if (ss.led === 'red') criticos += 1;
     if (Number.isFinite(ss.pontoFuturoBase)) {
       pf += ss.pontoFuturoBase;
@@ -73,7 +84,7 @@ function rollupGroupMetrics(node) {
   return {
     led: worstLed(skus),
     criticos,
-    estoque,
+    estoqueDisplay: rollupGroupEstoqueVitrine(skus),
     pontoFuturoBase: hasPf ? pf : null,
     sugestaoCompraBase: sug,
     skus,
@@ -229,8 +240,24 @@ export default function SmartSupplyTreeGrid({
                         </CatalogProdutoCell>
                       </td>
                       <td className={cn(smartSupplyCell, p38Table.cellMuted)}>—</td>
-                      <td className={cn(smartSupplyCell, p38Table.cellMuted)}>
-                        {agg ? agg.estoque.toLocaleString('pt-BR') : '—'}
+                      <td className={cn(smartSupplyCell, p38Table.cellMuted, 'py-2')}>
+                        {agg?.estoqueDisplay && agg.estoqueDisplay.mode !== 'empty' ? (
+                          <>
+                            <span className="text-xs text-foreground/90 tabular-nums">
+                              {agg.estoqueDisplay.quantidade.toLocaleString('pt-BR', {
+                                maximumFractionDigits: 2,
+                              })}
+                              {agg.estoqueDisplay.mode !== 'mixed' && agg.estoqueDisplay.sigla
+                                ? ` ${agg.estoqueDisplay.sigla}`
+                                : ''}
+                            </span>
+                            {agg.estoqueDisplay.mode === 'mixed' ? (
+                              <span className="block text-[10px] text-muted-foreground">un. base (mistura)</span>
+                            ) : null}
+                          </>
+                        ) : (
+                          '—'
+                        )}
                       </td>
                       <td className={cn(smartSupplyCell, p38Table.cellMuted)}>—</td>
                       <td
