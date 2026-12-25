@@ -16,7 +16,7 @@ import { ShoppingCart, PlusCircle, Search, Edit, Eye, Truck, DollarSign, Calenda
 import { format, startOfDay, endOfDay, isWithinInterval, parseISO } from 'date-fns';
 import { toast } from 'sonner';
 import PedidoCompraForm from '../components/compras/PedidoCompraForm';
-import SugestaoCompra from '../components/compras/SugestaoCompra';
+import SmartSupply from '@/components/compras/SmartSupply';
 import CotacoesManager from '../components/compras/CotacoesManager';
 import ImportadorNotaFiscal from '../components/compras/ImportadorNotaFiscal';
 import GestaoCodigosConferencia from '../components/logistica/GestaoCodigosConferencia';
@@ -378,7 +378,7 @@ export default function ComprasPage() {
     prefetchPedidosCompraGestao(queryClient).catch(() => {});
   }, [queryClient]);
   const cotacoesFullHeight = activeTab === 'cotacoes';
-  const tabFullHeight = isMobile || cotacoesFullHeight;
+  const tabFullHeight = isMobile || cotacoesFullHeight || activeTab === 'sugestoes';
   const tabContentScrolls = isMobile && activeTab !== 'sugestoes' && activeTab !== 'cotacoes';
 
   const handleTabChange = (value) => {
@@ -389,7 +389,7 @@ export default function ComprasPage() {
   };
 
   const tabs = [
-    { value: 'sugestoes', label: 'Sugestões', icon: ShoppingCart },
+    { value: 'sugestoes', label: 'SMART SUPPLY', icon: ShoppingCart },
     { value: 'cotacoes', label: 'Cotações', icon: FileText },
     { value: 'pedidos', label: 'Pedidos', icon: DollarSign },
     { value: 'hub-logistico', label: 'Hub Logístico', icon: Truck },
@@ -442,7 +442,7 @@ export default function ComprasPage() {
         className={cn(
           tabFullHeight
             ? cn(
-                'flex-1 min-h-0 px-4 desktop-layout:px-0',
+                'flex flex-col flex-1 min-h-0 px-4 desktop-layout:px-0',
                 tabContentScrolls
                   ? 'overflow-y-auto overflow-x-hidden overscroll-y-contain touch-pan-y pb-6'
                   : 'overflow-hidden',
@@ -450,7 +450,11 @@ export default function ComprasPage() {
             : 'px-4 md:px-0 pt-4 min-w-0 max-w-full overflow-x-clip',
         )}
       >
-        {activeTab === 'sugestoes' && <SugestaoCompra key={sugestaoKey} />}
+        {activeTab === 'sugestoes' && (
+          <div className="flex flex-1 min-h-0 flex-col overflow-hidden h-full w-full">
+            <SmartSupply key={sugestaoKey} />
+          </div>
+        )}
         {activeTab === 'cotacoes' && <CotacoesManager />}
         {activeTab === 'pedidos' && <PedidosCompraTab />}
         {activeTab === 'hub-logistico' && (

@@ -12,7 +12,7 @@ export const SMART_SUPPLY_PAGE = 'SugestoesCompra';
 export const SMART_SUPPLY_TITLE = 'SMART SUPPLY';
 
 export const SMART_SUPPLY_SUBTITLE =
-  'Sugestão de reposição e cotação ao fornecedor — giro, ponto futuro e pedido';
+  'Árvore de reposição, Ponto Futuro, sugestão de compra e envio para cotação';
 
 /** Nome curto para menus e permissões. */
 export const SMART_SUPPLY_MENU_LABEL = 'SMART SUPPLY';
