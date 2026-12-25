@@ -2719,7 +2719,10 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   : '';
   const savaneVitrineLayoutCss = cfg.catalogLayout === 'vitrine' ? buildSavaneVitrineCss() : '';
   const savaneVitrineMountHtml = cfg.catalogLayout === 'vitrine' ? buildSavaneVitrineCatalogMountHtml() : '';
-  const savaneVitrineClientJs = cfg.catalogLayout === 'vitrine' ? buildSavaneVitrineClientJs() : '';
+  const savaneVitrineClientJs =
+    cfg.catalogLayout === 'vitrine'
+      ? buildSavaneVitrineClientJs({ formatoFabIconSrc: b2bFacetRailIcons?.formato || '' })
+      : '';
   const savaneCatalogCrossLinkHtml =
     catalogSkinSupportsVitrine(cfg.skin) && cfg.catalogLayout === 'vitrine' && cfg.classicCatalogUrl
       ? '<a class="savane-vitrine-classic-link" href="' +
