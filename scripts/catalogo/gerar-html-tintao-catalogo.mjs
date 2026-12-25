@@ -6914,9 +6914,13 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       return '<details class="acc acc-linha" open><summary><span class="acc-title linha-' + esc(linha) + '">' + esc(label) + '</span><span class="acc-count" data-total="' + n + '">' + n + '</span></summary>' +
         '<div class="acc-inner">' + inner + '</div></details>';
     }
-    function renderCatalogo() {
-      if (typeof SAVANE_VITRINE_LAYOUT !== 'undefined' && SAVANE_VITRINE_LAYOUT) {
-        if (typeof savaneVitrineInit === 'function') savaneVitrineInit();
+    function renderCatalogoClassicBody() {
+      const cat = document.getElementById('catalogo');
+      if (!cat) return;
+      if (cat.dataset.savaneClassicBuilt === '1') {
+        refreshDom();
+        applySearch(document.getElementById('search').value);
+        catalogBindThumbWindowImgs(cat);
         return;
       }
       const tree = buildTree(CATALOGO.itens);
@@ -6925,10 +6929,22 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         ? [...order.filter((l) => tree[l]), ...Object.keys(tree).filter((k) => !order.includes(k)).sort((a, b) => a.localeCompare(b, 'pt'))]
         : order.filter((l) => tree[l]);
       const html = keys.map((l) => renderLinha(l, tree[l])).join('');
-      document.getElementById('catalogo').innerHTML = html;
+      cat.innerHTML = html;
+      cat.dataset.savaneClassicBuilt = '1';
       refreshDom();
       applySearch(document.getElementById('search').value);
-      catalogBindThumbWindowImgs(document.getElementById('catalogo'));
+      catalogBindThumbWindowImgs(cat);
+    }
+    function renderCatalogo() {
+      if (typeof SAVANE_VITRINE_LAYOUT !== 'undefined' && SAVANE_VITRINE_LAYOUT) {
+        if (typeof savaneVitrineGetUiMode === 'function' && savaneVitrineGetUiMode() === 'classic') {
+          renderCatalogoClassicBody();
+          return;
+        }
+        if (typeof savaneVitrineInit === 'function') savaneVitrineInit();
+        return;
+      }
+      renderCatalogoClassicBody();
     }
     function catalogUsesMobileLayout() {
       if (typeof b2bCatalogViewportMobile === 'function') return b2bCatalogViewportMobile();
