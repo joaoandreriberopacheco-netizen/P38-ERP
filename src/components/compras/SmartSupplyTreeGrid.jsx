@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useCallback, useEffect, useRef } from 'react';
+import React, { useMemo, useState, useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { Info } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -55,15 +55,46 @@ const PRODUTO_WIDTH = CATALOG_PRODUTO_COL_MIN;
 const produtoCellStyle = catalogProdutoColStyle(PRODUTO_WIDTH);
 const SMART_SUPPLY_COL_COUNT = 7;
 
-function VirtualPaddingRow({ height }) {
+/** Larguras fixas alinhadas com as classes `w-*` do thead (Catálogo 4×3 usa o mesmo padrão na virtualização). */
+const SMART_SUPPLY_METRIC_COLS = [
+  { id: 'cot', width: 56, minW: 56 },
+  { id: 'estoque', width: 96, minW: 96 },
+  { id: 'media', width: 96, minW: 96 },
+  { id: 'ponto', width: 112, minW: 112 },
+  { id: 'sugestao', width: 128, minW: 128 },
+  { id: 'qtd', width: 112, minW: 112 },
+];
+const SMART_SUPPLY_TABLE_WIDTH =
+  PRODUTO_WIDTH + SMART_SUPPLY_METRIC_COLS.reduce((sum, c) => sum + c.width, 0);
+
+function VirtualPaddingRow({ height, produtoWidth = PRODUTO_WIDTH, metricCols = SMART_SUPPLY_METRIC_COLS }) {
   if (height <= 0) return null;
   const padStyle = { height, padding: 0, border: 0, lineHeight: 0, fontSize: 0 };
   return (
     <tr aria-hidden="true">
-      <td style={{ ...padStyle, left: 0, ...produtoCellStyle }} />
-      <td colSpan={SMART_SUPPLY_COL_COUNT - 1} style={padStyle} />
+      <td style={{ ...padStyle, width: produtoWidth, minWidth: produtoWidth }} />
+      {metricCols.map((col) => (
+        <td key={col.id} style={{ ...padStyle, width: col.width, minWidth: col.minW }} />
+      ))}
     </tr>
   );
+}
+
+/** Altura mais próxima da linha real (sub-linhas virt / hints / input) — reduz “salto” do scroll vs Catálogo. */
+function estimateSmartSupplyRowHeight(row, produtoWidth = PRODUTO_WIDTH, { groupExpanded = false } = {}) {
+  if (!row) return 52;
+  if (row.type === 'group') {
+    const base = estimateCatalogProdutoRowHeight(row.label, { colWidth: produtoWidth, isGroup: true });
+    return groupExpanded ? base : base + 16;
+  }
+  const p = row.produto;
+  const label = p?.campo_hierarquico_5 || p?.nome || '';
+  let h = estimateCatalogProdutoRowHeight(label, {
+    colWidth: produtoWidth,
+    codigoInterno: Boolean(p?.codigo_interno),
+  });
+  if ((p?._smartSupply?.pendente || 0) > 0) h += 14;
+  return Math.max(h, 52);
 }
 
 function worstLed(skus) {
@@ -198,21 +229,14 @@ export default function SmartSupplyTreeGrid({
   }, []);
 
   const scrollContainerRef = useRef(null);
+  const pendingScrollRestoreRef = useRef(null);
   const estimateRowSize = useCallback(
     (index) => {
       const row = rows[index];
-      if (!row) return 48;
-      if (row.type === 'group') {
-        return estimateCatalogProdutoRowHeight(row.label, { colWidth: PRODUTO_WIDTH, isGroup: true });
-      }
-      const p = row.produto;
-      const label = p?.campo_hierarquico_5 || p?.nome || '';
-      return estimateCatalogProdutoRowHeight(label, {
-        colWidth: PRODUTO_WIDTH,
-        codigoInterno: Boolean(p?.codigo_interno),
-      });
+      const groupExpanded = row?.type === 'group' && expandedKeys.has(row.key);
+      return estimateSmartSupplyRowHeight(row, PRODUTO_WIDTH, { groupExpanded });
     },
-    [rows],
+    [rows, expandedKeys],
   );
   const virtualRows = useVirtualRows({
     itemCount: rows.length,
@@ -228,6 +252,20 @@ export default function SmartSupplyTreeGrid({
   const paddingTop = shouldVirtualizeRows ? virtualRows.paddingTop : 0;
   const paddingBottom = shouldVirtualizeRows ? virtualRows.paddingBottom : 0;
 
+  useLayoutEffect(() => {
+    const scrollEl = scrollContainerRef.current;
+    if (scrollEl) pendingScrollRestoreRef.current = scrollEl.scrollTop;
+  }, [expandedKeys, rows.length]);
+
+  useLayoutEffect(() => {
+    const scrollEl = scrollContainerRef.current;
+    const top = pendingScrollRestoreRef.current;
+    if (scrollEl != null && top != null) {
+      scrollEl.scrollTop = top;
+      pendingScrollRestoreRef.current = null;
+    }
+  }, [expandedKeys, rows.length]);
+
   const headMetric = cn(p38Table.head, p38Table.headRight, CATALOG_ROW_LABEL_CLASS, 'py-2 whitespace-nowrap');
 
   return (
@@ -235,7 +273,7 @@ export default function SmartSupplyTreeGrid({
       <TooltipProvider>
         <div
           ref={scrollContainerRef}
-          className="flex-1 min-h-0 overflow-x-auto overflow-y-auto p38-catalog-table-scroll overscroll-y-contain touch-pan-y [overflow-anchor:none] [scrollbar-gutter:stable]"
+          className="flex-1 min-h-0 overflow-auto p38-catalog-table-scroll overscroll-contain touch-pan-y [overflow-anchor:none] [scrollbar-gutter:stable]"
           style={{ WebkitOverflowScrolling: 'touch' }}
         >
           <table
@@ -243,10 +281,16 @@ export default function SmartSupplyTreeGrid({
               tableLayout: 'fixed',
               borderCollapse: 'separate',
               borderSpacing: 0,
-              width: PRODUTO_WIDTH + 56 + 96 * 4 + 108,
+              width: SMART_SUPPLY_TABLE_WIDTH,
               minWidth: '100%',
             }}
           >
+            <colgroup>
+              <col style={{ width: PRODUTO_WIDTH, minWidth: PRODUTO_WIDTH }} />
+              {SMART_SUPPLY_METRIC_COLS.map((col) => (
+                <col key={col.id} style={{ width: col.width, minWidth: col.minW }} />
+              ))}
+            </colgroup>
             <thead className={p38Table.headerSolid}>
               <tr>
                 <th
@@ -287,7 +331,7 @@ export default function SmartSupplyTreeGrid({
                 </tr>
               ) : (
                 <>
-                  <VirtualPaddingRow height={paddingTop} />
+                  <VirtualPaddingRow height={paddingTop} produtoWidth={PRODUTO_WIDTH} />
                   {visibleRows.map((row) => {
                 const isGroup = row.type === 'group';
                 const isExpanded = expandedKeys.has(row.key);
@@ -295,7 +339,9 @@ export default function SmartSupplyTreeGrid({
                 const hierDepth = catalogTreeHierDepth(row.level);
 
                 if (isGroup) {
-                  const agg = rollupGroupMetrics(row.node, salesVelocityMap);
+                  const showGroupTotals = !isExpanded;
+                  const agg = showGroupTotals ? rollupGroupMetrics(row.node, salesVelocityMap) : null;
+                  const groupLed = agg?.led ?? worstLed(collectSkus(row.node));
                   return (
                     <tr
                       key={row.key}
@@ -312,7 +358,9 @@ export default function SmartSupplyTreeGrid({
                           isExpanded={isExpanded}
                           showIcon={false}
                           leadingSlot={
-                            agg?.led ? <SmartSupplyStatusLed tone={agg.led} showLabel={false} /> : null
+                            groupLed && groupLed !== 'white' ? (
+                              <SmartSupplyStatusLed tone={groupLed} showLabel={false} />
+                            ) : null
                           }
                         >
                           <div className="flex items-start gap-1 min-w-0 w-full">
@@ -328,50 +376,56 @@ export default function SmartSupplyTreeGrid({
                       </td>
                       <td className={cn(smartSupplyCell, p38Table.cellMuted)}>—</td>
                       <td className={cn(smartSupplyCell, p38Table.cellMuted, 'py-2')}>
-                        <SmartSupplyVitrineQty disp={agg?.estoqueDisplay} />
+                        {showGroupTotals ? <SmartSupplyVitrineQty disp={agg?.estoqueDisplay} /> : null}
                       </td>
                       <td className={cn(smartSupplyCell, p38Table.cellMuted, 'py-2')}>
-                        {(() => {
-                          const media = formatGroupMediaDiaCell(agg?.mediaDisplay);
-                          if (media === '—' || typeof media === 'string') {
-                            return (
-                              <span className="text-xs text-muted-foreground tabular-nums">{media}</span>
-                            );
-                          }
-                          return (
-                            <>
-                              <span className="text-xs text-muted-foreground tabular-nums">{media.main}</span>
-                              {media.hint ? (
-                                <span className="block text-[10px] text-muted-foreground">{media.hint}</span>
-                              ) : null}
-                            </>
-                          );
-                        })()}
+                        {showGroupTotals
+                          ? (() => {
+                              const media = formatGroupMediaDiaCell(agg?.mediaDisplay);
+                              if (media === '—' || typeof media === 'string') {
+                                return (
+                                  <span className="text-xs text-muted-foreground tabular-nums">{media}</span>
+                                );
+                              }
+                              return (
+                                <>
+                                  <span className="text-xs text-muted-foreground tabular-nums">{media.main}</span>
+                                  {media.hint ? (
+                                    <span className="block text-[10px] text-muted-foreground">{media.hint}</span>
+                                  ) : null}
+                                </>
+                              );
+                            })()
+                          : null}
                       </td>
                       <td className={cn(smartSupplyCell, 'py-2')}>
-                        {(() => {
-                          const pf = formatGroupPontoFuturoCell(agg?.pontoFuturoDisplay);
-                          return (
-                            <span
-                              className={cn(
-                                'text-xs tabular-nums',
-                                pf.neg && 'text-red-600 dark:text-red-400 font-semibold',
-                              )}
-                            >
-                              {pf.main}
-                              {pf.hint ? (
-                                <span className="block text-[10px] text-muted-foreground font-normal">{pf.hint}</span>
-                              ) : null}
-                            </span>
-                          );
-                        })()}
+                        {showGroupTotals
+                          ? (() => {
+                              const pf = formatGroupPontoFuturoCell(agg?.pontoFuturoDisplay);
+                              return (
+                                <span
+                                  className={cn(
+                                    'text-xs tabular-nums',
+                                    pf.neg && 'text-red-600 dark:text-red-400 font-semibold',
+                                  )}
+                                >
+                                  {pf.main}
+                                  {pf.hint ? (
+                                    <span
+                                      className="block text-[10px] text-muted-foreground font-normal"
+                                    >
+                                      {pf.hint}
+                                    </span>
+                                  ) : null}
+                                </span>
+                              );
+                            })()
+                          : null}
                       </td>
                       <td className={cn(smartSupplyCell, p38Table.cellAccent, 'py-2')}>
-                        {agg?.sugestaoDisplay?.quantidade > 0 ? (
+                        {showGroupTotals && agg?.sugestaoDisplay?.quantidade > 0 ? (
                           <SmartSupplyVitrineQty disp={agg.sugestaoDisplay} accent />
-                        ) : (
-                          '—'
-                        )}
+                        ) : null}
                       </td>
                       <td />
                     </tr>
@@ -458,7 +512,7 @@ export default function SmartSupplyTreeGrid({
                   </tr>
                 );
                   })}
-                  <VirtualPaddingRow height={paddingBottom} />
+                  <VirtualPaddingRow height={paddingBottom} produtoWidth={PRODUTO_WIDTH} />
                 </>
               )}
             </tbody>
