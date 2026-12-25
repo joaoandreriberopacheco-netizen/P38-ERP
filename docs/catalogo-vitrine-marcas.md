@@ -2,7 +2,7 @@
 
 Mesmo motor da [Savane vitrine](https://catalogo-savane-vitrine-p38.vercel.app/): carrossel horizontal **plano** (5 peças visíveis, centro em destaque, **sem torção 3D** — geometria do formato preservada), índice lateral de formatos no desktop, dock de pedido. Miniaturas (filmstrip/grade) usam o **mesmo aspecto** do formato, em tamanho menor, com `contain`.
 
-**Área de exposição (palco + miniaturas):** cada foto vive num **contentor transparente** (`overflow: hidden`) com tamanho fixo pelo formato. A imagem cresce com `contain` até **uma borda encostar** no contentor — não “infla” para fora da vitrine. **Retrato em régua:** rotação −90° só quando isso aumenta a área visível; o encaixe é recalculado no `resize`.
+**Área de exposição (palco + miniaturas):** cada foto vive num **contentor transparente** (`overflow: hidden`) com tamanho fixo pelo formato. A imagem cresce com `contain` até **uma borda encostar** no contentor — não “infla” para fora da vitrine, e **não amplia além dos pixels reais** do ficheiro (evita borrão quando o site só tem mini). O palco escolhe a **melhor URL de face** na galeria (`_original` antes de ambiente/trim). **Retrato em régua:** rotação −90° só quando isso aumenta a área visível; o encaixe é recalculado no `resize`.
 
 ## Marcas suportadas
 
