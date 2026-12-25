@@ -25,6 +25,7 @@ import {
   produtoTemCotacaoAberta,
 } from '@/lib/smartSupplyCotacaoIndex';
 import { mergeCotacaoItemsByProduct } from '@/lib/cotacaoExpressUtils';
+import { buildCatalogSalesVelocityMap } from '@/lib/catalogSalesVelocity';
 import { buildSnapshotExibicaoComercial, resolveCommercialDisplay } from '@/lib/productUnits';
 import { readPortalSupplyBridge } from '@/lib/hierarquiaPortal/portalSupplyBridge';
 import { SMART_SUPPLY_SUBTITLE, SMART_SUPPLY_TITLE } from '@/config/smartSupplyFlags';
@@ -78,6 +79,7 @@ export default function SmartSupply() {
   const [cotDialog, setCotDialog] = useState(null);
   const [enviando, setEnviando] = useState(false);
   const [treeLevel, setTreeLevel] = useState(readSmartSupplyTreeLevel);
+  const [salesVelocityMap, setSalesVelocityMap] = useState(() => ({}));
   const { toast } = useToast();
 
   const handleTreeLevelChange = useCallback((level) => {
@@ -121,6 +123,7 @@ export default function SmartSupply() {
       };
       const enriched = (prods || []).map((p) => enrichProdutoSmartSupply(p, ctx));
       setProdutos(enriched);
+      setSalesVelocityMap(buildCatalogSalesVelocityMap(enriched, pedidos90d || []));
       setCotacaoIndex(buildCotacoesAbertasPorProduto(cotacoes));
     } catch (e) {
       console.error(e);
@@ -332,6 +335,7 @@ export default function SmartSupply() {
         <div className="flex flex-1 flex-col min-h-0 overflow-hidden w-full">
           <SmartSupplyTreeGrid
             produtos={produtos}
+            salesVelocityMap={salesVelocityMap}
             treeLevel={treeLevel}
             cotacaoIndex={cotacaoIndex}
             somenteAlertas={somenteAlertas}

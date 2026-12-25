@@ -43,9 +43,11 @@ import { produtoTemCotacaoAberta as cotIndexHas } from '@/lib/smartSupplyCotacao
 import {
   aggregateSmartSupplyQuantidadeVitrine,
   formatGroupPontoFuturoCell,
+  formatGroupMediaDiaCell,
   formatSmartSupplyMediaDiaVitrine,
   formatSmartSupplyPontoFuturoVitrine,
   formatVitrineQuantidadeCell,
+  rollupGroupMediaDiaVitrine,
   rollupGroupPontoFuturoVitrine,
 } from '@/lib/smartSupplyVitrineDisplay';
 
@@ -86,7 +88,7 @@ function rollupGroupEstoqueVitrine(skus) {
   return aggregateEstoqueDisplay(skusComEstoqueFisicoParaVitrine(skus));
 }
 
-function rollupGroupMetrics(node) {
+function rollupGroupMetrics(node, salesVelocityMap) {
   const skus = collectSkus(node);
   if (!skus.length) return null;
   let criticos = 0;
@@ -94,7 +96,7 @@ function rollupGroupMetrics(node) {
     if (s._smartSupply?.led === 'red') criticos += 1;
   }
   const estoqueDisplay = rollupGroupEstoqueVitrine(skus);
-  const mediaDisplay = aggregateSmartSupplyQuantidadeVitrine(skus, (p) => p._smartSupply?.mediaDia || 0);
+  const mediaDisplay = rollupGroupMediaDiaVitrine(skus, salesVelocityMap);
   const media30Display = aggregateSmartSupplyQuantidadeVitrine(
     skus,
     (p) => (p._smartSupply?.mediaDia || 0) * 30,
@@ -145,6 +147,7 @@ export default function SmartSupplyTreeGrid({
   onQtdAjustadaChange,
   onCotacaoClick,
   treeLevel = 3,
+  salesVelocityMap = null,
 }) {
   const tree = useCatalogTreeGrid(produtos, { groupByCategory: false });
   const [expandedKeys, setExpandedKeys] = useState(() => new Set());
@@ -292,7 +295,7 @@ export default function SmartSupplyTreeGrid({
                 const hierDepth = catalogTreeHierDepth(row.level);
 
                 if (isGroup) {
-                  const agg = rollupGroupMetrics(row.node);
+                  const agg = rollupGroupMetrics(row.node, salesVelocityMap);
                   return (
                     <tr
                       key={row.key}
@@ -328,18 +331,22 @@ export default function SmartSupplyTreeGrid({
                         <SmartSupplyVitrineQty disp={agg?.estoqueDisplay} />
                       </td>
                       <td className={cn(smartSupplyCell, p38Table.cellMuted, 'py-2')}>
-                        {agg?.mediaDisplay?.mode !== 'empty' && agg.mediaDisplay.mode !== 'mixed' ? (
-                          <span className="text-xs text-muted-foreground tabular-nums">
-                            {formatCatalogSalesQuantity(agg.mediaDisplay.quantidade, agg.mediaDisplay.sigla, {
-                              tilde: true,
-                              dashIfZero: false,
-                            }) || '—'}
-                          </span>
-                        ) : agg?.mediaDisplay?.mode === 'mixed' ? (
-                          <SmartSupplyVitrineQty disp={agg.mediaDisplay} />
-                        ) : (
-                          '—'
-                        )}
+                        {(() => {
+                          const media = formatGroupMediaDiaCell(agg?.mediaDisplay);
+                          if (media === '—' || typeof media === 'string') {
+                            return (
+                              <span className="text-xs text-muted-foreground tabular-nums">{media}</span>
+                            );
+                          }
+                          return (
+                            <>
+                              <span className="text-xs text-muted-foreground tabular-nums">{media.main}</span>
+                              {media.hint ? (
+                                <span className="block text-[10px] text-muted-foreground">{media.hint}</span>
+                              ) : null}
+                            </>
+                          );
+                        })()}
                       </td>
                       <td className={cn(smartSupplyCell, 'py-2')}>
                         {(() => {
@@ -377,7 +384,7 @@ export default function SmartSupplyTreeGrid({
                 const estAp = formatEstoqueApresentacao({ ...p, estoque_atual: ss.fisico });
                 const emCot = cotIndexHas(cotacaoIndex, p.id);
                 const sugDisp = formatQuantidadeCatalogoApresentacao(p, ss.sugestaoCompraBase);
-                const mediaTxt = formatSmartSupplyMediaDiaVitrine(p, ss.mediaDia);
+                const mediaTxt = formatSmartSupplyMediaDiaVitrine(p, ss.mediaDia, salesVelocityMap);
                 const pfNeg = ss.pontoFuturoBase < 0;
                 const pendAp =
                   ss.pendente > 0 ? formatQuantidadeCatalogoApresentacao(p, ss.pendente) : null;

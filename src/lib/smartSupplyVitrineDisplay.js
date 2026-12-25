@@ -1,7 +1,13 @@
 /**
  * Apresentação SMART SUPPLY na mesma linguagem do Catálogo (unidade de vitrine).
  */
-import { formatCatalogPontoFuturoQuantidade, formatCatalogSalesQuantity } from '@/lib/catalogSalesVelocity';
+import {
+  aggregateCatalogSalesVelocity,
+  formatCatalogMetaQuantidade,
+  formatCatalogPontoFuturoQuantidade,
+  formatCatalogSalesQuantity,
+  getCatalogMedia30dFrom60d,
+} from '@/lib/catalogSalesVelocity';
 import {
   buildSnapshotExibicaoComercial,
   formatQuantidadeCatalogoApresentacao,
@@ -47,12 +53,50 @@ export function formatSmartSupplyPontoFuturoVitrine(produto, pontoFuturoBase) {
   return formatted;
 }
 
-export function formatSmartSupplyMediaDiaVitrine(produto, mediaDiaBase) {
+/** Média/dia na unidade de vitrine (mesma regra que metas no catálogo). */
+export function formatSmartSupplyMediaDiaVitrine(produto, mediaDiaBase, salesVelocityMap = null) {
   const m = Number(mediaDiaBase) || 0;
-  if (m <= 0) return '—';
+  if (!(m > 0)) return '—';
+  const fromMeta = formatCatalogMetaQuantidade(produto, m, { dashIfZero: false });
+  if (fromMeta) return fromMeta;
+  const vel = salesVelocityMap?.[String(produto?.id)];
+  if (vel && (Number(vel.qtd60) || 0) > 0 && vel.unidade) {
+    const mediaDia = getCatalogMedia30dFrom60d(vel) / 30;
+    return formatCatalogSalesQuantity(mediaDia, vel.unidade, { dashIfZero: false }) || '—';
+  }
   const ap = formatQuantidadeCatalogoApresentacao(produto, m);
-  const text = formatCatalogSalesQuantity(ap.quantidade, ap.sigla, { dashIfZero: false });
-  return text || '—';
+  const q = Number(ap.quantidade);
+  if (Number.isFinite(q) && q > 0) {
+    return formatCatalogSalesQuantity(q, ap.sigla, { dashIfZero: false }) || '—';
+  }
+  const un = String(ap.sigla || produto?.unidade_principal || 'UN').trim();
+  return `${m.toLocaleString('pt-BR', { maximumFractionDigits: 3 })} ${un}`;
+}
+
+export function rollupGroupMediaDiaVitrine(skus, salesVelocityMap) {
+  const velAgg = aggregateCatalogSalesVelocity(skus, salesVelocityMap || {});
+  const media30 = getCatalogMedia30dFrom60d(velAgg);
+  if (media30 > 0 && velAgg.unidade) {
+    return { mode: 'display', quantidade: media30 / 30, sigla: velAgg.unidade };
+  }
+  return aggregateSmartSupplyQuantidadeVitrine(skus, (p) => p._smartSupply?.mediaDia || 0);
+}
+
+/** Texto ou bloco { main, hint } para célula de média/dia em grupo. */
+export function formatGroupMediaDiaCell(mediaDisplay) {
+  if (!mediaDisplay || mediaDisplay.mode === 'empty') return '—';
+  const q = Number(mediaDisplay.quantidade) || 0;
+  if (!(q > 0)) return '—';
+  if (mediaDisplay.mode === 'mixed') {
+    const cell = formatVitrineQuantidadeCell(mediaDisplay);
+    return cell === '—' || typeof cell === 'string' ? cell : cell;
+  }
+  return (
+    formatCatalogSalesQuantity(mediaDisplay.quantidade, mediaDisplay.sigla, {
+      tilde: true,
+      dashIfZero: false,
+    }) || '—'
+  );
 }
 
 /** Ponto futuro do grupo: estoque vitrine − consumo 30d vitrine (mesma ideia do catálogo). */
