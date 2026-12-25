@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useCallback, useEffect } from 'react';
+import React, { useMemo, useState, useCallback, useEffect, useRef } from 'react';
 import { Info } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -32,7 +32,10 @@ import {
   CATALOG_PRODUTO_STICKY_CELL,
   CATALOG_PRODUTO_STICKY_HEAD,
   catalogProdutoColStyle,
+  estimateCatalogProdutoRowHeight,
 } from '@/lib/catalogProdutoColumnLayout';
+import { useVirtualRows } from '@/hooks/useVirtualRows';
+import { CATALOGO_VIRTUALIZE_MIN_ROWS } from '@/lib/p38VirtualList';
 import { formatCatalogSalesQuantity } from '@/lib/catalogSalesVelocity';
 import { formatEstoqueApresentacao, formatQuantidadeCatalogoApresentacao } from '@/lib/productUnits';
 import { produtoSmartSupplyEmAlerta } from '@/lib/smartSupplyMetrics';
@@ -48,6 +51,18 @@ import {
 
 const PRODUTO_WIDTH = CATALOG_PRODUTO_COL_MIN;
 const produtoCellStyle = catalogProdutoColStyle(PRODUTO_WIDTH);
+const SMART_SUPPLY_COL_COUNT = 7;
+
+function VirtualPaddingRow({ height }) {
+  if (height <= 0) return null;
+  const padStyle = { height, padding: 0, border: 0, lineHeight: 0, fontSize: 0 };
+  return (
+    <tr aria-hidden="true">
+      <td style={{ ...padStyle, left: 0, ...produtoCellStyle }} />
+      <td colSpan={SMART_SUPPLY_COL_COUNT - 1} style={padStyle} />
+    </tr>
+  );
+}
 
 function worstLed(skus) {
   let w = 'white';
@@ -179,12 +194,44 @@ export default function SmartSupplyTreeGrid({
     });
   }, []);
 
+  const scrollContainerRef = useRef(null);
+  const estimateRowSize = useCallback(
+    (index) => {
+      const row = rows[index];
+      if (!row) return 48;
+      if (row.type === 'group') {
+        return estimateCatalogProdutoRowHeight(row.label, { colWidth: PRODUTO_WIDTH, isGroup: true });
+      }
+      const p = row.produto;
+      const label = p?.campo_hierarquico_5 || p?.nome || '';
+      return estimateCatalogProdutoRowHeight(label, {
+        colWidth: PRODUTO_WIDTH,
+        codigoInterno: Boolean(p?.codigo_interno),
+      });
+    },
+    [rows],
+  );
+  const virtualRows = useVirtualRows({
+    itemCount: rows.length,
+    estimateSize: estimateRowSize,
+    overscan: 10,
+    scrollElementRef: scrollContainerRef,
+  });
+  const shouldVirtualizeRows = rows.length >= CATALOGO_VIRTUALIZE_MIN_ROWS;
+  const visibleRows = useMemo(
+    () => (shouldVirtualizeRows ? rows.slice(virtualRows.startIndex, virtualRows.endIndex) : rows),
+    [rows, shouldVirtualizeRows, virtualRows.endIndex, virtualRows.startIndex],
+  );
+  const paddingTop = shouldVirtualizeRows ? virtualRows.paddingTop : 0;
+  const paddingBottom = shouldVirtualizeRows ? virtualRows.paddingBottom : 0;
+
   const headMetric = cn(p38Table.head, p38Table.headRight, CATALOG_ROW_LABEL_CLASS, 'py-2 whitespace-nowrap');
 
   return (
     <div className="flex flex-col flex-1 min-h-0 h-full w-full min-w-0 font-din-1451 overflow-hidden">
       <TooltipProvider>
         <div
+          ref={scrollContainerRef}
           className="flex-1 min-h-0 overflow-x-auto overflow-y-auto p38-catalog-table-scroll overscroll-y-contain touch-pan-y [overflow-anchor:none] [scrollbar-gutter:stable]"
           style={{ WebkitOverflowScrolling: 'touch' }}
         >
@@ -226,7 +273,19 @@ export default function SmartSupplyTreeGrid({
               </tr>
             </thead>
             <tbody>
-              {rows.map((row) => {
+              {rows.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={SMART_SUPPLY_COL_COUNT}
+                    className="py-12 text-center text-sm text-muted-foreground"
+                  >
+                    Nenhum produto na árvore com os filtros atuais.
+                  </td>
+                </tr>
+              ) : (
+                <>
+                  <VirtualPaddingRow height={paddingTop} />
+                  {visibleRows.map((row) => {
                 const isGroup = row.type === 'group';
                 const isExpanded = expandedKeys.has(row.key);
                 const isPrimeiroNivel = row.level === 1;
@@ -391,7 +450,10 @@ export default function SmartSupplyTreeGrid({
                     </td>
                   </tr>
                 );
-              })}
+                  })}
+                  <VirtualPaddingRow height={paddingBottom} />
+                </>
+              )}
             </tbody>
           </table>
         </div>
