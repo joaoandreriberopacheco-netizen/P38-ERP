@@ -32,8 +32,10 @@ import {
   CATALOG_PRODUTO_STICKY_CELL,
   CATALOG_PRODUTO_STICKY_HEAD,
   catalogProdutoColStyle,
+  computeCatalogProdutoColWidth,
   estimateCatalogProdutoRowHeight,
 } from '@/lib/catalogProdutoColumnLayout';
+import { getCatalogFlattenOptions } from '@/lib/catalogGroupAnalysis';
 import { useVirtualRows } from '@/hooks/useVirtualRows';
 import { CATALOGO_VIRTUALIZE_MIN_ROWS } from '@/lib/p38VirtualList';
 import { formatCatalogSalesQuantity } from '@/lib/catalogSalesVelocity';
@@ -58,9 +60,9 @@ function smartSupplySkuLabel(produto) {
   return produto?.nome_catalogo || getCatalogProdutoCompraDisplayName(produto);
 }
 
-const PRODUTO_WIDTH = CATALOG_PRODUTO_COL_MIN;
-const produtoCellStyle = catalogProdutoColStyle(PRODUTO_WIDTH);
 const SMART_SUPPLY_COL_COUNT = 7;
+/** Mesmas opções de achatamento da TreeGrid do catálogo (produto compra). */
+const SMART_SUPPLY_FLATTEN_OPTS = getCatalogFlattenOptions(null);
 
 /** Larguras fixas alinhadas com as classes `w-*` do thead (Catálogo 4×3 usa o mesmo padrão na virtualização). */
 const SMART_SUPPLY_METRIC_COLS = [
@@ -71,10 +73,7 @@ const SMART_SUPPLY_METRIC_COLS = [
   { id: 'sugestao', width: 128, minW: 128 },
   { id: 'qtd', width: 112, minW: 112 },
 ];
-const SMART_SUPPLY_TABLE_WIDTH =
-  PRODUTO_WIDTH + SMART_SUPPLY_METRIC_COLS.reduce((sum, c) => sum + c.width, 0);
-
-function VirtualPaddingRow({ height, produtoWidth = PRODUTO_WIDTH, metricCols = SMART_SUPPLY_METRIC_COLS }) {
+function VirtualPaddingRow({ height, produtoWidth = CATALOG_PRODUTO_COL_MIN, metricCols = SMART_SUPPLY_METRIC_COLS }) {
   if (height <= 0) return null;
   const padStyle = { height, padding: 0, border: 0, lineHeight: 0, fontSize: 0 };
   return (
@@ -87,20 +86,17 @@ function VirtualPaddingRow({ height, produtoWidth = PRODUTO_WIDTH, metricCols = 
   );
 }
 
-/** Altura mais próxima da linha real (sub-linhas virt / hints / input) — reduz “salto” do scroll vs Catálogo. */
-function estimateSmartSupplyRowHeight(row, produtoWidth = PRODUTO_WIDTH, { groupExpanded = false } = {}) {
+/** Espelha estimateRowSize da TreeGrid do catálogo (+ espaço para hints SS). */
+function estimateSmartSupplyRowHeight(row, produtoWidth, labelForSku) {
   if (!row) return 52;
   if (row.type === 'group') {
-    const base = estimateCatalogProdutoRowHeight(row.label, { colWidth: produtoWidth, isGroup: true });
-    return groupExpanded ? base : base + 16;
+    return estimateCatalogProdutoRowHeight(row.label, { colWidth: produtoWidth, isGroup: true });
   }
-  const p = row.produto;
-  const label = smartSupplySkuLabel(p);
-  let h = estimateCatalogProdutoRowHeight(label, {
+  let h = estimateCatalogProdutoRowHeight(labelForSku || smartSupplySkuLabel(row.produto), {
     colWidth: produtoWidth,
-    codigoInterno: Boolean(p?.codigo_interno),
+    codigoInterno: Boolean(row.produto?.codigo_interno),
   });
-  if ((p?._smartSupply?.pendente || 0) > 0) h += 14;
+  if ((row.produto?._smartSupply?.pendente || 0) > 0) h += 14;
   return Math.max(h, 52);
 }
 
@@ -191,6 +187,10 @@ export default function SmartSupplyTreeGrid({
     groupByCategory: false,
     hierarchyMode: SMART_SUPPLY_HIERARCHY_MODE,
   });
+  const treeRef = useRef(tree);
+  treeRef.current = tree;
+  const scrollContainerRef = useRef(null);
+  const pendingScrollRestoreRef = useRef(null);
   const [expandedKeys, setExpandedKeys] = useState(() => new Set());
   const structureSig = useMemo(
     () =>
@@ -202,16 +202,15 @@ export default function SmartSupplyTreeGrid({
   );
 
   useEffect(() => {
-    setExpandedKeys(resolveExpandedKeysForMasterLevel(tree, treeLevel, false));
-  }, [tree, treeLevel, structureSig]);
+    const scrollEl = scrollContainerRef.current;
+    if (scrollEl) pendingScrollRestoreRef.current = scrollEl.scrollTop;
+    setExpandedKeys(resolveExpandedKeysForMasterLevel(treeRef.current, treeLevel, false));
+  }, [treeLevel, structureSig]);
 
   const rows = useMemo(() => {
-    let flat = flattenTree(tree, expandedKeys, '', 0, 'az', {
-      groupByCategory: false,
-      collapseSoloSkuBranches: true,
-      autoExpandLeafGroups: true,
-    });
-    flat = mergeAdjacentDuplicateGroupHeaders(flat);
+    let flat = mergeAdjacentDuplicateGroupHeaders(
+      flattenTree(tree, expandedKeys, '', 0, 'az', SMART_SUPPLY_FLATTEN_OPTS),
+    );
     const q = String(searchTerm || '').trim().toLowerCase();
     return flat.filter((row) => {
       if (row.type === 'group') return true;
@@ -220,6 +219,7 @@ export default function SmartSupplyTreeGrid({
       if (somenteAlertas && !produtoSmartSupplyEmAlerta(p)) return false;
       if (q) {
         const hay = [
+          smartSupplySkuLabel(p),
           p.nome,
           p.codigo_interno,
           p.campo_hierarquico_1,
@@ -237,6 +237,42 @@ export default function SmartSupplyTreeGrid({
     });
   }, [tree, expandedKeys, somenteAlertas, searchTerm]);
 
+  const produtoColWidth = useMemo(() => {
+    let maxHierDepth = 0;
+    const labels = [];
+    for (const row of rows) {
+      maxHierDepth = Math.max(maxHierDepth, catalogTreeHierDepth(row.level));
+      if (row.type === 'group') labels.push(row.label);
+      else labels.push(smartSupplySkuLabel(row.produto));
+    }
+    return computeCatalogProdutoColWidth(labels, {
+      readOnly: true,
+      maxHierDepth,
+      includeGroupBadge: rows.some((r) => r.type === 'group'),
+    });
+  }, [rows]);
+
+  const produtoCellStyle = useMemo(
+    () => catalogProdutoColStyle(produtoColWidth),
+    [produtoColWidth],
+  );
+
+  const tableWidth =
+    produtoColWidth + SMART_SUPPLY_METRIC_COLS.reduce((sum, c) => sum + c.width, 0);
+
+  const groupMetricsByKey = useMemo(() => {
+    const map = new Map();
+    for (const row of rows) {
+      if (row.type !== 'group' || !row.node) continue;
+      const leafGroup = Boolean(row.isLeafGroup);
+      const isExpanded = expandedKeys.has(row.key);
+      if (!isExpanded && !leafGroup) {
+        map.set(row.key, rollupGroupMetrics(row.node, salesVelocityMap));
+      }
+    }
+    return map;
+  }, [rows, expandedKeys, salesVelocityMap]);
+
   const handleToggle = useCallback((key) => {
     setExpandedKeys((prev) => {
       const next = new Set(prev);
@@ -246,15 +282,13 @@ export default function SmartSupplyTreeGrid({
     });
   }, []);
 
-  const scrollContainerRef = useRef(null);
-  const pendingScrollRestoreRef = useRef(null);
   const estimateRowSize = useCallback(
     (index) => {
       const row = rows[index];
-      const groupExpanded = row?.type === 'group' && expandedKeys.has(row.key);
-      return estimateSmartSupplyRowHeight(row, PRODUTO_WIDTH, { groupExpanded });
+      const label = row?.type !== 'group' ? smartSupplySkuLabel(row.produto) : null;
+      return estimateSmartSupplyRowHeight(row, produtoColWidth, label);
     },
-    [rows, expandedKeys],
+    [rows, produtoColWidth],
   );
   const virtualRows = useVirtualRows({
     itemCount: rows.length,
@@ -291,7 +325,7 @@ export default function SmartSupplyTreeGrid({
       <TooltipProvider>
         <div
           ref={scrollContainerRef}
-          className="flex-1 min-h-0 overflow-auto p38-catalog-table-scroll overscroll-contain touch-pan-y [overflow-anchor:none] [scrollbar-gutter:stable]"
+          className="flex-1 min-h-0 overflow-auto p38-catalog-table-scroll overscroll-contain [overflow-anchor:none] [scrollbar-gutter:stable]"
           style={{ WebkitOverflowScrolling: 'touch' }}
         >
           <table
@@ -299,12 +333,12 @@ export default function SmartSupplyTreeGrid({
               tableLayout: 'fixed',
               borderCollapse: 'separate',
               borderSpacing: 0,
-              width: SMART_SUPPLY_TABLE_WIDTH,
+              width: tableWidth,
               minWidth: '100%',
             }}
           >
             <colgroup>
-              <col style={{ width: PRODUTO_WIDTH, minWidth: PRODUTO_WIDTH }} />
+              <col style={{ width: produtoColWidth, minWidth: produtoColWidth }} />
               {SMART_SUPPLY_METRIC_COLS.map((col) => (
                 <col key={col.id} style={{ width: col.width, minWidth: col.minW }} />
               ))}
@@ -349,7 +383,7 @@ export default function SmartSupplyTreeGrid({
                 </tr>
               ) : (
                 <>
-                  <VirtualPaddingRow height={paddingTop} produtoWidth={PRODUTO_WIDTH} />
+                  <VirtualPaddingRow height={paddingTop} produtoWidth={produtoColWidth} />
                   {visibleRows.map((row) => {
                 const isGroup = row.type === 'group';
                 const isExpanded = expandedKeys.has(row.key);
@@ -359,7 +393,7 @@ export default function SmartSupplyTreeGrid({
                 if (isGroup) {
                   const leafGroup = Boolean(row.isLeafGroup);
                   const showGroupTotals = !isExpanded && !leafGroup;
-                  const agg = showGroupTotals ? rollupGroupMetrics(row.node, salesVelocityMap) : null;
+                  const agg = showGroupTotals ? groupMetricsByKey.get(row.key) : null;
                   const groupLed = agg?.led ?? worstLed(collectSkus(row.node));
                   return (
                     <tr
@@ -379,6 +413,7 @@ export default function SmartSupplyTreeGrid({
                           hierDepth={hierDepth}
                           showChevron={!leafGroup}
                           isExpanded={leafGroup ? true : isExpanded}
+                          showTierDot={isPrimeiroNivel}
                           showIcon={false}
                           leadingSlot={
                             groupLed && groupLed !== 'white' ? (
@@ -475,6 +510,7 @@ export default function SmartSupplyTreeGrid({
                     >
                       <CatalogProdutoCell
                         hierDepth={hierDepth}
+                        showTierDot={isPrimeiroNivel}
                         showIcon
                         produto={p}
                         leadingSlot={<SmartSupplyStatusLed tone={ss.led} showLabel={false} />}
@@ -535,7 +571,7 @@ export default function SmartSupplyTreeGrid({
                   </tr>
                 );
                   })}
-                  <VirtualPaddingRow height={paddingBottom} produtoWidth={PRODUTO_WIDTH} />
+                  <VirtualPaddingRow height={paddingBottom} produtoWidth={produtoColWidth} />
                 </>
               )}
             </tbody>
