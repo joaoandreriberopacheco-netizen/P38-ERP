@@ -524,14 +524,22 @@ const SkuRow = React.memo(function SkuRow({ row, onEdit, onDelete, activeCols, p
             showIcon
             produto={p}
           >
-            <span className={isPrimeiroNivel ? CATALOG_ROW_DESC_CLASS : CATALOG_CHILD_LABEL_CLASS}>
-              {catalogRowLabel(p, hierarchyMode, row)}
-            </span>
-            {p.codigo_interno && (
-              <span className="text-[10px] font-mono text-muted-foreground break-all leading-tight">
-                {p.codigo_interno}
+            <div className="flex items-center gap-2 min-w-0 w-full">
+              <span
+                className={cn(
+                  'min-w-0 truncate',
+                  isPrimeiroNivel ? CATALOG_ROW_DESC_CLASS : CATALOG_CHILD_LABEL_CLASS,
+                )}
+                title={getCatalogRowDisplayName(p, hierarchyMode)}
+              >
+                {catalogRowLabel(p, hierarchyMode, row)}
               </span>
-            )}
+              {p.codigo_interno ? (
+                <span className="text-[10px] font-mono text-muted-foreground shrink-0 tabular-nums">
+                  {p.codigo_interno}
+                </span>
+              ) : null}
+            </div>
           </CatalogProdutoCell>
           {!readOnly && (
             <CatalogRowActions onEdit={onEdit} onDelete={onDelete} produto={p} />

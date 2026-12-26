@@ -25,6 +25,16 @@ function norm(s) {
   return String(s ?? '').trim();
 }
 
+const TREE_GRID_GROUP_PLACEHOLDER = new Set(['—', '-', '–']);
+
+function isPlaceholderGroupLabel(label) {
+  const s = norm(label);
+  if (!s) return true;
+  if (TREE_GRID_GROUP_PLACEHOLDER.has(s)) return true;
+  if (/^\(sem /i.test(s)) return true;
+  return false;
+}
+
 /** Remove prefixo já visível no grupo pai (ex.: "JOELHO SOLDÁVEL 32" → "32"). */
 export function stripNomePrefix(fullName, prefix) {
   const full = norm(fullName);
@@ -49,33 +59,44 @@ export function catalogSkuResidualLabel(produto, immediateParentGroupLabel = '',
   const parent = norm(immediateParentGroupLabel);
   const parentL = parent.toLowerCase();
 
-  if (h3 && h3.toLowerCase() !== parentL) return h3;
-  if (h2 && h2.toLowerCase() !== parentL) return h2;
+  if (h3 && !isPlaceholderGroupLabel(h3) && h3.toLowerCase() !== parentL) return h3;
+  if (h2 && !isPlaceholderGroupLabel(h2) && h2.toLowerCase() !== parentL) return h2;
 
   const full = norm(fullName || produto?.nome_catalogo || produto?.nome);
 
-  if (h1 && parentL === h1.toLowerCase()) {
+  if (h1) {
     const rest = stripNomePrefix(full, h1);
     if (rest && rest.toLowerCase() !== full.toLowerCase()) return rest;
   }
 
-  const rest = stripNomePrefix(full, parent);
+  const rest = !isPlaceholderGroupLabel(parent) ? stripNomePrefix(full, parent) : '';
   if (rest && rest.toLowerCase() !== full.toLowerCase()) return rest;
 
-  if (h3) return h3;
-  if (h2) return h2;
+  if (h3 && !isPlaceholderGroupLabel(h3)) return h3;
+  if (h2 && !isPlaceholderGroupLabel(h2)) return h2;
   return full || produto?.codigo_interno || '—';
 }
 
 /** Anexa rótulo do grupo pai imediato a cada linha SKU (ordem da flatten). */
 export function annotateSkuRowsWithParentGroup(rows) {
-  let parentLabel = '';
+  const groupStack = [];
   return (rows || []).map((row) => {
     if (row.type === 'group') {
-      parentLabel = row.label || '';
+      groupStack.push({ label: row.label || '', level: row.level });
       return row;
     }
-    return { ...row, _parentGroupLabel: parentLabel };
+    let residualParent = '';
+    for (let i = groupStack.length - 1; i >= 0; i -= 1) {
+      const lab = groupStack[i].label;
+      if (!isPlaceholderGroupLabel(lab)) {
+        residualParent = norm(lab);
+        break;
+      }
+    }
+    if (!residualParent && groupStack.length) {
+      residualParent = norm(groupStack[groupStack.length - 1].label);
+    }
+    return { ...row, _parentGroupLabel: residualParent };
   });
 }
 
