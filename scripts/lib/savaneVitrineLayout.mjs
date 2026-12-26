@@ -180,7 +180,7 @@ export function buildSavaneVitrineCss() {
       right: 58px;
       top: 50%;
       transform: translateY(-50%);
-      z-index: 15;
+      z-index: 18;
       width: 42px;
       height: 42px;
       margin: 0;
@@ -210,11 +210,14 @@ export function buildSavaneVitrineCss() {
     ${s} .savane-vitrine-mobile-search-panel {
       position: fixed;
       inset: 0;
-      z-index: 200;
+      z-index: 220;
       display: none;
       align-items: flex-start;
       justify-content: stretch;
-      padding: calc(env(safe-area-inset-top, 0px) + 58px) 12px 12px;
+      padding: calc(
+          env(safe-area-inset-top, 0px) + var(--savane-mobile-search-inset, var(--savane-classic-head-inset, var(--savane-masthead-h, 58px))) + 8px
+        )
+        12px 12px;
       box-sizing: border-box;
       background: rgba(12, 13, 14, 0.42);
       backdrop-filter: blur(6px);
@@ -239,6 +242,20 @@ export function buildSavaneVitrineCss() {
       border: 1px solid rgba(0, 0, 0, 0.12);
       background: #fff;
       box-sizing: border-box;
+    }
+    ${s} .savane-vitrine-mobile-search-go {
+      flex: 0 0 auto;
+      min-height: 44px;
+      padding: 0 14px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent, #c45c26);
+      color: #fff;
+      font-size: 0.88rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
     }
     ${s} .savane-vitrine-mobile-search-close {
       flex: 0 0 auto;
@@ -2604,6 +2621,60 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       document.documentElement.classList.remove('savane-vitrine-mobile-search-open');
     }
 
+    function savaneVitrineSyncMobileSearchInset() {
+      if (typeof SAVANE_VITRINE_LAYOUT === 'undefined' || !SAVANE_VITRINE_LAYOUT) return;
+      const root = document.documentElement;
+      const block = document.getElementById('b2b-facet-masthead-block');
+      const wrap = document.getElementById('b2b-facet-masthead-wrap');
+      const measure =
+        block && block.getBoundingClientRect().height > 0
+          ? Math.round(block.getBoundingClientRect().height)
+          : wrap
+            ? Math.round(wrap.getBoundingClientRect().height)
+            : 0;
+      if (measure > 0) root.style.setProperty('--savane-mobile-search-inset', measure + 'px');
+    }
+
+    function savaneVitrineFlushMobileSearchAndClose() {
+      const search = document.getElementById('search');
+      const term = search?.value || '';
+      if (typeof applySearch === 'function') applySearch(term);
+      savaneVitrineCloseMobileSearch();
+      const toggle = document.getElementById('savane-vitrine-mobile-search-toggle');
+      toggle?.setAttribute('aria-expanded', 'false');
+      search?.blur();
+    }
+
+    function savaneVitrineBootstrapMobileSearch() {
+      if (typeof SAVANE_VITRINE_LAYOUT === 'undefined' || !SAVANE_VITRINE_LAYOUT) return;
+      savaneVitrinePatchApplySearch();
+      if (savaneVitrineIsDesktopVitrine()) return;
+      savaneVitrineEnsureMobileSearchUi();
+      savaneVitrineSyncHeaderSearch();
+      savaneVitrineSyncMobileSearchInset();
+    }
+
+    function savaneVitrineOpenMobileSearch() {
+      savaneVitrineBootstrapMobileSearch();
+      const search = document.getElementById('search');
+      const toggle = document.getElementById('savane-vitrine-mobile-search-toggle');
+      if (!search || !toggle) return;
+      savaneVitrineSyncMobileSearchInset();
+      document.documentElement.classList.add('savane-vitrine-mobile-search-open');
+      toggle.setAttribute('aria-expanded', 'true');
+      requestAnimationFrame(() => {
+        try {
+          search.focus({ preventScroll: true });
+        } catch {
+          search.focus();
+        }
+        if (typeof search.setSelectionRange === 'function') {
+          const end = search.value.length;
+          search.setSelectionRange(end, end);
+        }
+      });
+    }
+
     function savaneVitrineEnsureMobileSearchUi() {
       const header = document.querySelector('.b2b-facet-masthead-wrap header.savane-masthead');
       const search = document.getElementById('search');
@@ -2620,9 +2691,13 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         toggle.innerHTML = SAVANE_VITRINE_SEARCH_SVG;
         toggle.addEventListener('click', (e) => {
           e.stopPropagation();
-          const open = document.documentElement.classList.toggle('savane-vitrine-mobile-search-open');
-          toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-          if (open) requestAnimationFrame(() => search.focus());
+          e.preventDefault();
+          if (document.documentElement.classList.contains('savane-vitrine-mobile-search-open')) {
+            savaneVitrineCloseMobileSearch();
+            toggle.setAttribute('aria-expanded', 'false');
+          } else {
+            savaneVitrineOpenMobileSearch();
+          }
         });
         header.appendChild(toggle);
       }
@@ -2635,8 +2710,13 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         panel.setAttribute('aria-label', 'Pesquisar no catálogo');
         panel.innerHTML =
           '<div class="savane-vitrine-mobile-search-panel-inner">' +
+          '<button type="button" class="savane-vitrine-mobile-search-go" aria-label="Buscar no catálogo">Buscar</button>' +
           '<button type="button" class="savane-vitrine-mobile-search-close" aria-label="Fechar pesquisa">×</button>' +
           '</div>';
+        panel.querySelector('.savane-vitrine-mobile-search-go')?.addEventListener('click', (e) => {
+          e.preventDefault();
+          savaneVitrineFlushMobileSearchAndClose();
+        });
         panel.querySelector('.savane-vitrine-mobile-search-close')?.addEventListener('click', () => {
           savaneVitrineCloseMobileSearch();
           toggle.setAttribute('aria-expanded', 'false');
@@ -2650,9 +2730,18 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         document.body.appendChild(panel);
       }
       const inner = panel.querySelector('.savane-vitrine-mobile-search-panel-inner');
+      const goBtn = inner?.querySelector('.savane-vitrine-mobile-search-go');
       const closeBtn = inner?.querySelector('.savane-vitrine-mobile-search-close');
       if (inner && search.parentElement !== inner) {
-        inner.insertBefore(search, closeBtn || null);
+        inner.insertBefore(search, goBtn || closeBtn || null);
+      }
+      if (!search.dataset.savaneVitrineMobileSearchBound) {
+        search.dataset.savaneVitrineMobileSearchBound = '1';
+        search.addEventListener('keydown', (e) => {
+          if (e.key !== 'Enter') return;
+          e.preventDefault();
+          savaneVitrineFlushMobileSearchAndClose();
+        });
       }
     }
 
@@ -2687,9 +2776,11 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       } else {
         const panelInner = document.querySelector('.savane-vitrine-mobile-search-panel-inner');
         if (panelInner && search.parentElement !== panelInner) {
+          const goBtn = panelInner.querySelector('.savane-vitrine-mobile-search-go');
           const closeBtn = panelInner.querySelector('.savane-vitrine-mobile-search-close');
-          panelInner.insertBefore(search, closeBtn || null);
+          panelInner.insertBefore(search, goBtn || closeBtn || null);
         }
+        savaneVitrineSyncMobileSearchInset();
         document.documentElement.classList.remove('savane-vitrine-search-in-header');
         if (toolbar) toolbar.hidden = true;
       }
@@ -4886,6 +4977,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       }
       savaneVitrineRenderFormatRail();
       savaneVitrineSyncViewModeFab();
+      savaneVitrineBootstrapMobileSearch();
       requestAnimationFrame(() => {
         document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });

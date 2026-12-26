@@ -7005,6 +7005,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       if (typeof SAVANE_VITRINE_LAYOUT !== 'undefined' && SAVANE_VITRINE_LAYOUT) {
         if (typeof savaneVitrineGetUiMode === 'function' && savaneVitrineGetUiMode() === 'classic') {
           renderCatalogoClassicBody();
+          if (typeof savaneVitrineBootstrapMobileSearch === 'function') savaneVitrineBootstrapMobileSearch();
           return;
         }
         if (typeof savaneVitrineInit === 'function') savaneVitrineInit();
