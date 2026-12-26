@@ -41,11 +41,11 @@ import {
   getCatalogPontoFuturo,
 } from '@/lib/catalogSalesVelocity';
 import { aggregateCatalogEstoqueExibicao, resolveCatalogEstoqueExibicao } from '@/lib/catalogEstoqueVirtual';
-import { LevelControl } from './LevelControl';
+import { LevelControl, SmartSupplyLevelControl } from './LevelControl';
 import { getCatalogo4x3Subtitle } from '@/lib/catalogo4x3Client';
 import { getCatalogRowDisplayName } from '@/lib/catalogRowDisplay';
 
-export { LevelControl };
+export { LevelControl, SmartSupplyLevelControl };
 
 // ── Formatação ────────────────────────────────────────────────────────────────
 const fmtR   = (n) => (n ?? 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });

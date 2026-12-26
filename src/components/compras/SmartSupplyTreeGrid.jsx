@@ -4,14 +4,22 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import {
-  flattenTree,
-  mergeAdjacentDuplicateGroupHeaders,
   useCatalogTreeGrid,
   collectSkus,
   catalogProdutosStructureSig,
-  resolveExpandedKeysForMasterLevel,
   aggregateEstoqueDisplay,
 } from '@/components/produtos/treegrid/useTreeGrid';
+import { TREE_GRID_EXPAND_ALL_LEVEL } from '@/components/produtos/treegrid/LevelControl';
+import {
+  flattenProdutoCompraSmartSupply,
+  resolveSmartSupplyProdutoCompraExpanded,
+  smartSupplyAttributeRowLabel,
+  clampSmartSupplyTreeLevel,
+} from '@/lib/smartSupplyProdutoCompraTree';
+import {
+  filterSmartSupplyRows,
+  smartSupplyStrictDescription,
+} from '@/lib/smartSupplyTreeSearch';
 import {
   CatalogProdutoCell,
   catalogTreeHierDepth,
@@ -35,7 +43,6 @@ import {
   computeCatalogProdutoColWidth,
   estimateCatalogProdutoRowHeight,
 } from '@/lib/catalogProdutoColumnLayout';
-import { getCatalogFlattenOptions } from '@/lib/catalogGroupAnalysis';
 import { useVirtualRows } from '@/hooks/useVirtualRows';
 import { CATALOGO_VIRTUALIZE_MIN_ROWS } from '@/lib/p38VirtualList';
 import { formatCatalogSalesQuantity } from '@/lib/catalogSalesVelocity';
@@ -61,8 +68,6 @@ function smartSupplySkuLabel(produto) {
 }
 
 const SMART_SUPPLY_COL_COUNT = 7;
-/** Mesmas opções de achatamento da TreeGrid do catálogo (produto compra). */
-const SMART_SUPPLY_FLATTEN_OPTS = getCatalogFlattenOptions(null);
 
 /** Larguras fixas alinhadas com as classes `w-*` do thead (Catálogo 4×3 usa o mesmo padrão na virtualização). */
 const SMART_SUPPLY_METRIC_COLS = [
@@ -180,7 +185,7 @@ export default function SmartSupplyTreeGrid({
   qtdAjustada = {},
   onQtdAjustadaChange,
   onCotacaoClick,
-  treeLevel = 3,
+  treeLevel = 2,
   salesVelocityMap = null,
 }) {
   const tree = useCatalogTreeGrid(produtos, {
@@ -201,40 +206,31 @@ export default function SmartSupplyTreeGrid({
     [produtos],
   );
 
+  const effectiveTreeLevel = clampSmartSupplyTreeLevel(treeLevel);
+
   useEffect(() => {
     const scrollEl = scrollContainerRef.current;
     if (scrollEl) pendingScrollRestoreRef.current = scrollEl.scrollTop;
-    setExpandedKeys(resolveExpandedKeysForMasterLevel(treeRef.current, treeLevel, false));
-  }, [treeLevel, structureSig]);
+    const level =
+      effectiveTreeLevel === TREE_GRID_EXPAND_ALL_LEVEL ? 2 : effectiveTreeLevel;
+    setExpandedKeys(resolveSmartSupplyProdutoCompraExpanded(treeRef.current, level));
+  }, [effectiveTreeLevel, structureSig]);
 
   const rows = useMemo(() => {
-    let flat = mergeAdjacentDuplicateGroupHeaders(
-      flattenTree(tree, expandedKeys, '', 0, 'az', SMART_SUPPLY_FLATTEN_OPTS),
-    );
-    const q = String(searchTerm || '').trim().toLowerCase();
-    return flat.filter((row) => {
+    let flat = flattenProdutoCompraSmartSupply(tree, expandedKeys, 'az');
+    flat = flat.filter((row) => {
       if (row.type === 'group') return true;
       const p = row.produto;
       if (!p?._smartSupply) return false;
       if (somenteAlertas && !produtoSmartSupplyEmAlerta(p)) return false;
-      if (q) {
-        const hay = [
-          smartSupplySkuLabel(p),
-          p.nome,
-          p.codigo_interno,
-          p.campo_hierarquico_1,
-          p.campo_hierarquico_2,
-          p.campo_hierarquico_3,
-          p.campo_hierarquico_4,
-          p.campo_hierarquico_5,
-        ]
-          .filter(Boolean)
-          .join(' ')
-          .toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
       return true;
     });
+    flat = filterSmartSupplyRows(flat, searchTerm, {
+      describeSku: (row) =>
+        smartSupplyStrictDescription(row.produto, smartSupplySkuLabel(row.produto)),
+      describeGroup: (row) => row.label,
+    });
+    return flat;
   }, [tree, expandedKeys, somenteAlertas, searchTerm]);
 
   const produtoColWidth = useMemo(() => {
@@ -243,7 +239,10 @@ export default function SmartSupplyTreeGrid({
     for (const row of rows) {
       maxHierDepth = Math.max(maxHierDepth, catalogTreeHierDepth(row.level));
       if (row.type === 'group') labels.push(row.label);
-      else labels.push(smartSupplySkuLabel(row.produto));
+      else {
+        const attr = smartSupplyAttributeRowLabel(row.produto, smartSupplySkuLabel(row.produto));
+        labels.push(attr.compact);
+      }
     }
     return computeCatalogProdutoColWidth(labels, {
       readOnly: true,
@@ -285,7 +284,10 @@ export default function SmartSupplyTreeGrid({
   const estimateRowSize = useCallback(
     (index) => {
       const row = rows[index];
-      const label = row?.type !== 'group' ? smartSupplySkuLabel(row.produto) : null;
+      let label = null;
+      if (row?.type !== 'group') {
+        label = smartSupplyAttributeRowLabel(row.produto, smartSupplySkuLabel(row.produto)).compact;
+      }
       return estimateSmartSupplyRowHeight(row, produtoColWidth, label);
     },
     [rows, produtoColWidth],
@@ -500,7 +502,8 @@ export default function SmartSupplyTreeGrid({
                 const pfNeg = ss.pontoFuturoBase < 0;
                 const pendAp =
                   ss.pendente > 0 ? formatQuantidadeCatalogoApresentacao(p, ss.pendente) : null;
-                const label = smartSupplySkuLabel(p);
+                const attr = smartSupplyAttributeRowLabel(p, smartSupplySkuLabel(p));
+                const isAttributeLine = row.level >= 2;
 
                 return (
                   <tr key={row.key} className={cn(p38Table.row, 'group')}>
@@ -515,10 +518,18 @@ export default function SmartSupplyTreeGrid({
                         produto={p}
                         leadingSlot={<SmartSupplyStatusLed tone={ss.led} showLabel={false} />}
                       >
-                        <span className={isPrimeiroNivel ? CATALOG_ROW_DESC_CLASS : CATALOG_CHILD_LABEL_CLASS}>
-                          {label}
+                        <span
+                          className={
+                            isAttributeLine ? CATALOG_CHILD_LABEL_CLASS : CATALOG_ROW_DESC_CLASS
+                          }
+                        >
+                          {isAttributeLine ? attr.main : smartSupplySkuLabel(p)}
                         </span>
-                        {p.codigo_interno ? (
+                        {attr.sub ? (
+                          <span className="text-[10px] text-muted-foreground break-all leading-tight">
+                            {attr.sub}
+                          </span>
+                        ) : p.codigo_interno ? (
                           <span className="text-[10px] font-mono text-muted-foreground break-all leading-tight">
                             {p.codigo_interno}
                           </span>
