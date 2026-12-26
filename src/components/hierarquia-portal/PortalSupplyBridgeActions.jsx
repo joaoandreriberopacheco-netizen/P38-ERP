@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, FileText, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { createPageUrl } from '@/components/utils';
-import { SMART_SUPPLY_PAGE, SMART_SUPPLY_TITLE } from '@/config/smartSupplyFlags';
+import { SMART_SUPPLY_TITLE, buildSmartSupplyCatalogPath } from '@/config/smartSupplyFlags';
 import { buildPortalSupplyBridgePayload, savePortalSupplyBridge } from '@/lib/hierarquiaPortal/portalSupplyBridge';
 
 /**
@@ -17,7 +17,7 @@ export default function PortalSupplyBridgeActions({
   veredicto,
   compact = false,
 }) {
-  const supplyPath = createPageUrl(SMART_SUPPLY_PAGE);
+  const supplyPath = buildSmartSupplyCatalogPath(createPageUrl);
   const pedidosPath = createPageUrl('PedidosCompra');
 
   const onOpenSupply = () => {

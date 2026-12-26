@@ -20,7 +20,7 @@ export default function HierarquiaPortalEntry({ className, variant = 'outline', 
       asChild
     >
       <Link
-        to={createPageUrl('ProdutosCatalogo4x3')}
+        to={createPageUrl('Produtos')}
         title="Catálogo 4×3 — ETAPA, LINHA, produto compra e SKU (Excel)"
         aria-label="Catálogo 4×3"
       >

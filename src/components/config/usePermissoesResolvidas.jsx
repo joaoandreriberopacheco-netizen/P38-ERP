@@ -19,14 +19,13 @@ import {
   usuarioLegadoSemMatrizPerfil,
   perfilResolvidoParaUsuario,
 } from '@/lib/perfilPermissoes';
-import { SMART_SUPPLY_MENU_LABEL } from '@/config/smartSupplyFlags';
 import {
   LayoutDashboard, House, Monitor, Banknote, TrendingUp, Package,
   DollarSign, BookOpen, Settings, ShoppingCart, Warehouse, Truck, ClipboardPenLine,
-  Users, TrendingDown, Lightbulb, FileText, PackageSearch, Ship,
+  Users, TrendingDown, FileText, PackageSearch, Ship,
   ScanLine, ClipboardList, Tags, Upload, CheckSquare, Search, Activity,
   ArrowLeftRight, CreditCard, Clock, Wallet, ReceiptText, AlertCircle, Repeat2, CalendarClock, Target, LineChart,
-  Sparkles, Heart, Layers,
+  Sparkles, Heart,
 } from 'lucide-react';
 
 export { resolverPermissoes };
@@ -183,15 +182,9 @@ export const ALL_MENU_ITEMS = [
     ]
   },
   {
-    name: 'Produtos',
+    name: 'Catálogo',
     icon: Package,
     page: 'Produtos',
-    permissaoCheck: (p) => p?.estoque?.visualizar_produtos === true
-  },
-  {
-    name: 'Catálogo 4×3',
-    icon: Layers,
-    page: 'ProdutosCatalogo4x3',
     permissaoCheck: (p) => p?.estoque?.visualizar_produtos === true
   },
   {
@@ -199,17 +192,10 @@ export const ALL_MENU_ITEMS = [
     icon: ShoppingCart,
     permissaoCheck: (p) =>
       p?.estoque?.compras_ativo ||
-      p?.estoque?.compras?.sugestoes ||
       p?.estoque?.compras?.cotacoes ||
       p?.estoque?.compras?.pedidos ||
       p?.estoque?.compras?.conferencia,
     submenu: [
-      {
-        name: SMART_SUPPLY_MENU_LABEL,
-        page: 'SugestoesCompra',
-        icon: Lightbulb,
-        permissaoCheck: (p) => p?.estoque?.compras?.sugestoes === true
-      },
       {
         name: 'Cotações',
         page: 'Cotacoes',
