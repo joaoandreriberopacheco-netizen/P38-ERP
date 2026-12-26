@@ -5,7 +5,7 @@ import { useToast } from '@/components/ui/use-toast';
 import { RefreshCw, AlertCircle, Search, ClipboardList } from 'lucide-react';
 import CatalogSearchInput from '@/components/produtos/CatalogSearchInput';
 import ProdutosEstoqueVirtualToggle from '@/components/produtos/ProdutosEstoqueVirtualToggle';
-import { LevelControl } from '@/components/produtos/treegrid/TreeGrid';
+import { SmartSupplyLevelControl } from '@/components/produtos/treegrid/TreeGrid';
 import { dataHoje } from '@/components/utils/dateUtils';
 import { cn } from '@/components/utils';
 import SmartSupplyTreeGrid from '@/components/compras/SmartSupplyTreeGrid';
@@ -46,12 +46,13 @@ const SMART_SUPPLY_TREE_LEVEL_KEY = 'smartSupply.treeLevel';
 function readSmartSupplyTreeLevel() {
   try {
     const v = parseInt(localStorage.getItem(SMART_SUPPLY_TREE_LEVEL_KEY), 10);
-    if (v >= 1 && v <= 4) return v;
+    if (v === 1 || v === 2) return v;
     if (v === TREE_GRID_EXPAND_ALL_LEVEL) return v;
+    if (v >= 3 && v <= 4) return 2;
   } catch {
     /* ignore */
   }
-  return 3;
+  return 2;
 }
 
 function buildCotacaoItemFromProduto(produto, qtdBaseEfetiva, qtdSugeridaSistema) {
@@ -265,7 +266,7 @@ export default function SmartSupply() {
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none desktop-layout:left-3" />
           <CatalogSearchInput
             data-pulse-sensor="smart-supply.search"
-            placeholder="Nome ou descrição na árvore…"
+            placeholder="Descrição (ex.: cerâmica) — #grupo para produto compra"
             className={PRODUTOS_SEARCH_INPUT}
             value={searchTerm}
             onChange={setSearchTerm}
@@ -327,9 +328,9 @@ export default function SmartSupply() {
 
       <div className={cn('flex items-center gap-2 px-3 h-9 min-w-0 flex-none', PRODUTOS_FILTER_PANEL)}>
         <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground flex-shrink-0">
-          Nível TreeGrid
+          Nível
         </span>
-        <LevelControl level={treeLevel} onChange={handleTreeLevelChange} />
+        <SmartSupplyLevelControl level={treeLevel} onChange={handleTreeLevelChange} />
       </div>
 
       {isLoading ? (
