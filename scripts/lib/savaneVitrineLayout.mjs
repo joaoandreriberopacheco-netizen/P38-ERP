@@ -2717,7 +2717,6 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       const major = Math.max(sides.w, sides.h);
       const minor = Math.min(sides.w, sides.h);
       if (major / minor <= 1.04) return false;
-      if (savaneVitrinePhotoWantsTurnForFormat(fmtRaw, nw, nh)) return true;
       return nw < nh;
     }
 
@@ -3502,13 +3501,21 @@ export function buildSavaneVitrineClientJs(opts = {}) {
 
     function savaneVitrineGridImageForItem(item) {
       if (!item) return '';
+      const fmtMeta = item.formato ? savaneVitrineFormatAspectMeta(item.formato) : null;
+      const squareFmt = fmtMeta?.square === true;
       const ranked = savaneVitrineCollectFaceUrls(item)
         .map((url) => ({ url, score: savaneVitrineScoreGridUrl(url) }))
         .sort((a, b) => b.score - a.score);
-      const face = ranked[0]?.score > -100 ? ranked[0].url : '';
+      const nonAmbient = ranked.filter((r) => !String(r.url).includes('/ambients/'));
+      const pool = nonAmbient.length ? nonAmbient : ranked;
+      const bestNonOriginal = pool.find((r) => r.score > -100 && !String(r.url).includes('_original'));
+      if (bestNonOriginal) return bestNonOriginal.url;
+      const bestAny = pool.find((r) => r.score > -100);
+      const face = bestAny?.url || pool[0]?.url || '';
       if (face && !face.includes('_original')) return face;
+      if (!squareFmt && face && face.includes('_original')) return face;
       if (item.thumb_card_src) return String(item.thumb_card_src);
-      if (typeof loadPdfThumbs === 'function') {
+      if (typeof loadPdfThumbs === 'function' && squareFmt) {
         const thumbs = loadPdfThumbs();
         const candidates = [face, item.imagem_url, ...ranked.map((r) => r.url)].filter(Boolean);
         for (const key of candidates) {
