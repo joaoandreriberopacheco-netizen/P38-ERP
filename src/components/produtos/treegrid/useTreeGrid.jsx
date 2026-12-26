@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { getCatalogo4x3Row } from '@/lib/catalogo4x3Client';
+import { resolveCatalogCamadasPath, CATALOG_CAMADAS_DEPTH } from '@/lib/catalogCamadasPath';
 import { getCatalogoComercialView, formatEstoqueApresentacao, formatQuantidadeCatalogoApresentacao, resolveCustoTotalUnitBaseProduto } from '@/lib/productUnits';
 import { compareTreeLabels, sortedTreeChildEntries } from '@/lib/treeSort';
 import {
@@ -258,6 +259,48 @@ const SEM_4X3_KEY = '(fora do catálogo 4×3)';
 function levelLabel4x3(value, fallback = '—') {
   const s = String(value ?? '').trim();
   return s || fallback;
+}
+
+/** Mesma árvore 4+3; produtos sem caminho usam cadastro Supabase (H1 obrigatório). */
+export function buildTreeCatalogoCamadas(produtos) {
+  const root = {};
+  const ORPHAN = '(sem produto compra)';
+
+  for (const p of produtos) {
+    const custo = calcCusto(p);
+    p.inventario_valorizado = custo * Math.max(0, Number(p.estoque_atual) || 0);
+    const path = resolveCatalogCamadasPath(p);
+    const segments = path || [SEM_4X3_KEY, ORPHAN, FALL, FALL, ORPHAN, FALL, FALL];
+
+    const ensure = (parent, key, level) => {
+      if (!parent[key]) parent[key] = { label: key, level, children: {}, skus: [] };
+      return parent[key];
+    };
+
+    let parent = root;
+    for (let i = 0; i < segments.length; i += 1) {
+      const isLast = i === segments.length - 1;
+      const node = ensure(parent, segments[i], i + 1);
+      if (isLast) {
+        node.skus.push(p);
+      } else {
+        parent = node.children;
+      }
+    }
+  }
+
+  function precompute(nodeMap) {
+    for (const node of Object.values(nodeMap)) {
+      if (node.children && Object.keys(node.children).length > 0) {
+        precompute(node.children);
+      }
+      const allSkus = collectSkus(node);
+      node._agg = aggregateSkus(allSkus);
+    }
+  }
+  precompute(root);
+
+  return root;
 }
 
 /** Árvore drill-down ETAPA → CATEGORIA → SUB → LINHA → comp1 → comp2 → comp3 → SKU */
@@ -607,13 +650,20 @@ export function flattenTree(treeNode, expandedKeys, parentKey = '', visualLevel 
   return rows;
 }
 
-function resolveExpandedKeysForMasterLevel(tree, masterLevel, groupByCategory) {
+function resolveExpandedKeysForMasterLevel(tree, masterLevel, groupByCategory, options = {}) {
   if (!tree || typeof tree !== 'object') return new Set();
   if (!groupByCategory && masterLevel === 1) return new Set();
 
-  const targetLevel = groupByCategory
-    ? (masterLevel >= TREE_GRID_EXPAND_ALL_LEVEL ? 50 : masterLevel)
-    : (masterLevel <= 1 ? 0 : masterLevel - 1);
+  const { camadasTree = false } = options;
+  let targetLevel;
+  if (groupByCategory) {
+    targetLevel = masterLevel >= TREE_GRID_EXPAND_ALL_LEVEL ? 50 : masterLevel;
+  } else if (camadasTree) {
+    targetLevel =
+      masterLevel >= TREE_GRID_EXPAND_ALL_LEVEL ? 50 : Math.min(masterLevel, CATALOG_CAMADAS_DEPTH);
+  } else {
+    targetLevel = masterLevel <= 1 ? 0 : masterLevel - 1;
+  }
 
   return buildExpandedForLevel(tree, targetLevel, '', 0, { groupByCategory });
 }
@@ -680,12 +730,25 @@ export { resolveExpandedKeysForMasterLevel };
  */
 export function catalogProdutosStructureSig(produtos, { groupByCategory = false, hierarchyMode = 'cadastro' } = {}) {
   if (!produtos?.length) return '';
-  if (hierarchyMode === 'produto-compra' || hierarchyMode === 'cadastro') {
+  if (hierarchyMode === 'produto-compra') {
+    return produtos
+      .map((p) => {
+        const path = resolveCatalogCamadasPath(p);
+        return [
+          p?.id,
+          ...(path || []),
+          p?.ativo ? 1 : 0,
+        ].join('|');
+      })
+      .filter(Boolean)
+      .join('\0');
+  }
+  if (hierarchyMode === 'cadastro') {
     return produtos
       .map((p) =>
         [
           p?.id,
-          groupByCategory && hierarchyMode === 'cadastro' ? (p?.categoria_nome || '').trim() : '',
+          groupByCategory ? (p?.categoria_nome || '').trim() : '',
           (p?.campo_hierarquico_1 || '').trim(),
           (p?.campo_hierarquico_2 || '').trim(),
           (p?.campo_hierarquico_3 || '').trim(),
@@ -796,7 +859,7 @@ export function useCatalogTreeGrid(produtos, { groupByCategory = false, hierarch
   }, [produtos, groupByCategory, hierarchyMode]);
   return useMemo(() => {
     if (hierarchyMode === '4x3') return buildTree4x3(produtos);
-    if (hierarchyMode === 'produto-compra') return buildTreeProdutoCompra(produtos);
+    if (hierarchyMode === 'produto-compra') return buildTreeCatalogoCamadas(produtos);
     return groupByCategory ? buildCategoryTree(produtos) : buildTree(produtos);
   }, [sig, groupByCategory, hierarchyMode]);
 }

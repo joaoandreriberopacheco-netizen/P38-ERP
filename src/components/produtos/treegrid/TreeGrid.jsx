@@ -41,11 +41,11 @@ import {
   getCatalogPontoFuturo,
 } from '@/lib/catalogSalesVelocity';
 import { aggregateCatalogEstoqueExibicao, resolveCatalogEstoqueExibicao } from '@/lib/catalogEstoqueVirtual';
-import { LevelControl, SmartSupplyLevelControl } from './LevelControl';
+import { LevelControl, CatalogCamadasLevelControl, SmartSupplyLevelControl } from './LevelControl';
 import { getCatalogo4x3Subtitle } from '@/lib/catalogo4x3Client';
 import { getCatalogRowDisplayName } from '@/lib/catalogRowDisplay';
 
-export { LevelControl, SmartSupplyLevelControl };
+export { LevelControl, CatalogCamadasLevelControl, SmartSupplyLevelControl };
 
 // ── Formatação ────────────────────────────────────────────────────────────────
 const fmtR   = (n) => (n ?? 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -587,10 +587,13 @@ export default function TreeGrid({ produtos, onEdit, onDelete, visibleColumns = 
     if (scrollEl) {
       pendingScrollRestoreRef.current = scrollEl.scrollTop;
     }
+    const camadasTree = hierarchyMode === 'produto-compra' || hierarchyMode === '4x3';
     setExpandedKeys(
-      resolveExpandedKeysForMasterLevel(treeRef.current, masterLevel, effectiveGroupByCategory),
+      resolveExpandedKeysForMasterLevel(treeRef.current, masterLevel, effectiveGroupByCategory, {
+        camadasTree,
+      }),
     );
-  }, [produtosStructureSig, effectiveGroupByCategory, masterLevel, groupAnalysisSig]);
+  }, [produtosStructureSig, effectiveGroupByCategory, masterLevel, groupAnalysisSig, hierarchyMode]);
 
   useEffect(() => {
     onExpandedKeysChange?.(expandedKeys);

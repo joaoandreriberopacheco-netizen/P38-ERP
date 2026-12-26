@@ -4,22 +4,20 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import {
+  flattenTree,
+  mergeAdjacentDuplicateGroupHeaders,
   useCatalogTreeGrid,
   collectSkus,
   catalogProdutosStructureSig,
+  resolveExpandedKeysForMasterLevel,
   aggregateEstoqueDisplay,
 } from '@/components/produtos/treegrid/useTreeGrid';
-import { TREE_GRID_EXPAND_ALL_LEVEL } from '@/components/produtos/treegrid/LevelControl';
-import {
-  flattenProdutoCompraSmartSupply,
-  resolveSmartSupplyProdutoCompraExpanded,
-  smartSupplyAttributeRowLabel,
-  clampSmartSupplyTreeLevel,
-} from '@/lib/smartSupplyProdutoCompraTree';
+import { smartSupplyAttributeRowLabel } from '@/lib/smartSupplyProdutoCompraTree';
 import {
   filterSmartSupplyRows,
   smartSupplyStrictDescription,
 } from '@/lib/smartSupplyTreeSearch';
+import { getCatalogFlattenOptions } from '@/lib/catalogGroupAnalysis';
 import {
   CatalogProdutoCell,
   catalogTreeHierDepth,
@@ -68,6 +66,7 @@ function smartSupplySkuLabel(produto) {
 }
 
 const SMART_SUPPLY_COL_COUNT = 7;
+const SMART_SUPPLY_FLATTEN_OPTS = getCatalogFlattenOptions(null);
 
 /** Larguras fixas alinhadas com as classes `w-*` do thead (Catálogo 4×3 usa o mesmo padrão na virtualização). */
 const SMART_SUPPLY_METRIC_COLS = [
@@ -206,20 +205,25 @@ export default function SmartSupplyTreeGrid({
     [produtos],
   );
 
-  const effectiveTreeLevel = clampSmartSupplyTreeLevel(treeLevel);
-
   useEffect(() => {
     const scrollEl = scrollContainerRef.current;
     if (scrollEl) pendingScrollRestoreRef.current = scrollEl.scrollTop;
-    const level =
-      effectiveTreeLevel === TREE_GRID_EXPAND_ALL_LEVEL ? 2 : effectiveTreeLevel;
-    setExpandedKeys(resolveSmartSupplyProdutoCompraExpanded(treeRef.current, level));
-  }, [effectiveTreeLevel, structureSig]);
+    setExpandedKeys(
+      resolveExpandedKeysForMasterLevel(treeRef.current, treeLevel, false, { camadasTree: true }),
+    );
+  }, [treeLevel, structureSig]);
 
   const rows = useMemo(() => {
-    let flat = flattenProdutoCompraSmartSupply(tree, expandedKeys, 'az');
+    let flat = mergeAdjacentDuplicateGroupHeaders(
+      flattenTree(tree, expandedKeys, '', 0, 'az', SMART_SUPPLY_FLATTEN_OPTS),
+    );
+    let parentGroupKey = null;
     flat = flat.filter((row) => {
-      if (row.type === 'group') return true;
+      if (row.type === 'group') {
+        parentGroupKey = row.key;
+        return true;
+      }
+      row._smartSupplyParentKey = parentGroupKey;
       const p = row.produto;
       if (!p?._smartSupply) return false;
       if (somenteAlertas && !produtoSmartSupplyEmAlerta(p)) return false;
@@ -503,7 +507,7 @@ export default function SmartSupplyTreeGrid({
                 const pendAp =
                   ss.pendente > 0 ? formatQuantidadeCatalogoApresentacao(p, ss.pendente) : null;
                 const attr = smartSupplyAttributeRowLabel(p, smartSupplySkuLabel(p));
-                const isAttributeLine = row.level >= 2;
+                const isAttributeLine = row.level > 5;
 
                 return (
                   <tr key={row.key} className={cn(p38Table.row, 'group')}>
