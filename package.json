@@ -169,6 +169,7 @@
     "esquenta:enriquecer": "node scripts/enriquecer-esquenta-fornecedor.mjs",
     "esquenta:pdf": "node scripts/gerar-pdf-esquenta-fornecedor.mjs",
     "vendas-sazonalidade:pdf": "node scripts/gerar-pdf-vendas-sazonalidade-6m.mjs",
+    "faturamento-diario:issis-p38": "node scripts/gerar-comparativo-faturamento-diario-issis-p38.mjs",
     "vendas-sazonalidade:json": "node scripts/analisar-vendas-sazonalidade-6m.mjs",
     "esquenta:gerar": "npm run esquenta:enriquecer && npm run esquenta:pdf",
     "catalogo:snapshot-formigres": "node scripts/catalogo/snapshot-formigres.mjs",
