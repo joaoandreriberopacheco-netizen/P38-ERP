@@ -52,6 +52,35 @@ export function buildCatalogoThumbWindowClientJs() {
       }
       return w * h;
     }
+    function catalogThumbParseFormatoSides(fmt) {
+      const raw = String(fmt || '').trim();
+      const m = raw.match(/(\\d+(?:[.,]\\d+)?)\\s*[x×X]\\s*(\\d+(?:[.,]\\d+)?)/i);
+      if (!m) return null;
+      const w = parseFloat(m[1].replace(',', '.'));
+      const h = parseFloat(m[2].replace(',', '.'));
+      if (!w || !h) return null;
+      return { w, h };
+    }
+    function catalogThumbFormatIsSquareish(fmtRaw) {
+      const sides = catalogThumbParseFormatoSides(fmtRaw);
+      if (!sides) return true;
+      const r = sides.w / sides.h;
+      return r >= 0.88 && r <= 1.12;
+    }
+    /** Paridade vitrine/galeria: lado maior do formato na horizontal no vão. */
+    function catalogThumbExhibitAspectFromFormat(fmtRaw) {
+      const sides = catalogThumbParseFormatoSides(fmtRaw);
+      if (!sides) return '';
+      const major = Math.max(sides.w, sides.h);
+      const minor = Math.min(sides.w, sides.h);
+      if (major / minor <= 1.12) return '';
+      return major + ' / ' + minor;
+    }
+    function catalogThumbLandscapeTurnForExhibit(fmtRaw, nw, nh) {
+      if (!nw || !nh) return false;
+      if (catalogThumbFormatIsSquareish(fmtRaw)) return false;
+      return nw < nh;
+    }
     function catalogThumbBoxForHost(host) {
       const rect = host.getBoundingClientRect();
       let w = rect.width;
@@ -84,6 +113,8 @@ export function buildCatalogoThumbWindowClientJs() {
       const nw = img.naturalWidth;
       const nh = img.naturalHeight;
       const box = catalogThumbBoxForHost(host);
+      const fmtRaw = host.getAttribute('data-catalog-fmt') || '';
+      const isFormatoHost = host.classList.contains('catalog-card-thumb-formato');
       let turn = false;
       let aspect = nw + ' / ' + nh;
       if (box.square) {
@@ -91,6 +122,11 @@ export function buildCatalogoThumbWindowClientJs() {
         const s90 = Math.min(box.w / nh, box.h / nw);
         turn = s90 > s0 * 1.008;
         aspect = '1 / 1';
+      } else if (isFormatoHost && fmtRaw && !catalogThumbFormatIsSquareish(fmtRaw)) {
+        turn = catalogThumbLandscapeTurnForExhibit(fmtRaw, nw, nh);
+        const fromFmt = catalogThumbExhibitAspectFromFormat(fmtRaw);
+        if (fromFmt) aspect = fromFmt;
+        else if (turn) aspect = nh + ' / ' + nw;
       } else {
         const upright = catalogThumbContainArea(box.w, box.h, nw, nh);
         const rotated = catalogThumbContainArea(box.w, box.h, nh, nw);

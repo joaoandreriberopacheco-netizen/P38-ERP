@@ -6567,7 +6567,44 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     function catalogThumbDisplayAspect(fmtRaw) {
       const sides = catalogFormatoSides(fmtRaw);
       if (!sides) return '';
-      return sides.w + ' / ' + sides.h;
+      const major = Math.max(sides.w, sides.h);
+      const minor = Math.min(sides.w, sides.h);
+      if (major / minor <= 1.12) return '';
+      return major + ' / ' + minor;
+    }
+    function catalogExhibitImageForItem(item, fallback) {
+      const urls = [];
+      const push = (u) => {
+        const s = String(u || '').trim();
+        if (s && !urls.includes(s)) urls.push(s);
+      };
+      push(fallback);
+      push(item && item.imagem_url);
+      const gal = item && (typeof getGaleria === 'function' ? getGaleria(item) : item.imagens);
+      if (Array.isArray(gal)) {
+        gal.forEach((im) => {
+          if (!im || im.tipo === 'ambiente') return;
+          push(im.url);
+        });
+        gal.forEach((im) => push(im && im.url));
+      }
+      const scoreUrl = (u) => {
+        const x = String(u || '').toLowerCase();
+        if (!x) return -999;
+        if (x.includes('-f1-') || x.includes('f1-')) return 90;
+        if (x.includes('-site-')) return 55;
+        if (x.includes('-baixa-')) return 40;
+        if (x.includes('_original')) return 5;
+        if (x.startsWith('data:image/')) return -80;
+        return 20;
+      };
+      const ranked = urls.map((url) => ({ url, score: scoreUrl(url) })).sort((a, b) => b.score - a.score);
+      const best = ranked[0];
+      if (best && best.score > 0 && !best.url.includes('_original')) return best.url;
+      const orig = urls.find((u) => u.includes('_original') && !u.includes('/ambients/'));
+      if (orig) return orig;
+      if (item && item.thumb_card_src) return String(item.thumb_card_src);
+      return best ? best.url : String(fallback || '');
     }
     function catalogThumbFixRulerLandscapeImgs(root) {
       catalogBindThumbWindowImgs(root);
@@ -6618,15 +6655,14 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       if (!img) {
         return '<span class="pedido-card-thumb pedido-card-thumb-empty' + fmtCls + '"' + fmtStyle + ' aria-hidden="true">—</span>';
       }
+      const fmtRaw = catalogFormatoRawFromItem(item);
       const cardSrc =
         fmt.cls.indexOf('catalog-card-thumb-square') >= 0 && img
           ? img
-          : (item && item.thumb_card_src)
-            ? item.thumb_card_src
-            : img;
+          : catalogExhibitImageForItem(item, img);
       const thumbShadow = B2B_THUMB_SHADOW && CATALOG_SKIN !== 'alfagres';
       const thumbCls = 'pedido-card-thumb' + (thumbShadow ? ' pedido-card-thumb-shadow' : '');
-      return '<button type="button" class="thumb-btn catalog-card-thumb-btn' + fmtCls + (imgs.length > 1 ? ' has-gallery' : '') + '"' + fmtStyle + ' tabindex="-1" data-cod="' + esc(cod) + '" data-title="' + esc(titulo) + '" title="Ver fotos"><img class="' + thumbCls + '" src="' + esc(cardSrc) + '" alt="" loading="lazy" />' + (imgs.length > 1 ? '<span class="thumb-more" aria-hidden="true">▦</span>' : '') + '</button>';
+      return '<button type="button" class="thumb-btn catalog-card-thumb-btn' + fmtCls + (imgs.length > 1 ? ' has-gallery' : '') + '"' + fmtStyle + ' data-catalog-fmt="' + esc(fmtRaw) + '" tabindex="-1" data-cod="' + esc(cod) + '" data-title="' + esc(titulo) + '" title="Ver fotos"><img class="' + thumbCls + '" src="' + esc(cardSrc) + '" alt="" loading="lazy" />' + (imgs.length > 1 ? '<span class="thumb-more" aria-hidden="true">▦</span>' : '') + '</button>';
     }
     function renderCatalogCardQtyEdit(cod, qty, m2tot) {
       return '<div class="pedido-card-qty catalog-card-qty-edit">' +
