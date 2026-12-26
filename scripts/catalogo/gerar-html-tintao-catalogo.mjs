@@ -107,7 +107,10 @@ import {
   alfagresLogoPath,
   alfagresFormatoGuidePath,
 } from '../lib/alfagresBrand.mjs';
-import { buildGabriellaB2bLayoutCss, buildGabriellaCatalogLayoutCss } from '../lib/gabriellaBrand.mjs';
+import {
+  buildCarmeloFiorVitrineB2bLayoutCss,
+  buildCarmeloFiorVitrineCatalogLayoutCss,
+} from '../lib/carmeloFiorVitrineBrand.mjs';
 import {
   buildB2bFacetFilterRailIconCss,
   loadB2bFacetRailIconDataUris,
@@ -166,9 +169,9 @@ function b2bSavaneFamilySkin(skin) {
   return skin === 'savane' || skin === 'rocha' || skin === 'alfagres';
 }
 
-/** Vitrine Gabriella usa o mesmo chrome (masthead lean, modos, galeria mobile) que Savane. */
-function b2bGabriellaSavaneVitrineChrome(cfg) {
-  return VITRINE_BUILD && cfg.skin === 'gabriela';
+/** Vitrine Carmelo Fior (skin arielle) — chrome Savane partilhado. */
+function b2bCarmeloFiorSavaneVitrineChrome(cfg) {
+  return VITRINE_BUILD && cfg.skin === 'arielle';
 }
 
 const CONFIGS = {
@@ -2435,7 +2438,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
           : cfg.skin === 'pagleve'
             ? 'Pague Leve'
             : 'Formigres');
-  const savaneHeaderLayout = b2bSavaneFamilySkin(cfg.skin) || b2bGabriellaSavaneVitrineChrome(cfg);
+  const savaneHeaderLayout = b2bSavaneFamilySkin(cfg.skin) || b2bCarmeloFiorSavaneVitrineChrome(cfg);
   const b2bFacetFilterLayout = savaneHeaderLayout || cfg.skin === 'formigres' || cfg.skin === 'gabriela' || b2bMultiMarcaSkin(cfg.skin);
   const pageHeadBrandHtml = !b2bFacetFilterLayout && (isB2bSkin || isPagleveSkin) && pageHeadLogo
     ? `<a class="page-head-brand-lockup" href="${escTpl(cfg.brandSiteUrl || (cfg.skin === 'arielle' ? 'https://www.carmelofior.com.br/produtos?category=4' : cfg.skin === 'pagleve' ? 'https://www.instagram.com/paguelevepisoseporcelanatos/' : 'https://www.formigres.com.br/'))}" target="_blank" rel="noopener noreferrer" aria-label="${escTpl(cfg.brandSiteLabel || headBrandName)}">
@@ -2746,8 +2749,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   const b2bFacetLayoutCss = b2bFacetFilterLayout
     ? (cfg.skin === 'savane'
         ? buildSavaneB2bLayoutCss(savaneHeroBgDataUri)
-        : cfg.skin === 'gabriela' && VITRINE_BUILD
-          ? buildGabriellaB2bLayoutCss(savaneHeroBgDataUri) + buildGabriellaCatalogLayoutCss()
+        : cfg.skin === 'arielle' && VITRINE_BUILD
+          ? buildCarmeloFiorVitrineB2bLayoutCss(savaneHeroBgDataUri) + buildCarmeloFiorVitrineCatalogLayoutCss()
         : cfg.skin === 'rocha'
           ? buildRochaB2bLayoutCss() + buildRochaCatalogLayoutCss()
           : cfg.skin === 'alfagres'
