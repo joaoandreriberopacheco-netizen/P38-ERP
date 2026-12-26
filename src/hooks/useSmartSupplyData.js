@@ -69,7 +69,18 @@ export function useSmartSupplyData({ estoqueVirtual, enabled = true, catalogProd
       return { produtos: [], salesVelocityMap: {} };
     }
     if (!metricsReady) {
-      return { produtos: baseProdutos, salesVelocityMap: {} };
+      const partialCtx = {
+        pendentePorProduto: {},
+        pedidos90d: [],
+        useVirtual: estoqueVirtual,
+      };
+      const partial = enrichProdutosCatalogoProdutoCompra(
+        (baseProdutos || []).map((p) => enrichProdutoSmartSupply(p, partialCtx)),
+      );
+      partial.forEach((p) => {
+        if (p._smartSupply) p._smartSupply.metricsPending = true;
+      });
+      return { produtos: partial, salesVelocityMap: {} };
     }
     return enrichList(baseProdutos, comprasQuery.data, vendas90dQuery.data, estoqueVirtual);
   }, [
@@ -89,11 +100,7 @@ export function useSmartSupplyData({ estoqueVirtual, enabled = true, catalogProd
 
   const isLoading = enabled && !usesCatalogList && !hasProdutos && produtosQuery.isLoading;
 
-  const isEnriching =
-    enabled
-    && hasProdutos
-    && !metricsReady
-    && (comprasQuery.isFetching || vendas90dQuery.isFetching || cotacoesQuery.isFetching);
+  const isEnriching = enabled && hasProdutos && !metricsReady;
 
   const isFetching =
     enabled
@@ -121,6 +128,7 @@ export function useSmartSupplyData({ estoqueVirtual, enabled = true, catalogProd
     cotacaoIndex,
     isLoading,
     isEnriching,
+    metricsReady,
     isFetching,
     refresh,
     invalidateCotacoes,
