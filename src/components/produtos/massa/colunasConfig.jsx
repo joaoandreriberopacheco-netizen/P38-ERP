@@ -206,15 +206,15 @@ export const COLUNAS_CONFIG = [
 
   // --- Hierarquia (editável) ---
 
-  { key: 'campo_hierarquico_1',     label: 'Nível 1 (*)',            editavel: true,  width: 28, tipo: 'string' },
+  { key: 'campo_hierarquico_1',     label: 'Produto compra (*)',     editavel: true,  width: 28, tipo: 'string' },
 
-  { key: 'campo_hierarquico_2',     label: 'Nível 2',                editavel: true,  width: 20, tipo: 'string' },
+  { key: 'campo_hierarquico_2',     label: 'Atributo 1',             editavel: true,  width: 20, tipo: 'string' },
 
-  { key: 'campo_hierarquico_3',     label: 'Nível 3',                editavel: true,  width: 18, tipo: 'string' },
+  { key: 'campo_hierarquico_3',     label: 'Atributo 2',             editavel: true,  width: 18, tipo: 'string' },
 
-  { key: 'campo_hierarquico_4',     label: 'Nível 4',                editavel: true,  width: 18, tipo: 'string' },
+  { key: 'campo_hierarquico_4',     label: 'Linha catálogo',         editavel: true,  width: 18, tipo: 'string' },
 
-  { key: 'campo_hierarquico_5',     label: 'Nível 5',                editavel: true,  width: 18, tipo: 'string' },
+  { key: 'campo_hierarquico_5',     label: 'Subcategoria catálogo',  editavel: true,  width: 18, tipo: 'string' },
 
 
 

@@ -12,6 +12,7 @@ import {
   buildVitrineIsComercialPatch,
 } from './embalagensPlanilhaUtils';
 import { toast } from 'sonner';
+import { buildSkuNomeFromComposicao } from '@/lib/catalogSkuComposition';
 
 function getCellValue(cell) {
   if (!cell) return null;
@@ -28,8 +29,8 @@ function getCellValue(cell) {
   return v ?? null;
 }
 
-function concatHierarquia(h1, h2, h3, h4, h5) {
-  return [h1, h2, h3, h4, h5].map(v => (v || '').trim()).filter(Boolean).join(' ').trim();
+function nomeSkuFromHierarquia(dados) {
+  return buildSkuNomeFromComposicao(dados);
 }
 
 export default function ImportarPlanilha({ onParsed }) {
@@ -229,13 +230,7 @@ export default function ImportarPlanilha({ onParsed }) {
         }
 
         // 8. Construir nome completo
-        const nome = concatHierarquia(
-          dadosExtraidos.campo_hierarquico_1,
-          dadosExtraidos.campo_hierarquico_2,
-          dadosExtraidos.campo_hierarquico_3,
-          dadosExtraidos.campo_hierarquico_4,
-          dadosExtraidos.campo_hierarquico_5
-        );
+        const nome = nomeSkuFromHierarquia(dadosExtraidos);
         dadosExtraidos.nome = nome;
 
         // 9. Classificar como novo ou existente (ignorar se canónico da planilha = cadastro)
