@@ -14,6 +14,7 @@ import {
   TREE_GRID_EXPAND_ALL_LEVEL,
 } from './treegrid/useTreeGrid';
 import { getCatalogo4x3DisplayName } from '@/lib/catalogo4x3Client';
+import { getCatalogProdutoCompraDisplayName } from '@/lib/catalogProdutoCompraHierarchy';
 import {
   catalogGroupAnalysisSig,
   getCatalogFlattenOptions,
@@ -572,7 +573,13 @@ const SkuCard = React.memo(function SkuCard({ row, onEdit, onOpenPricing, catalo
               )}
             </div>
             <CatalogoMobileDescBlock
-              nome={hierarchyMode === '4x3' ? (p.nome_catalogo || getCatalogo4x3DisplayName(p)) : p.nome}
+              nome={
+                hierarchyMode === '4x3'
+                  ? p.nome_catalogo || getCatalogo4x3DisplayName(p)
+                  : hierarchyMode === 'produto-compra'
+                    ? p.nome_catalogo || getCatalogProdutoCompraDisplayName(p)
+                    : p.nome
+              }
               tier={tier}
             />
             <CatalogoMobileTabulatedValues produto={p} catalogStockContext={catalogStockContext} className="mt-0.5" />
@@ -910,7 +917,8 @@ export default function MobileHierarquica({ produtos, onEdit, groupByCategory = 
   const [pricingProduto, setPricingProduto] = useState(null);
   const pendingScrollRestoreRef = useRef(null);
 
-  const effectiveGroupByCategory = flatList || hierarchyMode === '4x3' ? false : groupByCategory;
+  const effectiveGroupByCategory =
+    flatList || hierarchyMode === '4x3' || hierarchyMode === 'produto-compra' ? false : groupByCategory;
   const rawTree = useCatalogTreeGrid(produtos, { groupByCategory: effectiveGroupByCategory, hierarchyMode });
   const tree = useMemo(
     () =>

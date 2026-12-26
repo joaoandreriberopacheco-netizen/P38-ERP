@@ -42,7 +42,8 @@ import {
 } from '@/lib/catalogSalesVelocity';
 import { aggregateCatalogEstoqueExibicao, resolveCatalogEstoqueExibicao } from '@/lib/catalogEstoqueVirtual';
 import { LevelControl } from './LevelControl';
-import { getCatalogo4x3DisplayName, getCatalogo4x3Subtitle } from '@/lib/catalogo4x3Client';
+import { getCatalogo4x3Subtitle } from '@/lib/catalogo4x3Client';
+import { getCatalogRowDisplayName } from '@/lib/catalogRowDisplay';
 
 export { LevelControl };
 
@@ -496,10 +497,7 @@ const GroupRow = React.memo(function GroupRow({ row, isExpanded, onToggle, activ
 });
 
 function catalogRowLabel(produto, hierarchyMode) {
-  if (hierarchyMode === '4x3') {
-    return produto?.nome_catalogo || getCatalogo4x3DisplayName(produto);
-  }
-  return produto?.nome;
+  return getCatalogRowDisplayName(produto, hierarchyMode);
 }
 
 // ── Linha de SKU ───────────────────────────────────────────────────────────────
@@ -556,7 +554,8 @@ export default function TreeGrid({ produtos, onEdit, onDelete, visibleColumns = 
   const pendingScrollRestoreRef = useRef(null);
   const [containerWidth, setContainerWidth] = useState(0);
 
-  const effectiveGroupByCategory = hierarchyMode === '4x3' ? false : groupByCategory;
+  const effectiveGroupByCategory =
+    hierarchyMode === '4x3' || hierarchyMode === 'produto-compra' ? false : groupByCategory;
   const rawTree = useCatalogTreeGrid(produtos, { groupByCategory: effectiveGroupByCategory, hierarchyMode });
   const tree = useMemo(
     () =>

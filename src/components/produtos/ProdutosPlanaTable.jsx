@@ -10,6 +10,7 @@ import { formatQuantidadeCatalogoApresentacao } from '@/lib/productUnits';
 import { p38Table } from '@/lib/p38TableSurfaces';
 import { catalogProdutoColStyle, computeCatalogProdutoColWidth, estimateCatalogProdutoRowHeight, CATALOG_PRODUTO_STICKY_CELL, CATALOG_PRODUTO_STICKY_HEAD } from '@/lib/catalogProdutoColumnLayout';
 import { cn } from '@/components/utils';
+import { getCatalogRowDisplayName } from '@/lib/catalogRowDisplay';
 
 const CATALOG_ROW_LABEL_CLASS =
   'text-xs font-semibold text-foreground/90 dark:text-foreground whitespace-nowrap uppercase tracking-wide';
@@ -298,14 +299,16 @@ function ProdutosPlanaTable({
   embedded = false,
   salesVelocityMap = {},
   catalogStockContext = null,
+  hierarchyMode = 'cadastro',
 }) {
   const scrollContainerRef = useRef(null);
   const produtoColWidth = useMemo(
-    () => computeCatalogProdutoColWidth(
-      filteredProdutos.map((p) => p.nome),
-      { readOnly },
-    ),
-    [filteredProdutos, readOnly],
+    () =>
+      computeCatalogProdutoColWidth(
+        filteredProdutos.map((p) => getCatalogRowDisplayName(p, hierarchyMode)),
+        { readOnly },
+      ),
+    [filteredProdutos, hierarchyMode, readOnly],
   );
   const produtoCellStyle = useMemo(
     () => catalogProdutoColStyle(produtoColWidth),
@@ -316,7 +319,7 @@ function ProdutosPlanaTable({
     estimateSize: (index) => {
       const produto = filteredProdutos[index];
       if (!produto) return 52;
-      return estimateCatalogProdutoRowHeight(produto.nome, {
+      return estimateCatalogProdutoRowHeight(getCatalogRowDisplayName(produto, hierarchyMode), {
         colWidth: produtoColWidth,
         codigoInterno: Boolean(produto.codigo_interno),
       });
@@ -396,7 +399,9 @@ function ProdutosPlanaTable({
                         )}
                       </span>
                       <div className="flex flex-col min-w-0 flex-1 gap-0.5">
-                        <span className={CATALOG_ROW_DESC_CLASS}>{produto.nome}</span>
+                        <span className={CATALOG_ROW_DESC_CLASS}>
+                          {getCatalogRowDisplayName(produto, hierarchyMode)}
+                        </span>
                         {produto.codigo_interno && (
                           <span className="text-[10px] font-mono text-muted-foreground break-all leading-tight">
                             {produto.codigo_interno}

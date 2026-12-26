@@ -71,6 +71,7 @@ import {
 import { usePermissoesUsuario } from '@/hooks/usePermissoesUsuario';
 import { filtrarColunasCatalogoPorPermissao } from '@/lib/permissaoKit';
 import { enrichProdutosCatalogo4x3 } from '@/lib/catalogo4x3Client';
+import { enrichProdutosCatalogoProdutoCompra } from '@/lib/catalogProdutoCompraHierarchy';
 
 const CATALOG_GROUP_BY_CATEGORY_KEY = 'catalogo.groupTreeByCategory';
 
@@ -1237,8 +1238,9 @@ function ProdutosPageContent({ hierarchyMode = 'cadastro' } = {}) {
   );
 
   const produtosArvore = useMemo(() => {
-    if (hierarchyMode !== '4x3') return filteredProdutos;
-    return enrichProdutosCatalogo4x3(filteredProdutos);
+    if (hierarchyMode === '4x3') return enrichProdutosCatalogo4x3(filteredProdutos);
+    if (hierarchyMode === 'produto-compra') return enrichProdutosCatalogoProdutoCompra(filteredProdutos);
+    return filteredProdutos;
   }, [filteredProdutos, hierarchyMode]);
 
   const hasFilteredProdutos = filteredProdutos.length > 0;
@@ -1621,11 +1623,25 @@ function ProdutosPageContent({ hierarchyMode = 'cadastro' } = {}) {
     onOpenMassCategory: handleOpenMassCategory,
     onOpenMassPrecificacao: handleOpenMassPrecificacao,
     onOpenPontosPedido: handleOpenPontosPedido,
-    groupTreeByCategory: hierarchyMode === '4x3' ? false : groupTreeByCategory,
-    onGroupTreeByCategoryChange: hierarchyMode === '4x3' ? undefined : handleGroupTreeByCategoryChange,
-    catalogTitle: hierarchyMode === '4x3' ? 'Catálogo 4×3' : 'Catálogo',
-    catalogSubtitle: hierarchyMode === '4x3' ? 'Drill ETAPA → LINHA → produto compra → SKU (Excel)' : undefined,
-    hideGroupTreeByCategory: hierarchyMode === '4x3',
+    groupTreeByCategory:
+      hierarchyMode === '4x3' || hierarchyMode === 'produto-compra' ? false : groupTreeByCategory,
+    onGroupTreeByCategoryChange:
+      hierarchyMode === '4x3' || hierarchyMode === 'produto-compra'
+        ? undefined
+        : handleGroupTreeByCategoryChange,
+    catalogTitle:
+      hierarchyMode === '4x3'
+        ? 'Catálogo 4×3'
+        : hierarchyMode === 'produto-compra'
+          ? 'Catálogo'
+          : 'Catálogo',
+    catalogSubtitle:
+      hierarchyMode === '4x3'
+        ? 'Drill ETAPA → LINHA → produto compra → SKU (Excel)'
+        : hierarchyMode === 'produto-compra'
+          ? 'Produto compra → atributos → SKU (mapa Excel no Supabase)'
+          : undefined,
+    hideGroupTreeByCategory: hierarchyMode === '4x3' || hierarchyMode === 'produto-compra',
     estoqueVirtualCarregando: estoqueVirtualAtivo && pendenteEstoqueCarregando,
     estoqueVirtualErro: estoqueVirtualAtivo && pendenteEstoqueErro,
     onClearFilters: handleClearCatalogFilters,
@@ -1717,7 +1733,7 @@ function ProdutosPageContent({ hierarchyMode = 'cadastro' } = {}) {
         {isDesktop && viewMode === 'plana' && (
           <div className="flex flex-1 flex-col w-full min-h-0 overflow-hidden">
             <ProdutosPlanaTable
-              filteredProdutos={filteredProdutos}
+              filteredProdutos={produtosArvore}
               visibleColumns={visibleColumnsEffective}
               handleEdit={handleEdit}
               setProdutoParaExcluir={setProdutoParaExcluir}
@@ -1726,6 +1742,7 @@ function ProdutosPageContent({ hierarchyMode = 'cadastro' } = {}) {
               handleCreateSimilar={handleCreateSimilar}
               salesVelocityMap={salesVelocityMap}
               catalogStockContext={catalogStockContext}
+              hierarchyMode={hierarchyMode}
             />
           </div>
         )}
@@ -2226,7 +2243,7 @@ export { ProdutosPageContent };
 export default function ProdutosPage() {
   return (
     <ProdutosAccessGuard>
-      <ProdutosPageContent />
+      <ProdutosPageContent hierarchyMode="produto-compra" />
     </ProdutosAccessGuard>
   );
 }
