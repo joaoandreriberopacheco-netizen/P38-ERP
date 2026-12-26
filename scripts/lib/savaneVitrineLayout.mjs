@@ -1158,6 +1158,25 @@ export function buildSavaneVitrineCss() {
         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
     }
+    @media ${B2B_MQ_DESKTOP_TABLET} {
+      ${s} .savane-vitrine-mount.is-grid-view .savane-vitrine-grid-inner {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 28px 14px;
+        max-width: 1560px;
+        margin: 0 auto;
+        width: 100%;
+      }
+      ${s} .savane-vitrine-mount.is-grid-view .savane-vitrine-grid {
+        padding: 16px clamp(16px, 2.5vw, 40px) 28px;
+        background: #fff;
+      }
+    }
+    @media ${B2B_MQ_DESKTOP_LARGE} {
+      ${s} .savane-vitrine-mount.is-grid-view .savane-vitrine-grid-inner {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        max-width: 1680px;
+      }
+    }
     ${s} .savane-vitrine-grid-card {
       border: 1px solid rgba(0, 0, 0, 0.07);
       border-radius: 12px;
@@ -1222,9 +1241,19 @@ export function buildSavaneVitrineCss() {
     html.savane-vitrine-desktop-ui ${s} .savane-vitrine-grid-card-thumb {
       padding: 0;
       background: #f5f5f3;
-      aspect-ratio: 3 / 4;
+      aspect-ratio: var(--grid-slot-aspect, 3 / 4);
       width: 100%;
       min-height: 0;
+    }
+    ${s} .savane-vitrine-grid-card-thumb.is-grid-slot-square {
+      --grid-slot-aspect: 1 / 1;
+    }
+    ${s} .savane-vitrine-grid-card-thumb.is-grid-slot-landscape {
+      --grid-slot-aspect: 4 / 3;
+    }
+    ${s} .savane-vitrine-grid-card-thumb.is-grid-slot-ruler {
+      --grid-slot-aspect: 8 / 3;
+      max-height: 132px;
     }
     html.savane-vitrine-desktop-ui ${s} .savane-vitrine-grid-card-thumb img {
       transition: opacity 0.22s ease;
@@ -2676,24 +2705,48 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       return major / minor >= 2.15;
     }
 
-    /** Grelha: priorizar paisagem para retângulos e casar formato da peça. */
-    function savaneVitrineGridChooseTurn(fmtRaw, nw, nh) {
+    function savaneVitrineAspectNearSquare(a, b, tol) {
+      if (!a || !b) return true;
+      const t = tol != null ? tol : 1.05;
+      const r = a / b;
+      return r >= 1 / t && r <= t;
+    }
+
+    /** Retângulo → sempre paisagem (lado maior horizontal). Quadrado → não força rotação. */
+    function savaneVitrineLandscapeTurnForExhibit(fmtRaw, nw, nh) {
       if (!nw || !nh) return false;
-      if (savaneVitrinePhotoWantsTurnForFormat(fmtRaw, nw, nh)) return true;
       const sides = savaneVitrineFormatoSidesFromItem(fmtRaw);
-      const fmtLandscape = sides && sides.w > sides.h * 1.04;
-      const fmtPortrait = sides && sides.h > sides.w * 1.04;
-      const imgLandscape = nw > nh * 1.03;
-      const imgPortrait = nh > nw * 1.03;
-      const wantsHoriz = fmtLandscape || savaneVitrineFormatWantsHorizontalThumb(fmtRaw);
-      if (wantsHoriz && imgPortrait && !imgLandscape) return true;
-      if (fmtPortrait && imgLandscape) return true;
-      const box = savaneVitrineIsDesktopVitrine() ? { w: 132, h: 144 } : { w: 108, h: 120 };
-      const upright = savaneVitrineContainArea(box.w, box.h, nw, nh);
-      const turned = savaneVitrineContainArea(box.w, box.h, nh, nw);
-      if (turned > upright * 1.01) return true;
-      if (wantsHoriz && nh >= nw * 1.02 && turned >= upright * 0.985) return true;
-      return false;
+      if (sides && savaneVitrineAspectNearSquare(sides.w, sides.h, 1.04)) {
+        return false;
+      }
+      if (!sides) {
+        if (savaneVitrineAspectNearSquare(nw, nh, 1.05)) return false;
+        return nw < nh;
+      }
+      const major = Math.max(sides.w, sides.h);
+      const minor = Math.min(sides.w, sides.h);
+      if (major / minor <= 1.04) return false;
+      if (savaneVitrinePhotoWantsTurnForFormat(fmtRaw, nw, nh)) return true;
+      return nw < nh;
+    }
+
+    function savaneVitrineGridSlotMeta(fmtRaw) {
+      const sides = savaneVitrineFormatoSidesFromItem(fmtRaw);
+      if (!sides) return { square: false, ruler: false, aspect: '3 / 4' };
+      const major = Math.max(sides.w, sides.h);
+      const minor = Math.min(sides.w, sides.h);
+      const ratio = major / Math.max(1, minor);
+      if (ratio <= 1.04) return { square: true, ruler: false, aspect: '1 / 1' };
+      const meta = savaneVitrineFormatAspectMeta(fmtRaw);
+      if (meta.ruler || ratio >= 3.2) {
+        return { square: false, ruler: true, aspect: major + ' / ' + minor };
+      }
+      if (ratio >= 1.35) return { square: false, ruler: false, aspect: major + ' / ' + minor };
+      return { square: false, ruler: false, aspect: '4 / 3' };
+    }
+
+    function savaneVitrineGridChooseTurn(fmtRaw, nw, nh) {
+      return savaneVitrineLandscapeTurnForExhibit(fmtRaw, nw, nh);
     }
 
     function savaneVitrineGridThumbBox(host) {
@@ -2885,7 +2938,9 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       let turn = false;
       if (forceTurn === true) turn = true;
       else if (forceTurn === false) turn = false;
-      else if (savaneVitrinePhotoWantsTurnForFormat(fmtKey, nw, nh)) turn = true;
+      else if (opts?.preferLandscape !== false) {
+        turn = savaneVitrineLandscapeTurnForExhibit(fmtKey, nw, nh);
+      } else if (savaneVitrinePhotoWantsTurnForFormat(fmtKey, nw, nh)) turn = true;
       else {
         const upright = savaneVitrineContainArea(bw, bh, nw, nh);
         const rotated = savaneVitrineContainArea(bw, bh, nh, nw);
@@ -2935,15 +2990,22 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       const nw = img.naturalWidth;
       const nh = img.naturalHeight;
       const turn = savaneVitrineGridChooseTurn(fmtKey, nw, nh);
-      const arW = turn ? nh : nw;
-      const arH = turn ? nw : nh;
+      const slot = savaneVitrineGridSlotMeta(fmtKey);
+      host.classList.remove('is-grid-slot-square', 'is-grid-slot-landscape', 'is-grid-slot-ruler');
+      if (slot.ruler) host.classList.add('is-grid-slot-ruler');
+      else if (slot.square) host.classList.add('is-grid-slot-square');
+      else host.classList.add('is-grid-slot-landscape');
+      host.style.setProperty('--grid-slot-aspect', slot.aspect);
       const card = host.closest('.savane-vitrine-grid-card');
-      const ratio = arW / Math.max(1, arH);
-      const desk = savaneVitrineIsDesktopVitrine();
       card?.classList.remove('is-grid-wide', 'is-grid-span-2');
-      if (!desk && ratio >= 1.48) card?.classList.add('is-grid-wide');
       host.style.removeProperty('--grid-photo-aspect');
-      savaneVitrineApplyExhibitFit(img, frame, { forceTurn: turn, box: savaneVitrineGridThumbBox(host) });
+      requestAnimationFrame(() => {
+        savaneVitrineApplyExhibitFit(img, frame, {
+          forceTurn: turn,
+          box: savaneVitrineGridThumbBox(host),
+          preferLandscape: true,
+        });
+      });
       host.classList.add('is-thumb-window-lit');
     }
 
@@ -2991,12 +3053,8 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         turn = scale90 > scale0 * 1.008;
         aspect = '1 / 1';
       } else {
-        const upright = savaneVitrineContainArea(box.w, box.h, nw, nh);
-        const rotated = savaneVitrineContainArea(box.w, box.h, nh, nw);
-        if (savaneVitrinePhotoWantsTurnForFormat(fmtKey, nw, nh) || rotated > upright * 1.008) {
-          turn = true;
-          aspect = nh + ' / ' + nw;
-        }
+        turn = savaneVitrineLandscapeTurnForExhibit(fmtKey, nw, nh);
+        if (turn) aspect = nh + ' / ' + nw;
       }
       if (onCarouselSlide && !host.classList.contains('is-ruler')) {
         const metaFmt = savaneVitrineFormatAspectMeta(fmtKey);
@@ -3475,12 +3533,17 @@ export function buildSavaneVitrineClientJs(opts = {}) {
 
     function savaneVitrineGridImageForItem(item) {
       if (!item) return '';
-      if (item.thumb_card_src) return String(item.thumb_card_src);
+      const fmt = item.filter_fmt || item.formato || savaneVitrineFormatoFilter || '';
+      const sides = savaneVitrineFormatoSidesFromItem(fmt);
+      const major = sides ? Math.max(sides.w, sides.h) : 0;
+      const minor = sides ? Math.min(sides.w, sides.h) : 1;
+      const fmtElongated = sides && major / minor > 1.35;
+      if (item.thumb_card_src && !fmtElongated) return String(item.thumb_card_src);
       const ranked = savaneVitrineCollectFaceUrls(item)
         .map((url) => ({ url, score: savaneVitrineScoreGridUrl(url) }))
         .sort((a, b) => b.score - a.score);
       const face = ranked[0]?.score > -100 ? ranked[0].url : '';
-      if (typeof loadPdfThumbs === 'function') {
+      if (typeof loadPdfThumbs === 'function' && !fmtElongated) {
         const thumbs = loadPdfThumbs();
         const candidates = [face, item.imagem_url, ...ranked.map((r) => r.url)].filter(Boolean);
         for (const key of candidates) {
@@ -3489,6 +3552,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         }
       }
       if (face) return face;
+      if (item.thumb_card_src) return String(item.thumb_card_src);
       return savaneVitrineImageForItem(item);
     }
 
@@ -4558,6 +4622,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       const gridBtn = document.getElementById('savane-vitrine-grid-toggle');
       const dock = document.getElementById('savane-vitrine-dock');
       if (!mount || !gridEl || !savaneVitrineVisible.length) return;
+      savaneVitrineSyncDesktopUiClass();
       if (typeof ensurePdfThumbsCatalogLoaded === 'function') {
         ensurePdfThumbsCatalogLoaded().catch(() => {});
       }
@@ -4772,6 +4837,11 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       savaneVitrineBindGridVirtualScroll();
       savaneVitrineBindGridClick(grid);
       savaneVitrineBindThumbWindowImgs(grid);
+      requestAnimationFrame(() => {
+        grid.querySelectorAll('.savane-vitrine-grid-card-thumb img').forEach((img) => {
+          if (img.complete) savaneVitrineApplyGridThumb(img);
+        });
+      });
     }
 
     function savaneVitrineRenderAll() {
@@ -5014,13 +5084,8 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         if (!img.naturalWidth || !img.naturalHeight) return;
         const nw = img.naturalWidth;
         const nh = img.naturalHeight;
-        let turn = savaneVitrinePhotoWantsTurnForFormat(fmtKey, nw, nh);
-        if (!turn) {
-          const upright = savaneVitrineContainArea(1, 1, nw, nh);
-          const rotated = savaneVitrineContainArea(1, 1, nh, nw);
-          turn = rotated > upright * 1.008;
-        }
-        savaneVitrineApplyExhibitFit(img, stage, { forceTurn: turn });
+        const turn = savaneVitrineLandscapeTurnForExhibit(fmtKey, nw, nh);
+        savaneVitrineApplyExhibitFit(img, stage, { forceTurn: turn, preferLandscape: true });
       };
       if (img.complete) apply();
       else img.addEventListener('load', apply, { once: true });
