@@ -127,6 +127,8 @@ export function useProdutosAtivosCompraQuery(options = {}) {
     queryFn: () => fetchProdutosAtivos(),
     staleTime: P38_STALE_TIME,
     gcTime: P38_GC_TIME,
+    /** Catálogo alterado no Supabase (ex. Supercharger) deve aparecer ao voltar ao ecrã. */
+    refetchOnWindowFocus: true,
     ...options,
   });
 }

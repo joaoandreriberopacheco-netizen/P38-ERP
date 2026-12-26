@@ -37,6 +37,18 @@ export function formatCategoriaNome(codigo) {
   return nome ? `${c} - ${nome}` : null;
 }
 
+/** Supercharger / Excel: coluna `categoria` no formato «A - NOME». */
+export function categoriaNomeFromExcelRow(row = {}) {
+  const raw = String(row.categoria || '').trim();
+  if (/^[A-J]\s*-\s*.+/i.test(raw)) {
+    const letter = raw.charAt(0).toUpperCase();
+    const rest = raw.slice(1).trim();
+    return rest.startsWith('-') ? `${letter}${rest}`.toUpperCase() : raw.toUpperCase();
+  }
+  const catCode = inferCatalogCategoryCode(row);
+  return catCode ? formatCategoriaNome(catCode) : null;
+}
+
 /** Infere letra A–J a partir do caminho 4×3 (etapa + categoria + contexto). */
 export function inferCatalogCategoryCode(row = {}) {
   const e = etapaSemPrefixo(row.etapa).toLowerCase();
@@ -69,6 +81,27 @@ export function inferCatalogCategoryCode(row = {}) {
   return null;
 }
 
+const TAG_PREFIXES_REPLACE_ON_SYNC = ['etapa:', 'caminho:'];
+
+/** Tags após sync Excel: remove etapa/caminho antigos e aplica os do ficheiro. */
+export function mergeCatalogTagsAfter4x3Sync(existingTags, mergeTags = []) {
+  const filtered = (existingTags || []).filter((t) => {
+    const s = String(t).trim().toLowerCase();
+    return !TAG_PREFIXES_REPLACE_ON_SYNC.some((p) => s.startsWith(p));
+  });
+  const set = new Set(filtered.map((t) => String(t).trim()).filter(Boolean));
+  for (const t of mergeTags) set.add(String(t).trim());
+  return [...set];
+}
+
+function tagSetKey(tags) {
+  return [...(tags || [])]
+    .map((t) => String(t).trim().toUpperCase())
+    .filter(Boolean)
+    .sort()
+    .join('\0');
+}
+
 export function build4x3CatalogTags(row, existingTags = []) {
   const base = Array.isArray(existingTags) ? [...existingTags] : [];
   const add = [];
@@ -92,8 +125,7 @@ export function produtoPatchFromCatalogo4x3Row(row, ctx = {}) {
   if (!h1) return null;
 
   const nome = String(row.novo_sku || row.sku_atual || '').trim();
-  const catCode = inferCatalogCategoryCode(row);
-  const categoria_nome = catCode ? formatCategoriaNome(catCode) : null;
+  const categoria_nome = categoriaNomeFromExcelRow(row);
   let categoria_id = null;
   if (categoria_nome && ctx.categoriaIdByNome) {
     categoria_id = ctx.categoriaIdByNome.get(normUpper(categoria_nome)) || null;
@@ -134,11 +166,9 @@ export function patchDiffers(existing, patch) {
     const b = patch[key] == null ? null : String(patch[key]).trim().toUpperCase();
     if (a !== b) return true;
   }
-  if (patch._tagsMerge?.length) {
-    const cur = new Set((existing.tags || []).map((t) => String(t).trim().toUpperCase()));
-    for (const t of patch._tagsMerge) {
-      if (!cur.has(String(t).trim().toUpperCase())) return true;
-    }
+  if (patch._tagsMerge) {
+    const merged = mergeCatalogTagsAfter4x3Sync(existing.tags, patch._tagsMerge);
+    if (tagSetKey(existing.tags) !== tagSetKey(merged)) return true;
   }
   return false;
 }
