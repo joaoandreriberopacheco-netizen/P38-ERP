@@ -2731,9 +2731,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       : '';
   const savaneCatalogCrossLinkHtml =
     catalogSkinSupportsVitrine(cfg.skin) && cfg.catalogLayout === 'vitrine' && cfg.classicCatalogUrl
-      ? '<a class="savane-vitrine-classic-link" href="' +
-        escTpl(cfg.classicCatalogUrl) +
-        '">Modo clássico</a>'
+      ? '<button type="button" class="savane-vitrine-classic-link" data-savane-view-mode="classic">Modo detalhes</button>'
       : catalogSkinSupportsVitrine(cfg.skin) && cfg.catalogLayout !== 'vitrine' && cfg.vitrineCatalogUrl
         ? '<a class="savane-vitrine-classic-link" href="' +
           escTpl(cfg.vitrineCatalogUrl) +

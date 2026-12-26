@@ -42,4 +42,4 @@ Cria o projeto na Vercel (se faltar) e faz deploy produção de todas as pastas 
 
 URLs públicas (override): variáveis `CATALOGO_*_VITRINE_PUBLIC_URL` em `scripts/lib/catalogoVitrineBuild.mjs`.
 
-No catálogo **clássico**, o link **Modo vitrine** aparece no cabeçalho; na vitrine, **Modo clássico** volta à lista.
+Na **vitrine** (ex.: `catalogo-savane-vitrine-p38`), o FAB no cabeçalho alterna três modos na **mesma URL**: **vitrine** (carrossel), **galeria** (grelha) e **detalhes** (lista acordeão — o mesmo conteúdo que o HTML clássico em `catalogo-savane-p38`). No deploy só-clássico, o link **Modo vitrine** abre a vitrine.

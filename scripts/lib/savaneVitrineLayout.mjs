@@ -130,6 +130,20 @@ export function buildSavaneVitrineCss() {
       overflow: visible;
       min-height: auto;
     }
+    /* Modo detalhes ≈ catalogo-savane-p38 (lista acordeão + filtros), mesma página que vitrine/galeria */
+    html.savane-vitrine-ui-classic[data-savane-layout="vitrine"] ${s} .b2b-facet-masthead-stat {
+      display: flex !important;
+    }
+    html.savane-vitrine-ui-classic[data-savane-layout="vitrine"] ${s} .regime-panel {
+      display: block !important;
+    }
+    html.savane-vitrine-ui-classic[data-savane-layout="vitrine"] ${s} .savane-vitrine-format-rail,
+    html.savane-vitrine-ui-classic[data-savane-layout="vitrine"] ${s} .savane-vitrine-format-rail-bubble {
+      display: none !important;
+    }
+    html.savane-vitrine-ui-classic[data-savane-layout="vitrine"] ${s} .catalog-powered {
+      display: block !important;
+    }
     ${s} .b2b-facet-masthead-wrap header.savane-masthead {
       position: relative;
     }
@@ -1733,6 +1747,11 @@ export function buildSavaneVitrineCss() {
       font-weight: 600;
       color: var(--accent);
       text-decoration: none;
+      background: none;
+      border: none;
+      padding: 0;
+      font: inherit;
+      cursor: pointer;
     }
     ${s} .lightbox-stage {
       background: #fff !important;
@@ -4347,7 +4366,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         [
           ['vitrine', 'Modo vitrine'],
           ['grid', 'Modo galeria'],
-          ['classic', 'Modo detalhes (lista clássica)'],
+          ['classic', 'Modo detalhes'],
         ].forEach(([mode, lbl]) => {
           const btn = document.createElement('button');
           btn.type = 'button';
@@ -4414,6 +4433,8 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       const mount = document.getElementById('savane-vitrine-mount');
       if (mount) mount.hidden = true;
       savaneVitrineCloseFormatSheet();
+      const fmtRail = document.getElementById('savane-vitrine-format-rail');
+      if (fmtRail) fmtRail.hidden = true;
       const fab = document.getElementById('savane-vitrine-format-fab');
       if (fab) fab.hidden = true;
       if (typeof renderCatalogoClassicBody === 'function') renderCatalogoClassicBody();
@@ -4953,6 +4974,12 @@ export function buildSavaneVitrineClientJs(opts = {}) {
           { passive: true },
         );
         savaneVitrineBindFormatRailOnce();
+        document.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-savane-view-mode]');
+          if (!btn) return;
+          const mode = btn.getAttribute('data-savane-view-mode');
+          if (mode) savaneVitrineSelectViewMode(mode);
+        });
         savaneVitrineBooted = true;
       }
       savaneVitrineSyncDesktopUiClass();
