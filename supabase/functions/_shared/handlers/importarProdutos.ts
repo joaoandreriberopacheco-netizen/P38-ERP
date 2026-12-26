@@ -527,6 +527,7 @@ export async function handle(req: Request, base44: Awaited<ReturnType<typeof cre
     const validFields = [
       'tipo', 'preco_venda_padrao', 'campo_hierarquico_1', 'campo_hierarquico_2',
       'campo_hierarquico_3', 'campo_hierarquico_4', 'campo_hierarquico_5',
+      'catalogo_etapa', 'catalogo_categoria',
       'codigo_barras', 'marca', 'categoria_nome', 'area_codigo',
       'valor_compra', 'desconto_perc', 'custo_frete_padrao', 'custo_imposto1_padrao',
       'custo_imposto2_padrao', 'custo_outros_padrao', 'avaria_percentual', 'preco_venda_percentual',

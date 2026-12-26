@@ -51,11 +51,16 @@ export function resolveCatalogCamadasPath(produto) {
     return null;
   }
 
-  const etapa = label(tagValue(produto, 'etapa') || '(sem etapa cadastrada)');
+  const etapa = label(
+    produto?.catalogo_etapa || tagValue(produto, 'etapa') || '(sem etapa cadastrada)',
+  );
+  const categoriaCatalogo = label(
+    produto?.catalogo_categoria || produto?.categoria_nome || '(sem categoria)',
+  );
 
   return [
     etapa,
-    label(produto?.categoria_nome || '(sem categoria)'),
+    categoriaCatalogo,
     label(produto?.campo_hierarquico_5),
     label(produto?.campo_hierarquico_4),
     label(h1),
