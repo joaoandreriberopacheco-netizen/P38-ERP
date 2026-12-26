@@ -46,7 +46,7 @@ export default function CatalogSmartSupplyView({
   onTreeLevelChange,
   enabled = true,
 }) {
-  const [somenteAlertas, setSomenteAlertas] = useState(true);
+  const [somenteAlertas, setSomenteAlertas] = useState(false);
   const [incluirJaEmCotacao, setIncluirJaEmCotacao] = useState(false);
   const [qtdAjustada, setQtdAjustada] = useState({});
   const [cotDialog, setCotDialog] = useState(null);
@@ -59,6 +59,7 @@ export default function CatalogSmartSupplyView({
     cotacaoIndex,
     isLoading,
     isEnriching,
+    metricsReady,
     isFetching,
     refresh,
     invalidateCotacoes,
@@ -216,8 +217,14 @@ export default function CatalogSmartSupplyView({
 
       <div className="flex flex-1 flex-col min-h-0 overflow-hidden w-full gap-1">
         {isEnriching ? (
-          <p className="text-[11px] text-muted-foreground px-3 flex-none truncate">
-            Atualizando LEDs, sugestões e cotações…
+          <p className="text-[11px] text-amber-700 dark:text-amber-300 px-3 flex-none truncate">
+            Carregando vendas e compras — os SKUs já aparecem; LEDs e sugestão atualizam em seguida…
+          </p>
+        ) : null}
+        {!isEnriching && metricsReady && layoutStats.total === 0 && produtos.length > 0 ? (
+          <p className="text-[11px] text-muted-foreground px-3 flex-none">
+            Nenhum SKU com métrica Smart Supply — experimente <strong>Todos os SKUs</strong>,{' '}
+            <strong>Expandir tudo</strong> ou limpar filtros do catálogo.
           </p>
         ) : null}
         <SmartSupplyTreeGrid

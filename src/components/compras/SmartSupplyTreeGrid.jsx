@@ -234,7 +234,9 @@ export default function SmartSupplyTreeGrid({
       row._smartSupplyParentKey = parentGroupKey;
       const p = row.produto;
       if (!p?._smartSupply) return false;
-      if (somenteAlertas && !produtoSmartSupplyEmAlerta(p)) return false;
+      if (somenteAlertas && !p._smartSupply.metricsPending && !produtoSmartSupplyEmAlerta(p)) {
+        return false;
+      }
       return true;
     });
     flat = annotateSkuRowsWithParentGroup(flat);
