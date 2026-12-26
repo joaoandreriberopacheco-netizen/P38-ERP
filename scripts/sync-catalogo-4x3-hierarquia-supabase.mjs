@@ -17,6 +17,7 @@ import {
   normUpper,
   patchDiffers,
   produtoPatchFromCatalogo4x3Row,
+  mergeCatalogTagsAfter4x3Sync,
 } from './lib/catalogo4x3ProdutoEntityPatch.mjs';
 
 loadDotEnvFiles();
@@ -177,7 +178,7 @@ async function main() {
       id: existing.id,
       de,
       para,
-      tagsMerge: buildMergedTags(existing.tags, tags),
+      tagsMerge: mergeCatalogTagsAfter4x3Sync(existing.tags, tags),
     });
   }
 
@@ -242,12 +243,6 @@ async function main() {
     if (ok % 100 === 0) console.log(`  … ${ok}/${plan.length}`);
   }
   console.log(`\nGravados: ${ok} produto(s).${fail ? ` Falhas: ${fail}.` : ''}`);
-}
-
-function buildMergedTags(existing, merge) {
-  const set = new Set((existing || []).map((t) => String(t).trim()).filter(Boolean));
-  for (const t of merge || []) set.add(String(t).trim());
-  return [...set];
 }
 
 main().catch((err) => {
