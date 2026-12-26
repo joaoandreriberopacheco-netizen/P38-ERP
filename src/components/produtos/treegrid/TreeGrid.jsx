@@ -43,6 +43,11 @@ import {
 import { aggregateCatalogEstoqueExibicao, resolveCatalogEstoqueExibicao } from '@/lib/catalogEstoqueVirtual';
 import { LevelControl, CatalogCamadasLevelControl, SmartSupplyLevelControl } from './LevelControl';
 import { getCatalogRowDisplayName } from '@/lib/catalogRowDisplay';
+import {
+  annotateSkuRowsWithParentGroup,
+  catalogSkuResidualLabel,
+  usesCatalogSkuResidualLabels,
+} from '@/lib/catalogSkuComposition';
 
 export { LevelControl, CatalogCamadasLevelControl, SmartSupplyLevelControl };
 
@@ -495,7 +500,10 @@ const GroupRow = React.memo(function GroupRow({ row, isExpanded, onToggle, activ
   );
 });
 
-function catalogRowLabel(produto, hierarchyMode) {
+function catalogRowLabel(produto, hierarchyMode, row) {
+  if (usesCatalogSkuResidualLabels(hierarchyMode) && row?.type === 'sku') {
+    return catalogSkuResidualLabel(produto, row._parentGroupLabel, getCatalogRowDisplayName(produto, hierarchyMode));
+  }
   return getCatalogRowDisplayName(produto, hierarchyMode);
 }
 
@@ -519,7 +527,7 @@ const SkuRow = React.memo(function SkuRow({ row, onEdit, onDelete, activeCols, p
             produto={p}
           >
             <span className={isPrimeiroNivel ? CATALOG_ROW_DESC_CLASS : CATALOG_CHILD_LABEL_CLASS}>
-              {catalogRowLabel(p, hierarchyMode)}
+              {catalogRowLabel(p, hierarchyMode, row)}
             </span>
             {p.codigo_interno && (
               <span className="text-[10px] font-mono text-muted-foreground break-all leading-tight">
@@ -598,10 +606,15 @@ export default function TreeGrid({ produtos, onEdit, onDelete, visibleColumns = 
     onExpandedKeysChange?.(expandedKeys);
   }, [expandedKeys, onExpandedKeysChange]);
 
-  const rows = useMemo(
-    () => mergeAdjacentDuplicateGroupHeaders(flattenTree(tree, expandedKeys, '', 0, sortOrder, flattenOptions)),
-    [tree, expandedKeys, sortOrder, flattenOptions]
-  );
+  const rows = useMemo(() => {
+    let flat = mergeAdjacentDuplicateGroupHeaders(
+      flattenTree(tree, expandedKeys, '', 0, sortOrder, flattenOptions),
+    );
+    if (usesCatalogSkuResidualLabels(hierarchyMode)) {
+      flat = annotateSkuRowsWithParentGroup(flat);
+    }
+    return flat;
+  }, [tree, expandedKeys, sortOrder, flattenOptions, hierarchyMode]);
 
   const produtoColWidth = useMemo(() => {
     let maxHierDepth = 0;
@@ -609,7 +622,7 @@ export default function TreeGrid({ produtos, onEdit, onDelete, visibleColumns = 
     for (const row of rows) {
       maxHierDepth = Math.max(maxHierDepth, catalogHierDepth(row.level));
       if (row.type === 'group') labels.push(row.label);
-      else labels.push(catalogRowLabel(row.produto, hierarchyMode));
+      else labels.push(catalogRowLabel(row.produto, hierarchyMode, row));
     }
     return computeCatalogProdutoColWidth(labels, {
       readOnly,
@@ -681,7 +694,7 @@ export default function TreeGrid({ produtos, onEdit, onDelete, visibleColumns = 
       if (row.type === 'group') {
         return estimateCatalogProdutoRowHeight(row.label, { colWidth: produtoWidth, isGroup: true });
       }
-      return estimateCatalogProdutoRowHeight(catalogRowLabel(row.produto, hierarchyMode), {
+      return estimateCatalogProdutoRowHeight(catalogRowLabel(row.produto, hierarchyMode, row), {
         colWidth: produtoWidth,
         codigoInterno: Boolean(row.produto?.codigo_interno),
       });
