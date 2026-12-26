@@ -42,7 +42,6 @@ import {
 } from '@/lib/catalogSalesVelocity';
 import { aggregateCatalogEstoqueExibicao, resolveCatalogEstoqueExibicao } from '@/lib/catalogEstoqueVirtual';
 import { LevelControl, CatalogCamadasLevelControl, SmartSupplyLevelControl } from './LevelControl';
-import { getCatalogo4x3Subtitle } from '@/lib/catalogo4x3Client';
 import { getCatalogRowDisplayName } from '@/lib/catalogRowDisplay';
 
 export { LevelControl, CatalogCamadasLevelControl, SmartSupplyLevelControl };

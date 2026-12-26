@@ -70,7 +70,6 @@ import {
 } from '@/hooks/useP38Entities';
 import { usePermissoesUsuario } from '@/hooks/usePermissoesUsuario';
 import { filtrarColunasCatalogoPorPermissao } from '@/lib/permissaoKit';
-import { enrichProdutosCatalogo4x3 } from '@/lib/catalogo4x3Client';
 import { enrichProdutosCatalogoProdutoCompra } from '@/lib/catalogProdutoCompraHierarchy';
 
 const CATALOG_GROUP_BY_CATEGORY_KEY = 'catalogo.groupTreeByCategory';
@@ -1238,8 +1237,9 @@ function ProdutosPageContent({ hierarchyMode = 'cadastro' } = {}) {
   );
 
   const produtosArvore = useMemo(() => {
-    if (hierarchyMode === '4x3') return enrichProdutosCatalogo4x3(filteredProdutos);
-    if (hierarchyMode === 'produto-compra') return enrichProdutosCatalogoProdutoCompra(filteredProdutos);
+    if (hierarchyMode === '4x3' || hierarchyMode === 'produto-compra') {
+      return enrichProdutosCatalogoProdutoCompra(filteredProdutos);
+    }
     return filteredProdutos;
   }, [filteredProdutos, hierarchyMode]);
 
@@ -1637,7 +1637,7 @@ function ProdutosPageContent({ hierarchyMode = 'cadastro' } = {}) {
           : 'Catálogo',
     catalogSubtitle:
       hierarchyMode === '4x3'
-        ? 'Drill ETAPA → LINHA → produto compra → SKU (Excel)'
+        ? '7 camadas (Supabase) — mesma árvore do catálogo principal'
         : hierarchyMode === 'produto-compra'
           ? 'Etapa → … → Linha → produto compra → atributos → SKU'
           : undefined,
