@@ -106,14 +106,14 @@ export function buildSavaneVitrineCss() {
       ${s} .savane-filter-rail { display: none !important; }
     }
     ${s} #catalogo.catalogo-classic-fallback { display: none !important; }
-    html.savane-vitrine-ui-classic[data-savane-layout="vitrine"] ${s} #catalogo.catalogo-classic-fallback {
+    html.savane-vitrine-ui-classic[data-savane-layout="vitrine"] #catalogo.catalogo-classic-fallback {
       display: block !important;
       flex: 1 1 auto;
       min-height: 0;
       overflow: auto;
       -webkit-overflow-scrolling: touch;
     }
-    html.savane-vitrine-ui-classic[data-savane-layout="vitrine"] ${s} .savane-vitrine-mount {
+    html.savane-vitrine-ui-classic[data-savane-layout="vitrine"] .savane-vitrine-mount {
       display: none !important;
     }
     html.savane-vitrine-ui-classic[data-savane-layout="vitrine"] body {
@@ -131,17 +131,17 @@ export function buildSavaneVitrineCss() {
       min-height: auto;
     }
     /* Modo detalhes ≈ catalogo-savane-p38 (lista acordeão + filtros), mesma página que vitrine/galeria */
-    html.savane-vitrine-ui-classic[data-savane-layout="vitrine"] ${s} .b2b-facet-masthead-stat {
+    html.savane-vitrine-ui-classic[data-savane-layout="vitrine"] .b2b-facet-masthead-stat {
       display: flex !important;
     }
-    html.savane-vitrine-ui-classic[data-savane-layout="vitrine"] ${s} .regime-panel {
+    html.savane-vitrine-ui-classic[data-savane-layout="vitrine"] .regime-panel {
       display: block !important;
     }
-    html.savane-vitrine-ui-classic[data-savane-layout="vitrine"] ${s} .savane-vitrine-format-rail,
-    html.savane-vitrine-ui-classic[data-savane-layout="vitrine"] ${s} .savane-vitrine-format-rail-bubble {
+    html.savane-vitrine-ui-classic[data-savane-layout="vitrine"] .savane-vitrine-format-rail,
+    html.savane-vitrine-ui-classic[data-savane-layout="vitrine"] .savane-vitrine-format-rail-bubble {
       display: none !important;
     }
-    html.savane-vitrine-ui-classic[data-savane-layout="vitrine"] ${s} .catalog-powered {
+    html.savane-vitrine-ui-classic[data-savane-layout="vitrine"] .catalog-powered {
       display: block !important;
     }
     ${s} .b2b-facet-masthead-wrap header.savane-masthead {
@@ -241,7 +241,7 @@ export function buildSavaneVitrineCss() {
     html.savane-vitrine-ui-grid[data-savane-layout="vitrine"]:not(.savane-vitrine-ui-classic) ${s} .b2b-facet-masthead-stat {
       display: none !important;
     }
-    html.savane-vitrine-ui-classic[data-savane-layout="vitrine"] ${s} .wrap.savane-wrap-with-filters > .toolbar {
+    html.savane-vitrine-ui-classic[data-savane-layout="vitrine"] .wrap.savane-wrap-with-filters > .toolbar {
       display: flex !important;
     }
     ${s} .savane-vitrine-mount {
@@ -3913,6 +3913,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
     }
 
     function savaneVitrineRenderTrack() {
+      if (savaneVitrineUiMode === 'classic') return;
       const track = document.getElementById('savane-vitrine-track');
       const mount = document.getElementById('savane-vitrine-mount');
       const dock = document.getElementById('savane-vitrine-dock');
@@ -4428,10 +4429,14 @@ export function buildSavaneVitrineClientJs(opts = {}) {
     function savaneVitrineEnterClassicCatalog() {
       savaneVitrineUiMode = 'classic';
       savaneVitrineCloseViewModeMenu();
+      document.documentElement.classList.remove('savane-vitrine-ui-grid');
       document.documentElement.classList.add('savane-vitrine-ui-classic');
       mountExitGrid();
       const mount = document.getElementById('savane-vitrine-mount');
-      if (mount) mount.hidden = true;
+      if (mount) {
+        mount.hidden = true;
+        mount.classList.remove('is-grid-view');
+      }
       savaneVitrineCloseFormatSheet();
       const fmtRail = document.getElementById('savane-vitrine-format-rail');
       if (fmtRail) fmtRail.hidden = true;
