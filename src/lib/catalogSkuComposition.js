@@ -82,3 +82,19 @@ export function annotateSkuRowsWithParentGroup(rows) {
 export function usesCatalogSkuResidualLabels(hierarchyMode) {
   return hierarchyMode === 'produto-compra' || hierarchyMode === '4x3';
 }
+
+/** Só TreeGrid com grupo pai: PDV, pedidos, vista plana, etc. usam nome completo. */
+export function shouldShowTreeGridSkuResidualLabel(row, hierarchyMode) {
+  return (
+    usesCatalogSkuResidualLabels(hierarchyMode) &&
+    row?.type === 'sku' &&
+    row._parentGroupLabel != null &&
+    row._parentGroupLabel !== ''
+  );
+}
+
+export function catalogTreeGridSkuDisplayName(produto, row, hierarchyMode, fullName) {
+  const full = fullName || produto?.nome || '—';
+  if (!shouldShowTreeGridSkuResidualLabel(row, hierarchyMode)) return full;
+  return catalogSkuResidualLabel(produto, row._parentGroupLabel, full);
+}

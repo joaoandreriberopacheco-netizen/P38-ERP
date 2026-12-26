@@ -14,7 +14,8 @@ import {
 } from '@/components/produtos/treegrid/useTreeGrid';
 import {
   annotateSkuRowsWithParentGroup,
-  catalogSkuResidualLabel,
+  catalogTreeGridSkuDisplayName,
+  shouldShowTreeGridSkuResidualLabel,
 } from '@/lib/catalogSkuComposition';
 import {
   filterSmartSupplyRows,
@@ -249,7 +250,12 @@ export default function SmartSupplyTreeGrid({
       if (row.type === 'group') labels.push(row.label);
       else {
         labels.push(
-          catalogSkuResidualLabel(row.produto, row._parentGroupLabel, smartSupplySkuLabel(row.produto)),
+          catalogTreeGridSkuDisplayName(
+            row.produto,
+            row,
+            'produto-compra',
+            smartSupplySkuLabel(row.produto),
+          ),
         );
       }
     }
@@ -295,9 +301,10 @@ export default function SmartSupplyTreeGrid({
       const row = rows[index];
       let label = null;
       if (row?.type !== 'group') {
-        label = catalogSkuResidualLabel(
+        label = catalogTreeGridSkuDisplayName(
           row.produto,
-          row._parentGroupLabel,
+          row,
+          'produto-compra',
           smartSupplySkuLabel(row.produto),
         );
       }
@@ -515,12 +522,10 @@ export default function SmartSupplyTreeGrid({
                 const pfNeg = ss.pontoFuturoBase < 0;
                 const pendAp =
                   ss.pendente > 0 ? formatQuantidadeCatalogoApresentacao(p, ss.pendente) : null;
-                const shortLabel = catalogSkuResidualLabel(
-                  p,
-                  row._parentGroupLabel,
-                  smartSupplySkuLabel(p),
-                );
-                const isAttributeLine = row.level > 4;
+                const fullLabel = smartSupplySkuLabel(p);
+                const shortLabel = catalogTreeGridSkuDisplayName(p, row, 'produto-compra', fullLabel);
+                const isAttributeLine =
+                  shouldShowTreeGridSkuResidualLabel(row, 'produto-compra') && row.level > 4;
 
                 return (
                   <tr key={row.key} className={cn(p38Table.row, 'group')}>
@@ -540,7 +545,7 @@ export default function SmartSupplyTreeGrid({
                             isAttributeLine ? CATALOG_CHILD_LABEL_CLASS : CATALOG_ROW_DESC_CLASS
                           }
                         >
-                          {isAttributeLine ? shortLabel : smartSupplySkuLabel(p)}
+                          {isAttributeLine ? shortLabel : fullLabel}
                         </span>
                         {p.codigo_interno ? (
                           <span className="text-[10px] font-mono text-muted-foreground break-all leading-tight">
