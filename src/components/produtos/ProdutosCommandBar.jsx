@@ -57,7 +57,6 @@ export default function ProdutosCommandBar({
         <div className={cn('flex items-center', PRODUTOS_VIEW_TOGGLE_SHELL)}>
           <button type="button" onClick={() => setViewMode('dinamica')} className={cn('text-[10px] px-2 py-1 rounded transition-colors', viewMode === 'dinamica' ? PRODUTOS_VIEW_TOGGLE_ACTIVE : 'text-muted-foreground')}>Tree Grid</button>
           <button type="button" onClick={() => setViewMode('plana')} className={cn('text-[10px] px-2 py-1 rounded transition-colors', viewMode === 'plana' ? PRODUTOS_VIEW_TOGGLE_ACTIVE : 'text-muted-foreground')}>Plana</button>
-          <button type="button" onClick={() => setViewMode('smart-supply')} className={cn('text-[10px] px-2 py-1 rounded transition-colors whitespace-nowrap', viewMode === 'smart-supply' ? PRODUTOS_VIEW_TOGGLE_ACTIVE : 'text-muted-foreground')}>Smart Supply</button>
         </div>
       </div>
     </div>

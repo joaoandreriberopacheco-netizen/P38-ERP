@@ -1,19 +1,21 @@
 /**
- * SMART SUPPLY — módulo canónico de reposição.
+ * SMART SUPPLY — módulo canónico de reposição (página própria).
  *
- * Vista canónica: Catálogo → modo Smart Supply (`?vista=smart-supply`).
- * Rotas `SugestoesCompra` / Compras redirecionam para aí.
- *
- * Portal Hierarquia = preview da visão por LINHA (piloto cerâmica) antes
- * de convergir totalmente neste módulo.
+ * Rota: `SugestoesCompra` — filtros, categorias e chamadas independentes do Catálogo.
+ * Portal Hierarquia = preview por LINHA antes de ir ao módulo completo.
  */
-export const SMART_SUPPLY_PAGE = 'Produtos';
+export const SMART_SUPPLY_PAGE = 'SugestoesCompra';
 
+/** @deprecated Não usar no catálogo — redirecionamentos legados ignoram o parâmetro. */
 export const SMART_SUPPLY_VISTA_PARAM = 'vista=smart-supply';
 
-/** URL do Catálogo já no modo reposição. */
+export function buildSmartSupplyPagePath(createPageUrl) {
+  return createPageUrl(SMART_SUPPLY_PAGE);
+}
+
+/** Alias — links antigos que apontavam ao catálogo passam a abrir a página SS. */
 export function buildSmartSupplyCatalogPath(createPageUrl) {
-  return `${createPageUrl(SMART_SUPPLY_PAGE)}?${SMART_SUPPLY_VISTA_PARAM}`;
+  return buildSmartSupplyPagePath(createPageUrl);
 }
 
 export const SMART_SUPPLY_TITLE = 'SMART SUPPLY';

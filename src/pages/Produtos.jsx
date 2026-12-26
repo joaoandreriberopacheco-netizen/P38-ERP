@@ -32,7 +32,9 @@ import ExcluirProdutoDialog from '../components/produtos/ExcluirProdutoDialog';
 import ProdutosHeader from '../components/produtos/ProdutosHeader';
 import ProdutosCommandBar from '../components/produtos/ProdutosCommandBar';
 import ProdutosPlanaTable from '../components/produtos/ProdutosPlanaTable';
-import CatalogSmartSupplyView from '../components/produtos/CatalogSmartSupplyView';
+import { useNavigate } from 'react-router-dom';
+import { createPageUrl } from '@/components/utils';
+import { buildSmartSupplyPagePath } from '@/config/smartSupplyFlags';
 import { isCadastroIncompleto } from '../components/produtos/ProdutosHelpers';
 import {
   filterProdutos,
@@ -81,12 +83,12 @@ function readCatalogViewMode() {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
       const q = params.get('vista') || params.get('viewMode');
-      if (q === 'smart-supply' || q === 'smartSupply') return 'smart-supply';
       if (q === 'dinamica' || q === 'tree') return 'dinamica';
       if (q === 'plana') return 'plana';
     }
     const stored = localStorage.getItem(CATALOG_VIEW_MODE_KEY);
-    if (stored === 'smart-supply' || stored === 'dinamica' || stored === 'plana') return stored;
+    if (stored === 'smart-supply') return 'dinamica';
+    if (stored === 'dinamica' || stored === 'plana') return stored;
   } catch {
     /* ignore */
   }
@@ -193,6 +195,16 @@ function calculateProdutoStats(produtosList, catalogStockContext = null) {
 }
 
 function ProdutosPageContent({ hierarchyMode = 'cadastro' } = {}) {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const v = params.get('vista') || params.get('viewMode');
+    if (v === 'smart-supply' || v === 'smartSupply') {
+      navigate(buildSmartSupplyPagePath(createPageUrl), { replace: true });
+    }
+  }, [navigate]);
   const { tem: podePerm } = usePermissoesUsuario();
   const podeVerCusto = podePerm('estoque.ver_custo_compra', 'estoque.visualizar_produtos');
 
@@ -1668,9 +1680,8 @@ function ProdutosPageContent({ hierarchyMode = 'cadastro' } = {}) {
         : hierarchyMode === 'produto-compra'
           ? 'Etapa → … → Linha → produto compra → atributos → SKU'
           : undefined,
-    hideGroupTreeByCategory:
-      hierarchyMode === '4x3' || hierarchyMode === 'produto-compra' || viewMode === 'smart-supply',
-    hideColumnSelector: viewMode === 'smart-supply',
+    hideGroupTreeByCategory: hierarchyMode === '4x3' || hierarchyMode === 'produto-compra',
+    hideColumnSelector: false,
     hierarchyMode,
     estoqueVirtualCarregando: estoqueVirtualAtivo && pendenteEstoqueCarregando,
     estoqueVirtualErro: estoqueVirtualAtivo && pendenteEstoqueErro,
@@ -1750,17 +1761,7 @@ function ProdutosPageContent({ hierarchyMode = 'cadastro' } = {}) {
         {!isDesktop && (
           <div className="flex flex-1 min-h-0 h-full w-full min-w-0 flex-col overflow-hidden">
             <CatalogoMobileScrollShell catalogChrome={mobileCatalogChrome}>
-              {viewMode === 'smart-supply' ? (
-                <CatalogSmartSupplyView
-                  catalogProdutos={produtosArvore}
-                  estoqueVirtual={estoqueVirtualAtivo}
-                  searchTerm={filters.searchTerm || ''}
-                  treeLevel={treeLevel}
-                  enabled
-                />
-              ) : (
-                <MobileHierarquica produtos={produtosArvore} onEdit={handleEdit} flatList groupByCategory={false} hierarchyMode={hierarchyMode} masterLevel={treeLevel} sortOrder={sortOrder} onExpandedKeysChange={handleCatalogExpandedKeysChange} catalogFilters={filters} salesVelocityMap={salesVelocityMap} catalogStockContext={catalogStockContext} />
-              )}
+              <MobileHierarquica produtos={produtosArvore} onEdit={handleEdit} flatList groupByCategory={false} hierarchyMode={hierarchyMode} masterLevel={treeLevel} sortOrder={sortOrder} onExpandedKeysChange={handleCatalogExpandedKeysChange} catalogFilters={filters} salesVelocityMap={salesVelocityMap} catalogStockContext={catalogStockContext} />
             </CatalogoMobileScrollShell>
           </div>
         )}
@@ -1788,18 +1789,6 @@ function ProdutosPageContent({ hierarchyMode = 'cadastro' } = {}) {
           </div>
         )}
 
-        {viewMode === 'smart-supply' && isDesktop && (
-          <div className="flex flex-1 flex-col w-full min-h-0 overflow-hidden">
-            <CatalogSmartSupplyView
-              catalogProdutos={produtosArvore}
-              estoqueVirtual={estoqueVirtualAtivo}
-              searchTerm={filters.searchTerm || ''}
-              treeLevel={treeLevel}
-              onTreeLevelChange={setTreeLevel}
-              enabled
-            />
-          </div>
-        )}
       </div>
 
       {/* Tela completa para o formulário */}
