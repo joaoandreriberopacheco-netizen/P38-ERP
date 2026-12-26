@@ -6026,9 +6026,33 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const un = String(item.unidade || '').trim();
       return un || '—';
     }
+    function catalogUrlLooksAmbiente(url) {
+      const u = String(url || '').toLowerCase();
+      if (!u) return false;
+      return (
+        u.includes('/ambients/') ||
+        u.includes('/ambient/') ||
+        u.includes('imgamb') ||
+        u.includes('-amb.') ||
+        u.includes('ambiente')
+      );
+    }
+    function getGaleriaSortRank(im) {
+      const t = String(im?.tipo || '').toLowerCase();
+      if (t === 'principal') return 0;
+      if (t === 'ambiente' || catalogUrlLooksAmbiente(im?.url)) return 1;
+      return 2;
+    }
     function getGaleria(item) {
       const imgs = Array.isArray(item.imagens) ? item.imagens.filter((i) => i && i.url) : [];
-      if (imgs.length) return imgs;
+      if (imgs.length) {
+        return imgs.slice().sort((a, b) => {
+          const ra = getGaleriaSortRank(a);
+          const rb = getGaleriaSortRank(b);
+          if (ra !== rb) return ra - rb;
+          return 0;
+        });
+      }
       return item.imagem_url ? [{ url: item.imagem_url, tipo: 'principal' }] : [];
     }
     function gemeasSearchText(item) {
@@ -6576,21 +6600,23 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const urls = [];
       const push = (u) => {
         const s = String(u || '').trim();
-        if (s && !urls.includes(s)) urls.push(s);
+        if (s && !urls.includes(s) && !catalogUrlLooksAmbiente(s)) urls.push(s);
       };
-      push(fallback);
-      push(item && item.imagem_url);
       const gal = item && (typeof getGaleria === 'function' ? getGaleria(item) : item.imagens);
       if (Array.isArray(gal)) {
         gal.forEach((im) => {
-          if (!im || im.tipo === 'ambiente') return;
+          if (!im || im.tipo === 'ambiente' || catalogUrlLooksAmbiente(im.url)) return;
           push(im.url);
         });
-        gal.forEach((im) => push(im && im.url));
+      }
+      push(fallback);
+      if (!urls.length && item && item.imagem_url && !catalogUrlLooksAmbiente(item.imagem_url)) {
+        push(item.imagem_url);
       }
       const scoreUrl = (u) => {
         const x = String(u || '').toLowerCase();
         if (!x) return -999;
+        if (catalogUrlLooksAmbiente(x)) return -999;
         if (x.includes('-f1-') || x.includes('f1-')) return 90;
         if (x.includes('-site-')) return 55;
         if (x.includes('-baixa-')) return 40;
@@ -8582,7 +8608,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       lbMeta.textContent = (galeriaAtual.length > 1 ? (galeriaIdx + 1) + ' / ' + galeriaAtual.length + ' · ' : '') + (TIPO_LABEL_GAL[img.tipo] || img.tipo);
       lbMeta.classList.remove('loading');
       syncLightboxPieceFrame(galeriaItem, img);
-      if (typeof savaneVitrineSyncLightboxImg === 'function') savaneVitrineSyncLightboxImg(galeriaItem);
+      if (typeof savaneVitrineSyncLightboxImg === 'function') savaneVitrineSyncLightboxImg(galeriaItem, img);
       lb.classList.toggle('has-multi', galeriaAtual.length > 1);
       lbDots.hidden = galeriaAtual.length <= 1;
       lbDots.innerHTML = galeriaAtual.map((_, i) =>
