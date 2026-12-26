@@ -67,9 +67,19 @@ export function stripNomePrefix(fullName, prefix) {
  * Rótulo curto na folha SKU: só a parte que falta (atributo ou sufixo do nome).
  * Evita repetir "CERÂMICA BOLD…" em todas as linhas sob o mesmo produto compra.
  */
+function parentGroupLabelForResidual(immediateParentGroupLabel) {
+  const raw = norm(immediateParentGroupLabel);
+  if (!raw) return '';
+  if (raw.includes('›')) {
+    const parts = raw.split('›').map((p) => norm(p)).filter(Boolean);
+    if (parts.length) return parts[parts.length - 1];
+  }
+  return raw;
+}
+
 export function catalogSkuResidualLabel(produto, immediateParentGroupLabel = '', fullName = '') {
   const { h1, h2, h3 } = catalogSkuCompositionLayers(produto);
-  const parent = norm(immediateParentGroupLabel);
+  const parent = parentGroupLabelForResidual(immediateParentGroupLabel);
   const parentL = parent.toLowerCase();
 
   if (h3 && !isPlaceholderGroupLabel(h3) && h3.toLowerCase() !== parentL) return h3;
