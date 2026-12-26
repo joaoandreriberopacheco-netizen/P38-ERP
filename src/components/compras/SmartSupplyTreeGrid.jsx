@@ -102,7 +102,7 @@ function estimateSmartSupplyRowHeight(row, produtoWidth, labelForSku) {
   }
   let h = estimateCatalogProdutoRowHeight(labelForSku || smartSupplySkuLabel(row.produto), {
     colWidth: produtoWidth,
-    codigoInterno: Boolean(row.produto?.codigo_interno),
+    codigoInterno: false,
   });
   if ((row.produto?._smartSupply?.pendente || 0) > 0) h += 14;
   return Math.max(h, 52);
@@ -522,35 +522,39 @@ export default function SmartSupplyTreeGrid({
                 const pendAp =
                   ss.pendente > 0 ? formatQuantidadeCatalogoApresentacao(p, ss.pendente) : null;
                 const fullLabel = smartSupplySkuLabel(p);
-                const shortLabel = catalogTreeGridSkuDisplayName(p, row, 'produto-compra', fullLabel);
-                const isAttributeLine =
-                  shouldShowTreeGridSkuResidualLabel(row, 'produto-compra') && row.level > 4;
+                const useResidualLabel = shouldShowTreeGridSkuResidualLabel(row, 'produto-compra');
+                const displayLabel = useResidualLabel
+                  ? catalogTreeGridSkuDisplayName(p, row, 'produto-compra', fullLabel)
+                  : fullLabel;
 
                 return (
                   <tr key={row.key} className={cn(p38Table.row, 'group')}>
                     <td
-                      className={cn(CATALOG_PRODUTO_STICKY_CELL, 'py-2 px-2 align-top')}
+                      className={cn(CATALOG_PRODUTO_STICKY_CELL, 'py-1.5 px-2 align-middle')}
                       style={{ left: 0, ...produtoCellStyle }}
                     >
                       <CatalogProdutoCell
                         hierDepth={hierDepth}
-                        showTierDot={isPrimeiroNivel}
                         showIcon
                         produto={p}
                         leadingSlot={<SmartSupplyStatusLed tone={ss.led} showLabel={false} />}
                       >
-                        <span
-                          className={
-                            isAttributeLine ? CATALOG_CHILD_LABEL_CLASS : CATALOG_ROW_DESC_CLASS
-                          }
-                        >
-                          {isAttributeLine ? shortLabel : fullLabel}
-                        </span>
-                        {p.codigo_interno ? (
-                          <span className="text-[10px] font-mono text-muted-foreground break-all leading-tight">
-                            {p.codigo_interno}
+                        <div className="flex items-center gap-2 min-w-0 w-full">
+                          <span
+                            className={cn(
+                              'min-w-0 truncate',
+                              useResidualLabel ? CATALOG_CHILD_LABEL_CLASS : CATALOG_ROW_DESC_CLASS,
+                            )}
+                            title={fullLabel}
+                          >
+                            {displayLabel}
                           </span>
-                        ) : null}
+                          {p.codigo_interno ? (
+                            <span className="text-[10px] font-mono text-muted-foreground shrink-0 tabular-nums">
+                              {p.codigo_interno}
+                            </span>
+                          ) : null}
+                        </div>
                       </CatalogProdutoCell>
                     </td>
                     <td className={cn(smartSupplyCell, 'text-right py-2')}>
