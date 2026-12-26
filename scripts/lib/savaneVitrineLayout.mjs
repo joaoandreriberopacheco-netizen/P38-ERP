@@ -1278,7 +1278,7 @@ export function buildSavaneVitrineCss() {
       align-items: start;
     }
     ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-mount.is-grid-view.is-grid-mobile-feed .savane-vitrine-grid {
-      padding: 6px clamp(8px, 2.8vw, 14px) calc(64px + env(safe-area-inset-bottom, 0px));
+      padding: 4px 6px calc(64px + env(safe-area-inset-bottom, 0px));
       -webkit-overflow-scrolling: touch;
     }
     ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-mount.is-grid-mobile-feed .savane-vitrine-grid-inner {
@@ -1311,9 +1311,13 @@ export function buildSavaneVitrineCss() {
     ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-mount.is-grid-mobile-feed .savane-vitrine-grid-card-thumb {
       width: 100%;
       aspect-ratio: var(--grid-feed-aspect, 3 / 4);
-      border-radius: 6px;
+      border-radius: 0;
       background: #f4f4f2;
-      min-height: min(42vw, 200px);
+      min-height: 0;
+      overflow: hidden;
+    }
+    ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-mount.is-grid-mobile-feed .savane-vitrine-grid-card-thumb.is-grid-feed-square {
+      aspect-ratio: 1 / 1;
     }
     ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-mount.is-grid-mobile-feed .savane-vitrine-grid-card-thumb .savane-vitrine-grid-photo-frame {
       position: absolute;
@@ -3118,8 +3122,14 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       let maxH = Math.max(48, Math.round(rect?.height || thumb?.clientHeight || 0));
       if (maxW < 56 && card) maxW = Math.max(48, Math.round(card.clientWidth || 0));
       if (feed) {
+        const fmtKey = thumb?.dataset?.fmtKey || '';
+        const meta = fmtKey ? savaneVitrineFormatAspectMeta(fmtKey) : null;
         const vw = window.innerWidth || 390;
-        maxW = Math.max(maxW, Math.round(vw - 28));
+        maxW = Math.max(maxW, Math.round(vw - 14));
+        if (meta?.square) {
+          maxH = maxW;
+          return { w: maxW, h: maxH, square: true, feed: true };
+        }
         const aspectH = savaneVitrineGridThumbAspectHeight(thumb, maxW);
         if (aspectH > 0) maxH = aspectH;
         else if (maxH < Math.round(maxW * 0.35)) maxH = Math.round(maxW * 0.55);
@@ -3367,17 +3377,25 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       const frame = img.closest('.savane-vitrine-grid-photo-frame');
       if (!host || !frame || !img.naturalWidth || !img.naturalHeight) return;
       const fmtKey = host.dataset.fmtKey || '';
+      const fmtMeta = fmtKey ? savaneVitrineFormatAspectMeta(fmtKey) : null;
       const nw = img.naturalWidth;
       const nh = img.naturalHeight;
-      const turn = savaneVitrineGridChooseTurn(fmtKey, nw, nh);
+      const box = savaneVitrineGridThumbBox(host);
+      const squareSlot = !!(fmtMeta?.square || box.square);
+      let turn = savaneVitrineGridChooseTurn(fmtKey, nw, nh);
+      if (squareSlot) {
+        const scale0 = Math.min(box.w / nw, box.h / nh);
+        const scale90 = Math.min(box.w / nh, box.h / nw);
+        turn = scale90 > scale0 * 1.008;
+      }
       const card = host.closest('.savane-vitrine-grid-card');
       card?.classList.remove('is-grid-wide', 'is-grid-span-2');
       host.style.removeProperty('--grid-photo-aspect');
       host.style.removeProperty('--grid-slot-aspect');
       savaneVitrineApplyExhibitFit(img, frame, {
         forceTurn: turn,
-        box: savaneVitrineGridThumbBox(host),
-        preferLandscape: true,
+        box,
+        preferLandscape: !squareSlot,
       });
       host.classList.add('is-thumb-window-lit');
     }
@@ -5195,12 +5213,16 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       const active = idx === savaneVitrineFocusIdx ? ' is-active' : '';
       const fmtRaw = item.filter_fmt || item.formato || savaneVitrineFormatoFilter || '';
       const itemFmt = esc(fmtRaw);
-      const thumbAspect = savaneVitrineFormatAspectMeta(fmtRaw).aspect || '3 / 4';
+      const fmtMeta = savaneVitrineFormatAspectMeta(fmtRaw);
+      const thumbAspect = fmtMeta.aspect || '3 / 4';
+      const squareFeedCls = fmtMeta.square ? ' is-grid-feed-square' : '';
       const fmtLabel = esc(String(item.formato || item.filter_fmt || savaneVitrineFormatoFilter || '').toUpperCase());
       const metaBits = [fmtLabel, fab ? esc(fab) : ''].filter(Boolean).join(' · ');
       return (
         '<button type="button" class="savane-vitrine-grid-card' + active + '" data-idx="' + idx + '">' +
-        '<div class="savane-vitrine-grid-card-thumb" data-fmt-key="' +
+        '<div class="savane-vitrine-grid-card-thumb' +
+        squareFeedCls +
+        '" data-fmt-key="' +
         itemFmt +
         '" style="--grid-feed-aspect:' +
         thumbAspect +
