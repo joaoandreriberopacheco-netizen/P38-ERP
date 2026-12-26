@@ -7,10 +7,11 @@ import { fileURLToPath } from 'node:url';
 
 const ASSETS_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'catalogo', 'assets', 'savane-view');
 
+/** Ícones oficiais — `fab-visualizacao/` do pacote icones_modo_exibição (viewBox 64, traço 3.2). */
 export const SAVANE_VIEW_MODE_ICON_FILES = {
-  vitrine: 'view-vitrine.svg',
-  grid: 'view-grid.svg',
-  list: 'view-list.svg',
+  vitrine: 'modo-vitrine-carrossel.svg',
+  grid: 'modo-grid.svg',
+  list: 'modo-lista-detalhes.svg',
 };
 
 function svgToDataUri(filePath) {

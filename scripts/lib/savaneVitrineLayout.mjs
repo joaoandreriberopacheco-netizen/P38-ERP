@@ -156,8 +156,8 @@ export function buildSavaneVitrineCss() {
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 34px;
-      height: 34px;
+      width: 38px;
+      height: 38px;
       padding: 0;
       border: none;
       border-radius: 999px;
@@ -169,13 +169,13 @@ export function buildSavaneVitrineCss() {
     }
     html:not(.savane-vitrine-desktop-ui) ${s} .savane-vitrine-view-mode-seg-icon {
       display: block;
-      width: 22px;
-      height: 22px;
+      width: 26px;
+      height: 26px;
       background: currentColor;
-      mask-size: contain;
+      mask-size: 20px 20px;
       mask-repeat: no-repeat;
       mask-position: center;
-      -webkit-mask-size: contain;
+      -webkit-mask-size: 20px 20px;
       -webkit-mask-repeat: no-repeat;
       -webkit-mask-position: center;
     }
