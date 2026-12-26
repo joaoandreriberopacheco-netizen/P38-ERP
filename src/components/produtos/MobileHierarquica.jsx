@@ -15,6 +15,11 @@ import {
 } from './treegrid/useTreeGrid';
 import { getCatalogProdutoCompraDisplayName } from '@/lib/catalogProdutoCompraHierarchy';
 import {
+  annotateSkuRowsWithParentGroup,
+  catalogSkuResidualLabel,
+  usesCatalogSkuResidualLabels,
+} from '@/lib/catalogSkuComposition';
+import {
   catalogGroupAnalysisSig,
   getCatalogFlattenOptions,
   pruneTreeForGroupAnalysis,
@@ -573,11 +578,13 @@ const SkuCard = React.memo(function SkuCard({ row, onEdit, onOpenPricing, catalo
             </div>
             <CatalogoMobileDescBlock
               nome={
-                hierarchyMode === '4x3'
-                  ? p.nome_catalogo || getCatalogProdutoCompraDisplayName(p)
-                  : hierarchyMode === 'produto-compra'
-                    ? p.nome_catalogo || getCatalogProdutoCompraDisplayName(p)
-                    : p.nome
+                usesCatalogSkuResidualLabels(hierarchyMode)
+                  ? catalogSkuResidualLabel(
+                      p,
+                      row._parentGroupLabel,
+                      p.nome_catalogo || getCatalogProdutoCompraDisplayName(p),
+                    )
+                  : p.nome
               }
               tier={tier}
             />
@@ -958,15 +965,18 @@ export default function MobileHierarquica({ produtos, onEdit, groupByCategory = 
   }, [expandedKeys, onExpandedKeysChange]);
 
   const rows = useMemo(() => {
-    const all = mergeAdjacentDuplicateGroupHeaders(
+    let all = mergeAdjacentDuplicateGroupHeaders(
       flattenTree(tree, expandedKeys, '', 0, sortOrder, flattenOptions),
     );
+    if (usesCatalogSkuResidualLabels(hierarchyMode) && !flatList) {
+      all = annotateSkuRowsWithParentGroup(all);
+    }
     const filtered = all.filter(r => !(r.type === 'group' && r.count === 0));
     if (!flatList) return filtered;
     return filtered
       .filter((r) => r.type === 'sku')
       .map((r) => ({ ...r, level: 1 }));
-  }, [tree, expandedKeys, sortOrder, flattenOptions, flatList]);
+  }, [tree, expandedKeys, sortOrder, flattenOptions, flatList, hierarchyMode]);
 
   const shouldVirtualizeRows = rows.length >= CATALOGO_VIRTUALIZE_MIN_ROWS;
 
