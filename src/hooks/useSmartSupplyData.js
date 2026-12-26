@@ -13,12 +13,11 @@ import { buildCotacoesAbertasPorProduto } from '@/lib/smartSupplyCotacaoIndex';
 import { buildCatalogSalesVelocityMap } from '@/lib/catalogSalesVelocity';
 import { enrichProdutosCatalogoProdutoCompra } from '@/lib/catalogProdutoCompraHierarchy';
 
-function bundleReady(prods, pedidosCtx, cotacoes, pedidos90d) {
-  return Array.isArray(prods) && pedidosCtx != null && Array.isArray(cotacoes) && pedidos90d != null;
-}
+const EMPTY_MAP = new Map();
 
 /**
  * Dados SMART SUPPLY com cache React Query (mesmas chaves que catálogo/dashboard onde possível).
+ * Árvore aparece assim que os produtos chegam; vendas/compras/cotações enriquecem em seguida.
  */
 export function useSmartSupplyData({ estoqueVirtual }) {
   const queryClient = useQueryClient();
@@ -27,46 +26,54 @@ export function useSmartSupplyData({ estoqueVirtual }) {
   const cotacoesQuery = useCotacoesListQuery();
   const vendas90dQuery = usePedidosVenda90dQuery();
 
-  const ready = bundleReady(
-    produtosQuery.data,
-    comprasQuery.data,
-    cotacoesQuery.data,
-    vendas90dQuery.data,
-  );
+  const hasProdutos = Array.isArray(produtosQuery.data);
+  const hasVendas90d = vendas90dQuery.data != null;
+  const hasComprasCtx = comprasQuery.data != null;
 
   const { produtos, salesVelocityMap, cotacaoIndex } = useMemo(() => {
-    if (!ready) {
+    if (!hasProdutos) {
       return {
         produtos: [],
         salesVelocityMap: {},
-        cotacaoIndex: new Map(),
+        cotacaoIndex: EMPTY_MAP,
       };
     }
 
-    const pedidosCtx = comprasQuery.data;
-    const pendentePorProduto = buildPendenteAprovadoFinanceiroPorProduto(
-      pedidosCtx.pedidosAbertos,
-      pedidosCtx.recebidosPorPedidoProduto || {},
-      {
-        embarques: pedidosCtx.embarques,
-        pedidosParaEmbarque: pedidosCtx.pedidosTodos,
-      },
-    );
+    const pendentePorProduto = hasComprasCtx
+      ? buildPendenteAprovadoFinanceiroPorProduto(
+        comprasQuery.data.pedidosAbertos,
+        comprasQuery.data.recebidosPorPedidoProduto || {},
+        {
+          embarques: comprasQuery.data.embarques,
+          pedidosParaEmbarque: comprasQuery.data.pedidosTodos,
+        },
+      )
+      : {};
+
     const ctx = {
       pendentePorProduto,
-      pedidos90d: vendas90dQuery.data,
+      pedidos90d: hasVendas90d ? vendas90dQuery.data : [],
       useVirtual: estoqueVirtual,
     };
+
     const enriched = enrichProdutosCatalogoProdutoCompra(
       (produtosQuery.data || []).map((p) => enrichProdutoSmartSupply(p, ctx)),
     );
-    return {
-      produtos: enriched,
-      salesVelocityMap: buildCatalogSalesVelocityMap(enriched, vendas90dQuery.data || []),
-      cotacaoIndex: buildCotacoesAbertasPorProduto(cotacoesQuery.data),
-    };
+
+    const pedidos90d = hasVendas90d ? vendas90dQuery.data || [] : [];
+    const salesVelocityMap = hasVendas90d
+      ? buildCatalogSalesVelocityMap(enriched, pedidos90d)
+      : {};
+
+    const cotacaoIndex = Array.isArray(cotacoesQuery.data)
+      ? buildCotacoesAbertasPorProduto(cotacoesQuery.data)
+      : EMPTY_MAP;
+
+    return { produtos: enriched, salesVelocityMap, cotacaoIndex };
   }, [
-    ready,
+    hasProdutos,
+    hasComprasCtx,
+    hasVendas90d,
     comprasQuery.data,
     produtosQuery.data,
     vendas90dQuery.data,
@@ -74,12 +81,12 @@ export function useSmartSupplyData({ estoqueVirtual }) {
     estoqueVirtual,
   ]);
 
-  const isLoading =
-    !ready
-    && (produtosQuery.isLoading
-      || comprasQuery.isLoading
-      || cotacoesQuery.isLoading
-      || vendas90dQuery.isLoading);
+  const isLoading = !hasProdutos && produtosQuery.isLoading;
+
+  const isEnriching =
+    hasProdutos
+    && (!hasVendas90d || !hasComprasCtx || !Array.isArray(cotacoesQuery.data))
+    && (comprasQuery.isFetching || vendas90dQuery.isFetching || cotacoesQuery.isFetching);
 
   const isFetching =
     produtosQuery.isFetching
@@ -105,6 +112,7 @@ export function useSmartSupplyData({ estoqueVirtual }) {
     salesVelocityMap,
     cotacaoIndex,
     isLoading,
+    isEnriching,
     isFetching,
     refresh,
     invalidateCotacoes,

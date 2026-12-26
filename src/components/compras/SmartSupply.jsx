@@ -78,6 +78,7 @@ export default function SmartSupply() {
     salesVelocityMap,
     cotacaoIndex,
     isLoading,
+    isEnriching,
     isFetching,
     refresh,
     invalidateCotacoes,
@@ -298,7 +299,12 @@ export default function SmartSupply() {
       {isLoading ? (
         <p className="text-sm text-muted-foreground py-8 text-center flex-none">Carregando árvore…</p>
       ) : (
-        <div className="flex flex-1 flex-col min-h-0 overflow-hidden w-full">
+        <div className="flex flex-1 flex-col min-h-0 overflow-hidden w-full gap-1">
+          {isEnriching ? (
+            <p className="text-[11px] text-muted-foreground px-1 flex-none truncate">
+              Atualizando LEDs, sugestões e cotações…
+            </p>
+          ) : null}
           <SmartSupplyTreeGrid
             produtos={produtos}
             salesVelocityMap={salesVelocityMap}
