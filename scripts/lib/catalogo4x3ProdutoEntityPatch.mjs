@@ -100,6 +100,8 @@ export function produtoPatchFromCatalogo4x3Row(row, ctx = {}) {
   }
 
   return {
+    catalogo_etapa: normUpper(row.etapa),
+    catalogo_categoria: normUpper(row.categoria),
     campo_hierarquico_1: h1.toUpperCase(),
     campo_hierarquico_2: normUpper(row.comp2),
     campo_hierarquico_3: normUpper(row.comp3),
@@ -116,6 +118,8 @@ export function produtoPatchFromCatalogo4x3Row(row, ctx = {}) {
 export function patchDiffers(existing, patch) {
   const scalarKeys = [
     'nome',
+    'catalogo_etapa',
+    'catalogo_categoria',
     'campo_hierarquico_1',
     'campo_hierarquico_2',
     'campo_hierarquico_3',

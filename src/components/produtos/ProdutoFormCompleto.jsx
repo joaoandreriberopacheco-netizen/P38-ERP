@@ -218,6 +218,7 @@ export default function ProdutoFormCompleto({ produto, onSave, onClose, produtoS
   const [formData, setFormData] = useState(produto ? {
     ...buildFormDataFromProduto(produto)
   } : {
+    catalogo_etapa: '', catalogo_categoria: '',
     campo_hierarquico_1: '', campo_hierarquico_2: '', campo_hierarquico_3: '', campo_hierarquico_4: '', campo_hierarquico_5: '',
     nome: '', codigo_barras: '', codigo_interno: '', tipo: 'Produto',
     categoria_id: '', categoria_nome: '', marca: '', tags: [], valor_compra: 0, preco_venda_padrao: 0,
@@ -1470,12 +1471,14 @@ export default function ProdutoFormCompleto({ produto, onSave, onClose, produtoS
             <div className={cn('space-y-1 pt-4 mt-2 border-t border-border/60')}>
               <Label className={P38_SECTION_TITLE}>Classificação no catálogo</Label>
               <p className="text-xs text-muted-foreground mt-1 mb-3">
-                Onde o produto aparece na árvore (etapa/categoria vêm do cadastro de categoria e tags). Linha e subcategoria
-                não compõem o SKU.
+                Onde o produto aparece na árvore (camadas 1–4). Não compõem o nome do SKU. A lista A–J continua no campo
+                Categoria do cadastro geral.
               </p>
               {[
+                { field: 'catalogo_etapa', label: 'Etapa', placeholder: 'Ex.: c. Acabamentos' },
+                { field: 'catalogo_categoria', label: 'Categoria catálogo', placeholder: 'Ex.: Hidráulica' },
                 { field: 'campo_hierarquico_5', label: 'Subcategoria', placeholder: 'Camada 3 do catálogo' },
-                { field: 'campo_hierarquico_4', label: 'Linha', placeholder: 'Camada 4 — ex.: LINHAS SOLDÁVEL' },
+                { field: 'campo_hierarquico_4', label: 'Linha', placeholder: 'Ex.: LINHAS SOLDÁVEL' },
               ].map(({ field, label, placeholder }) => (
                 <div key={field} className="py-1">
                   <Label className={cn(P38_FIELD_LABEL, 'mb-1 block')}>{label}</Label>

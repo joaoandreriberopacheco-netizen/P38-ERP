@@ -212,6 +212,8 @@ export const COLUNAS_CONFIG = [
 
   { key: 'campo_hierarquico_3',     label: 'Atributo 2',             editavel: true,  width: 18, tipo: 'string' },
 
+  { key: 'catalogo_etapa',          label: 'Etapa catálogo',         editavel: true,  width: 22, tipo: 'string' },
+  { key: 'catalogo_categoria',      label: 'Categoria catálogo',     editavel: true,  width: 22, tipo: 'string' },
   { key: 'campo_hierarquico_4',     label: 'Linha catálogo',         editavel: true,  width: 18, tipo: 'string' },
 
   { key: 'campo_hierarquico_5',     label: 'Subcategoria catálogo',  editavel: true,  width: 18, tipo: 'string' },

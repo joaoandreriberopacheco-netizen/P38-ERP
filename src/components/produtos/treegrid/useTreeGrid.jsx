@@ -682,6 +682,8 @@ export function catalogProdutosStructureSig(produtos, { groupByCategory = false,
         const path = resolveCatalogCamadasPath(p);
         return [
           p?.id,
+          (p?.catalogo_etapa || '').trim(),
+          (p?.catalogo_categoria || '').trim(),
           ...(path || []),
           p?.ativo ? 1 : 0,
         ].join('|');

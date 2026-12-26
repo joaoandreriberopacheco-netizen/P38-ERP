@@ -4,7 +4,8 @@
  */
 
 export const PRODUTO_COLUMNS = [
-  'nome', 'codigo_interno', 'codigo_barras', 'campo_hierarquico_1', 'campo_hierarquico_2',
+  'nome', 'codigo_interno', 'codigo_barras', 'catalogo_etapa', 'catalogo_categoria',
+  'campo_hierarquico_1', 'campo_hierarquico_2',
   'campo_hierarquico_3', 'campo_hierarquico_4', 'campo_hierarquico_5', 'categoria_id',
   'categoria_nome', 'area_id', 'area_codigo', 'marca', 'imagem_url', 'tags', 'tipo', 'abcd',
   'preco_livre', 'casas_decimais', 'valor_compra', 'preco_venda_padrao', 'preco_venda_tipo',
