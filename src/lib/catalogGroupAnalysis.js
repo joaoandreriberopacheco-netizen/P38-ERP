@@ -13,6 +13,7 @@ import {
 import { aggregateCatalogEstoqueExibicao } from '@/lib/catalogEstoqueVirtual';
 import { isSomentePositivosFilter } from '@/lib/filterProdutos';
 import { aggregateSkus, collectSkus } from '@/components/produtos/treegrid/useTreeGrid';
+import { CATALOG_DEEP_COLLAPSE_MAX_LEVEL } from '@/lib/catalogCamadasPath';
 
 export const CATALOG_GROUP_ANALYSIS_LEVELS = [
   { value: '1', label: 'Nível 1' },
@@ -190,6 +191,7 @@ export function pruneTreeForGroupAnalysis(tree, options = {}) {
 export function getCatalogFlattenOptions(filters) {
   return {
     collapseSoloSkuBranches: !isAnalisePorAgrupamento(filters),
+    deepCollapseMaxLevel: CATALOG_DEEP_COLLAPSE_MAX_LEVEL,
   };
 }
 

@@ -1,5 +1,9 @@
 import { useMemo } from 'react';
-import { resolveCatalogCamadasPath, CATALOG_CAMADAS_DEPTH } from '@/lib/catalogCamadasPath';
+import {
+  resolveCatalogCamadasPath,
+  CATALOG_CAMADAS_DEPTH,
+  CATALOG_DEEP_COLLAPSE_MAX_LEVEL,
+} from '@/lib/catalogCamadasPath';
 import { getCatalogoComercialView, formatEstoqueApresentacao, formatQuantidadeCatalogoApresentacao, resolveCustoTotalUnitBaseProduto } from '@/lib/productUnits';
 import { compareTreeLabels, sortedTreeChildEntries } from '@/lib/treeSort';
 import {
@@ -391,14 +395,19 @@ export function buildTree(produtos) {
 }
 
 // ── Deep Collapse: funde cadeia de filho-único sem SKUs diretos ───────────────
-export function deepCollapse(node) {
+export function deepCollapse(node, options = {}) {
+  const maxLevel = options.deepCollapseMaxLevel ?? Number.POSITIVE_INFINITY;
   if (!node || typeof node !== 'object' || Array.isArray(node) || !node.children) {
     return { label: node?.label || '', node: node ?? {} };
+  }
+  const nodeLevel = Number(node.level) || 0;
+  if (nodeLevel >= maxLevel) {
+    return { label: node.label, node };
   }
   const childKeys = Object.keys(node.children);
   if (childKeys.length === 1 && (node.skus || []).length === 0) {
     const child = node.children[childKeys[0]];
-    const inner = deepCollapse(child);
+    const inner = deepCollapse(child, options);
     return {
       label: `${node.label} › ${inner.label}`,
       node: inner.node,
@@ -458,7 +467,7 @@ function flattenGroupBranch(key, node, expandedKeys, parentKey, visualLevel, sor
   const { collapseSoloSkuBranches = false, autoExpandLeafGroups = false } = options;
   const rows = [];
   const rawKey = parentKey ? `${parentKey}||${key}` : key;
-  const { label: collapsedLabel, node: finalNode } = deepCollapse(node);
+  const { label: collapsedLabel, node: finalNode } = deepCollapse(node, options);
   const nodeKey = resolveCollapsedKey(rawKey, node, finalNode);
   const branchSkus = collectSkus(finalNode);
   const agg = finalNode._agg || aggregateSkus(branchSkus);
@@ -513,7 +522,7 @@ function flattenGroupBranch(key, node, expandedKeys, parentKey, visualLevel, sor
 function flattenCategoryBand(key, node, expandedKeys, sortOrder, options = {}) {
   const rows = [];
   const rawKey = key;
-  const { label: collapsedLabel, node: finalNode } = deepCollapse(node);
+  const { label: collapsedLabel, node: finalNode } = deepCollapse(node, options);
   const nodeKey = resolveCollapsedKey(rawKey, node, finalNode);
   const branchSkus = collectSkus(finalNode);
   const agg = finalNode._agg || aggregateSkus(branchSkus);
@@ -611,12 +620,20 @@ function resolveExpandedKeysForMasterLevel(tree, masterLevel, groupByCategory, o
     targetLevel = masterLevel <= 1 ? 0 : masterLevel - 1;
   }
 
-  return buildExpandedForLevel(tree, targetLevel, '', 0, { groupByCategory });
+  const collapseOpts =
+    options.deepCollapseMaxLevel != null
+      ? { deepCollapseMaxLevel: options.deepCollapseMaxLevel }
+      : camadasTree
+        ? { deepCollapseMaxLevel: CATALOG_DEEP_COLLAPSE_MAX_LEVEL }
+        : {};
+  return buildExpandedForLevel(tree, targetLevel, '', 0, { groupByCategory, ...collapseOpts });
 }
 
 export function buildExpandedForLevel(treeNode, targetLevel, parentKey = '', visualLevel = 0, options = {}) {
   const keys = new Set();
-  const { groupByCategory = false } = options;
+  const { groupByCategory = false, deepCollapseMaxLevel } = options;
+  const collapseOpts =
+    deepCollapseMaxLevel != null ? { deepCollapseMaxLevel } : {};
   if (!treeNode || typeof treeNode !== 'object') return keys;
 
   if (groupByCategory && visualLevel === 0 && !parentKey) {
@@ -624,7 +641,7 @@ export function buildExpandedForLevel(treeNode, targetLevel, parentKey = '', vis
       if (!node || typeof node !== 'object' || Array.isArray(node)) continue;
 
       const rawKey = key;
-      const { node: finalNode } = deepCollapse(node);
+      const { node: finalNode } = deepCollapse(node, collapseOpts);
       const nodeKey = resolveCollapsedKey(rawKey, node, finalNode);
       keys.add(nodeKey);
 
@@ -636,7 +653,7 @@ export function buildExpandedForLevel(treeNode, targetLevel, parentKey = '', vis
           targetLevel,
           nodeKey,
           0,
-          { groupByCategory: false },
+          { groupByCategory: false, ...collapseOpts },
         );
         innerKeys.forEach((k) => keys.add(k));
       }
@@ -650,7 +667,7 @@ export function buildExpandedForLevel(treeNode, targetLevel, parentKey = '', vis
     if (!node || typeof node !== 'object' || Array.isArray(node)) continue;
 
     const rawKey  = parentKey ? `${parentKey}||${key}` : key;
-    const { node: finalNode } = deepCollapse(node);
+    const { node: finalNode } = deepCollapse(node, collapseOpts);
 
     const nodeKey = resolveCollapsedKey(rawKey, node, finalNode);
     const rowLevel = visualLevel + 1;
@@ -660,7 +677,7 @@ export function buildExpandedForLevel(treeNode, targetLevel, parentKey = '', vis
 
     if (rowLevel < targetLevel && Object.keys(children).length > 0) {
       const childKeys = buildExpandedForLevel(
-        children, targetLevel, nodeKey, rowLevel
+        children, targetLevel, nodeKey, rowLevel, options,
       );
       childKeys.forEach(k => keys.add(k));
     }

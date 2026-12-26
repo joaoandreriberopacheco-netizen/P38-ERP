@@ -17,6 +17,12 @@ export const CATALOG_CAMADAS_3 = Object.freeze([
 
 export const CATALOG_CAMADAS_DEPTH = 7;
 
+/**
+ * `deepCollapse` só funde camadas 1–4 (classificação).
+ * Produto compra (5), atributo 1 / formato (6) e atributo 2 / modelo (7) ficam sempre em linhas próprias.
+ */
+export const CATALOG_DEEP_COLLAPSE_MAX_LEVEL = CATALOG_CAMADAS_3[0].level;
+
 const FALL = '—';
 
 function label(value) {
