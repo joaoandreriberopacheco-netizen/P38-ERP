@@ -1450,11 +1450,11 @@ export default function ProdutoFormCompleto({ produto, onSave, onClose, produtoS
               )}
 
               {[
-                { field: 'campo_hierarquico_1', label: 'Campo 1 (Produto base) *', placeholder: '' },
-                { field: 'campo_hierarquico_2', label: 'Campo 2 (Subtipo)', placeholder: '' },
-                { field: 'campo_hierarquico_3', label: 'Campo 3 (Espessura / Gramatura)', placeholder: '…' },
-                { field: 'campo_hierarquico_4', label: 'Campo 4 (Dimensão / Embalagem)', placeholder: '…' },
-                { field: 'campo_hierarquico_5', label: 'Campo 5 (Marca / Variante)', placeholder: '…' },
+                { field: 'campo_hierarquico_1', label: 'Campo 1 — Produto compra (4×3 comp1) *', placeholder: '' },
+                { field: 'campo_hierarquico_2', label: 'Campo 2 — Atributo 1 (comp2)', placeholder: '' },
+                { field: 'campo_hierarquico_3', label: 'Campo 3 — Atributo 2 (comp3)', placeholder: '…' },
+                { field: 'campo_hierarquico_4', label: 'Campo 4 — Linha catálogo 4×3', placeholder: '…' },
+                { field: 'campo_hierarquico_5', label: 'Campo 5 — Subcategoria 4×3', placeholder: '…' },
               ].map(({ field, label, placeholder }, idx) => (
                 <div key={field} className="grid grid-cols-[20px_1fr] items-center gap-3 py-1">
                   <span className="text-xs font-bold text-muted-foreground text-center">{idx + 1}</span>

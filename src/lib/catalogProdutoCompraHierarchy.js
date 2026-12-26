@@ -1,20 +1,24 @@
 import { getCatalogo4x3Row } from '@/lib/catalogo4x3Client';
 
-/** Campos Supabase a gravar a partir de uma linha do mapa Excel 4×3. */
+/**
+ * Campos hierárquicos + nome (mesma regra que scripts/lib/catalogo4x3ProdutoEntityPatch.mjs).
+ * H1–H3 = comp1–3 · H4 = linha · H5 = subcategoria · nome = novo_sku.
+ */
 export function hierarchyPatchFromCatalogo4x3Row(row) {
   if (!row) return null;
   const h1 = String(row.comp1 || '').trim();
   if (!h1) return null;
-  const h2 = String(row.comp2 || '').trim() || null;
-  const h3 = String(row.comp3 || '').trim() || null;
-  const h4 = String(row.linha || '').trim() || null;
   const nome = String(row.novo_sku || row.sku_atual || '').trim();
+  const norm = (s) => {
+    const t = String(s ?? '').trim();
+    return t ? t.toUpperCase() : null;
+  };
   return {
     campo_hierarquico_1: h1.toUpperCase(),
-    campo_hierarquico_2: h2 ? h2.toUpperCase() : null,
-    campo_hierarquico_3: h3 ? h3.toUpperCase() : null,
-    campo_hierarquico_4: h4 ? h4.toUpperCase() : null,
-    campo_hierarquico_5: null,
+    campo_hierarquico_2: norm(row.comp2),
+    campo_hierarquico_3: norm(row.comp3),
+    campo_hierarquico_4: norm(row.linha),
+    campo_hierarquico_5: norm(row.subcategoria),
     ...(nome ? { nome: nome.toUpperCase() } : {}),
   };
 }

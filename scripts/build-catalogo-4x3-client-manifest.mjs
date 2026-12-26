@@ -7,7 +7,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import ExcelJS from 'exceljs';
 
-const XLSX = path.join(process.cwd(), 'docs', 'exports', 'P38-catalogo-4x3.xlsx');
+const xlsxIdx = process.argv.indexOf('--xlsx');
+const XLSX =
+  xlsxIdx >= 0 && process.argv[xlsxIdx + 1]
+    ? path.resolve(process.argv[xlsxIdx + 1])
+    : path.join(process.cwd(), 'docs', 'exports', 'P38-catalogo-4x3.xlsx');
 const OUT = path.join(process.cwd(), 'src', 'data', 'catalogo4x3Skus.generated.json');
 
 function cellStr(cell) {
