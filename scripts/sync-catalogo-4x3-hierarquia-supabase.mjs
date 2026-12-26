@@ -24,6 +24,8 @@ loadDotEnvFiles();
 const APPLY = process.argv.includes('--apply');
 const xlsxIdx = process.argv.indexOf('--xlsx');
 const XLSX_ARG = xlsxIdx >= 0 ? process.argv[xlsxIdx + 1] : null;
+const sheetIdx = process.argv.indexOf('--sheet');
+const SHEET_ARG = sheetIdx >= 0 ? process.argv[sheetIdx + 1] : null;
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_MANIFEST = path.join(__dirname, '../src/data/catalogo4x3Skus.generated.json');
@@ -36,11 +38,26 @@ function cellStr(cell) {
   return String(v).trim();
 }
 
-async function loadSkusFromXlsx(xlsxPath) {
+function resolveWorksheet(wb, sheetName) {
+  if (sheetName) {
+    const ws = wb.getWorksheet(sheetName);
+    if (!ws) throw new Error(`Aba "${sheetName}" não encontrada`);
+    return ws;
+  }
+  return (
+    wb.getWorksheet('Catálogo 4×3')
+    || wb.getWorksheet('Supercharger P38')
+    || wb.worksheets[0]
+    || (() => {
+      throw new Error('Nenhuma aba encontrada no Excel');
+    })()
+  );
+}
+
+async function loadSkusFromXlsx(xlsxPath, sheetName = SHEET_ARG) {
   const wb = new ExcelJS.Workbook();
   await wb.xlsx.readFile(xlsxPath);
-  const ws = wb.getWorksheet('Catálogo 4×3');
-  if (!ws) throw new Error('Aba "Catálogo 4×3" não encontrada');
+  const ws = resolveWorksheet(wb, sheetName);
 
   const colIndex = {};
   ws.getRow(1).eachCell((cell, col) => {
@@ -70,8 +87,8 @@ async function loadSkusFromXlsx(xlsxPath) {
       comp1: pick(row, 'comp1'),
       comp2: pick(row, 'comp2'),
       comp3: pick(row, 'comp3'),
-      novo_sku: pick(row, 'novo_sku'),
-      sku_atual: pick(row, 'sku_atual'),
+      novo_sku: pick(row, 'novo_sku', 'descricao_concatenada'),
+      sku_atual: pick(row, 'sku_atual', 'descricao_concatenada'),
       legenda: pick(row, 'legenda'),
       codigo_4x: pick(row, 'codigo_4x'),
       caminho: pick(row, 'caminho'),
