@@ -13,8 +13,8 @@ const VITRINE_DESKTOP_SLIDE_RADIUS = VITRINE_WATERWHEEL_SLIDE_RADIUS;
 /** Snap horizontal — curto o suficiente para encadear swipes sem “vidro”. */
 const VITRINE_H_SNAP_MS = 380;
 const VITRINE_FORMAT_SETTLE_MS = 460;
-/** Pausa após parar na roleta de formatos — só então recarrega o catálogo (mobile). */
-const VITRINE_FORMAT_APPLY_HOLD_MS = 900;
+/** Pausa após o snap vertical antes de trocar formato no catálogo (permite encadear swipes). */
+const VITRINE_FORMAT_APPLY_HOLD_MS = 520;
 const VITRINE_EASE = 'cubic-bezier(0.16, 0.84, 0.2, 1)';
 const VITRINE_H_SNAP_EASE = 'cubic-bezier(0.22, 0.92, 0.28, 1)';
 const VITRINE_FORMAT_V_EASE = 'cubic-bezier(0.24, 0.9, 0.32, 1)';
@@ -538,25 +538,8 @@ export function buildSavaneVitrineCss() {
       transition: opacity 0.16s ease;
     }
     ${s} .savane-vitrine-stage.is-format-roll .savane-vitrine-format-roll {
-      display: flex !important;
       opacity: 1;
       visibility: visible;
-      pointer-events: auto;
-    }
-    ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-mount.is-format-roll .savane-vitrine-format-roll {
-      position: fixed;
-      inset: 0;
-      z-index: 240;
-      padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px)
-        env(safe-area-inset-left, 0px);
-      box-sizing: border-box;
-    }
-    ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-mount.is-format-roll .savane-vitrine-format-roll-slot {
-      height: min(26dvh, 198px);
-    }
-    ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-mount.is-format-roll .savane-vitrine-format-roll-piece-inner {
-      width: min(78vw, 260px);
-      max-height: min(22dvh, 168px);
     }
     ${s} .savane-vitrine-format-roll-window {
       position: absolute;
@@ -3734,26 +3717,11 @@ export function buildSavaneVitrineClientJs(opts = {}) {
 
     function savaneVitrineScheduleFormatApply(target) {
       savaneVitrineCancelFormatApplyHold();
+      savaneVitrineFormatRollIdx = -1;
+      savaneVitrineSetFormatRollUi(false);
       const keys = savaneVitrineLastFormatoKeys;
       const idx = savaneVitrineClamp(Math.round(target), 0, Math.max(0, keys.length - 1));
-      savaneVitrineFormatRollIdx = idx;
-      savaneVitrineFormatRollPaint(idx, 0, false, false);
-      savaneVitrineSetFormatRollUi(true);
-      const holdMs = savaneVitrineFormatApplyHoldMs();
-      savaneVitrineFormatApplyTimer = setTimeout(() => {
-        savaneVitrineFormatApplyTimer = null;
-        const fmt = keys[idx];
-        savaneVitrineVDragBias = 0;
-        savaneVitrineCancelFormatRollSnap(true);
-        savaneVitrineFormatRollIdx = -1;
-        savaneVitrineSetFormatRollUi(false);
-        if (!fmt || fmt === savaneVitrineFormatoFilter) return;
-        savaneVitrineFormatoFilter = fmt;
-        savaneVitrineFocusIdx = 0;
-        savaneVitrinePendingGridAfterFormat = savaneVitrineUiMode === 'grid';
-        savaneVitrineCloseFormatSheet();
-        savaneVitrineApplyFilters(document.getElementById('search')?.value || '');
-      }, holdMs);
+      savaneVitrineCommitFormatAtIdx(idx);
     }
 
     function savaneVitrineCancelFormatRollSnap(abandon) {
@@ -4197,19 +4165,15 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       }
       savaneVitrineFormatoFilter = fmt;
       savaneVitrineFocusIdx = 0;
+      /* Só refresca a galeria se o utilizador já estava nela; modo vitrine = carrossel (alternância só no seletor). */
       savaneVitrinePendingGridAfterFormat = savaneVitrineUiMode === 'grid';
+      if (savaneVitrineUiMode === 'vitrine') mountExitGrid();
       savaneVitrineCloseFormatSheet();
       savaneVitrineApplyFilters(document.getElementById('search')?.value || '');
     }
 
     function savaneVitrineWantGridBrowse() {
-      return savaneVitrineUiMode === 'grid' && savaneVitrineVisible.length >= 2;
-    }
-
-    function savaneVitrineFormatApplyHoldMs() {
-      return savaneVitrineIsDesktopVitrine()
-        ? Math.min(SAVANE_VITRINE_FORMAT_APPLY_HOLD_MS, 340)
-        : SAVANE_VITRINE_FORMAT_APPLY_HOLD_MS;
+      return savaneVitrineVisible.length >= 2;
     }
 
     let savaneVitrineFormatMobileBound = false;
@@ -5385,8 +5349,8 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       savaneVitrineSyncViewModeFab();
       if (savaneVitrinePendingGridAfterFormat) {
         savaneVitrinePendingGridAfterFormat = false;
-        if (savaneVitrineWantGridBrowse()) mountEnterGrid();
-        else mountExitGrid();
+        if (savaneVitrineUiMode === 'grid' && savaneVitrineWantGridBrowse()) mountEnterGrid();
+        else if (savaneVitrineUiMode === 'vitrine') mountExitGrid();
       } else if (document.getElementById('savane-vitrine-mount')?.classList.contains('is-grid-view')) {
         savaneVitrineRenderGrid();
       }
