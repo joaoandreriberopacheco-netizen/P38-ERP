@@ -1795,6 +1795,7 @@ function ProdutosPageContent({ hierarchyMode = 'cadastro' } = {}) {
               estoqueVirtual={estoqueVirtualAtivo}
               searchTerm={filters.searchTerm || ''}
               treeLevel={treeLevel}
+              onTreeLevelChange={setTreeLevel}
               enabled
             />
           </div>

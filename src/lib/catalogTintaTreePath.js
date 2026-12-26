@@ -208,14 +208,20 @@ export function resolveTintaSkuLayersForPath(produto) {
   const inverted =
     isCorTinta(c1)
     || (isMarcaTinta(c2) && !normKey(c1).startsWith('TINTA'))
-    || normKey(c3) === 'TINTA';
+    || normKey(c3) === 'TINTA'
+    || (isCorTinta(c1) && normKey(c3).includes('TINTA'))
+    || (isMarcaTinta(c2) && isCorTinta(c1));
 
   if (inverted) {
     const cor =
       (isCorTinta(c1) && c1)
       || (isCorTinta(c3) && c3)
       || extractCorFromNome(nome, marca, extractFormatoFromNome(nome));
-    c1 = buildProdutoCompraFromNome(nome, marca);
+    const pcFromNome = buildProdutoCompraFromNome(nome, marca);
+    c1 =
+      pcFromNome
+      || (normKey(c3).includes('TINTA') ? c3 : '')
+      || buildProdutoCompraFromNome(`${c3} ${nome}`, marca);
     c2 =
       (looksLikeFormatoTinta(c2) && c2)
       || (looksLikeFormatoTinta(c3) && c3)

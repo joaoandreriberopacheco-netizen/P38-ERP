@@ -43,6 +43,7 @@ export default function CatalogSmartSupplyView({
   estoqueVirtual = true,
   searchTerm = '',
   treeLevel,
+  onTreeLevelChange,
   enabled = true,
 }) {
   const [somenteAlertas, setSomenteAlertas] = useState(true);
@@ -223,6 +224,7 @@ export default function CatalogSmartSupplyView({
           produtos={produtos}
           salesVelocityMap={salesVelocityMap}
           treeLevel={treeLevel}
+          onTreeLevelChange={onTreeLevelChange}
           cotacaoIndex={cotacaoIndex}
           somenteAlertas={somenteAlertas}
           searchTerm={searchTerm}
