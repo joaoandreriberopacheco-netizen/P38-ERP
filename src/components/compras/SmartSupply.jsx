@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import { useSmartSupplyData } from '@/hooks/useSmartSupplyData';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/use-toast';
 import { RefreshCw, AlertCircle, Search, ClipboardList } from 'lucide-react';
@@ -10,23 +11,15 @@ import { dataHoje } from '@/components/utils/dateUtils';
 import { cn } from '@/components/utils';
 import SmartSupplyTreeGrid from '@/components/compras/SmartSupplyTreeGrid';
 import SmartSupplyCotacaoDialog from '@/components/compras/SmartSupplyCotacaoDialog';
-import { fetchProdutosAtivos } from '@/lib/fetchProdutosAtivos';
-import { fetchPedidosVenda90d } from '@/lib/fetchPedidosVenda90d';
-import { fetchPedidosCompraParaSugestaoEstoque } from '@/lib/fetchPedidosCompraParaSugestaoEstoque';
-import { buildPendenteAprovadoFinanceiroPorProduto } from '@/lib/sugestaoCompraEstoquePendente';
 import {
-  enrichProdutoSmartSupply,
   produtoSmartSupplyEmAlerta,
   produtoSmartSupplySugestaoEfetiva,
 } from '@/lib/smartSupplyMetrics';
 import {
-  buildCotacoesAbertasPorProduto,
   listCotacoesAbertasProduto,
   produtoTemCotacaoAberta,
 } from '@/lib/smartSupplyCotacaoIndex';
 import { mergeCotacaoItemsByProduct } from '@/lib/cotacaoExpressUtils';
-import { buildCatalogSalesVelocityMap } from '@/lib/catalogSalesVelocity';
-import { enrichProdutosCatalogoProdutoCompra } from '@/lib/catalogProdutoCompraHierarchy';
 import { buildSnapshotExibicaoComercial, resolveCommercialDisplay } from '@/lib/productUnits';
 import { readPortalSupplyBridge } from '@/lib/hierarquiaPortal/portalSupplyBridge';
 import { SMART_SUPPLY_SUBTITLE, SMART_SUPPLY_TITLE } from '@/config/smartSupplyFlags';
@@ -70,9 +63,6 @@ function buildCotacaoItemFromProduto(produto, qtdBaseEfetiva, qtdSugeridaSistema
 }
 
 export default function SmartSupply() {
-  const [produtos, setProdutos] = useState([]);
-  const [cotacaoIndex, setCotacaoIndex] = useState(() => new Map());
-  const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [somenteAlertas, setSomenteAlertas] = useState(true);
   const [estoqueVirtual, setEstoqueVirtual] = useState(true);
@@ -81,8 +71,17 @@ export default function SmartSupply() {
   const [cotDialog, setCotDialog] = useState(null);
   const [enviando, setEnviando] = useState(false);
   const [treeLevel, setTreeLevel] = useState(readSmartSupplyTreeLevel);
-  const [salesVelocityMap, setSalesVelocityMap] = useState(() => ({}));
   const { toast } = useToast();
+
+  const {
+    produtos,
+    salesVelocityMap,
+    cotacaoIndex,
+    isLoading,
+    isFetching,
+    refresh,
+    invalidateCotacoes,
+  } = useSmartSupplyData({ estoqueVirtual });
 
   const handleTreeLevelChange = useCallback((level) => {
     setTreeLevel(level);
@@ -103,43 +102,6 @@ export default function SmartSupply() {
     }
     return { total, abaixoPf };
   }, [produtos]);
-
-  const loadData = useCallback(async () => {
-    setIsLoading(true);
-    try {
-      const [prods, pedidosCtx, cotacoes, pedidos90d] = await Promise.all([
-        fetchProdutosAtivos(),
-        fetchPedidosCompraParaSugestaoEstoque(base44),
-        base44.entities.Cotacao.list('-created_date'),
-        fetchPedidosVenda90d(base44),
-      ]);
-      const pendentePorProduto = buildPendenteAprovadoFinanceiroPorProduto(
-        pedidosCtx.pedidosAbertos,
-        pedidosCtx.recebidosPorPedidoProduto || {},
-        { embarques: pedidosCtx.embarques, pedidosParaEmbarque: pedidosCtx.pedidosTodos },
-      );
-      const ctx = {
-        pendentePorProduto,
-        pedidos90d,
-        useVirtual: estoqueVirtual,
-      };
-      const enriched = enrichProdutosCatalogoProdutoCompra(
-        (prods || []).map((p) => enrichProdutoSmartSupply(p, ctx)),
-      );
-      setProdutos(enriched);
-      setSalesVelocityMap(buildCatalogSalesVelocityMap(enriched, pedidos90d || []));
-      setCotacaoIndex(buildCotacoesAbertasPorProduto(cotacoes));
-    } catch (e) {
-      console.error(e);
-      toast({ title: 'Erro ao carregar SMART SUPPLY', description: e.message, variant: 'destructive' });
-    } finally {
-      setIsLoading(false);
-    }
-  }, [estoqueVirtual, toast]);
-
-  useEffect(() => {
-    loadData();
-  }, [loadData]);
 
   useEffect(() => {
     const bridge = readPortalSupplyBridge();
@@ -207,7 +169,7 @@ export default function SmartSupply() {
         description: `${itens.length} item(ns) · COT-${String(num).padStart(5, '0')}`,
       });
       setQtdAjustada({});
-      loadData();
+      await invalidateCotacoes();
     } catch (e) {
       toast({ title: 'Erro', description: e.message, variant: 'destructive' });
     } finally {
@@ -229,7 +191,7 @@ export default function SmartSupply() {
       await base44.entities.Cotacao.update(current.id, { itens: merged });
       toast({ title: 'Item adicionado', description: current.numero });
       setCotDialog(null);
-      loadData();
+      await invalidateCotacoes();
     } catch (e) {
       toast({ title: 'Erro', description: e.message, variant: 'destructive' });
     }
@@ -317,11 +279,11 @@ export default function SmartSupply() {
             variant="ghost"
             size="icon"
             className={cn('h-10 w-10 flex-shrink-0 rounded-xl', PRODUTOS_ICON_BTN)}
-            onClick={loadData}
-            disabled={isLoading}
+            onClick={() => refresh()}
+            disabled={isFetching}
             title="Atualizar árvore"
           >
-            <RefreshCw className={cn('w-4 h-4 text-muted-foreground', isLoading && 'animate-spin')} />
+            <RefreshCw className={cn('w-4 h-4 text-muted-foreground', isFetching && 'animate-spin')} />
           </Button>
         </div>
       </div>
