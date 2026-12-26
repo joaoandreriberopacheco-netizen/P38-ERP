@@ -15,84 +15,92 @@ import { enrichProdutosCatalogoProdutoCompra } from '@/lib/catalogProdutoCompraH
 
 const EMPTY_MAP = new Map();
 
-/**
- * Dados SMART SUPPLY com cache React Query (mesmas chaves que catálogo/dashboard onde possível).
- * Árvore aparece assim que os produtos chegam; vendas/compras/cotações enriquecem em seguida.
- */
-export function useSmartSupplyData({ estoqueVirtual }) {
-  const queryClient = useQueryClient();
-  const produtosQuery = useProdutosAtivosCompraQuery();
-  const comprasQuery = usePedidosCompraSugestaoQuery();
-  const cotacoesQuery = useCotacoesListQuery();
-  const vendas90dQuery = usePedidosVenda90dQuery();
+function enrichList(baseProdutos, comprasCtx, vendas90d, estoqueVirtual) {
+  const pendentePorProduto = comprasCtx
+    ? buildPendenteAprovadoFinanceiroPorProduto(
+      comprasCtx.pedidosAbertos,
+      comprasCtx.recebidosPorPedidoProduto || {},
+      {
+        embarques: comprasCtx.embarques,
+        pedidosParaEmbarque: comprasCtx.pedidosTodos,
+      },
+    )
+    : {};
 
-  const hasProdutos = Array.isArray(produtosQuery.data);
+  const ctx = {
+    pendentePorProduto,
+    pedidos90d: vendas90d || [],
+    useVirtual: estoqueVirtual,
+  };
+
+  const enriched = enrichProdutosCatalogoProdutoCompra(
+    (baseProdutos || []).map((p) => enrichProdutoSmartSupply(p, ctx)),
+  );
+
+  return {
+    produtos: enriched,
+    salesVelocityMap: buildCatalogSalesVelocityMap(enriched, vendas90d || []),
+  };
+}
+
+/**
+ * Dados SMART SUPPLY com cache React Query.
+ * Com `catalogProdutos`, enriquece a lista do catálogo (filtros partilhados) em vez de refetch de produtos.
+ */
+export function useSmartSupplyData({ estoqueVirtual, enabled = true, catalogProdutos = null } = {}) {
+  const queryClient = useQueryClient();
+  const usesCatalogList = Array.isArray(catalogProdutos);
+
+  const produtosQuery = useProdutosAtivosCompraQuery({ enabled: enabled && !usesCatalogList });
+  const comprasQuery = usePedidosCompraSugestaoQuery({ enabled });
+  const cotacoesQuery = useCotacoesListQuery({ enabled });
+  const vendas90dQuery = usePedidosVenda90dQuery({ enabled });
+
+  const baseProdutos = usesCatalogList ? catalogProdutos : produtosQuery.data;
+  const hasProdutos = Array.isArray(baseProdutos);
   const hasVendas90d = vendas90dQuery.data != null;
   const hasComprasCtx = comprasQuery.data != null;
+  const hasCotacoes = Array.isArray(cotacoesQuery.data);
 
-  const { produtos, salesVelocityMap, cotacaoIndex } = useMemo(() => {
-    if (!hasProdutos) {
-      return {
-        produtos: [],
-        salesVelocityMap: {},
-        cotacaoIndex: EMPTY_MAP,
-      };
+  const metricsReady = hasVendas90d && hasComprasCtx;
+
+  const { produtos, salesVelocityMap } = useMemo(() => {
+    if (!enabled || !hasProdutos) {
+      return { produtos: [], salesVelocityMap: {} };
     }
-
-    const pendentePorProduto = hasComprasCtx
-      ? buildPendenteAprovadoFinanceiroPorProduto(
-        comprasQuery.data.pedidosAbertos,
-        comprasQuery.data.recebidosPorPedidoProduto || {},
-        {
-          embarques: comprasQuery.data.embarques,
-          pedidosParaEmbarque: comprasQuery.data.pedidosTodos,
-        },
-      )
-      : {};
-
-    const ctx = {
-      pendentePorProduto,
-      pedidos90d: hasVendas90d ? vendas90dQuery.data : [],
-      useVirtual: estoqueVirtual,
-    };
-
-    const enriched = enrichProdutosCatalogoProdutoCompra(
-      (produtosQuery.data || []).map((p) => enrichProdutoSmartSupply(p, ctx)),
-    );
-
-    const pedidos90d = hasVendas90d ? vendas90dQuery.data || [] : [];
-    const salesVelocityMap = hasVendas90d
-      ? buildCatalogSalesVelocityMap(enriched, pedidos90d)
-      : {};
-
-    const cotacaoIndex = Array.isArray(cotacoesQuery.data)
-      ? buildCotacoesAbertasPorProduto(cotacoesQuery.data)
-      : EMPTY_MAP;
-
-    return { produtos: enriched, salesVelocityMap, cotacaoIndex };
+    if (!metricsReady) {
+      return { produtos: baseProdutos, salesVelocityMap: {} };
+    }
+    return enrichList(baseProdutos, comprasQuery.data, vendas90dQuery.data, estoqueVirtual);
   }, [
+    enabled,
     hasProdutos,
-    hasComprasCtx,
-    hasVendas90d,
+    metricsReady,
+    baseProdutos,
     comprasQuery.data,
-    produtosQuery.data,
     vendas90dQuery.data,
-    cotacoesQuery.data,
     estoqueVirtual,
   ]);
 
-  const isLoading = !hasProdutos && produtosQuery.isLoading;
+  const cotacaoIndex = useMemo(() => {
+    if (!enabled || !hasCotacoes) return EMPTY_MAP;
+    return buildCotacoesAbertasPorProduto(cotacoesQuery.data);
+  }, [enabled, hasCotacoes, cotacoesQuery.data]);
+
+  const isLoading = enabled && !usesCatalogList && !hasProdutos && produtosQuery.isLoading;
 
   const isEnriching =
-    hasProdutos
-    && (!hasVendas90d || !hasComprasCtx || !Array.isArray(cotacoesQuery.data))
+    enabled
+    && hasProdutos
+    && !metricsReady
     && (comprasQuery.isFetching || vendas90dQuery.isFetching || cotacoesQuery.isFetching);
 
   const isFetching =
-    produtosQuery.isFetching
-    || comprasQuery.isFetching
-    || cotacoesQuery.isFetching
-    || vendas90dQuery.isFetching;
+    enabled
+    && (produtosQuery.isFetching
+      || comprasQuery.isFetching
+      || cotacoesQuery.isFetching
+      || vendas90dQuery.isFetching);
 
   const refresh = useCallback(async () => {
     await Promise.all([
