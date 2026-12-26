@@ -1,18 +1,11 @@
-import { getCatalogo4x3Row } from '@/lib/catalogo4x3Client';
-
 /**
- * Regra de negócio:
- * - Estrutura (árvore produto compra): todos os produtos activos.
- * - Nome / campos hierárquicos no Supabase e vitrine Excel: só SKUs no mapa 4×3 (sync --apply).
- * - Fora do mapa: mantém `nome` e H1–H5 do cadastro; só muda a forma de agrupar na árvore.
+ * Catálogo produto-compra: árvore e vitrine leem **apenas o Supabase**.
+ * Excel → `scripts/sync-catalogo-4x3-hierarquia-supabase.mjs` (ou equivalente) para carga em massa.
  */
-export function produtoNoMapaCatalogo4x3(produto) {
-  return Boolean(getCatalogo4x3Row(produto));
-}
 
 /**
  * Campos hierárquicos + nome (mesma regra que scripts/lib/catalogo4x3ProdutoEntityPatch.mjs).
- * H1–H3 = comp1–3 · H4 = linha · H5 = subcategoria · nome = novo_sku.
+ * H1–H3 = atributos compra · H4 = linha · H5 = subcategoria.
  */
 export function hierarchyPatchFromCatalogo4x3Row(row) {
   if (!row) return null;
@@ -33,19 +26,21 @@ export function hierarchyPatchFromCatalogo4x3Row(row) {
   };
 }
 
-/** Rótulo de vitrine: Excel só para SKUs no mapa; resto mantém `nome` do cadastro. */
+/** @deprecated Use presença de H1 no Supabase. */
+export function produtoNoMapaCatalogo4x3(produto) {
+  return Boolean(String(produto?.campo_hierarquico_1 ?? '').trim());
+}
+
+/** Rótulo de vitrine: `nome` do cadastro Supabase. */
 export function getCatalogProdutoCompraDisplayName(produto) {
-  const row = getCatalogo4x3Row(produto);
-  if (row?.novo_sku) return row.novo_sku;
-  if (row?.sku_atual) return row.sku_atual;
-  return produto?.nome || '—';
+  const nome = String(produto?.nome ?? '').trim();
+  return nome || produto?.codigo_interno || '—';
 }
 
 export function enrichProdutoCatalogoProdutoCompra(produto) {
-  const row = getCatalogo4x3Row(produto);
   return {
     ...produto,
-    _catalogo4x3: row || produto?._catalogo4x3 || null,
+    _catalogo4x3: null,
     nome_catalogo: getCatalogProdutoCompraDisplayName(produto),
   };
 }
