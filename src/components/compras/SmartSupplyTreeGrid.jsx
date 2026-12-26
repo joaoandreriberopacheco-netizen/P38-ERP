@@ -435,7 +435,6 @@ export default function SmartSupplyTreeGrid({
                           hierDepth={hierDepth}
                           showChevron={!leafGroup}
                           isExpanded={leafGroup ? true : isExpanded}
-                          showTierDot={isPrimeiroNivel}
                           showIcon={false}
                           leadingSlot={
                             groupLed && groupLed !== 'white' ? (
