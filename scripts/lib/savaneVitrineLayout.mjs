@@ -955,6 +955,59 @@ export function buildSavaneVitrineCss() {
       html:not(.savane-vitrine-desktop-ui) ${s} .savane-vitrine-grid-card-title {
         font-size: 0.72rem;
       }
+      html:not(.savane-vitrine-desktop-ui) ${s} .savane-vitrine-mount.is-grid-view.is-grid-mobile-feed .savane-vitrine-grid {
+        padding: 0 0 calc(64px + env(safe-area-inset-bottom, 0px));
+        -webkit-overflow-scrolling: touch;
+      }
+      html:not(.savane-vitrine-desktop-ui) ${s} .savane-vitrine-mount.is-grid-mobile-feed .savane-vitrine-grid-inner {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        width: 100%;
+        max-width: 100%;
+      }
+      html:not(.savane-vitrine-desktop-ui) ${s} .savane-vitrine-mount.is-grid-mobile-feed .savane-vitrine-grid-card {
+        display: block;
+        position: relative;
+        width: 100%;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+        contain-intrinsic-size: auto 180px;
+      }
+      html:not(.savane-vitrine-desktop-ui) ${s} .savane-vitrine-mount.is-grid-mobile-feed .savane-vitrine-grid-card:active {
+        transform: none;
+        opacity: 0.94;
+      }
+      html:not(.savane-vitrine-desktop-ui) ${s} .savane-vitrine-mount.is-grid-mobile-feed .savane-vitrine-grid-card-thumb {
+        width: 100%;
+        aspect-ratio: var(--grid-feed-aspect, 2 / 1);
+        background: #f4f4f2;
+      }
+      html:not(.savane-vitrine-desktop-ui) ${s} .savane-vitrine-mount.is-grid-mobile-feed .savane-vitrine-grid-card-body {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 2;
+        padding: 26px 12px 10px;
+        border: none;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(0, 0, 0, 0.58) 100%);
+        pointer-events: none;
+      }
+      html:not(.savane-vitrine-desktop-ui) ${s} .savane-vitrine-mount.is-grid-mobile-feed .savane-vitrine-grid-card-meta,
+      html:not(.savane-vitrine-desktop-ui) ${s} .savane-vitrine-mount.is-grid-mobile-feed .savane-vitrine-grid-card-row {
+        display: none;
+      }
+      html:not(.savane-vitrine-desktop-ui) ${s} .savane-vitrine-mount.is-grid-mobile-feed .savane-vitrine-grid-card-title {
+        margin: 0;
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: #fff;
+        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+        line-height: 1.25;
+      }
       html:not(.savane-vitrine-desktop-ui) ${s} {
         --savane-vitrine-h-snap: 440ms;
       }
@@ -4829,7 +4882,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       const mount = document.getElementById('savane-vitrine-mount');
       const gridEl = document.getElementById('savane-vitrine-grid');
       const gridBtn = document.getElementById('savane-vitrine-grid-toggle');
-      mount?.classList.remove('is-grid-view');
+      mount?.classList.remove('is-grid-view', 'is-grid-mobile-feed');
       if (gridBtn) gridBtn.setAttribute('aria-pressed', 'false');
       if (savaneVitrineUiMode === 'grid') savaneVitrineUiMode = 'vitrine';
       const showToggle = savaneVitrineVisible.length >= SAVANE_VITRINE_GRID_MIN;
@@ -4906,6 +4959,51 @@ export function buildSavaneVitrineClientJs(opts = {}) {
           if (img.complete) savaneVitrineApplyThumbWindow(img);
         });
       });
+    }
+
+    function savaneVitrineGridFeedFormatRaw() {
+      if (savaneVitrineFormatoFilter) return savaneVitrineFormatoFilter;
+      const keys = new Set();
+      savaneVitrineVisible.forEach((item) => {
+        const raw = item?.filter_fmt || item?.formato;
+        if (raw) keys.add(savaneVitrineFormatKey(raw));
+      });
+      if (keys.size === 1) return [...keys][0];
+      return savaneVitrineVisible[0]?.filter_fmt || savaneVitrineVisible[0]?.formato || '';
+    }
+
+    function savaneVitrineGridUsesMobileFeed() {
+      if (savaneVitrineIsDesktopVitrine() || savaneVitrineUiMode !== 'grid') return false;
+      if (!savaneVitrineFormatoFilter) {
+        const keys = new Set();
+        savaneVitrineVisible.forEach((item) => {
+          const raw = item?.filter_fmt || item?.formato;
+          if (raw) keys.add(savaneVitrineFormatKey(raw));
+        });
+        if (keys.size > 1) return false;
+      }
+      const fmt = savaneVitrineGridFeedFormatRaw();
+      const meta = savaneVitrineFormatAspectMeta(fmt);
+      if (meta.square) return false;
+      const sides = savaneVitrineFormatoSidesFromItem(fmt);
+      if (!sides) return false;
+      const ratio = Math.max(sides.w, sides.h) / Math.min(sides.w, sides.h);
+      return ratio > 1.12;
+    }
+
+    function savaneVitrineSyncGridMobileFeedChrome() {
+      const mount = document.getElementById('savane-vitrine-mount');
+      const grid = document.getElementById('savane-vitrine-grid');
+      const inner = grid?.querySelector('.savane-vitrine-grid-inner');
+      const feed = savaneVitrineGridUsesMobileFeed();
+      mount?.classList.toggle('is-grid-mobile-feed', feed);
+      if (feed && inner) {
+        const fmt = savaneVitrineGridFeedFormatRaw();
+        const meta = savaneVitrineFormatAspectMeta(fmt);
+        inner.style.setProperty('--grid-feed-aspect', meta.aspect || '2 / 1');
+      } else if (inner) {
+        inner.style.removeProperty('--grid-feed-aspect');
+      }
     }
 
     function savaneVitrineGridCardHtml(item, idx) {
@@ -5000,6 +5098,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         savaneVitrineGridShowCount = next;
         if (savaneVitrineGridShowCount >= total && sentinel) sentinel.remove();
         savaneVitrineBindThumbWindowImgs(inner);
+        savaneVitrineSyncGridMobileFeedChrome();
         inner.querySelectorAll('img').forEach((img) => {
           if (img.complete) savaneVitrineApplyGridThumb(img);
         });
@@ -5020,6 +5119,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
           ? '<div class="savane-vitrine-grid-sentinel" aria-hidden="true"></div>'
           : '';
       grid.innerHTML = '<div class="savane-vitrine-grid-inner">' + cards.join('') + tail + '</div>';
+      savaneVitrineSyncGridMobileFeedChrome();
       savaneVitrineBindGridVirtualScroll();
       savaneVitrineBindGridClick(grid);
       savaneVitrineBindThumbWindowImgs(grid);
