@@ -83,6 +83,7 @@ function ProdutosHeader({
   catalogTitle = 'Catálogo',
   catalogSubtitle,
   hideGroupTreeByCategory = false,
+  hideColumnSelector = false,
   hierarchyMode = 'cadastro',
 }) {
   const useCamadasLevel = hierarchyMode === 'produto-compra' || hierarchyMode === '4x3';
@@ -434,15 +435,17 @@ function ProdutosHeader({
                 </span>
               )}
             </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              className={cn('h-10 w-10 flex-shrink-0', PRODUTOS_ICON_BTN)}
-              onClick={() => setIsColumnSelectorOpen(true)}
-              title="Colunas"
-            >
-              <Columns className="w-4 h-4 text-muted-foreground" />
-            </Button>
+            {!hideColumnSelector ? (
+              <Button
+                variant="ghost"
+                size="icon"
+                className={cn('h-10 w-10 flex-shrink-0', PRODUTOS_ICON_BTN)}
+                onClick={() => setIsColumnSelectorOpen(true)}
+                title="Colunas"
+              >
+                <Columns className="w-4 h-4 text-muted-foreground" />
+              </Button>
+            ) : null}
           </div>
         </div>
 
