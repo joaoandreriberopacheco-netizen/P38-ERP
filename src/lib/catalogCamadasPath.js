@@ -1,3 +1,5 @@
+import { resolveTintaSkuLayersForPath } from '@/lib/catalogTintaTreePath';
+
 /** Caminho «4» — classificação (de cima). */
 export const CATALOG_CAMADAS_4 = Object.freeze([
   { level: 1, key: 'etapa', label: 'Etapa', short: 'E' },
@@ -58,13 +60,18 @@ export function resolveCatalogCamadasPath(produto) {
     produto?.catalogo_categoria || produto?.categoria_nome || '(sem categoria)',
   );
 
+  const tintaLayers = resolveTintaSkuLayersForPath(produto);
+  const comp1 = tintaLayers?.h1 ?? label(h1);
+  const comp2 = tintaLayers?.h2 ?? label(produto?.campo_hierarquico_2);
+  const comp3 = tintaLayers?.h3 ?? label(produto?.campo_hierarquico_3);
+
   return [
     etapa,
     categoriaCatalogo,
     label(produto?.campo_hierarquico_5),
     label(produto?.campo_hierarquico_4),
-    label(h1),
-    label(produto?.campo_hierarquico_2),
-    label(produto?.campo_hierarquico_3),
+    comp1,
+    comp2,
+    comp3,
   ];
 }
