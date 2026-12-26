@@ -17,7 +17,7 @@ import ProdutosNumericMetricFilter from '@/components/produtos/ProdutosNumericMe
 import HierarquiaPortalEntry from '@/components/hierarquia-portal/HierarquiaPortalEntry';
 import ModeloCatalogoEntry from '@/components/modelo-catalogo/ModeloCatalogoEntry';
 import CadastroProdutoV2Entry from '@/components/cadastro-produto-v2/CadastroProdutoV2Entry';
-import { LevelControl } from '@/components/produtos/treegrid/TreeGrid';
+import { LevelControl, CatalogCamadasLevelControl } from '@/components/produtos/treegrid/TreeGrid';
 import ProdutosTreeByCategoryToggle from '@/components/produtos/ProdutosTreeByCategoryToggle';
 import ProdutosMobileFiltersSheet from '@/components/produtos/ProdutosMobileFiltersSheet';
 import { useCompactShell } from '@/hooks/use-breakpoint';
@@ -83,7 +83,9 @@ function ProdutosHeader({
   catalogTitle = 'Catálogo',
   catalogSubtitle,
   hideGroupTreeByCategory = false,
+  hierarchyMode = 'cadastro',
 }) {
+  const useCamadasLevel = hierarchyMode === 'produto-compra' || hierarchyMode === '4x3';
   const isMobileLayout = useCompactShell();
   const quantidadeOperador = filters.quantidadeOperador || 'all';
 
@@ -450,9 +452,13 @@ function ProdutosHeader({
             <div className="grid grid-cols-4 gap-2 min-w-0">
               <div className={cn('col-span-2 flex items-center gap-2 px-3 h-9 min-w-0', PRODUTOS_FILTER_PANEL)}>
                 <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground flex-shrink-0">
-                  Nível TreeGrid
+                  {useCamadasLevel ? 'Camada' : 'Nível TreeGrid'}
                 </span>
-                <LevelControl level={treeLevel} onChange={setTreeLevel} />
+                {useCamadasLevel ? (
+                  <CatalogCamadasLevelControl level={treeLevel} onChange={setTreeLevel} />
+                ) : (
+                  <LevelControl level={treeLevel} onChange={setTreeLevel} />
+                )}
               </div>
               {!hideGroupTreeByCategory && (
               <div className={cn('col-span-2 flex items-center gap-2 px-3 h-9 min-w-0', PRODUTOS_FILTER_PANEL)}>

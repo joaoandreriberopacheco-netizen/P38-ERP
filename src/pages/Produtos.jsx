@@ -1639,9 +1639,10 @@ function ProdutosPageContent({ hierarchyMode = 'cadastro' } = {}) {
       hierarchyMode === '4x3'
         ? 'Drill ETAPA → LINHA → produto compra → SKU (Excel)'
         : hierarchyMode === 'produto-compra'
-          ? 'Produto compra → atributos → SKU (mapa Excel no Supabase)'
+          ? 'Etapa → … → Linha → produto compra → atributos → SKU'
           : undefined,
     hideGroupTreeByCategory: hierarchyMode === '4x3' || hierarchyMode === 'produto-compra',
+    hierarchyMode,
     estoqueVirtualCarregando: estoqueVirtualAtivo && pendenteEstoqueCarregando,
     estoqueVirtualErro: estoqueVirtualAtivo && pendenteEstoqueErro,
     onClearFilters: handleClearCatalogFilters,

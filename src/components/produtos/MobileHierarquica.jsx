@@ -942,15 +942,17 @@ export default function MobileHierarquica({ produtos, onEdit, groupByCategory = 
     [catalogFilters]
   );
 
+  const camadasTree = hierarchyMode === 'produto-compra' || hierarchyMode === '4x3';
+
   // Reinicia expansão só quando filtros/hierarquia mudam — não a cada rebuild por ABCD/IEP ou preços.
   useEffect(() => {
     const level = flatList ? TREE_GRID_EXPAND_ALL_LEVEL : masterLevel;
     setExpandedKeys(
-      resolveExpandedKeysForMasterLevel(tree, level, effectiveGroupByCategory),
+      resolveExpandedKeysForMasterLevel(tree, level, effectiveGroupByCategory, { camadasTree }),
     );
     const scrollEl = scrollElement;
     if (scrollEl) scrollEl.scrollTop = 0;
-  }, [produtosStructureSig, effectiveGroupByCategory, masterLevel, groupAnalysisSig, scrollElement, tree, flatList]);
+  }, [produtosStructureSig, effectiveGroupByCategory, masterLevel, groupAnalysisSig, scrollElement, tree, flatList, camadasTree]);
 
   useEffect(() => {
     onExpandedKeysChange?.(expandedKeys);
@@ -1017,12 +1019,14 @@ export default function MobileHierarquica({ produtos, onEdit, groupByCategory = 
 
   const handleExpandAll = useCallback(() => {
     pendingScrollRestoreRef.current = scrollElement?.scrollTop ?? 0;
-    setExpandedKeys(resolveExpandedKeysForMasterLevel(tree, TREE_GRID_EXPAND_ALL_LEVEL, groupByCategory));
-  }, [tree, groupByCategory, scrollElement]);
+    setExpandedKeys(
+      resolveExpandedKeysForMasterLevel(tree, TREE_GRID_EXPAND_ALL_LEVEL, groupByCategory, { camadasTree }),
+    );
+  }, [tree, groupByCategory, scrollElement, camadasTree]);
 
   const handleCollapseAll = useCallback(() => {
     pendingScrollRestoreRef.current = scrollElement?.scrollTop ?? 0;
-    setExpandedKeys(resolveExpandedKeysForMasterLevel(tree, 1, groupByCategory));
+    setExpandedKeys(resolveExpandedKeysForMasterLevel(tree, 1, groupByCategory, { camadasTree }));
   }, [tree, groupByCategory, scrollElement]);
 
   if (produtos.length === 0) {
