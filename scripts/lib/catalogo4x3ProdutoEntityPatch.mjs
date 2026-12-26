@@ -116,10 +116,9 @@ export function produtoPatchFromCatalogo4x3Row(row, ctx = {}) {
 }
 
 export function patchDiffers(existing, patch) {
+  // `catalogo_etapa` / `catalogo_categoria` não são colunas em `produto` (só tags + H1–H5).
   const scalarKeys = [
     'nome',
-    'catalogo_etapa',
-    'catalogo_categoria',
     'campo_hierarquico_1',
     'campo_hierarquico_2',
     'campo_hierarquico_3',
