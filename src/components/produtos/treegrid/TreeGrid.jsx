@@ -45,7 +45,7 @@ import { LevelControl, CatalogCamadasLevelControl, SmartSupplyLevelControl } fro
 import { getCatalogRowDisplayName } from '@/lib/catalogRowDisplay';
 import {
   annotateSkuRowsWithParentGroup,
-  catalogSkuResidualLabel,
+  catalogTreeGridSkuDisplayName,
   usesCatalogSkuResidualLabels,
 } from '@/lib/catalogSkuComposition';
 
@@ -501,10 +501,8 @@ const GroupRow = React.memo(function GroupRow({ row, isExpanded, onToggle, activ
 });
 
 function catalogRowLabel(produto, hierarchyMode, row) {
-  if (usesCatalogSkuResidualLabels(hierarchyMode) && row?.type === 'sku') {
-    return catalogSkuResidualLabel(produto, row._parentGroupLabel, getCatalogRowDisplayName(produto, hierarchyMode));
-  }
-  return getCatalogRowDisplayName(produto, hierarchyMode);
+  const full = getCatalogRowDisplayName(produto, hierarchyMode);
+  return catalogTreeGridSkuDisplayName(produto, row, hierarchyMode, full);
 }
 
 // ── Linha de SKU ───────────────────────────────────────────────────────────────

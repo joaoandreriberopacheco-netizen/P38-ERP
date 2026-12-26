@@ -16,7 +16,7 @@ import {
 import { getCatalogProdutoCompraDisplayName } from '@/lib/catalogProdutoCompraHierarchy';
 import {
   annotateSkuRowsWithParentGroup,
-  catalogSkuResidualLabel,
+  catalogTreeGridSkuDisplayName,
   usesCatalogSkuResidualLabels,
 } from '@/lib/catalogSkuComposition';
 import {
@@ -577,15 +577,14 @@ const SkuCard = React.memo(function SkuCard({ row, onEdit, onOpenPricing, catalo
               )}
             </div>
             <CatalogoMobileDescBlock
-              nome={
-                usesCatalogSkuResidualLabels(hierarchyMode)
-                  ? catalogSkuResidualLabel(
-                      p,
-                      row._parentGroupLabel,
-                      p.nome_catalogo || getCatalogProdutoCompraDisplayName(p),
-                    )
-                  : p.nome
-              }
+              nome={catalogTreeGridSkuDisplayName(
+                p,
+                row,
+                hierarchyMode,
+                hierarchyMode === 'cadastro'
+                  ? p.nome
+                  : p.nome_catalogo || getCatalogProdutoCompraDisplayName(p),
+              )}
               tier={tier}
             />
             <CatalogoMobileTabulatedValues produto={p} catalogStockContext={catalogStockContext} className="mt-0.5" />
