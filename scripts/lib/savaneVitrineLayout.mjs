@@ -1141,15 +1141,16 @@ export function buildSavaneVitrineCss() {
       background: #fff;
     }
     html.savane-vitrine-desktop-ui ${s} .savane-vitrine-grid-inner {
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 28px 12px;
-      max-width: 1680px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 32px 16px;
+      max-width: 1560px;
       margin: 0 auto;
       width: 100%;
     }
-    @media (max-width: 1280px) {
+    @media (min-width: 1500px) {
       html.savane-vitrine-desktop-ui ${s} .savane-vitrine-grid-inner {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        max-width: 1680px;
       }
     }
     @media (max-width: 1024px) {
@@ -1220,7 +1221,10 @@ export function buildSavaneVitrineCss() {
     }
     html.savane-vitrine-desktop-ui ${s} .savane-vitrine-grid-card-thumb {
       padding: 0;
-      background: #f4f4f2;
+      background: #f5f5f3;
+      aspect-ratio: 3 / 4;
+      width: 100%;
+      min-height: 0;
     }
     html.savane-vitrine-desktop-ui ${s} .savane-vitrine-grid-card-thumb img {
       transition: opacity 0.22s ease;
@@ -1229,8 +1233,8 @@ export function buildSavaneVitrineCss() {
       display: flex;
       align-items: center;
       justify-content: center;
-      width: auto;
-      height: auto;
+      width: 100%;
+      height: 100%;
       max-width: 100%;
       margin: 0 auto;
     }
@@ -1264,6 +1268,15 @@ export function buildSavaneVitrineCss() {
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
+    }
+    ${s} .savane-vitrine-grid-card-meta {
+      margin: 0 0 4px;
+      font-size: 0.6875rem;
+      font-weight: 400;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #6b6b6b;
+      line-height: 1.3;
     }
     html.savane-vitrine-desktop-ui ${s} .savane-vitrine-grid-card-title {
       font-weight: 400;
@@ -2686,14 +2699,19 @@ export function buildSavaneVitrineClientJs(opts = {}) {
     function savaneVitrineGridThumbBox(host) {
       const card = host.closest('.savane-vitrine-grid-card');
       const desk = savaneVitrineIsDesktopVitrine();
-      let colW = card?.getBoundingClientRect().width || 0;
-      if (colW < 24 && card) colW = card.clientWidth || 0;
-      const span2 = card?.classList.contains('is-grid-span-2') && desk;
-      const colGap = 12;
-      if (span2 && colW > 0) colW = colW * 2 + colGap;
-      const pad = desk ? 4 : 14;
-      const maxW = Math.max(40, Math.round(colW - pad));
-      const maxH = desk ? (span2 ? 156 : 164) : 128;
+      const thumb = host.classList.contains('savane-vitrine-grid-card-thumb')
+        ? host
+        : host.closest('.savane-vitrine-grid-card-thumb');
+      const rect = thumb?.getBoundingClientRect();
+      let maxW = Math.max(48, Math.round(rect?.width || thumb?.clientWidth || 0));
+      let maxH = Math.max(48, Math.round(rect?.height || thumb?.clientHeight || 0));
+      if (maxW < 56 && card) maxW = Math.max(48, Math.round(card.clientWidth || 0));
+      if (maxH < 56 && maxW > 0 && desk) maxH = Math.round((maxW * 4) / 3);
+      if (!desk) {
+        const pad = 14;
+        maxW = Math.max(40, maxW - pad);
+        maxH = 128;
+      }
       return { w: maxW, h: maxH, square: false };
     }
 
@@ -2923,11 +2941,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       const ratio = arW / Math.max(1, arH);
       const desk = savaneVitrineIsDesktopVitrine();
       card?.classList.remove('is-grid-wide', 'is-grid-span-2');
-      if (!desk) {
-        if (ratio >= 1.48) card?.classList.add('is-grid-wide');
-      } else if (ratio >= 1.32) {
-        card?.classList.add('is-grid-span-2');
-      }
+      if (!desk && ratio >= 1.48) card?.classList.add('is-grid-wide');
       host.style.removeProperty('--grid-photo-aspect');
       savaneVitrineApplyExhibitFit(img, frame, { forceTurn: turn, box: savaneVitrineGridThumbBox(host) });
       host.classList.add('is-thumb-window-lit');
@@ -3439,6 +3453,57 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       if (u.includes('thumb-trim/')) score -= 90;
       if (u.endsWith('.webp')) score -= 5;
       return score;
+    }
+
+    /** Grelha (tipo Uniqlo): bytes baixos — evita _original na PLP. */
+    function savaneVitrineScoreGridUrl(url) {
+      const u = String(url || '').toLowerCase();
+      if (!u) return -999;
+      let score = 0;
+      if (u.startsWith('data:image/')) score += 220;
+      if (u.includes('_original')) score -= 180;
+      if (u.includes('-f1-') || u.includes('f1-')) score += 90;
+      if (u.includes('-baixa-')) score += 85;
+      if (u.includes('-site-')) score += 55;
+      if (u.includes('-alta-')) score += 15;
+      if (u.includes('/ambients/')) score -= 80;
+      if (u.includes('thumb-trim/')) score -= 40;
+      if (u.endsWith('.webp')) score += 20;
+      if (u.endsWith('.jpg') || u.endsWith('.jpeg')) score += 12;
+      return score;
+    }
+
+    function savaneVitrineGridImageForItem(item) {
+      if (!item) return '';
+      if (item.thumb_card_src) return String(item.thumb_card_src);
+      const ranked = savaneVitrineCollectFaceUrls(item)
+        .map((url) => ({ url, score: savaneVitrineScoreGridUrl(url) }))
+        .sort((a, b) => b.score - a.score);
+      const face = ranked[0]?.score > -100 ? ranked[0].url : '';
+      if (typeof loadPdfThumbs === 'function') {
+        const thumbs = loadPdfThumbs();
+        const candidates = [face, item.imagem_url, ...ranked.map((r) => r.url)].filter(Boolean);
+        for (const key of candidates) {
+          const data = thumbs[key];
+          if (data && String(data).startsWith('data:image/')) return data;
+        }
+      }
+      if (face) return face;
+      return savaneVitrineImageForItem(item);
+    }
+
+    function savaneVitrineGridImgTag(item, idx) {
+      const src = savaneVitrineGridImageForItem(item);
+      if (!src) return '';
+      const desk = savaneVitrineIsDesktopVitrine();
+      const eagerLimit = desk ? 10 : 4;
+      const eager = idx < eagerLimit;
+      const attrs =
+        ' loading="' +
+        (eager ? 'eager' : 'lazy') +
+        '" decoding="async"' +
+        (eager && idx < (desk ? 5 : 2) ? ' fetchpriority="high"' : '');
+      return '<img src="' + esc(src) + '" alt=""' + attrs + ' />';
     }
 
     function savaneVitrineCollectFaceUrls(item) {
@@ -4493,6 +4558,9 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       const gridBtn = document.getElementById('savane-vitrine-grid-toggle');
       const dock = document.getElementById('savane-vitrine-dock');
       if (!mount || !gridEl || !savaneVitrineVisible.length) return;
+      if (typeof ensurePdfThumbsCatalogLoaded === 'function') {
+        ensurePdfThumbsCatalogLoaded().catch(() => {});
+      }
       document.documentElement.classList.remove('savane-vitrine-ui-classic');
       mount.hidden = false;
       gridEl.hidden = false;
@@ -4590,27 +4658,27 @@ export function buildSavaneVitrineClientJs(opts = {}) {
     }
 
     function savaneVitrineGridCardHtml(item, idx) {
-      const src = savaneVitrineImageForItem(item);
       const title = typeof itemTitulo === 'function' ? itemTitulo(item) : '';
       const fab =
         typeof catalogCodigoFabricante === 'function' ? String(catalogCodigoFabricante(item) || '') : '';
       const precoHtml = typeof fmtPrecoHtml === 'function' ? fmtPrecoHtml(item.preco_m2) : '—';
       const active = idx === savaneVitrineFocusIdx ? ' is-active' : '';
       const itemFmt = esc(item.filter_fmt || item.formato || savaneVitrineFormatoFilter || '');
+      const fmtLabel = esc(String(item.formato || item.filter_fmt || savaneVitrineFormatoFilter || '').toUpperCase());
+      const metaBits = [fmtLabel, fab ? esc(fab) : ''].filter(Boolean).join(' · ');
       return (
         '<button type="button" class="savane-vitrine-grid-card' + active + '" data-idx="' + idx + '">' +
         '<div class="savane-vitrine-grid-card-thumb" data-fmt-key="' +
         itemFmt +
         '">' +
         '<div class="savane-vitrine-grid-photo-frame">' +
-        (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async" />' : '') +
+        savaneVitrineGridImgTag(item, idx) +
         '</div></div><div class="savane-vitrine-grid-card-body">' +
+        (metaBits ? '<p class="savane-vitrine-grid-card-meta">' + metaBits + '</p>' : '') +
         '<p class="savane-vitrine-grid-card-title">' +
         esc(title) +
         '</p><div class="savane-vitrine-grid-card-row">' +
-        '<span class="savane-vitrine-grid-card-ref">' +
-        (fab ? esc(fab) : '') +
-        '</span><span class="savane-vitrine-grid-card-price">' +
+        '<span class="savane-vitrine-grid-card-price">' +
         precoHtml +
         '</span></div></div></button>'
       );
