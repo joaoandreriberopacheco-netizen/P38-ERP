@@ -45,6 +45,8 @@ export const p38Keys = {
   ],
   dashboardEstoqueMovimentosHoje: (hojeKey) => [...p38Keys.all, 'dashboard', 'estoque', 'movimentos-hoje', hojeKey],
   pedidosCompraSugestao: () => [...p38Keys.all, 'pedidos-compra', 'sugestao-estoque'],
+  produtosAtivosCompra: () => [...p38Keys.all, 'produto', 'ativos-compra'],
+  cotacoes: (sort = '-created_date') => [...p38Keys.all, 'cotacao', 'list', sort],
   pedidosCompraGestaoInicial: () => [...p38Keys.all, 'pedidos-compra', 'gestao-inicial'],
   produtosAtivosPdv: () => [...p38Keys.all, 'produto', 'ativos-pdv'],
   clientesPdv: () => [...p38Keys.all, 'terceiro', 'clientes-pdv'],

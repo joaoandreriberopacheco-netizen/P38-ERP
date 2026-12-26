@@ -33,6 +33,8 @@ import {
   writePedidosCompraGestaoWarmCache,
 } from '@/lib/pedidosCompraGestaoWarmCache';
 import { fetchProdutosPdvCatalogo, searchClientesPdv } from '@/lib/fetchPdvCatalogo';
+import { fetchProdutosAtivos } from '@/lib/fetchProdutosAtivos';
+import { fetchPedidosCompraParaSugestaoEstoque } from '@/lib/fetchPedidosCompraParaSugestaoEstoque';
 import { readCatalogoAnotacaoVersion, readComprasAnotacaoResumo } from '@/lib/p38AnotacaoApi';
 
 const entityQueryDefaults = {
@@ -114,6 +116,40 @@ export function useProdutosListQuery(options = {}) {
     queryKey: enrichIep ? [...p38Keys.produtos(sort), 'iep-enriched'] : p38Keys.produtos(sort),
     queryFn: () => fetchProdutosList(sort),
     ...entityQueryDefaults,
+    ...rest,
+  });
+}
+
+/** SMART SUPPLY / sugestão — todos os produtos ativos (paginado). */
+export function useProdutosAtivosCompraQuery(options = {}) {
+  return useQuery({
+    queryKey: p38Keys.produtosAtivosCompra(),
+    queryFn: () => fetchProdutosAtivos(),
+    staleTime: P38_STALE_TIME,
+    gcTime: P38_GC_TIME,
+    ...options,
+  });
+}
+
+/** Pedidos de compra + embarques para estoque virtual (partilhado com dashboard). */
+export function usePedidosCompraSugestaoQuery(options = {}) {
+  return useQuery({
+    queryKey: p38Keys.pedidosCompraSugestao(),
+    queryFn: () => fetchPedidosCompraParaSugestaoEstoque(base44),
+    staleTime: P38_STALE_TIME,
+    gcTime: P38_GC_TIME,
+    ...options,
+  });
+}
+
+export function useCotacoesListQuery(options = {}) {
+  const sort = options.sort ?? '-created_date';
+  const { sort: _sort, ...rest } = options;
+  return useQuery({
+    queryKey: p38Keys.cotacoes(sort),
+    queryFn: () => base44.entities.Cotacao.list(sort),
+    staleTime: P38_STALE_TIME,
+    gcTime: P38_GC_TIME,
     ...rest,
   });
 }
