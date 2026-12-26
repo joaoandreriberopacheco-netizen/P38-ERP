@@ -36,7 +36,6 @@ export const PAGINAS_ALIASES_PERMISSAO = {
   TemplatesCompra: 'PedidosCompra',
   HubLogistico: 'ItinerarioFluvial',
   Compras: 'PedidosCompra',
-  SugestoesCompra: 'Produtos',
 
   // Conferência de entrada
   ConferenciaEditor: 'ConferenciaEntrada',

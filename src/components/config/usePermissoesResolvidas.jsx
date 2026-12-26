@@ -22,7 +22,7 @@ import {
 import {
   LayoutDashboard, House, Monitor, Banknote, TrendingUp, Package,
   DollarSign, BookOpen, Settings, ShoppingCart, Warehouse, Truck, ClipboardPenLine,
-  Users, TrendingDown, FileText, PackageSearch, Ship,
+  Users, TrendingDown, Lightbulb, FileText, PackageSearch, Ship,
   ScanLine, ClipboardList, Tags, Upload, CheckSquare, Search, Activity,
   ArrowLeftRight, CreditCard, Clock, Wallet, ReceiptText, AlertCircle, Repeat2, CalendarClock, Target, LineChart,
   Sparkles, Heart,
@@ -194,8 +194,15 @@ export const ALL_MENU_ITEMS = [
       p?.estoque?.compras_ativo ||
       p?.estoque?.compras?.cotacoes ||
       p?.estoque?.compras?.pedidos ||
-      p?.estoque?.compras?.conferencia,
+      p?.estoque?.compras?.conferencia ||
+      p?.estoque?.compras?.sugestoes,
     submenu: [
+      {
+        name: 'SMART SUPPLY',
+        page: 'SugestoesCompra',
+        icon: Lightbulb,
+        permissaoCheck: (p) => p?.estoque?.compras?.sugestoes === true
+      },
       {
         name: 'Cotações',
         page: 'Cotacoes',

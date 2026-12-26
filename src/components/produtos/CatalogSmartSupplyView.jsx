@@ -36,6 +36,7 @@ function buildCotacaoItemFromProduto(produto, qtdBaseEfetiva, qtdSugeridaSistema
 }
 
 /**
+ * @deprecated Smart Supply voltou à página `SugestoesCompra` — não usar no catálogo.
  * Vista Smart Supply dentro do catálogo — mesma árvore 7 camadas + colunas de reposição.
  */
 export default function CatalogSmartSupplyView({
