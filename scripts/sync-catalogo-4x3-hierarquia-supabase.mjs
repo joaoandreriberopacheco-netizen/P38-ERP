@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Sincroniza entidade `produto` (campos do formulário) a partir do mapa Excel 4×3.
- * Apenas SKUs presentes no JSON; o resto do cadastro não é alterado.
+ * Grava no Supabase nome + hierarquia + categoria (campos do formulário) — só SKUs do Excel.
+ * A árvore «produto compra» no app aplica-se a todos; este script não mexe nos demais produtos.
  *
  *   node scripts/sync-catalogo-4x3-hierarquia-supabase.mjs [--xlsx <path>]
  *   node scripts/sync-catalogo-4x3-hierarquia-supabase.mjs --apply
