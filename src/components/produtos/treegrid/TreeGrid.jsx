@@ -43,6 +43,7 @@ import {
 import { aggregateCatalogEstoqueExibicao, resolveCatalogEstoqueExibicao } from '@/lib/catalogEstoqueVirtual';
 import { LevelControl } from './LevelControl';
 import { getCatalogo4x3DisplayName, getCatalogo4x3Subtitle } from '@/lib/catalogo4x3Client';
+import { getCatalogProdutoCompraDisplayName } from '@/lib/catalogProdutoCompraHierarchy';
 
 export { LevelControl };
 
@@ -499,6 +500,9 @@ function catalogRowLabel(produto, hierarchyMode) {
   if (hierarchyMode === '4x3') {
     return produto?.nome_catalogo || getCatalogo4x3DisplayName(produto);
   }
+  if (hierarchyMode === 'produto-compra') {
+    return produto?.nome_catalogo || getCatalogProdutoCompraDisplayName(produto);
+  }
   return produto?.nome;
 }
 
@@ -556,7 +560,8 @@ export default function TreeGrid({ produtos, onEdit, onDelete, visibleColumns = 
   const pendingScrollRestoreRef = useRef(null);
   const [containerWidth, setContainerWidth] = useState(0);
 
-  const effectiveGroupByCategory = hierarchyMode === '4x3' ? false : groupByCategory;
+  const effectiveGroupByCategory =
+    hierarchyMode === '4x3' || hierarchyMode === 'produto-compra' ? false : groupByCategory;
   const rawTree = useCatalogTreeGrid(produtos, { groupByCategory: effectiveGroupByCategory, hierarchyMode });
   const tree = useMemo(
     () =>

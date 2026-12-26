@@ -150,6 +150,7 @@
     "export:conta-azul": "node scripts/export-catalogo-conta-azul.mjs",
     "portal:excel-manifest": "node scripts/build-portal-excel-manifest.mjs",
     "catalogo:4x3-client-manifest": "node scripts/build-catalogo-4x3-client-manifest.mjs",
+    "sync:catalogo-4x3-hierarquia": "node scripts/sync-catalogo-4x3-hierarquia-supabase.mjs",
     "turbocharger:generate": "node scripts/generate-p38-turbocharger.mjs",
     "turbocharger:generate:full": "node scripts/generate-p38-turbocharger.mjs --with-supabase",
     "modelo:seed-ceramica": "node scripts/seed-modelo-catalogo-ceramica.mjs",

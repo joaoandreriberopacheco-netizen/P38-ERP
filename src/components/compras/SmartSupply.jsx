@@ -26,6 +26,7 @@ import {
 } from '@/lib/smartSupplyCotacaoIndex';
 import { mergeCotacaoItemsByProduct } from '@/lib/cotacaoExpressUtils';
 import { buildCatalogSalesVelocityMap } from '@/lib/catalogSalesVelocity';
+import { enrichProdutosCatalogoProdutoCompra } from '@/lib/catalogProdutoCompraHierarchy';
 import { buildSnapshotExibicaoComercial, resolveCommercialDisplay } from '@/lib/productUnits';
 import { readPortalSupplyBridge } from '@/lib/hierarquiaPortal/portalSupplyBridge';
 import { SMART_SUPPLY_SUBTITLE, SMART_SUPPLY_TITLE } from '@/config/smartSupplyFlags';
@@ -121,7 +122,9 @@ export default function SmartSupply() {
         pedidos90d,
         useVirtual: estoqueVirtual,
       };
-      const enriched = (prods || []).map((p) => enrichProdutoSmartSupply(p, ctx));
+      const enriched = enrichProdutosCatalogoProdutoCompra(
+        (prods || []).map((p) => enrichProdutoSmartSupply(p, ctx)),
+      );
       setProdutos(enriched);
       setSalesVelocityMap(buildCatalogSalesVelocityMap(enriched, pedidos90d || []));
       setCotacaoIndex(buildCotacoesAbertasPorProduto(cotacoes));

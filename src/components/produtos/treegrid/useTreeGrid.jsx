@@ -311,6 +311,51 @@ export function buildTree4x3(produtos) {
   return root;
 }
 
+/** produto compra (H1) → atributos (H2, H3) → SKU; H4/H5 só no rótulo de vitrine. */
+export function buildTreeProdutoCompra(produtos) {
+  const root = {};
+
+  for (const p of produtos) {
+    const custo = calcCusto(p);
+    p.inventario_valorizado = custo * Math.max(0, Number(p.estoque_atual) || 0);
+    const h1 = (p.campo_hierarquico_1 || '(sem grupo)').trim();
+    const h2 = (p.campo_hierarquico_2 || '').trim();
+    const h3 = (p.campo_hierarquico_3 || '').trim();
+
+    const ensure = (parent, key, level) => {
+      if (!parent[key]) parent[key] = { label: key, level, children: {}, skus: [] };
+      return parent[key];
+    };
+
+    if (!h2) {
+      if (!root._rootSkus) root._rootSkus = [];
+      root._rootSkus.push(p);
+      continue;
+    }
+    const n1 = ensure(root, h1, 1);
+    const n2 = ensure(n1.children, h2, 2);
+    if (!h3) {
+      n2.skus.push(p);
+      continue;
+    }
+    const n3 = ensure(n2.children, h3, 3);
+    n3.skus.push(p);
+  }
+
+  function precompute(nodeMap) {
+    for (const node of Object.values(nodeMap)) {
+      if (node.children && Object.keys(node.children).length > 0) {
+        precompute(node.children);
+      }
+      const allSkus = collectSkus(node);
+      node._agg = aggregateSkus(allSkus);
+    }
+  }
+  precompute(root);
+
+  return root;
+}
+
 // ── Constrói a árvore: h1-h4 são agrupadores; h5 é dado do SKU, nunca nó ─────
 export function buildTree(produtos) {
   const root = {};
@@ -635,6 +680,22 @@ export { resolveExpandedKeysForMasterLevel };
  */
 export function catalogProdutosStructureSig(produtos, { groupByCategory = false, hierarchyMode = 'cadastro' } = {}) {
   if (!produtos?.length) return '';
+  if (hierarchyMode === 'produto-compra' || hierarchyMode === 'cadastro') {
+    return produtos
+      .map((p) =>
+        [
+          p?.id,
+          groupByCategory && hierarchyMode === 'cadastro' ? (p?.categoria_nome || '').trim() : '',
+          (p?.campo_hierarquico_1 || '').trim(),
+          (p?.campo_hierarquico_2 || '').trim(),
+          (p?.campo_hierarquico_3 || '').trim(),
+          (p?.campo_hierarquico_4 || '').trim(),
+          p?.ativo ? 1 : 0,
+        ].join('|')
+      )
+      .filter(Boolean)
+      .join('\0');
+  }
   if (hierarchyMode === '4x3') {
     return produtos
       .map((p) => {
@@ -654,20 +715,7 @@ export function catalogProdutosStructureSig(produtos, { groupByCategory = false,
       .filter(Boolean)
       .join('\0');
   }
-  return produtos
-    .map((p) =>
-      [
-        p?.id,
-        groupByCategory ? (p?.categoria_nome || '').trim() : '',
-        (p?.campo_hierarquico_1 || '').trim(),
-        (p?.campo_hierarquico_2 || '').trim(),
-        (p?.campo_hierarquico_3 || '').trim(),
-        (p?.campo_hierarquico_4 || '').trim(),
-        p?.ativo ? 1 : 0,
-      ].join('|')
-    )
-    .filter(Boolean)
-    .join('\0');
+  return '';
 }
 
 /** Assinatura estável: evita rebuild da árvore quando o pai recria o array sem mudar catálogo. */
@@ -748,6 +796,7 @@ export function useCatalogTreeGrid(produtos, { groupByCategory = false, hierarch
   }, [produtos, groupByCategory, hierarchyMode]);
   return useMemo(() => {
     if (hierarchyMode === '4x3') return buildTree4x3(produtos);
+    if (hierarchyMode === 'produto-compra') return buildTreeProdutoCompra(produtos);
     return groupByCategory ? buildCategoryTree(produtos) : buildTree(produtos);
   }, [sig, groupByCategory, hierarchyMode]);
 }

@@ -50,6 +50,13 @@ import {
   rollupGroupMediaDiaVitrine,
   rollupGroupPontoFuturoVitrine,
 } from '@/lib/smartSupplyVitrineDisplay';
+import { getCatalogProdutoCompraDisplayName } from '@/lib/catalogProdutoCompraHierarchy';
+
+const SMART_SUPPLY_HIERARCHY_MODE = 'produto-compra';
+
+function smartSupplySkuLabel(produto) {
+  return produto?.nome_catalogo || getCatalogProdutoCompraDisplayName(produto);
+}
 
 const PRODUTO_WIDTH = CATALOG_PRODUTO_COL_MIN;
 const produtoCellStyle = catalogProdutoColStyle(PRODUTO_WIDTH);
@@ -88,7 +95,7 @@ function estimateSmartSupplyRowHeight(row, produtoWidth = PRODUTO_WIDTH, { group
     return groupExpanded ? base : base + 16;
   }
   const p = row.produto;
-  const label = p?.campo_hierarquico_5 || p?.nome || '';
+  const label = smartSupplySkuLabel(p);
   let h = estimateCatalogProdutoRowHeight(label, {
     colWidth: produtoWidth,
     codigoInterno: Boolean(p?.codigo_interno),
@@ -180,10 +187,17 @@ export default function SmartSupplyTreeGrid({
   treeLevel = 3,
   salesVelocityMap = null,
 }) {
-  const tree = useCatalogTreeGrid(produtos, { groupByCategory: false });
+  const tree = useCatalogTreeGrid(produtos, {
+    groupByCategory: false,
+    hierarchyMode: SMART_SUPPLY_HIERARCHY_MODE,
+  });
   const [expandedKeys, setExpandedKeys] = useState(() => new Set());
   const structureSig = useMemo(
-    () => catalogProdutosStructureSig(produtos, { groupByCategory: false }),
+    () =>
+      catalogProdutosStructureSig(produtos, {
+        groupByCategory: false,
+        hierarchyMode: SMART_SUPPLY_HIERARCHY_MODE,
+      }),
     [produtos],
   );
 
@@ -451,7 +465,7 @@ export default function SmartSupplyTreeGrid({
                 const pfNeg = ss.pontoFuturoBase < 0;
                 const pendAp =
                   ss.pendente > 0 ? formatQuantidadeCatalogoApresentacao(p, ss.pendente) : null;
-                const label = p.campo_hierarquico_5 || p.nome;
+                const label = smartSupplySkuLabel(p);
 
                 return (
                   <tr key={row.key} className={cn(p38Table.row, 'group')}>
