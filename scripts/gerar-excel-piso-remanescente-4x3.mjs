@@ -117,24 +117,14 @@ function styleHeader(cell, argb) {
   cell.alignment = { vertical: 'middle', wrapText: true };
 }
 
+/** Referência mínima + 4 campos de hierarquia compra (preencher). */
 const COLUMNS = [
   { key: 'codigo_interno', width: 14, group: 'ref', label: 'codigo_interno' },
-  { key: 'sku_atual', width: 42, group: 'ref', label: 'sku_atual' },
-  { key: 'no_mapa_4x3', width: 12, group: 'ref', label: 'no_mapa_4x3' },
-  { key: 'etapa', width: 18, group: 'ref', label: 'etapa' },
-  { key: 'categoria', width: 16, group: 'ref', label: 'categoria' },
-  { key: 'subcategoria', width: 18, group: 'ref', label: 'subcategoria' },
-  { key: 'linha_atual', width: 22, group: 'ref', label: 'linha_atual' },
-  { key: 'comp1_atual', width: 18, group: 'ref', label: 'comp1_atual' },
-  { key: 'comp2_atual', width: 14, group: 'ref', label: 'comp2_atual' },
-  { key: 'comp3_atual', width: 22, group: 'ref', label: 'comp3_atual' },
-  { key: 'legenda', width: 36, group: 'ref', label: 'legenda' },
-  { key: 'linha', width: 22, group: 'fill', label: 'linha' },
-  { key: 'comp1', width: 28, group: 'fill', label: 'comp1' },
-  { key: 'comp2', width: 14, group: 'fill', label: 'comp2' },
-  { key: 'comp3', width: 28, group: 'fill', label: 'comp3' },
-  { key: 'novo_sku', width: 42, group: 'fill', label: 'novo_sku' },
-  { key: 'observacoes', width: 28, group: 'fill', label: 'observacoes' },
+  { key: 'sku_atual', width: 40, group: 'ref', label: 'nome_atual' },
+  { key: 'linha', width: 24, group: 'fill', label: 'linha' },
+  { key: 'produto_compra', width: 28, group: 'fill', label: 'produto_compra' },
+  { key: 'atr_1', width: 14, group: 'fill', label: 'atr_1' },
+  { key: 'atr_2', width: 28, group: 'fill', label: 'atr_2' },
 ];
 
 async function main() {
@@ -154,11 +144,11 @@ async function main() {
     '',
     'Fluxo: este Excel serve para **uma reaplicação** no Supabase; depois ajustes seguem no BD/app.',
     '',
-    'Colunas VERDES: leitura (estado actual no Supabase).',
-    'Colunas ÂMBAR: preencher e devolver ao agente para aplicar com script de sync.',
+    'Colunas VERDES: codigo_interno + nome_atual (não mudar o código).',
+    'Colunas ÂMBAR (preencher): linha · produto_compra · atr_1 · atr_2',
+    '  → no Supabase: linha (drill) + campo_hierarquico_1..3',
     '',
-    'comp1/comp2/comp3 → campo_hierarquico_1..3 · novo_sku → nome (se preenchido).',
-    'Não alterar codigo_interno.',
+    'Ex. produto_compra: CERAMICA BOLD SEMI · atr_1: 90x90 · atr_2: SIDNEY PLUS',
   ];
   tips.forEach((t, i) => {
     const cell = instr.getCell(i + 1, 1);
@@ -182,21 +172,10 @@ async function main() {
     const line = ws.addRow({
       codigo_interno: r.codigo_interno,
       sku_atual: r.sku_atual,
-      no_mapa_4x3: r.no_mapa_4x3 ? 'sim' : 'não',
-      etapa: r.etapa,
-      categoria: r.categoria,
-      subcategoria: r.subcategoria,
-      linha_atual: r.linha,
-      comp1_atual: r.comp1,
-      comp2_atual: r.comp2,
-      comp3_atual: r.comp3,
-      legenda: r.legenda,
       linha: '',
-      comp1: '',
-      comp2: '',
-      comp3: '',
-      novo_sku: '',
-      observacoes: '',
+      produto_compra: '',
+      atr_1: '',
+      atr_2: '',
     });
     COLUMNS.forEach((col, colIdx) => {
       const cell = line.getCell(colIdx + 1);
