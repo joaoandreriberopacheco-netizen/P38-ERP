@@ -11,7 +11,9 @@ import {
   catalogProdutosStructureSig,
   resolveExpandedKeysForMasterLevel,
   aggregateEstoqueDisplay,
+  TREE_GRID_EXPAND_ALL_LEVEL,
 } from '@/components/produtos/treegrid/useTreeGrid';
+import { CatalogTreeExpansionActions } from '@/components/produtos/treegrid/CatalogTreeExpansionActions';
 import {
   annotateSkuRowsWithParentGroup,
   catalogTreeGridSkuDisplayName,
@@ -70,7 +72,8 @@ function smartSupplySkuLabel(produto) {
 }
 
 const SMART_SUPPLY_COL_COUNT = 7;
-const SMART_SUPPLY_FLATTEN_OPTS = getCatalogFlattenOptions(null);
+/** SKUs sempre visíveis ao expandir a folha — sem grupo “fantasma” de família única. */
+const SMART_SUPPLY_FLATTEN_OPTS = { ...getCatalogFlattenOptions(null), collapseSoloSkuBranches: false };
 
 /** Larguras fixas alinhadas com as classes `w-*` do thead (Catálogo 4×3 usa o mesmo padrão na virtualização). */
 const SMART_SUPPLY_METRIC_COLS = [
@@ -188,7 +191,8 @@ export default function SmartSupplyTreeGrid({
   qtdAjustada = {},
   onQtdAjustadaChange,
   onCotacaoClick,
-  treeLevel = 2,
+  treeLevel = TREE_GRID_EXPAND_ALL_LEVEL,
+  onTreeLevelChange,
   salesVelocityMap = null,
 }) {
   const tree = useCatalogTreeGrid(produtos, {
@@ -340,10 +344,37 @@ export default function SmartSupplyTreeGrid({
     }
   }, [expandedKeys, rows.length]);
 
+  const applyExpansionLevel = useCallback(
+    (level) => {
+      const scrollEl = scrollContainerRef.current;
+      if (scrollEl) pendingScrollRestoreRef.current = scrollEl.scrollTop;
+      onTreeLevelChange?.(level);
+      setExpandedKeys(
+        resolveExpandedKeysForMasterLevel(treeRef.current, level, false, { camadasTree: true }),
+      );
+    },
+    [onTreeLevelChange],
+  );
+
+  const handleExpandAll = useCallback(() => {
+    applyExpansionLevel(TREE_GRID_EXPAND_ALL_LEVEL);
+  }, [applyExpansionLevel]);
+
+  const handleCollapseAll = useCallback(() => {
+    applyExpansionLevel(1);
+  }, [applyExpansionLevel]);
+
   const headMetric = cn(p38Table.head, p38Table.headRight, CATALOG_ROW_LABEL_CLASS, 'py-2 whitespace-nowrap');
 
   return (
     <div className="flex flex-col flex-1 min-h-0 h-full w-full min-w-0 font-din-1451 overflow-hidden">
+      <CatalogTreeExpansionActions
+        className="flex-none px-2 py-1.5 border-b border-border/40 dark:border-white/10 bg-muted/20 dark:bg-[#2a2e36]/40"
+        level={treeLevel}
+        onLevelChange={applyExpansionLevel}
+        onExpandAll={handleExpandAll}
+        onCollapseAll={handleCollapseAll}
+      />
       <TooltipProvider>
         <div
           ref={scrollContainerRef}
@@ -400,7 +431,8 @@ export default function SmartSupplyTreeGrid({
                     colSpan={SMART_SUPPLY_COL_COUNT}
                     className="py-12 text-center text-sm text-muted-foreground"
                   >
-                    Nenhum produto na árvore com os filtros atuais.
+                    Nenhum SKU visível — use <strong className="font-medium">Expandir tudo</strong> ou camada{' '}
+                    <strong className="font-medium">todos</strong>, ou relaxe &quot;Só alertas&quot;.
                   </td>
                 </tr>
               ) : (

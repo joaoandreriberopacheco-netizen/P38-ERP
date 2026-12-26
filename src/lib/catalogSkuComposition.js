@@ -3,6 +3,8 @@
  * O produto “mora” na classificação; linha/subcategoria não entram no nome do SKU.
  */
 
+import { resolveCatalogCamadasPath } from '@/lib/catalogCamadasPath';
+
 const COMP_FIELDS = ['campo_hierarquico_1', 'campo_hierarquico_2', 'campo_hierarquico_3'];
 const CLASS_FIELDS = ['campo_hierarquico_4', 'campo_hierarquico_5'];
 
@@ -35,6 +37,19 @@ function isPlaceholderGroupLabel(label) {
   return false;
 }
 
+/** H1–H3 para rótulos (tinta e outros casos legados normalizados na árvore 4+3). */
+export function catalogSkuCompositionLayers(produto) {
+  const path = resolveCatalogCamadasPath(produto);
+  if (path?.length >= 7) {
+    return { h1: norm(path[4]), h2: norm(path[5]), h3: norm(path[6]) };
+  }
+  return {
+    h1: norm(produto?.campo_hierarquico_1),
+    h2: norm(produto?.campo_hierarquico_2),
+    h3: norm(produto?.campo_hierarquico_3),
+  };
+}
+
 /** Remove prefixo já visível no grupo pai (ex.: "JOELHO SOLDÁVEL 32" → "32"). */
 export function stripNomePrefix(fullName, prefix) {
   const full = norm(fullName);
@@ -53,9 +68,7 @@ export function stripNomePrefix(fullName, prefix) {
  * Evita repetir "CERÂMICA BOLD…" em todas as linhas sob o mesmo produto compra.
  */
 export function catalogSkuResidualLabel(produto, immediateParentGroupLabel = '', fullName = '') {
-  const h1 = norm(produto?.campo_hierarquico_1);
-  const h2 = norm(produto?.campo_hierarquico_2);
-  const h3 = norm(produto?.campo_hierarquico_3);
+  const { h1, h2, h3 } = catalogSkuCompositionLayers(produto);
   const parent = norm(immediateParentGroupLabel);
   const parentL = parent.toLowerCase();
 
