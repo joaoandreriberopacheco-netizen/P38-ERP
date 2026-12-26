@@ -132,6 +132,7 @@
     "export:linhas-mestre": "node scripts/export-linhas-mestre.mjs",
     "export:catalogo-skus": "node scripts/export-catalogo-skus.mjs",
     "export:catalogo-4x3": "node scripts/export-catalogo-3x3.mjs",
+    "export:catalogo-7camadas-edicao": "node scripts/export-catalogo-7camadas-edicao.mjs",
     "export:piso-remanescente": "node scripts/gerar-excel-piso-remanescente-4x3.mjs",
     "sync:piso-remanescente": "node scripts/apply-piso-remanescente-supabase.mjs --xlsx docs/exports/P38-piso-remanescente-preenchido-joao.xlsx --apply",
     "export:catalogo-3x3": "node scripts/export-catalogo-3x3.mjs",
