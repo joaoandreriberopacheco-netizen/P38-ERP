@@ -10,8 +10,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ExcelJS from 'exceljs';
-import pg from 'pg';
+import { createClient } from '@supabase/supabase-js';
 import { loadDotEnvFiles } from './base44-env.mjs';
+import { resolveP38SupabaseAdminConfig } from './p38-supabase-admin.mjs';
 import {
   normUpper,
   patchDiffers,
@@ -83,11 +84,30 @@ function normCodigo(s) {
   return String(s || '').trim().toUpperCase();
 }
 
+const PRODUTO_SELECT =
+  'id,codigo_interno,nome,marca,tags,categoria_id,categoria_nome,area_codigo,campo_hierarquico_1,campo_hierarquico_2,campo_hierarquico_3,campo_hierarquico_4,campo_hierarquico_5,ativo';
+
+async function fetchProdutosByCodigos(supabase, codes) {
+  const out = [];
+  const chunkSize = 80;
+  for (let i = 0; i < codes.length; i += chunkSize) {
+    const slice = codes.slice(i, i + chunkSize);
+    const { data, error } = await supabase.from('produto').select(PRODUTO_SELECT).in('codigo_interno', slice);
+    if (error) throw new Error(`produto select: ${error.message}`);
+    out.push(...(data || []));
+  }
+  return out;
+}
+
 async function main() {
-  if (!process.env.DATABASE_URL) {
-    console.error('[sync-4x3] DATABASE_URL em falta.');
+  const { url, serviceRoleKey } = resolveP38SupabaseAdminConfig();
+  if (!url || !serviceRoleKey) {
+    console.error('[sync-4x3] SUPABASE URL + SUPABASE_SERVICE_ROLE_KEY em falta.');
     process.exit(1);
   }
+  const supabase = createClient(url, serviceRoleKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
 
   let SKU_MAP;
   let sourceLabel;
@@ -107,26 +127,16 @@ async function main() {
   console.log(`Fonte: ${sourceLabel}`);
   console.log(`SKUs no mapa: ${codes.length}`);
 
-  const client = new pg.Client({
-    connectionString: process.env.DATABASE_URL,
-    ssl: { rejectUnauthorized: false },
-  });
-  await client.connect();
-
-  const { rows: categorias } = await client.query(`select id, nome from categoria_produto`);
+  const { data: categorias, error: catErr } = await supabase.from('categoria_produto').select('id, dados');
+  if (catErr) throw new Error(`categoria_produto: ${catErr.message}`);
   const categoriaIdByNome = new Map(
-    categorias.map((c) => [normUpper(c.nome), c.id]),
+    (categorias || []).map((c) => {
+      const nome = c?.dados?.nome || c?.nome || '';
+      return [normUpper(nome), c.id];
+    }),
   );
 
-  const { rows: produtos } = await client.query(
-    `select id, codigo_interno, nome, marca, tags,
-            categoria_id, categoria_nome, area_codigo,
-            campo_hierarquico_1, campo_hierarquico_2, campo_hierarquico_3,
-            campo_hierarquico_4, campo_hierarquico_5, ativo
-     from produto
-     where upper(trim(codigo_interno)) = any($1::text[])`,
-    [codes],
-  );
+  const produtos = await fetchProdutosByCodigos(supabase, codes);
 
   const byCodigo = new Map(produtos.map((p) => [normCodigo(p.codigo_interno), p]));
   const missingInDb = codes.filter((c) => !byCodigo.has(c));
@@ -185,44 +195,36 @@ async function main() {
 
   if (!APPLY) {
     console.log('\nUse --apply para gravar no Supabase.');
-    await client.end();
     return;
   }
 
   let ok = 0;
+  let fail = 0;
   for (const p of plan) {
-    await client.query(
-      `update produto set
-         campo_hierarquico_1 = $2,
-         campo_hierarquico_2 = $3,
-         campo_hierarquico_3 = $4,
-         campo_hierarquico_4 = $5,
-         campo_hierarquico_5 = $6,
-         nome = coalesce($7, nome),
-         categoria_nome = coalesce($8, categoria_nome),
-         categoria_id = coalesce($9::uuid, categoria_id),
-         area_codigo = coalesce($10, area_codigo),
-         tags = $11::text[],
-         updated_at = now()
-       where id = $1`,
-      [
-        p.id,
-        p.para.campo_hierarquico_1,
-        p.para.campo_hierarquico_2,
-        p.para.campo_hierarquico_3,
-        p.para.campo_hierarquico_4,
-        p.para.campo_hierarquico_5,
-        p.para.nome || null,
-        p.para.categoria_nome || null,
-        p.para.categoria_id || null,
-        p.para.area_codigo || null,
-        JSON.stringify(p.tagsMerge),
-      ],
-    );
+    const body = {
+      campo_hierarquico_1: p.para.campo_hierarquico_1,
+      campo_hierarquico_2: p.para.campo_hierarquico_2,
+      campo_hierarquico_3: p.para.campo_hierarquico_3,
+      campo_hierarquico_4: p.para.campo_hierarquico_4,
+      campo_hierarquico_5: p.para.campo_hierarquico_5,
+      tags: p.tagsMerge,
+      updated_at: new Date().toISOString(),
+    };
+    if (p.para.nome) body.nome = p.para.nome;
+    if (p.para.categoria_nome) body.categoria_nome = p.para.categoria_nome;
+    if (p.para.categoria_id) body.categoria_id = p.para.categoria_id;
+    if (p.para.area_codigo) body.area_codigo = p.para.area_codigo;
+
+    const { error } = await supabase.from('produto').update(body).eq('id', p.id);
+    if (error) {
+      fail += 1;
+      console.error(`  ERRO ${p.cod}: ${error.message}`);
+      continue;
+    }
     ok += 1;
+    if (ok % 100 === 0) console.log(`  … ${ok}/${plan.length}`);
   }
-  console.log(`\nGravados: ${ok} produto(s).`);
-  await client.end();
+  console.log(`\nGravados: ${ok} produto(s).${fail ? ` Falhas: ${fail}.` : ''}`);
 }
 
 function buildMergedTags(existing, merge) {
