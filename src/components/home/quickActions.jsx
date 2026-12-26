@@ -36,7 +36,7 @@ export const ALL_QUICK_ACTIONS = [
   {
     id: 'produtos',
     icon: Package,
-    label: 'Produtos',
+    label: 'Catálogo',
     page: 'Produtos',
     permissaoCheck: (p) => p?.estoque?.visualizar_produtos,
   },

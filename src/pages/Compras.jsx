@@ -16,7 +16,6 @@ import { ShoppingCart, PlusCircle, Search, Edit, Eye, Truck, DollarSign, Calenda
 import { format, startOfDay, endOfDay, isWithinInterval, parseISO } from 'date-fns';
 import { toast } from 'sonner';
 import PedidoCompraForm from '../components/compras/PedidoCompraForm';
-import SmartSupply from '@/components/compras/SmartSupply';
 import CotacoesManager from '../components/compras/CotacoesManager';
 import ImportadorNotaFiscal from '../components/compras/ImportadorNotaFiscal';
 import GestaoCodigosConferencia from '../components/logistica/GestaoCodigosConferencia';
@@ -370,26 +369,21 @@ const PedidosCompraTab = () => {
 
 export default function ComprasPage() {
   const queryClient = useQueryClient();
-  const [sugestaoKey, setSugestaoKey] = useState(0);
-  const [activeTab, setActiveTab] = useState('sugestoes');
+  const [activeTab, setActiveTab] = useState('cotacoes');
   const isMobile = useCompactShell();
 
   useEffect(() => {
     prefetchPedidosCompraGestao(queryClient).catch(() => {});
   }, [queryClient]);
   const cotacoesFullHeight = activeTab === 'cotacoes';
-  const tabFullHeight = isMobile || cotacoesFullHeight || activeTab === 'sugestoes';
-  const tabContentScrolls = isMobile && activeTab !== 'sugestoes' && activeTab !== 'cotacoes';
+  const tabFullHeight = isMobile || cotacoesFullHeight;
+  const tabContentScrolls = isMobile && activeTab !== 'cotacoes';
 
   const handleTabChange = (value) => {
     setActiveTab(value);
-    if (value === 'sugestoes') {
-      setSugestaoKey(prev => prev + 1);
-    }
   };
 
   const tabs = [
-    { value: 'sugestoes', label: 'SMART SUPPLY', icon: ShoppingCart },
     { value: 'cotacoes', label: 'Cotações', icon: FileText },
     { value: 'pedidos', label: 'Pedidos', icon: DollarSign },
     { value: 'hub-logistico', label: 'Hub Logístico', icon: Truck },
@@ -421,7 +415,6 @@ export default function ComprasPage() {
             return (
               <button
                 key={tab.value}
-                {...(tab.value === 'sugestoes' ? { 'data-pulse-sensor': 'compras.tab-sugestoes' } : {})}
                 onClick={() => handleTabChange(tab.value)}
                 className={`flex-1 min-w-0 flex items-center justify-center gap-1.5 px-2 py-2.5 rounded-xl text-xs font-medium transition-all duration-200 whitespace-nowrap ${
                   isActive
@@ -450,11 +443,6 @@ export default function ComprasPage() {
             : 'px-4 md:px-0 pt-4 min-w-0 max-w-full overflow-x-clip',
         )}
       >
-        {activeTab === 'sugestoes' && (
-          <div className="flex flex-1 min-h-0 flex-col overflow-hidden h-full w-full">
-            <SmartSupply key={sugestaoKey} />
-          </div>
-        )}
         {activeTab === 'cotacoes' && <CotacoesManager />}
         {activeTab === 'pedidos' && <PedidosCompraTab />}
         {activeTab === 'hub-logistico' && (

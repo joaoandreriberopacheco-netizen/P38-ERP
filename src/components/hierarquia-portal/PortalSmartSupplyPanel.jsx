@@ -22,7 +22,7 @@ import { portalEstoqueCx } from '@/lib/hierarquiaPortal/buildPortalSupplyCeramic
 import { summarizePortalSupply } from '@/lib/hierarquiaPortal/buildPortalSupplyHierarchy';
 import { montarNomePortalSku, montarSubtituloPortalSku } from '@/lib/hierarquiaPortal/montarNomePortalSku';
 import { buildPortalSupplyBridgePayload, savePortalSupplyBridge } from '@/lib/hierarquiaPortal/portalSupplyBridge';
-import { SMART_SUPPLY_PAGE, SMART_SUPPLY_TITLE } from '@/config/smartSupplyFlags';
+import { SMART_SUPPLY_TITLE, buildSmartSupplyCatalogPath } from '@/config/smartSupplyFlags';
 
 /** off = saldável · amarelo = alerta · laranja = ruptura PFUT · vermelho = ruptura confirmada */
 const LED_CLASS = {
@@ -127,7 +127,7 @@ function Num({ value, negativo }) {
 function RangerBar({ hierarchy, flatLines, somenteAlerta }) {
   const stats = useMemo(() => summarizePortalSupply(flatLines), [flatLines]);
   const linhas = hierarchy?.length ?? 0;
-  const supplyPath = createPageUrl(SMART_SUPPLY_PAGE);
+  const supplyPath = buildSmartSupplyCatalogPath(createPageUrl);
 
   const onOpenSupply = () => {
     savePortalSupplyBridge(

@@ -35,7 +35,8 @@ export const PAGINAS_ALIASES_PERMISSAO = {
   PedidoCompraDetalhe: 'PedidosCompra',
   TemplatesCompra: 'PedidosCompra',
   HubLogistico: 'ItinerarioFluvial',
-  Compras: 'SugestoesCompra',
+  Compras: 'PedidosCompra',
+  SugestoesCompra: 'Produtos',
 
   // Conferência de entrada
   ConferenciaEditor: 'ConferenciaEntrada',
@@ -47,9 +48,10 @@ export const PAGINAS_ALIASES_PERMISSAO = {
   CadastroProdutoV2: 'Produtos',
   EditarProdutosEmMassa: 'Produtos',
   EdicaoMassivaCustos: 'Produtos',
-  ModeloCatalogo: 'ProdutosCatalogo4x3',
-  HierarquiaPortal: 'ProdutosCatalogo4x3',
-  CatalogoExcel: 'ProdutosCatalogo4x3',
+  ModeloCatalogo: 'Produtos',
+  HierarquiaPortal: 'Produtos',
+  CatalogoExcel: 'Produtos',
+  ProdutosCatalogo4x3: 'Produtos',
   Intervenientes: 'Produtos',
   Terceiros: 'Produtos',
 

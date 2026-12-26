@@ -1,7 +1,8 @@
 import { Navigate } from 'react-router-dom';
 import { createPageUrl } from '@/components/utils';
+import { buildSmartSupplyCatalogPath } from '@/config/smartSupplyFlags';
 
-/** Atalho legado (Compras) → vista Smart Supply no catálogo. */
+/** Atalho legado — Smart Supply vive no Catálogo. */
 export default function SmartSupply() {
-  return <Navigate to={`${createPageUrl('Produtos')}?vista=smart-supply`} replace />;
+  return <Navigate to={buildSmartSupplyCatalogPath(createPageUrl)} replace />;
 }
