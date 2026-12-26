@@ -11,10 +11,13 @@ import {
   copyCarmeloLogosToDeploy,
 } from '../lib/carmeloFiorMarcas.mjs';
 import { CARMELO_FIOR_DEPLOY_DIR } from '../lib/catalogoCarmeloFiorDeploy.mjs';
+import { CARMELO_FIOR_VITRINE_DEPLOY_DIR } from '../lib/catalogoVitrineBuild.mjs';
 
 const ROOT = process.cwd();
-const OUT = path.join(CARMELO_FIOR_DEPLOY_DIR, 'index.html');
-const ASSETS_DEPLOY = path.join(CARMELO_FIOR_DEPLOY_DIR, 'assets');
+const VITRINE_HUB = process.argv.includes('--vitrine');
+const DEPLOY_DIR = VITRINE_HUB ? CARMELO_FIOR_VITRINE_DEPLOY_DIR : CARMELO_FIOR_DEPLOY_DIR;
+const OUT = path.join(DEPLOY_DIR, 'index.html');
+const ASSETS_DEPLOY = path.join(DEPLOY_DIR, 'assets');
 
 function esc(s) {
   return String(s || '')
@@ -50,7 +53,7 @@ function main() {
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content="Catálogos B2B do grupo Carmelo Fior — escolha a marca." />
-  <title>Carmelo Fior — Catálogos B2B</title>
+  <title>Carmelo Fior — Catálogos B2B${VITRINE_HUB ? ' · Vitrine' : ''}</title>
   <script>(function(){try{var t=localStorage.getItem('${THEME_KEY}');document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');}catch(e){}})();</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Montserrat:wght@600;700&display=swap" rel="stylesheet" />
@@ -166,7 +169,7 @@ function main() {
   <div class="hub-wrap">
     <header class="hub-hero">
       <h1>Grupo Carmelo Fior</h1>
-      <p>Toque na marca para abrir o catálogo B2B.</p>
+      <p>${VITRINE_HUB ? 'Modo vitrine — toque na marca para o carrossel de modelos e formatos.' : 'Toque na marca para abrir o catálogo B2B.'}</p>
     </header>
     <nav class="hub-grid" aria-label="Marcas do grupo">${cards}</nav>
     <p class="hub-foot">Portal oficial: <a href="https://www.carmelofior.com.br/produtos" target="_blank" rel="noopener noreferrer">carmelofior.com.br</a></p>

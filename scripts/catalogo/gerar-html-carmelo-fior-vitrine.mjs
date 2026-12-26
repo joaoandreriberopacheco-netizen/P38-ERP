@@ -9,8 +9,8 @@ import { CARMELO_FIOR_MARCAS } from '../lib/carmeloFiorMarcas.mjs';
 
 const ROOT = process.cwd();
 
-function runNode(extraArgs = []) {
-  const script = path.join(ROOT, 'scripts/catalogo/gerar-html-vitrine-catalogo.mjs');
+function runNode(scriptRel, extraArgs = []) {
+  const script = path.join(ROOT, scriptRel);
   return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, [script, ...extraArgs], {
       cwd: ROOT,
@@ -27,8 +27,14 @@ function runNode(extraArgs = []) {
 async function main() {
   for (const marca of CARMELO_FIOR_MARCAS) {
     console.error(`\n— Vitrine ${marca.label} (${marca.slug}) —`);
-    await runNode(['--modo', 'arielle', '--marca-slug', marca.slug]);
+    await runNode('scripts/catalogo/gerar-html-vitrine-catalogo.mjs', [
+      '--modo',
+      'arielle',
+      '--marca-slug',
+      marca.slug,
+    ]);
   }
+  await runNode('scripts/catalogo/gerar-hub-carmelo-fior.mjs', ['--vitrine']);
   console.log(JSON.stringify({ ok: true, vitrine: true, marcas: CARMELO_FIOR_MARCAS.map((m) => m.slug) }, null, 2));
 }
 

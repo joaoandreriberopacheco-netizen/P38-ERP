@@ -52,20 +52,28 @@ jobs:
           } >> "$GITHUB_ENV"
           echo "ready=true" >> "$GITHUB_OUTPUT"
 
-      - name: Validar vitrine (Arielle)
+      - name: Validar vitrine (hub + Arielle)
         run: |
           set -e
+          hub=deploy/catalogo-carmelo-fior-vitrine/index.html
           f=deploy/catalogo-carmelo-fior-vitrine/marcas/arielle/index.html
-          if [ ! -f "$f" ]; then
-            echo "::error::$f em falta. Rode npm run catalogo:html-carmelo-fior-vitrine"
+          for p in "$hub" "$f"; do
+            if [ ! -f "$p" ]; then
+              echo "::error::$p em falta. Rode npm run catalogo:html-carmelo-fior-vitrine"
+              exit 1
+            fi
+          done
+          hub_bytes=$(wc -c < "$hub")
+          bytes=$(wc -c < "$f")
+          if [ "$hub_bytes" -lt 2000 ]; then
+            echo "::error::hub index.html demasiado pequeno ($hub_bytes bytes)."
             exit 1
           fi
-          bytes=$(wc -c < "$f")
           if [ "$bytes" -lt 80000 ]; then
             echo "::error::$f demasiado pequeno ($bytes bytes)."
             exit 1
           fi
-          echo "OK: $f ($bytes bytes)"
+          echo "OK: hub ($hub_bytes bytes), arielle ($bytes bytes)"
 
       - name: Vercel deploy (Carmelo Fior vitrine)
         if: steps.vercel_secrets.outputs.ready == 'true'
