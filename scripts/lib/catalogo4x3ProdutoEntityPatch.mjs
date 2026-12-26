@@ -31,6 +31,12 @@ export function normUpper(s) {
   return t ? t.toUpperCase() : null;
 }
 
+/** Etapa/categoria drill — preserva capitalização do cadastro. */
+export function normCatalogLabel(s) {
+  const t = String(s ?? '').trim();
+  return t || null;
+}
+
 export function formatCategoriaNome(codigo) {
   const c = String(codigo || '').trim().toUpperCase();
   const nome = CANONICAL_BY_CODE[c];
@@ -106,8 +112,7 @@ export function build4x3CatalogTags(row, existingTags = []) {
   const base = Array.isArray(existingTags) ? [...existingTags] : [];
   const add = [];
   if (row.codigo_4x) add.push(`4x3:${String(row.codigo_4x).trim().toUpperCase()}`);
-  if (row.etapa) add.push(`etapa:${String(row.etapa).trim()}`);
-  if (row.caminho) add.push(`caminho:${String(row.caminho).trim()}`);
+  // etapa/caminho vivem em colunas + FKs (não tags)
   const merged = new Set(base.map((t) => String(t).trim()).filter(Boolean));
   for (const t of add) {
     merged.add(t);
@@ -118,7 +123,7 @@ export function build4x3CatalogTags(row, existingTags = []) {
 /**
  * Patch para `produto` a partir de uma linha do manifesto / Excel.
  * @param {object} row
- * @param {{ categoriaIdByNome?: Map<string, string> }} [ctx]
+ * @param {{ categoriaIdByNome?: Map<string, string>, taxonomyMaps?: object }} [ctx]
  */
 export function produtoPatchFromCatalogo4x3Row(row, ctx = {}) {
   const h1 = String(row.comp1 || '').trim();
@@ -131,9 +136,17 @@ export function produtoPatchFromCatalogo4x3Row(row, ctx = {}) {
     categoria_id = ctx.categoriaIdByNome.get(normUpper(categoria_nome)) || null;
   }
 
+  const fkPatch = {};
+  if (ctx.taxonomyMaps && ctx.resolveFkIdsForExcelRow) {
+    const fk = ctx.resolveFkIdsForExcelRow(row, ctx.taxonomyMaps);
+    fkPatch.catalogo_subcategoria_id = fk.catalogo_subcategoria_id;
+    fkPatch.catalogo_linha_id = fk.catalogo_linha_id;
+  }
+
   return {
-    catalogo_etapa: normUpper(row.etapa),
-    catalogo_categoria: normUpper(row.categoria),
+    catalogo_etapa: normCatalogLabel(row.etapa),
+    catalogo_categoria: normCatalogLabel(row.categoria),
+    ...fkPatch,
     campo_hierarquico_1: h1.toUpperCase(),
     campo_hierarquico_2: normUpper(row.comp2),
     campo_hierarquico_3: normUpper(row.comp3),
@@ -148,9 +161,12 @@ export function produtoPatchFromCatalogo4x3Row(row, ctx = {}) {
 }
 
 export function patchDiffers(existing, patch) {
-  // `catalogo_etapa` / `catalogo_categoria` não são colunas em `produto` (só tags + H1–H5).
   const scalarKeys = [
     'nome',
+    'catalogo_etapa',
+    'catalogo_categoria',
+    'catalogo_subcategoria_id',
+    'catalogo_linha_id',
     'campo_hierarquico_1',
     'campo_hierarquico_2',
     'campo_hierarquico_3',
@@ -162,9 +178,13 @@ export function patchDiffers(existing, patch) {
   ];
   for (const key of scalarKeys) {
     if (!(key in patch)) continue;
-    const a = existing[key] == null ? null : String(existing[key]).trim().toUpperCase();
-    const b = patch[key] == null ? null : String(patch[key]).trim().toUpperCase();
-    if (a !== b) return true;
+    const a = existing[key] == null ? null : String(existing[key]).trim();
+    const b = patch[key] == null ? null : String(patch[key]).trim();
+    if (key.endsWith('_id')) {
+      if (a !== b) return true;
+    } else if ((a || '').toUpperCase() !== (b || '').toUpperCase()) {
+      return true;
+    }
   }
   if (patch._tagsMerge) {
     const merged = mergeCatalogTagsAfter4x3Sync(existing.tags, patch._tagsMerge);

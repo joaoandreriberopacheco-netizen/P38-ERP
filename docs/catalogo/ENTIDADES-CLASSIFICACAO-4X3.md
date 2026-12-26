@@ -85,11 +85,16 @@ Mais tarde pode virar entidades (`produto_compra`, `atributo_catalogo`) se quise
 3. Script: para cada SKU, resolver ou criar nós e gravar `catalogo_subcategoria_id` + `catalogo_linha_id`.
 4. Manter H1–H3 como hoje; deprecar tags `etapa:` / `caminho:`.
 
-## Passos imediatos recomendados
+## Estado (dez/2026)
 
-1. **`supabase db push` / deploy** da migração `124_produto_catalogo_camadas_classificacao.sql` no projecto P38.
-2. Actualizar **sync Supercharger** para preencher `catalogo_etapa` + `catalogo_categoria` (colunas) a partir das colunas do Excel.
-3. Actualizar **`catalogCamadasPath.js`** para ler colunas antes de tags.
-4. PR seguinte: criar tabelas `catalogo_classificacao` + `catalogo_linha` + FKs no `produto` + UI de selecção.
+- Migrações **124** + **125** aplicadas no Supabase P38.
+- Tabelas `catalogo_classificacao` e `catalogo_linha` populadas pelo sync do Supercharger.
+- `produto` com `catalogo_etapa`, `catalogo_categoria`, `catalogo_subcategoria_id`, `catalogo_linha_id`.
+- Sync: `scripts/sync-catalogo-4x3-hierarquia-supabase.mjs` (taxonomia + colunas + FKs).
+- Árvore: `catalogCamadasPath.js` lê colunas SQL primeiro.
+
+## Próximo
+
+- UI de cadastro (dropdowns) para `catalogo_classificacao` e `catalogo_linha` no ProdutoForm.
 
 Ver também: [P38-SUPERCHARGER-EXCEL.md](./P38-SUPERCHARGER-EXCEL.md).

@@ -43,7 +43,7 @@ function concatSkuNome(comp1, comp2, comp3, nomeCadastro) {
 }
 
 const PRODUTO_SELECT =
-  'codigo_interno,nome,categoria_nome,campo_hierarquico_1,campo_hierarquico_2,campo_hierarquico_3,campo_hierarquico_4,campo_hierarquico_5,tags,ativo';
+  'codigo_interno,nome,categoria_nome,catalogo_etapa,catalogo_categoria,campo_hierarquico_1,campo_hierarquico_2,campo_hierarquico_3,campo_hierarquico_4,campo_hierarquico_5,tags,ativo';
 
 async function fetchActiveProdutos(supabase) {
   const rows = [];
@@ -91,8 +91,9 @@ async function main() {
   styleHeader(ws.getRow(1));
 
   for (const r of rows) {
-    const etapa = etapaFromTags(r.tags);
-    const categoria = String(r.categoria_nome || '').trim();
+    const etapa = String(r.catalogo_etapa || '').trim() || etapaFromTags(r.tags);
+    const categoria =
+      String(r.catalogo_categoria || '').trim() || String(r.categoria_nome || '').trim();
     const comp1 = String(r.campo_hierarquico_1 || '').trim();
     const comp2 = String(r.campo_hierarquico_2 || '').trim();
     const comp3 = String(r.campo_hierarquico_3 || '').trim();

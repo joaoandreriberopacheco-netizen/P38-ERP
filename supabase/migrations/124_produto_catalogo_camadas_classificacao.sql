@@ -21,16 +21,16 @@ create index if not exists idx_produto_catalogo_etapa on public.produto (catalog
 create index if not exists idx_produto_catalogo_categoria on public.produto (catalogo_categoria)
   where catalogo_categoria is not null and btrim(catalogo_categoria) <> '';
 
--- Backfill etapa a partir de tags legadas `etapa:...`
+-- Backfill etapa a partir de tags legadas `etapa:...` (tags = jsonb array de strings)
 update public.produto p
 set catalogo_etapa = src.etapa
 from (
   select
     id,
     (
-      select regexp_replace(t, '^etapa:', '', 'i')
-      from unnest(coalesce(tags, array[]::text[])) as t
-      where t ~* '^etapa:'
+      select regexp_replace(elem, '^etapa:', '', 'i')
+      from jsonb_array_elements_text(coalesce(tags, '[]'::jsonb)) as elem
+      where elem ~* '^etapa:'
       limit 1
     ) as etapa
   from public.produto
