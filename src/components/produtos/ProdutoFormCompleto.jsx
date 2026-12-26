@@ -30,6 +30,7 @@ import {
   resolveUnidadeExibicao,
   resolveCommercialDisplay,
 } from '@/lib/productUnits';
+import { buildSkuNomeFromComposicao, isComposicaoField } from '@/lib/catalogSkuComposition';
 import {
   fetchEmbalagensByProdutoId,
   isProdutoEmbalagemEntityFlagOn,
@@ -150,10 +151,7 @@ export default function ProdutoFormCompleto({ produto, onSave, onClose, produtoS
       };
     });
 
-  const gerarNomeCompleto = (data) => {
-    const campos = [data.campo_hierarquico_1, data.campo_hierarquico_2, data.campo_hierarquico_3, data.campo_hierarquico_4, data.campo_hierarquico_5];
-    return campos.map(c => (c || '').trim()).filter(Boolean).join(' ').trim();
-  };
+  const gerarNomeSku = (data) => buildSkuNomeFromComposicao(data);
 
   const buildFormDataFromProduto = (produtoData) => {
     const normalizedAlts = normalizeAlternativas(produtoData?.unidades_alternativas);
@@ -535,9 +533,9 @@ export default function ProdutoFormCompleto({ produto, onSave, onClose, produtoS
       if (field === 'unidade_principal') {
         updated.unidade_principal = normalizeSigla(value) || String(value || '').trim().toUpperCase() || 'UN';
       }
-      // Auto-gerar nome ao mudar qualquer campo hierárquico
-      if (field.startsWith('campo_hierarquico_')) {
-        updated.nome = gerarNomeCompleto(updated);
+      // Nome do SKU = só os 3 componentes (produto compra + atributos)
+      if (isComposicaoField(field)) {
+        updated.nome = gerarNomeSku(updated);
       }
       saveToHistory(prev);
       return updated;
@@ -1435,38 +1433,58 @@ export default function ProdutoFormCompleto({ produto, onSave, onClose, produtoS
               </div>
             </div>
 
-            {/* Campos Hierárquicos */}
+            {/* Composição do SKU (máx. 3) — forma a descrição do item */}
             <div className="space-y-1">
-              <div className="flex items-center gap-2 mb-3">
-                <Label className={P38_SECTION_TITLE}>Descrição Hierárquica</Label>
+              <div className="mb-3">
+                <Label className={P38_SECTION_TITLE}>Composição do SKU</Label>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Até 3 partes que montam o nome do item (produto compra + atributos). Não inclui linha nem subcategoria.
+                </p>
               </div>
 
-              {/* Preview do nome gerado */}
               {formData.nome && (
                 <div className={cn('mb-4 px-3 py-2 rounded-lg', P38_FORM_PANEL)}>
-                  <p className={cn(P38_FIELD_LABEL, 'mb-1')}>Preview da Descrição Completa</p>
+                  <p className={cn(P38_FIELD_LABEL, 'mb-1')}>Preview do nome (SKU)</p>
                   <p className={cn(P38_FIELD_VALUE, 'font-din-1451 uppercase tracking-wide')}>{formData.nome}</p>
                 </div>
               )}
 
               {[
-                { field: 'campo_hierarquico_1', label: 'Campo 1 — Produto compra (4×3 comp1) *', placeholder: '' },
-                { field: 'campo_hierarquico_2', label: 'Campo 2 — Atributo 1 (comp2)', placeholder: '' },
-                { field: 'campo_hierarquico_3', label: 'Campo 3 — Atributo 2 (comp3)', placeholder: '…' },
-                { field: 'campo_hierarquico_4', label: 'Campo 4 — Linha catálogo 4×3', placeholder: '…' },
-                { field: 'campo_hierarquico_5', label: 'Campo 5 — Subcategoria 4×3', placeholder: '…' },
-              ].map(({ field, label, placeholder }, idx) => (
-                <div key={field} className="grid grid-cols-[20px_1fr] items-center gap-3 py-1">
-                  <span className="text-xs font-bold text-muted-foreground text-center">{idx + 1}</span>
-                  <div>
-                    <Label className={cn(P38_FIELD_LABEL, 'mb-1 block')}>{label}</Label>
-                    <Input
-                      value={formData[field] || ''}
-                      onChange={e => handleChange(field, e.target.value)}
-                      placeholder={placeholder}
-                      className={P38_INPUT_UNDERLINE}
-                    />
-                  </div>
+                { field: 'campo_hierarquico_1', label: 'Produto compra *', placeholder: 'Ex.: JOELHO SOLDÁVEL 90°' },
+                { field: 'campo_hierarquico_2', label: 'Atributo 1', placeholder: 'Ex.: 32' },
+                { field: 'campo_hierarquico_3', label: 'Atributo 2', placeholder: 'Modelo ou variante, se houver' },
+              ].map(({ field, label, placeholder }) => (
+                <div key={field} className="py-1">
+                  <Label className={cn(P38_FIELD_LABEL, 'mb-1 block')}>{label}</Label>
+                  <Input
+                    value={formData[field] || ''}
+                    onChange={e => handleChange(field, e.target.value)}
+                    placeholder={placeholder}
+                    className={P38_INPUT_UNDERLINE}
+                  />
+                </div>
+              ))}
+            </div>
+
+            {/* Classificação no catálogo (camada 4) — o SKU “mora” aqui; não entra no nome */}
+            <div className={cn('space-y-1 pt-4 mt-2 border-t border-border/60')}>
+              <Label className={P38_SECTION_TITLE}>Classificação no catálogo</Label>
+              <p className="text-xs text-muted-foreground mt-1 mb-3">
+                Onde o produto aparece na árvore (etapa/categoria vêm do cadastro de categoria e tags). Linha e subcategoria
+                não compõem o SKU.
+              </p>
+              {[
+                { field: 'campo_hierarquico_5', label: 'Subcategoria', placeholder: 'Camada 3 do catálogo' },
+                { field: 'campo_hierarquico_4', label: 'Linha', placeholder: 'Camada 4 — ex.: LINHAS SOLDÁVEL' },
+              ].map(({ field, label, placeholder }) => (
+                <div key={field} className="py-1">
+                  <Label className={cn(P38_FIELD_LABEL, 'mb-1 block')}>{label}</Label>
+                  <Input
+                    value={formData[field] || ''}
+                    onChange={e => handleChange(field, e.target.value)}
+                    placeholder={placeholder}
+                    className={P38_INPUT_UNDERLINE}
+                  />
                 </div>
               ))}
             </div>
