@@ -42,8 +42,8 @@ import {
 } from '@/lib/catalogSalesVelocity';
 import { aggregateCatalogEstoqueExibicao, resolveCatalogEstoqueExibicao } from '@/lib/catalogEstoqueVirtual';
 import { LevelControl } from './LevelControl';
-import { getCatalogo4x3DisplayName, getCatalogo4x3Subtitle } from '@/lib/catalogo4x3Client';
-import { getCatalogProdutoCompraDisplayName } from '@/lib/catalogProdutoCompraHierarchy';
+import { getCatalogo4x3Subtitle } from '@/lib/catalogo4x3Client';
+import { getCatalogRowDisplayName } from '@/lib/catalogRowDisplay';
 
 export { LevelControl };
 
@@ -497,13 +497,7 @@ const GroupRow = React.memo(function GroupRow({ row, isExpanded, onToggle, activ
 });
 
 function catalogRowLabel(produto, hierarchyMode) {
-  if (hierarchyMode === '4x3') {
-    return produto?.nome_catalogo || getCatalogo4x3DisplayName(produto);
-  }
-  if (hierarchyMode === 'produto-compra') {
-    return produto?.nome_catalogo || getCatalogProdutoCompraDisplayName(produto);
-  }
-  return produto?.nome;
+  return getCatalogRowDisplayName(produto, hierarchyMode);
 }
 
 // ── Linha de SKU ───────────────────────────────────────────────────────────────

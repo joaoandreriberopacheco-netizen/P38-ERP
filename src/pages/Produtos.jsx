@@ -1733,7 +1733,7 @@ function ProdutosPageContent({ hierarchyMode = 'cadastro' } = {}) {
         {isDesktop && viewMode === 'plana' && (
           <div className="flex flex-1 flex-col w-full min-h-0 overflow-hidden">
             <ProdutosPlanaTable
-              filteredProdutos={filteredProdutos}
+              filteredProdutos={produtosArvore}
               visibleColumns={visibleColumnsEffective}
               handleEdit={handleEdit}
               setProdutoParaExcluir={setProdutoParaExcluir}
@@ -1742,6 +1742,7 @@ function ProdutosPageContent({ hierarchyMode = 'cadastro' } = {}) {
               handleCreateSimilar={handleCreateSimilar}
               salesVelocityMap={salesVelocityMap}
               catalogStockContext={catalogStockContext}
+              hierarchyMode={hierarchyMode}
             />
           </div>
         )}
