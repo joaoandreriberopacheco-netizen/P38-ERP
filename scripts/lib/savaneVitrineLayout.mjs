@@ -4165,7 +4165,9 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       }
       savaneVitrineFormatoFilter = fmt;
       savaneVitrineFocusIdx = 0;
-      savaneVitrinePendingGridAfterFormat = true;
+      /* Só refresca a galeria se o utilizador já estava nela; modo vitrine = carrossel (alternância só no seletor). */
+      savaneVitrinePendingGridAfterFormat = savaneVitrineUiMode === 'grid';
+      if (savaneVitrineUiMode === 'vitrine') mountExitGrid();
       savaneVitrineCloseFormatSheet();
       savaneVitrineApplyFilters(document.getElementById('search')?.value || '');
     }
@@ -5347,8 +5349,8 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       savaneVitrineSyncViewModeFab();
       if (savaneVitrinePendingGridAfterFormat) {
         savaneVitrinePendingGridAfterFormat = false;
-        if (savaneVitrineWantGridBrowse()) mountEnterGrid();
-        else mountExitGrid();
+        if (savaneVitrineUiMode === 'grid' && savaneVitrineWantGridBrowse()) mountEnterGrid();
+        else if (savaneVitrineUiMode === 'vitrine') mountExitGrid();
       } else if (document.getElementById('savane-vitrine-mount')?.classList.contains('is-grid-view')) {
         savaneVitrineRenderGrid();
       }
