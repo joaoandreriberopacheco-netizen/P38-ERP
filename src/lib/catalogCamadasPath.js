@@ -45,8 +45,8 @@ function tagValue(produto, prefix) {
  * Sete segmentos para a TreeGrid — **somente colunas do Supabase** (+ tag `etapa:` opcional).
  *
  * | Camada        | Supabase                          |
- * | Etapa         | tag `etapa:`                      |
- * | Categoria     | `categoria_nome`                  |
+ * | Etapa         | `catalogo_etapa` (coluna SQL)     |
+ * | Categoria     | `catalogo_categoria`              |
  * | Subcategoria  | `campo_hierarquico_5`             |
  * | Linha         | `campo_hierarquico_4`             |
  * | Produto compra| `campo_hierarquico_1`             |
@@ -62,7 +62,9 @@ export function resolveCatalogCamadasPath(produto) {
   const etapa = label(
     produto?.catalogo_etapa || tagValue(produto, 'etapa') || '(sem etapa cadastrada)',
   );
-  const categoriaCatalogo = label(produto?.categoria_nome || produto?.catalogo_categoria || '(sem categoria)');
+  const categoriaCatalogo = label(
+    produto?.catalogo_categoria || produto?.categoria_nome || '(sem categoria)',
+  );
 
   const tintaLayers = resolveTintaSkuLayersForPath(produto);
   const comp1 = tintaLayers?.h1 ?? label(h1);

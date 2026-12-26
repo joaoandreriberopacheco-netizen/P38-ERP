@@ -19,6 +19,10 @@ import {
   produtoPatchFromCatalogo4x3Row,
   mergeCatalogTagsAfter4x3Sync,
 } from './lib/catalogo4x3ProdutoEntityPatch.mjs';
+import {
+  ensureCatalogoTaxonomyFromExcelRows,
+  resolveFkIdsForExcelRow,
+} from './lib/catalogoClassificacaoResolve.mjs';
 
 loadDotEnvFiles();
 
@@ -103,7 +107,7 @@ function normCodigo(s) {
 }
 
 const PRODUTO_SELECT =
-  'id,codigo_interno,nome,marca,tags,categoria_id,categoria_nome,area_codigo,campo_hierarquico_1,campo_hierarquico_2,campo_hierarquico_3,campo_hierarquico_4,campo_hierarquico_5,ativo';
+  'id,codigo_interno,nome,marca,tags,categoria_id,categoria_nome,area_codigo,catalogo_etapa,catalogo_categoria,catalogo_subcategoria_id,catalogo_linha_id,campo_hierarquico_1,campo_hierarquico_2,campo_hierarquico_3,campo_hierarquico_4,campo_hierarquico_5,ativo';
 
 async function fetchProdutosByCodigos(supabase, codes) {
   const out = [];
@@ -145,9 +149,17 @@ async function main() {
   console.log(`Fonte: ${sourceLabel}`);
   console.log(`SKUs no mapa: ${codes.length}`);
 
+  console.log('[sync-4x3] A garantir tabelas catalogo_classificacao + catalogo_linha…');
+  const taxonomyMaps = await ensureCatalogoTaxonomyFromExcelRows(supabase, Object.values(SKU_MAP));
+  const patchCtx = {
+    categoriaIdByNome: null,
+    taxonomyMaps,
+    resolveFkIdsForExcelRow,
+  };
+
   const { data: categorias, error: catErr } = await supabase.from('categoria_produto').select('id, dados');
   if (catErr) throw new Error(`categoria_produto: ${catErr.message}`);
-  const categoriaIdByNome = new Map(
+  patchCtx.categoriaIdByNome = new Map(
     (categorias || []).map((c) => {
       const nome = c?.dados?.nome || c?.nome || '';
       return [normUpper(nome), c.id];
@@ -162,7 +174,7 @@ async function main() {
   const plan = [];
   for (const cod of codes) {
     const row = SKU_MAP[cod];
-    const rawPatch = produtoPatchFromCatalogo4x3Row(row, { categoriaIdByNome });
+    const rawPatch = produtoPatchFromCatalogo4x3Row(row, patchCtx);
     if (!rawPatch) continue;
     const existing = byCodigo.get(cod);
     if (!existing) continue;
@@ -225,6 +237,10 @@ async function main() {
       campo_hierarquico_3: p.para.campo_hierarquico_3,
       campo_hierarquico_4: p.para.campo_hierarquico_4,
       campo_hierarquico_5: p.para.campo_hierarquico_5,
+      catalogo_etapa: p.para.catalogo_etapa ?? null,
+      catalogo_categoria: p.para.catalogo_categoria ?? null,
+      catalogo_subcategoria_id: p.para.catalogo_subcategoria_id ?? null,
+      catalogo_linha_id: p.para.catalogo_linha_id ?? null,
       tags: p.tagsMerge,
       updated_at: new Date().toISOString(),
     };
