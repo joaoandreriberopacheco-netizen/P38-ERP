@@ -100,11 +100,12 @@ function VirtualPaddingRow({ height, produtoWidth = CATALOG_PRODUTO_COL_MIN, met
 /** Espelha estimateRowSize da TreeGrid do catálogo (+ espaço para hints SS). */
 function estimateSmartSupplyRowHeight(row, produtoWidth, labelForSku) {
   if (!row) return 52;
+  const estimateOpts = { colWidth: produtoWidth, heightBuffer: 12, linePx: 18 };
   if (row.type === 'group') {
-    return estimateCatalogProdutoRowHeight(row.label, { colWidth: produtoWidth, isGroup: true });
+    return estimateCatalogProdutoRowHeight(row.label, { ...estimateOpts, isGroup: true });
   }
   let h = estimateCatalogProdutoRowHeight(labelForSku || smartSupplySkuLabel(row.produto), {
-    colWidth: produtoWidth,
+    ...estimateOpts,
     codigoInlineEnd: Boolean(row.produto?.codigo_interno),
   });
   if ((row.produto?._smartSupply?.pendente || 0) > 0) h += 14;
@@ -295,7 +296,9 @@ export default function SmartSupplyTreeGrid({
   const virtualRows = useVirtualRows({
     itemCount: rows.length,
     estimateSize: estimateRowSize,
-    overscan: 10,
+    overscan: 22,
+    expandRangeWhileScrolling: true,
+    scrollEndDebounceMs: 160,
     scrollElementRef: scrollContainerRef,
   });
   const shouldVirtualizeRows = rows.length >= CATALOGO_VIRTUALIZE_MIN_ROWS;

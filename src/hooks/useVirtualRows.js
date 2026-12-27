@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 function findRowIndexAtOffset(offsets, itemCount, value) {
   if (itemCount <= 0) return 0;
@@ -22,6 +22,9 @@ export function useVirtualRows({
   scrollElementRef,
   /** Elemento de scroll explícito — força re-subscrição quando o painel do Layout fica disponível. */
   scrollElement = null,
+  /** Mantém o maior intervalo visível enquanto rola (menos “pisca” / tremor). */
+  expandRangeWhileScrolling = false,
+  scrollEndDebounceMs = 140,
 }) {
   const getSize = useCallback(
     (index) => {
@@ -43,6 +46,8 @@ export function useVirtualRows({
 
   const totalSize = offsets[itemCount] || 0;
   const [range, setRange] = useState({ startIndex: 0, endIndex: Math.min(itemCount, 30) });
+  const isScrollingRef = { current: false };
+  const scrollEndTimerRef = { current: null };
 
   const updateRange = useCallback(() => {
     if (itemCount <= 0) {
@@ -67,12 +72,17 @@ export function useVirtualRows({
       findRowIndexAtOffset(offsets, itemCount, scrollTop + viewportHeight) + 1 + overscan
     );
 
-    setRange((prev) =>
-      prev.startIndex === startIndex && prev.endIndex === endIndex
-        ? prev
-        : { startIndex, endIndex }
-    );
-  }, [itemCount, offsets, overscan, scrollElementRef]);
+    setRange((prev) => {
+      let nextStart = startIndex;
+      let nextEnd = endIndex;
+      if (expandRangeWhileScrolling && isScrollingRef.current) {
+        nextStart = Math.min(prev.startIndex, startIndex);
+        nextEnd = Math.max(prev.endIndex, endIndex);
+      }
+      if (prev.startIndex === nextStart && prev.endIndex === nextEnd) return prev;
+      return { startIndex: nextStart, endIndex: nextEnd };
+    });
+  }, [itemCount, offsets, overscan, scrollElementRef, expandRangeWhileScrolling]);
 
   useEffect(() => {
     updateRange();
@@ -81,6 +91,16 @@ export function useVirtualRows({
 
     let frame = null;
     const scheduleUpdate = () => {
+      if (expandRangeWhileScrolling) {
+        isScrollingRef.current = true;
+        if (scrollEndTimerRef.current != null) {
+          clearTimeout(scrollEndTimerRef.current);
+        }
+        scrollEndTimerRef.current = setTimeout(() => {
+          isScrollingRef.current = false;
+          updateRange();
+        }, scrollEndDebounceMs);
+      }
       if (frame != null) cancelAnimationFrame(frame);
       frame = requestAnimationFrame(updateRange);
     };
@@ -93,6 +113,7 @@ export function useVirtualRows({
 
     return () => {
       if (frame != null) cancelAnimationFrame(frame);
+      if (scrollEndTimerRef.current != null) clearTimeout(scrollEndTimerRef.current);
       scrollEl.removeEventListener('scroll', scheduleUpdate);
       resizeObserver?.disconnect();
       window.removeEventListener('resize', scheduleUpdate);
