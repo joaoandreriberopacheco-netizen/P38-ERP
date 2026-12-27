@@ -17,7 +17,7 @@ Aba: **`Supercharger P38`**
 |---|--------|-----|
 | 1–4 | `etapa` … `linha` | Classificação 4×3 |
 | 5–7 | `comp1` … `comp3` | Produto compra + atributos |
-| 8 | `descricao_concatenada` | Nome montado (comp1+comp2+comp3); pode ajustar — vira `nome` no sync se mudar |
+| 8 | `descricao_concatenada` | Só leitura / conferência no Excel — **o sync não grava** esta coluna no `nome` |
 | 9 | `codigo_interno` | **Referência** — não apagar (última coluna) |
 
 Sem preços. Só catálogo activo com código interno.
