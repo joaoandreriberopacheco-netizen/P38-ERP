@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { cn } from '@/components/utils';
 import { ChevronsDownUp, ChevronsUpDown } from 'lucide-react';
-import { CatalogCamadasLevelControl } from './LevelControl';
+import { CatalogCamadasLevelControl, LevelControl } from './LevelControl';
 
 /**
  * Controles de profundidade + expandir/recolher toda a árvore 4+3 (catálogo / Smart Supply).
@@ -12,12 +12,18 @@ export function CatalogTreeExpansionActions({
   onExpandAll,
   onCollapseAll,
   showLevel = true,
+  /** `camadas` = árvore 4+3; `compra` = produto compra + 2 atributos (Smart Supply). */
+  levelMode = 'camadas',
   className,
 }) {
   return (
     <div className={cn('flex flex-wrap items-center gap-2 min-w-0', className)}>
       {showLevel && onLevelChange ? (
-        <CatalogCamadasLevelControl level={level} onChange={onLevelChange} />
+        levelMode === 'compra' ? (
+          <LevelControl level={level} onChange={onLevelChange} />
+        ) : (
+          <CatalogCamadasLevelControl level={level} onChange={onLevelChange} />
+        )
       ) : null}
       <div className="flex items-center gap-1 shrink-0">
         <Button
