@@ -264,6 +264,11 @@ export function buildTreeCatalogoCamadas(produtos) {
   const root = {};
   const ORPHAN = '(sem produto compra)';
 
+  const isTreePlaceholderSegment = (seg) => {
+    const s = String(seg ?? '').trim();
+    return !s || s === '—' || s === '-' || /^\(sem /i.test(s);
+  };
+
   for (const p of produtos) {
     const custo = calcCusto(p);
     p.inventario_valorizado = custo * Math.max(0, Number(p.estoque_atual) || 0);
@@ -277,8 +282,17 @@ export function buildTreeCatalogoCamadas(produtos) {
 
     let parent = root;
     for (let i = 0; i < segments.length; i += 1) {
+      const seg = segments[i];
+      if (i >= 4 && i <= 5 && i + 1 < segments.length) {
+        const next = segments[i + 1];
+        if (isTreePlaceholderSegment(next)) {
+          const node = ensure(parent, seg, i + 1);
+          node.skus.push(p);
+          break;
+        }
+      }
       const isLast = i === segments.length - 1;
-      const node = ensure(parent, segments[i], i + 1);
+      const node = ensure(parent, seg, i + 1);
       if (isLast) {
         node.skus.push(p);
       } else {
@@ -476,10 +490,16 @@ function flattenGroupBranch(key, node, expandedKeys, parentKey, visualLevel, sor
   const isLeafGroup = Object.keys(finalNode.children || {}).length === 0;
 
   if (branchSkus.length === 1) {
-    if (collapseSoloSkuBranches || expandedKeys.has(nodeKey)) {
-      rows.push(makeSkuRow(branchSkus[0], rowLevel));
+    const soloSku = branchSkus[0];
+    const isExpanded = expandedKeys.has(nodeKey);
+    const showSoloSku =
+      isExpanded || (isLeafGroup && autoExpandLeafGroups);
+
+    if (collapseSoloSkuBranches) {
+      rows.push(makeSkuRow(soloSku, rowLevel));
       return rows;
     }
+
     rows.push({
       type: 'group',
       key: nodeKey,
@@ -489,6 +509,10 @@ function flattenGroupBranch(key, node, expandedKeys, parentKey, visualLevel, sor
       isLeafGroup,
       ...agg,
     });
+
+    if (showSoloSku) {
+      rows.push(makeSkuRow(soloSku, rowLevel + 1));
+    }
     return rows;
   }
 
