@@ -48,7 +48,7 @@ import {
   estimateCatalogProdutoRowHeight,
 } from '@/lib/catalogProdutoColumnLayout';
 import { useVirtualRows } from '@/hooks/useVirtualRows';
-import { CATALOGO_VIRTUALIZE_MIN_ROWS } from '@/lib/p38VirtualList';
+import { CATALOGO_VIRTUALIZE_MIN_ROWS, CATALOGO_VIRTUAL_RENDER_WINDOW } from '@/lib/p38VirtualList';
 import { formatCatalogSalesQuantity } from '@/lib/catalogSalesVelocity';
 import { formatEstoqueApresentacao, formatQuantidadeCatalogoApresentacao } from '@/lib/productUnits';
 import { produtoSmartSupplyEmAlerta } from '@/lib/smartSupplyMetrics';
@@ -296,7 +296,8 @@ export default function SmartSupplyTreeGrid({
   const virtualRows = useVirtualRows({
     itemCount: rows.length,
     estimateSize: estimateRowSize,
-    overscan: 22,
+    overscan: 10,
+    renderWindowMinRows: CATALOGO_VIRTUAL_RENDER_WINDOW,
     expandRangeWhileScrolling: true,
     scrollEndDebounceMs: 160,
     scrollElementRef: scrollContainerRef,
