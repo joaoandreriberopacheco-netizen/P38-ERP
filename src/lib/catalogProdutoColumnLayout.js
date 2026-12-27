@@ -72,15 +72,28 @@ export function computeCatalogProdutoColWidth(labels = [], options = {}) {
 }
 
 /** Estimativa de altura de linha quando a descrição quebra em várias linhas (virtualização). */
-export function estimateCatalogProdutoRowHeight(nome = '', { colWidth, codigoInterno = false, codigoInlineEnd = false, isGroup = false } = {}) {
+export function estimateCatalogProdutoRowHeight(
+  nome = '',
+  {
+    colWidth,
+    codigoInterno = false,
+    codigoInlineEnd = false,
+    isGroup = false,
+    heightBuffer = 0,
+    linePx = 17,
+  } = {},
+) {
   const width = colWidth || CATALOG_PRODUTO_COL_MIN;
   const codigoRail = codigoInlineEnd ? 56 : codigoInterno ? 0 : 0;
   const textArea = Math.max(96, width - 72 - codigoRail);
-  const charsPerLine = Math.max(16, Math.floor(textArea / 6.5));
+  const charsPerLine = Math.max(14, Math.floor(textArea / 7));
   const lines = Math.max(1, Math.ceil(String(nome).length / charsPerLine));
   const base = isGroup ? 36 : 32;
   const codigoExtra = codigoInterno ? 14 : 0;
-  return Math.max(isGroup ? 40 : 48, base + lines * 16 + codigoExtra + 8);
+  return Math.max(
+    isGroup ? 44 : 52,
+    base + lines * linePx + codigoExtra + 10 + (heightBuffer || 0),
+  );
 }
 
 export function catalogProdutoColStyle(width) {
