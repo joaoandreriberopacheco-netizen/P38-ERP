@@ -31,8 +31,22 @@ import {
   PRODUTOS_SEARCH_SHELL,
 } from '@/components/compras/smartSupplyTheme';
 import { P38_SHELL_DESC } from '@/lib/p38FormTypography';
+import CatalogCategoriaLetraQuickFilter from '@/components/produtos/CatalogCategoriaLetraQuickFilter';
+import { produtoMatchesCategoriaLetraFilter } from '@/lib/catalogCategoriaLetra';
 
 const SMART_SUPPLY_TREE_LEVEL_KEY = 'smartSupply.treeLevel';
+const SMART_SUPPLY_CATEGORIA_LETRA_KEY = 'smartSupply.categoriaLetra';
+
+function readSmartSupplyCategoriaLetra() {
+  try {
+    const v = localStorage.getItem(SMART_SUPPLY_CATEGORIA_LETRA_KEY);
+    if (!v || v === 'all') return 'all';
+    if (/^[A-J]$/i.test(v)) return v.toUpperCase();
+  } catch {
+    /* ignore */
+  }
+  return 'all';
+}
 
 function readSmartSupplyTreeLevel() {
   try {
@@ -69,6 +83,7 @@ export default function SmartSupply() {
   const [cotDialog, setCotDialog] = useState(null);
   const [enviando, setEnviando] = useState(false);
   const [treeLevel, setTreeLevel] = useState(readSmartSupplyTreeLevel);
+  const [categoriaLetra, setCategoriaLetra] = useState(readSmartSupplyCategoriaLetra);
   const { toast } = useToast();
 
   const {
@@ -91,16 +106,31 @@ export default function SmartSupply() {
     }
   }, []);
 
+  const handleCategoriaLetraChange = useCallback((letra) => {
+    const next = letra || 'all';
+    setCategoriaLetra(next);
+    try {
+      localStorage.setItem(SMART_SUPPLY_CATEGORIA_LETRA_KEY, next);
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
+  const produtosPorArea = useMemo(() => {
+    if (categoriaLetra === 'all') return produtos;
+    return produtos.filter((p) => produtoMatchesCategoriaLetraFilter(p, categoriaLetra));
+  }, [produtos, categoriaLetra]);
+
   const layoutStats = useMemo(() => {
     let total = 0;
     let abaixoPf = 0;
-    for (const p of produtos) {
+    for (const p of produtosPorArea) {
       if (!p?._smartSupply) continue;
       total += 1;
       if (produtoSmartSupplyEmAlerta(p)) abaixoPf += 1;
     }
     return { total, abaixoPf };
-  }, [produtos]);
+  }, [produtosPorArea]);
 
   useEffect(() => {
     const bridge = readPortalSupplyBridge();
@@ -114,7 +144,7 @@ export default function SmartSupply() {
   }, [toast]);
 
   const candidatosEnvio = useMemo(() => {
-    return produtos.filter((p) => {
+    return produtosPorArea.filter((p) => {
       const efetiva = produtoSmartSupplySugestaoEfetiva(p, qtdAjustada);
       if (efetiva <= 0) return false;
       if (somenteAlertas && !produtoSmartSupplyEmAlerta(p)) return false;
@@ -128,15 +158,15 @@ export default function SmartSupply() {
       }
       return true;
     });
-  }, [produtos, qtdAjustada, somenteAlertas, incluirJaEmCotacao, cotacaoIndex, searchTerm]);
+  }, [produtosPorArea, qtdAjustada, somenteAlertas, incluirJaEmCotacao, cotacaoIndex, searchTerm]);
 
   const ignoradosCotacao = useMemo(() => {
     if (incluirJaEmCotacao) return 0;
-    return produtos.filter((p) => {
+    return produtosPorArea.filter((p) => {
       const efetiva = produtoSmartSupplySugestaoEfetiva(p, qtdAjustada);
       return efetiva > 0 && produtoSmartSupplyEmAlerta(p) && produtoTemCotacaoAberta(cotacaoIndex, p.id);
     }).length;
-  }, [produtos, qtdAjustada, incluirJaEmCotacao, cotacaoIndex]);
+  }, [produtosPorArea, qtdAjustada, incluirJaEmCotacao, cotacaoIndex]);
 
   const handleEnviarCotacao = async () => {
     if (candidatosEnvio.length === 0) return;
@@ -250,6 +280,10 @@ export default function SmartSupply() {
           >
             <AlertCircle className={cn('w-4 h-4', somenteAlertas ? 'text-current' : 'text-muted-foreground')} />
           </Button>
+          <CatalogCategoriaLetraQuickFilter
+            letra={categoriaLetra}
+            onChange={handleCategoriaLetraChange}
+          />
           <ProdutosEstoqueVirtualToggle filters={estoqueVirtualFilters} setFilters={setEstoqueVirtualFilters} />
           <Button
             type="button"
@@ -297,7 +331,7 @@ export default function SmartSupply() {
             </p>
           ) : null}
           <SmartSupplyTreeGrid
-            produtos={produtos}
+            produtos={produtosPorArea}
             salesVelocityMap={salesVelocityMap}
             treeLevel={treeLevel}
             onTreeLevelChange={handleTreeLevelChange}
