@@ -2,6 +2,9 @@
 export const CATALOG_PRODUTO_COL_MIN = 220;
 export const CATALOG_PRODUTO_COL_MAX = 480;
 
+/** Smart Supply: largura fixa da coluna Produto (wrap na descrição; não redimensiona ao expandir). */
+export const SMART_SUPPLY_PRODUTO_COL_WIDTH = 300;
+
 /** Alinhado com GlacialSidebar (recolhido). */
 export const P38_SIDEBAR_COLLAPSED_PX = 64;
 
@@ -69,9 +72,10 @@ export function computeCatalogProdutoColWidth(labels = [], options = {}) {
 }
 
 /** Estimativa de altura de linha quando a descrição quebra em várias linhas (virtualização). */
-export function estimateCatalogProdutoRowHeight(nome = '', { colWidth, codigoInterno = false, isGroup = false } = {}) {
+export function estimateCatalogProdutoRowHeight(nome = '', { colWidth, codigoInterno = false, codigoInlineEnd = false, isGroup = false } = {}) {
   const width = colWidth || CATALOG_PRODUTO_COL_MIN;
-  const textArea = Math.max(96, width - 72);
+  const codigoRail = codigoInlineEnd ? 56 : codigoInterno ? 0 : 0;
+  const textArea = Math.max(96, width - 72 - codigoRail);
   const charsPerLine = Math.max(16, Math.floor(textArea / 6.5));
   const lines = Math.max(1, Math.ceil(String(nome).length / charsPerLine));
   const base = isGroup ? 36 : 32;

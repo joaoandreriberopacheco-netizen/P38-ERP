@@ -43,8 +43,8 @@ import {
   CATALOG_PRODUTO_COL_MIN,
   CATALOG_PRODUTO_STICKY_CELL,
   CATALOG_PRODUTO_STICKY_HEAD,
+  SMART_SUPPLY_PRODUTO_COL_WIDTH,
   catalogProdutoColStyle,
-  computeCatalogProdutoColWidth,
   estimateCatalogProdutoRowHeight,
 } from '@/lib/catalogProdutoColumnLayout';
 import { useVirtualRows } from '@/hooks/useVirtualRows';
@@ -105,7 +105,7 @@ function estimateSmartSupplyRowHeight(row, produtoWidth, labelForSku) {
   }
   let h = estimateCatalogProdutoRowHeight(labelForSku || smartSupplySkuLabel(row.produto), {
     colWidth: produtoWidth,
-    codigoInterno: false,
+    codigoInlineEnd: Boolean(row.produto?.codigo_interno),
   });
   if ((row.produto?._smartSupply?.pendente || 0) > 0) h += 14;
   return Math.max(h, 52);
@@ -248,34 +248,8 @@ export default function SmartSupplyTreeGrid({
     return flat;
   }, [tree, expandedKeys, somenteAlertas, searchTerm]);
 
-  const produtoColWidth = useMemo(() => {
-    let maxHierDepth = 0;
-    const labels = [];
-    for (const row of rows) {
-      maxHierDepth = Math.max(maxHierDepth, catalogTreeHierDepth(row.level));
-      if (row.type === 'group') labels.push(row.label);
-      else {
-        labels.push(
-          catalogTreeGridSkuDisplayName(
-            row.produto,
-            row,
-            'produto-compra',
-            smartSupplySkuLabel(row.produto),
-          ),
-        );
-      }
-    }
-    return computeCatalogProdutoColWidth(labels, {
-      readOnly: true,
-      maxHierDepth,
-      includeGroupBadge: rows.some((r) => r.type === 'group'),
-    });
-  }, [rows]);
-
-  const produtoCellStyle = useMemo(
-    () => catalogProdutoColStyle(produtoColWidth),
-    [produtoColWidth],
-  );
+  const produtoColWidth = SMART_SUPPLY_PRODUTO_COL_WIDTH;
+  const produtoCellStyle = catalogProdutoColStyle(produtoColWidth);
 
   const tableWidth =
     produtoColWidth + SMART_SUPPLY_METRIC_COLS.reduce((sum, c) => sum + c.width, 0);
@@ -476,8 +450,10 @@ export default function SmartSupplyTreeGrid({
                             ) : null
                           }
                         >
-                          <div className="flex items-start gap-1 min-w-0 w-full">
-                            <span className={cn(CATALOG_GROUP_LABEL_CLASS, 'flex-1 min-w-0')}>{row.label}</span>
+                          <div className="grid w-full min-w-0 grid-cols-[1fr_auto] items-start gap-x-2">
+                            <span className={cn(CATALOG_GROUP_LABEL_CLASS, 'min-w-0 whitespace-normal')}>
+                              {row.label}
+                            </span>
                             <Badge
                               variant="outline"
                               className="h-5 px-1.5 text-[10px] font-medium border-border/40 text-muted-foreground flex-shrink-0"
@@ -573,10 +549,10 @@ export default function SmartSupplyTreeGrid({
                         produto={p}
                         leadingSlot={<SmartSupplyStatusLed tone={ss.led} showLabel={false} />}
                       >
-                        <div className="flex items-center gap-2 min-w-0 w-full">
+                        <div className="grid w-full min-w-0 grid-cols-[1fr_auto] items-start gap-x-2">
                           <span
                             className={cn(
-                              'min-w-0 truncate',
+                              'min-w-0 whitespace-normal',
                               useResidualLabel ? CATALOG_CHILD_LABEL_CLASS : CATALOG_ROW_DESC_CLASS,
                             )}
                             title={fullLabel}
@@ -584,7 +560,10 @@ export default function SmartSupplyTreeGrid({
                             {displayLabel}
                           </span>
                           {p.codigo_interno ? (
-                            <span className="text-[10px] font-mono text-muted-foreground shrink-0 tabular-nums">
+                            <span
+                              className="text-[10px] font-mono text-muted-foreground shrink-0 tabular-nums text-right self-start leading-snug"
+                              title={p.codigo_interno}
+                            >
                               {p.codigo_interno}
                             </span>
                           ) : null}
