@@ -8,7 +8,7 @@ import {
   mergeAdjacentDuplicateGroupHeaders,
   useCatalogTreeGrid,
   collectSkus,
-  catalogProdutosStructureSig,
+  catalogProdutoCompraOnlyStructureSig,
   resolveExpandedKeysForMasterLevel,
   aggregateEstoqueDisplay,
   TREE_GRID_EXPAND_ALL_LEVEL,
@@ -72,8 +72,27 @@ function smartSupplySkuLabel(produto) {
 }
 
 const SMART_SUPPLY_COL_COUNT = 7;
-/** SKUs sempre visíveis ao expandir a folha — sem grupo “fantasma” de família única. */
-const SMART_SUPPLY_FLATTEN_OPTS = { ...getCatalogFlattenOptions(null), collapseSoloSkuBranches: false };
+/**
+ * Folha de atributo (modelo / último comp): SKUs sempre visíveis, sem seta de expansão.
+ * Árvore só H1→H2→H3 (compraTreeOnly), não inventa nível “—” quando falta comp3.
+ */
+const SMART_SUPPLY_FLATTEN_OPTS = {
+  ...getCatalogFlattenOptions(null),
+  collapseSoloSkuBranches: false,
+  autoExpandLeafGroups: true,
+};
+
+const SMART_SUPPLY_EXPAND_OPTS = { camadasTree: false };
+const SMART_SUPPLY_TREE_MAX_LEVEL = 3;
+
+function mapSmartSupplyMasterLevel(treeLevel) {
+  const v = Number(treeLevel);
+  if (!Number.isFinite(v)) return TREE_GRID_EXPAND_ALL_LEVEL;
+  if (v >= TREE_GRID_EXPAND_ALL_LEVEL) return v;
+  if (v >= 5 && v <= 7) return v - 4;
+  if (v >= 1 && v <= SMART_SUPPLY_TREE_MAX_LEVEL) return v;
+  return TREE_GRID_EXPAND_ALL_LEVEL;
+}
 
 /** Larguras fixas alinhadas com as classes `w-*` do thead (Catálogo 4×3 usa o mesmo padrão na virtualização). */
 const SMART_SUPPLY_METRIC_COLS = [
@@ -199,26 +218,25 @@ export default function SmartSupplyTreeGrid({
   const tree = useCatalogTreeGrid(produtos, {
     groupByCategory: false,
     hierarchyMode: SMART_SUPPLY_HIERARCHY_MODE,
+    compraTreeOnly: true,
   });
   const treeRef = useRef(tree);
   treeRef.current = tree;
   const scrollContainerRef = useRef(null);
   const pendingScrollRestoreRef = useRef(null);
   const [expandedKeys, setExpandedKeys] = useState(() => new Set());
-  const structureSig = useMemo(
-    () =>
-      catalogProdutosStructureSig(produtos, {
-        groupByCategory: false,
-        hierarchyMode: SMART_SUPPLY_HIERARCHY_MODE,
-      }),
-    [produtos],
-  );
+  const structureSig = useMemo(() => catalogProdutoCompraOnlyStructureSig(produtos), [produtos]);
 
   useEffect(() => {
     const scrollEl = scrollContainerRef.current;
     if (scrollEl) pendingScrollRestoreRef.current = scrollEl.scrollTop;
     setExpandedKeys(
-      resolveExpandedKeysForMasterLevel(treeRef.current, treeLevel, false, { camadasTree: true }),
+      resolveExpandedKeysForMasterLevel(
+        treeRef.current,
+        mapSmartSupplyMasterLevel(treeLevel),
+        false,
+        SMART_SUPPLY_EXPAND_OPTS,
+      ),
     );
   }, [treeLevel, structureSig]);
 
@@ -330,7 +348,12 @@ export default function SmartSupplyTreeGrid({
       if (scrollEl) pendingScrollRestoreRef.current = scrollEl.scrollTop;
       onTreeLevelChange?.(level);
       setExpandedKeys(
-        resolveExpandedKeysForMasterLevel(treeRef.current, level, false, { camadasTree: true }),
+        resolveExpandedKeysForMasterLevel(
+          treeRef.current,
+          mapSmartSupplyMasterLevel(level),
+          false,
+          SMART_SUPPLY_EXPAND_OPTS,
+        ),
       );
     },
     [onTreeLevelChange],
@@ -350,6 +373,7 @@ export default function SmartSupplyTreeGrid({
     <div className="flex flex-col flex-1 min-h-0 h-full w-full min-w-0 font-din-1451 overflow-hidden">
       <CatalogTreeExpansionActions
         className="flex-none px-2 py-1.5 border-b border-border/40 dark:border-white/10 bg-muted/20 dark:bg-[#2a2e36]/40"
+        levelMode="compra"
         level={treeLevel}
         onLevelChange={applyExpansionLevel}
         onExpandAll={handleExpandAll}

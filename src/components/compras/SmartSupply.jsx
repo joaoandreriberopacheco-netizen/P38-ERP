@@ -52,9 +52,10 @@ function readSmartSupplyAbcd() {
 function readSmartSupplyTreeLevel() {
   try {
     const v = parseInt(localStorage.getItem(SMART_SUPPLY_TREE_LEVEL_KEY), 10);
-    if (v >= 1 && v <= 7) return v;
     if (v === TREE_GRID_EXPAND_ALL_LEVEL) return v;
-    if (v > 7 && v < TREE_GRID_EXPAND_ALL_LEVEL) return 7;
+    if (v >= 5 && v <= 7) return v - 4;
+    if (v >= 1 && v <= 3) return v;
+    if (v === 4) return TREE_GRID_EXPAND_ALL_LEVEL;
   } catch {
     /* ignore */
   }

@@ -777,15 +777,37 @@ export function useTreeGrid(produtos) {
   return useMemo(() => buildTree(produtos), [sig]);
 }
 
-export function useCatalogTreeGrid(produtos, { groupByCategory = false, hierarchyMode = 'cadastro' } = {}) {
+export function catalogProdutoCompraOnlyStructureSig(produtos) {
+  if (!produtos?.length) return '';
+  return produtos
+    .map((p) =>
+      [
+        p?.id,
+        (p?.campo_hierarquico_1 || '').trim(),
+        (p?.campo_hierarquico_2 || '').trim(),
+        (p?.campo_hierarquico_3 || '').trim(),
+        p?.ativo ? 1 : 0,
+      ].join('|'),
+    )
+    .filter(Boolean)
+    .join('\0');
+}
+
+/** SMART SUPPLY: árvore só produto compra → atributos → SKU (sem etapa/categoria na árvore). */
+export function useCatalogTreeGrid(
+  produtos,
+  { groupByCategory = false, hierarchyMode = 'cadastro', compraTreeOnly = false } = {},
+) {
   const sig = useMemo(() => {
+    if (compraTreeOnly) return catalogProdutoCompraOnlyStructureSig(produtos);
     if (hierarchyMode === '4x3' || hierarchyMode === 'produto-compra') {
       return catalogProdutosStructureSig(produtos, { groupByCategory, hierarchyMode: 'produto-compra' });
     }
     return groupByCategory ? categoryTreeSignature(produtos) : catalogTreeSignature(produtos);
-  }, [produtos, groupByCategory, hierarchyMode]);
+  }, [produtos, groupByCategory, hierarchyMode, compraTreeOnly]);
   return useMemo(() => {
+    if (compraTreeOnly) return buildTreeProdutoCompra(produtos);
     if (hierarchyMode === '4x3' || hierarchyMode === 'produto-compra') return buildTreeCatalogoCamadas(produtos);
     return groupByCategory ? buildCategoryTree(produtos) : buildTree(produtos);
-  }, [sig, groupByCategory, hierarchyMode]);
+  }, [sig, groupByCategory, hierarchyMode, compraTreeOnly]);
 }
