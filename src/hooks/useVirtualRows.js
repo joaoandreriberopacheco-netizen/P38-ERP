@@ -15,6 +15,27 @@ function findRowIndexAtOffset(offsets, itemCount, value) {
   return Math.max(0, Math.min(itemCount - 1, high));
 }
 
+function expandRangeToMinWindow(start, end, itemCount, minRows, anchorIndex) {
+  if (!minRows || minRows <= 0 || itemCount <= 0) {
+    return { start, end };
+  }
+  const target = Math.min(minRows, itemCount);
+  let s = start;
+  let e = end;
+  if (e - s >= target) {
+    return { start: s, end: e };
+  }
+  const anchor = Number.isFinite(anchorIndex)
+    ? Math.max(0, Math.min(itemCount - 1, anchorIndex))
+    : Math.floor((s + e) / 2);
+  s = Math.max(0, anchor - Math.floor(target / 2));
+  e = Math.min(itemCount, s + target);
+  if (e - s < target) {
+    s = Math.max(0, e - target);
+  }
+  return { start: s, end: e };
+}
+
 export function useVirtualRows({
   itemCount,
   estimateSize = 44,
@@ -25,6 +46,8 @@ export function useVirtualRows({
   /** Mantém o maior intervalo visível enquanto rola (menos “pisca” / tremor). */
   expandRangeWhileScrolling = false,
   scrollEndDebounceMs = 140,
+  /** Garante pelo menos N linhas montadas (centradas na viewport), até itemCount. */
+  renderWindowMinRows = 0,
 }) {
   const getSize = useCallback(
     (index) => {
@@ -45,9 +68,13 @@ export function useVirtualRows({
   }, [getSize, itemCount]);
 
   const totalSize = offsets[itemCount] || 0;
-  const [range, setRange] = useState({ startIndex: 0, endIndex: Math.min(itemCount, 30) });
-  const isScrollingRef = { current: false };
-  const scrollEndTimerRef = { current: null };
+  const initialEnd = Math.min(
+    itemCount,
+    renderWindowMinRows > 0 ? Math.min(renderWindowMinRows, itemCount) : 30,
+  );
+  const [range, setRange] = useState({ startIndex: 0, endIndex: initialEnd });
+  const isScrollingRef = useRef(false);
+  const scrollEndTimerRef = useRef(null);
 
   const updateRange = useCallback(() => {
     if (itemCount <= 0) {
@@ -58,19 +85,28 @@ export function useVirtualRows({
     const scrollEl = scrollElementRef?.current;
     const viewportHeight = scrollEl?.clientHeight || 0;
     if (!scrollEl || viewportHeight <= 0) {
-      setRange({ startIndex: 0, endIndex: Math.min(itemCount, 30) });
+      const fallbackEnd = Math.min(
+        itemCount,
+        renderWindowMinRows > 0 ? Math.min(renderWindowMinRows, itemCount) : 30,
+      );
+      setRange({ startIndex: 0, endIndex: fallbackEnd });
       return;
     }
 
     const scrollTop = scrollEl.scrollTop || 0;
-    const startIndex = Math.max(
-      0,
-      findRowIndexAtOffset(offsets, itemCount, scrollTop) - overscan
-    );
-    const endIndex = Math.min(
+    const visibleStart = findRowIndexAtOffset(offsets, itemCount, scrollTop);
+    const visibleEnd =
+      findRowIndexAtOffset(offsets, itemCount, scrollTop + viewportHeight) + 1;
+    let startIndex = Math.max(0, visibleStart - overscan);
+    let endIndex = Math.min(itemCount, visibleEnd + overscan);
+    const anchor = Math.floor((visibleStart + visibleEnd) / 2);
+    ({ start: startIndex, end: endIndex } = expandRangeToMinWindow(
+      startIndex,
+      endIndex,
       itemCount,
-      findRowIndexAtOffset(offsets, itemCount, scrollTop + viewportHeight) + 1 + overscan
-    );
+      renderWindowMinRows,
+      anchor,
+    ));
 
     setRange((prev) => {
       let nextStart = startIndex;
@@ -82,7 +118,7 @@ export function useVirtualRows({
       if (prev.startIndex === nextStart && prev.endIndex === nextEnd) return prev;
       return { startIndex: nextStart, endIndex: nextEnd };
     });
-  }, [itemCount, offsets, overscan, scrollElementRef, expandRangeWhileScrolling]);
+  }, [itemCount, offsets, overscan, scrollElementRef, expandRangeWhileScrolling, renderWindowMinRows]);
 
   useEffect(() => {
     updateRange();

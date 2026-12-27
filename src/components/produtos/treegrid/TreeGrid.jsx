@@ -10,7 +10,7 @@ import {
 } from '@/lib/catalogGroupAnalysis';
 import { formatEstoqueApresentacao, getCatalogoComercialView, getCatalogUnitLabels } from '@/lib/productUnits';
 import { useVirtualRows } from '@/hooks/useVirtualRows';
-import { CATALOGO_VIRTUALIZE_MIN_ROWS } from '@/lib/p38VirtualList';
+import { CATALOGO_VIRTUALIZE_MIN_ROWS, CATALOGO_VIRTUAL_RENDER_WINDOW } from '@/lib/p38VirtualList';
 import { cn } from '@/components/utils';
 import { catalogProdutoColStyle, computeCatalogProdutoColWidth, estimateCatalogProdutoRowHeight, CATALOG_PRODUTO_STICKY_CELL, CATALOG_PRODUTO_STICKY_HEAD } from '@/lib/catalogProdutoColumnLayout';
 import { p38Table } from '@/lib/p38TableSurfaces';
@@ -711,6 +711,9 @@ export default function TreeGrid({ produtos, onEdit, onDelete, visibleColumns = 
     itemCount: rows.length,
     estimateSize: estimateRowSize,
     overscan: 10,
+    renderWindowMinRows: CATALOGO_VIRTUAL_RENDER_WINDOW,
+    expandRangeWhileScrolling: true,
+    scrollEndDebounceMs: 160,
     scrollElementRef: scrollContainerRef,
   });
   const shouldVirtualizeRows = rows.length >= CATALOGO_VIRTUALIZE_MIN_ROWS;
