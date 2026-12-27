@@ -82,6 +82,30 @@ export function rollupGroupMediaDiaVitrine(skus, salesVelocityMap) {
   return aggregateSmartSupplyQuantidadeVitrine(skus, (p) => p._smartSupply?.mediaDia || 0);
 }
 
+/** Soma `mediaDia` já calculada em cada SKU — mesma base da linha do SKU. */
+export function rollupGroupMediaDiaFromSkus(skus) {
+  return aggregateSmartSupplyQuantidadeVitrine(skus, (p) => p._smartSupply?.mediaDia || 0);
+}
+
+/** Soma `pontoFuturoBase` por SKU (não estoque_agregado − média_agregada). */
+export function rollupGroupPontoFuturoFromSkus(skus) {
+  const disp = aggregateSmartSupplyQuantidadeVitrine(
+    skus,
+    (p) => Number(p._smartSupply?.pontoFuturoBase) || 0,
+  );
+  if (!disp || disp.mode === 'empty') return { mode: 'empty', quantidade: 0 };
+  const q = Number(disp.quantidade);
+  return { ...disp, neg: Number.isFinite(q) && q < 0 };
+}
+
+/** Soma `sugestaoCompraBase` por SKU. */
+export function rollupGroupSugestaoFromSkus(skus) {
+  return aggregateSmartSupplyQuantidadeVitrine(
+    skus,
+    (p) => p._smartSupply?.sugestaoCompraBase || 0,
+  );
+}
+
 /** Texto ou bloco { main, hint } para célula de média/dia em grupo. */
 export function formatGroupMediaDiaCell(mediaDisplay) {
   if (!mediaDisplay || mediaDisplay.mode === 'empty') return '—';

@@ -54,14 +54,14 @@ import { formatEstoqueApresentacao, formatQuantidadeCatalogoApresentacao } from 
 import { produtoSmartSupplyEmAlerta } from '@/lib/smartSupplyMetrics';
 import { produtoTemCotacaoAberta as cotIndexHas } from '@/lib/smartSupplyCotacaoIndex';
 import {
-  aggregateSmartSupplyQuantidadeVitrine,
   formatGroupPontoFuturoCell,
   formatGroupMediaDiaCell,
   formatSmartSupplyMediaDiaVitrine,
   formatSmartSupplyPontoFuturoVitrine,
   formatVitrineQuantidadeCell,
-  rollupGroupMediaDiaVitrine,
-  rollupGroupPontoFuturoVitrine,
+  rollupGroupMediaDiaFromSkus,
+  rollupGroupPontoFuturoFromSkus,
+  rollupGroupSugestaoFromSkus,
 } from '@/lib/smartSupplyVitrineDisplay';
 import { getCatalogProdutoCompraDisplayName } from '@/lib/catalogProdutoCompraHierarchy';
 
@@ -153,29 +153,32 @@ function rollupGroupEstoqueVitrine(skus) {
   return aggregateEstoqueDisplay(skusComEstoqueFisicoParaVitrine(skus));
 }
 
-function rollupGroupMetrics(node, salesVelocityMap) {
-  const skus = collectSkus(node);
+function rollupSkusForGroup(node, somenteAlertas) {
+  let skus = collectSkus(node);
+  if (!skus.length) return skus;
+  if (!somenteAlertas) return skus;
+  return skus.filter(
+    (p) => p._smartSupply?.metricsPending || produtoSmartSupplyEmAlerta(p),
+  );
+}
+
+/** Totais de grupo = soma das métricas `_smartSupply` de cada SKU (sem recalcular PF na folha). */
+function rollupGroupMetrics(node, somenteAlertas) {
+  const skus = rollupSkusForGroup(node, somenteAlertas);
   if (!skus.length) return null;
   let criticos = 0;
   for (const s of skus) {
     if (s._smartSupply?.led === 'red') criticos += 1;
   }
   const estoqueDisplay = rollupGroupEstoqueVitrine(skus);
-  const mediaDisplay = rollupGroupMediaDiaVitrine(skus, salesVelocityMap);
-  const media30Display = aggregateSmartSupplyQuantidadeVitrine(
-    skus,
-    (p) => (p._smartSupply?.mediaDia || 0) * 30,
-  );
-  const sugestaoDisplay = aggregateSmartSupplyQuantidadeVitrine(
-    skus,
-    (p) => p._smartSupply?.sugestaoCompraBase || 0,
-  );
+  const mediaDisplay = rollupGroupMediaDiaFromSkus(skus);
+  const sugestaoDisplay = rollupGroupSugestaoFromSkus(skus);
   return {
     led: worstLed(skus),
     criticos,
     estoqueDisplay,
     mediaDisplay,
-    pontoFuturoDisplay: rollupGroupPontoFuturoVitrine(estoqueDisplay, media30Display),
+    pontoFuturoDisplay: rollupGroupPontoFuturoFromSkus(skus),
     sugestaoDisplay,
     skus,
   };
@@ -280,11 +283,11 @@ export default function SmartSupplyTreeGrid({
       const leafGroup = Boolean(row.isLeafGroup);
       const isExpanded = expandedKeys.has(row.key);
       if (!isExpanded && !leafGroup) {
-        map.set(row.key, rollupGroupMetrics(row.node, salesVelocityMap));
+        map.set(row.key, rollupGroupMetrics(row.node, somenteAlertas));
       }
     }
     return map;
-  }, [rows, expandedKeys, salesVelocityMap]);
+  }, [rows, expandedKeys, somenteAlertas]);
 
   const handleToggle = useCallback((key) => {
     setExpandedKeys((prev) => {
@@ -452,7 +455,8 @@ export default function SmartSupplyTreeGrid({
                   const leafGroup = Boolean(row.isLeafGroup);
                   const showGroupTotals = !isExpanded && !leafGroup;
                   const agg = showGroupTotals ? groupMetricsByKey.get(row.key) : null;
-                  const groupLed = agg?.led ?? worstLed(collectSkus(row.node));
+                  const groupLed =
+                    agg?.led ?? worstLed(rollupSkusForGroup(row.node, somenteAlertas));
                   return (
                     <tr
                       key={row.key}
