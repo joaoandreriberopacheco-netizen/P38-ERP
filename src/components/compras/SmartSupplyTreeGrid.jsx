@@ -80,6 +80,8 @@ const SMART_SUPPLY_FLATTEN_OPTS = {
   ...getCatalogFlattenOptions(null),
   collapseSoloSkuBranches: false,
   autoExpandLeafGroups: true,
+  /** Folha com 1 SKU → só a linha com foto (sem repetir AC-1 / modelo em grupo + linha). */
+  collapseLeafGroupSingleSku: true,
 };
 
 const SMART_SUPPLY_EXPAND_OPTS = { camadasTree: false };
@@ -564,10 +566,14 @@ export default function SmartSupplyTreeGrid({
                 const pendAp =
                   ss.pendente > 0 ? formatQuantidadeCatalogoApresentacao(p, ss.pendente) : null;
                 const fullLabel = smartSupplySkuLabel(p);
-                const useResidualLabel = shouldShowTreeGridSkuResidualLabel(row, 'produto-compra');
-                const displayLabel = useResidualLabel
-                  ? catalogTreeGridSkuDisplayName(p, row, 'produto-compra', fullLabel)
-                  : fullLabel;
+                const useResidualLabel =
+                  !row.isCollapsedLeafSku &&
+                  shouldShowTreeGridSkuResidualLabel(row, 'produto-compra');
+                const displayLabel = row.isCollapsedLeafSku
+                  ? String(row.leafGroupLabel || fullLabel).trim() || fullLabel
+                  : useResidualLabel
+                    ? catalogTreeGridSkuDisplayName(p, row, 'produto-compra', fullLabel)
+                    : fullLabel;
 
                 return (
                   <tr key={row.key} className={cn(p38Table.row, 'group')}>
