@@ -52,6 +52,10 @@ export function stripComp3VitrineSuffix(comp3 = '') {
     .trim();
 }
 
+export function comp3JaTemSufixoVitrine(comp3 = '') {
+  return SUFIXO_VITRINE_RE.test(String(comp3 ?? '').trim());
+}
+
 function normText(s) {
   return String(s ?? '')
     .trim()
@@ -99,12 +103,15 @@ export function buildComp3VitrineSuffixFromProduto(produto) {
 }
 
 export function applyComp3VitrineSuffix(comp3, suffix) {
-  const base = stripComp3VitrineSuffix(comp3);
+  const base = String(comp3 ?? '').trim();
   if (!suffix) return base;
   return base ? `${base} ${suffix}` : suffix;
 }
 
 export function resolveComp3ComSufixoVitrine(comp3, produto, rowHint = {}) {
+  const atual = String(comp3 ?? '').trim();
+  if (comp3JaTemSufixoVitrine(atual)) return atual;
+
   if (
     !isCeramicaOuPorcelanatoRow({
       ...rowHint,
@@ -113,8 +120,8 @@ export function resolveComp3ComSufixoVitrine(comp3, produto, rowHint = {}) {
       subcategoria: rowHint.subcategoria ?? produto?.campo_hierarquico_5,
     })
   ) {
-    return stripComp3VitrineSuffix(comp3);
+    return atual;
   }
   const suffix = buildComp3VitrineSuffixFromProduto(produto);
-  return applyComp3VitrineSuffix(comp3, suffix);
+  return applyComp3VitrineSuffix(atual, suffix);
 }

@@ -31,7 +31,7 @@ npm run supercharger:comp3-sufixo-vitrine-ceramica -- --xlsx docs/exports/P38-su
 npm run supercharger:comp3-sufixo-vitrine-ceramica -- --xlsx docs/exports/P38-supercharger.xlsx --apply
 ```
 
-Regra: só linhas cerâmica/porcelanato; base fator 1 = **M²**; vitrine = ex. **CX**; sufixo `(2,00 M²/ CX)` no fim do `comp3`. Sufixos antigos iguais são substituídos antes de recalcular.
+Regra: só linhas cerâmica/porcelanato; base fator 1 = **M²**; vitrine = ex. **CX**; sufixo `(2,00 M²/ CX)` no fim do `comp3`. Se o `comp3` **já terminar** com sufixo `(… M²/ …)`, a linha é **ignorada**.
 
 ## Gravar no sistema
 
