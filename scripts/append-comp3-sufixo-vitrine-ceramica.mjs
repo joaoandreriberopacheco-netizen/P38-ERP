@@ -12,9 +12,9 @@ import { loadDotEnvFiles } from './base44-env.mjs';
 import { requireP38SupabaseAdmin } from './p38-supabase-admin.mjs';
 import {
   buildComp3VitrineSuffixFromProduto,
+  comp3JaTemSufixoVitrine,
   isCeramicaOuPorcelanatoRow,
   resolveComp3ComSufixoVitrine,
-  stripComp3VitrineSuffix,
 } from './lib/ceramicaComp3VitrineSuffix.mjs';
 
 loadDotEnvFiles();
@@ -108,6 +108,7 @@ async function main() {
   let alterados = 0;
   let semUnidade = 0;
   let semCadastro = 0;
+  let puladosJaComSufixo = 0;
   const amostras = [];
 
   for (let r = 2; r <= ws.rowCount; r += 1) {
@@ -126,13 +127,17 @@ async function main() {
       continue;
     }
 
+    const comp3Atual = String(row.comp3 ?? '').trim();
+    if (comp3JaTemSufixoVitrine(comp3Atual)) {
+      puladosJaComSufixo += 1;
+      continue;
+    }
+
     const suffix = buildComp3VitrineSuffixFromProduto(produto);
     if (!suffix) {
       semUnidade += 1;
       continue;
     }
-
-    const comp3Atual = String(row.comp3 ?? '').trim();
     const comp3Novo = resolveComp3ComSufixoVitrine(comp3Atual, produto, row);
     if (comp3Novo === comp3Atual) continue;
 
@@ -158,6 +163,7 @@ async function main() {
     scanned,
     elegiveis_ceram_porcel: elegiveis,
     alterados,
+    pulados_ja_tinham_sufixo: puladosJaComSufixo,
     sem_unidade_m2_cx: semUnidade,
     sem_codigo_supabase: semCadastro,
   });
@@ -166,7 +172,7 @@ async function main() {
     console.log('\nAmostras:');
     for (const s of amostras) {
       console.log(`  ${s.codigo}`);
-      console.log(`    − ${stripComp3VitrineSuffix(s.antes) || s.antes}`);
+      console.log(`    − ${s.antes}`);
       console.log(`    + ${s.depois}`);
     }
   }
