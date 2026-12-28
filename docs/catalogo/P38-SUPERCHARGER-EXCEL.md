@@ -22,6 +22,17 @@ Aba: **`Supercharger P38`**
 
 Sem preços. Só catálogo activo com código interno.
 
+## Sufixo M²/CX no `comp3` (cerâmica e porcelanato)
+
+Para não preencher à mão o fator vitrine no **atributo 2** (modelo), use o cadastro de unidades do Supabase:
+
+```bash
+npm run supercharger:comp3-sufixo-vitrine-ceramica -- --xlsx docs/exports/P38-supercharger.xlsx
+npm run supercharger:comp3-sufixo-vitrine-ceramica -- --xlsx docs/exports/P38-supercharger.xlsx --apply
+```
+
+Regra: só linhas cerâmica/porcelanato; base fator 1 = **M²**; vitrine = ex. **CX**; sufixo `(2,00 M²/ CX)` no fim do `comp3`. Sufixos antigos iguais são substituídos antes de recalcular.
+
 ## Gravar no sistema
 
 ```bash
