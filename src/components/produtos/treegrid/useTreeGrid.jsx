@@ -318,6 +318,26 @@ export function buildTreeCatalogoCamadas(produtos) {
 /** @deprecated Preferir `buildTreeCatalogoCamadas` (Supabase). Alias para compat. */
 export const buildTree4x3 = buildTreeCatalogoCamadas;
 
+function compraTreeSegmentsFromProduto(produto) {
+  const path = resolveCatalogCamadasPath(produto);
+  if (path?.length >= 7) {
+    const seg = (value) => {
+      const s = String(value ?? '').trim();
+      if (!s || s === '—' || s === '-') return '';
+      return s;
+    };
+    return {
+      h1: seg(path[4]) || '(sem grupo)',
+      h2: seg(path[5]),
+      h3: seg(path[6]),
+    };
+  }
+  const h1 = (produto?.campo_hierarquico_1 || '(sem grupo)').trim();
+  const h2 = (produto?.campo_hierarquico_2 || '').trim();
+  const h3 = (produto?.campo_hierarquico_3 || '').trim();
+  return { h1, h2, h3 };
+}
+
 /** produto compra (H1) → atributos (H2, H3) → SKU; H4/H5 só no rótulo de vitrine. */
 export function buildTreeProdutoCompra(produtos) {
   const root = {};
@@ -325,9 +345,7 @@ export function buildTreeProdutoCompra(produtos) {
   for (const p of produtos) {
     const custo = calcCusto(p);
     p.inventario_valorizado = custo * Math.max(0, Number(p.estoque_atual) || 0);
-    const h1 = (p.campo_hierarquico_1 || '(sem grupo)').trim();
-    const h2 = (p.campo_hierarquico_2 || '').trim();
-    const h3 = (p.campo_hierarquico_3 || '').trim();
+    const { h1, h2, h3 } = compraTreeSegmentsFromProduto(p);
 
     const ensure = (parent, key, level) => {
       if (!parent[key]) parent[key] = { label: key, level, children: {}, skus: [] };
