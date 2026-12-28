@@ -478,7 +478,11 @@ function sortTreeChildEntries(nodeMap, sortOrder = 'az') {
 }
 
 function flattenGroupBranch(key, node, expandedKeys, parentKey, visualLevel, sortOrder = 'az', options = {}) {
-  const { collapseSoloSkuBranches = false, autoExpandLeafGroups = false } = options;
+  const {
+    collapseSoloSkuBranches = false,
+    autoExpandLeafGroups = false,
+    collapseLeafGroupSingleSku = false,
+  } = options;
   const rows = [];
   const rawKey = parentKey ? `${parentKey}||${key}` : key;
   const { label: collapsedLabel, node: finalNode } = deepCollapse(node, options);
@@ -488,6 +492,20 @@ function flattenGroupBranch(key, node, expandedKeys, parentKey, visualLevel, sor
   const rowLevel = visualLevel + 1;
 
   const isLeafGroup = Object.keys(finalNode.children || {}).length === 0;
+
+  if (
+    collapseLeafGroupSingleSku &&
+    isLeafGroup &&
+    branchSkus.length === 1 &&
+    autoExpandLeafGroups
+  ) {
+    rows.push({
+      ...makeSkuRow(branchSkus[0], rowLevel),
+      isCollapsedLeafSku: true,
+      leafGroupLabel: collapsedLabel,
+    });
+    return rows;
+  }
 
   if (branchSkus.length === 1) {
     const soloSku = branchSkus[0];
