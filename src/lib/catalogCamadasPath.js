@@ -1,4 +1,5 @@
 import { resolveTintaSkuLayersForPath } from '@/lib/catalogTintaTreePath';
+import { resolveCompraAttributeLayers } from '@/lib/catalogCompraAttributeOrder';
 
 /** Caminho «4» — classificação (de cima). */
 export const CATALOG_CAMADAS_4 = Object.freeze([
@@ -67,9 +68,10 @@ export function resolveCatalogCamadasPath(produto) {
   );
 
   const tintaLayers = resolveTintaSkuLayersForPath(produto);
-  const comp1 = tintaLayers?.h1 ?? label(h1);
-  const comp2 = tintaLayers?.h2 ?? label(produto?.campo_hierarquico_2);
-  const comp3 = tintaLayers?.h3 ?? label(produto?.campo_hierarquico_3);
+  const compraLayers = tintaLayers ?? resolveCompraAttributeLayers(produto);
+  const comp1 = label(compraLayers.h1 || h1);
+  const comp2 = label(compraLayers.h2);
+  const comp3 = label(compraLayers.h3);
 
   return [
     etapa,
