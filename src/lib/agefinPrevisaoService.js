@@ -11,7 +11,9 @@ import {
   competenciaAncoraSerie,
   criarSerieComDefaults,
   dataVencimentoNaCompetencia,
+  dataVencimentoSerieNaCompetencia,
   escolherFrequenciaCadastro,
+  frequenciaParaLancamentoFinanceiro,
   gerarGrupoLancamentoId,
   getCompetenciaAtual,
   indiceFrequenciaSerie,
@@ -588,8 +590,9 @@ export async function listarModelos() {
   return deduplicarSeriesPorGrupo(filtrarSeriesNaoExcluidas(series, chavesExcluidas));
 }
 
-function tagsSerieFinanceiro(tags = []) {
-  const base = new Set([...(Array.isArray(tags) ? tags : []), 'conta_pagar', 'recorrente', 'agefin_previsao']);
+function tagsSerieFinanceiro(tags = [], { recorrente = true } = {}) {
+  const base = new Set([...(Array.isArray(tags) ? tags : []), 'conta_pagar', 'agefin_previsao']);
+  if (recorrente) base.add('recorrente');
   base.delete('cancelado');
   base.delete('cancelada');
   base.delete('agefin_agenda_removida');
@@ -611,7 +614,8 @@ async function sincronizarSerieNoFinanceiro(modelo, { competenciaMinima } = {}) 
   const corte = String(competenciaMinima || getCompetenciaAtual()).slice(0, 7);
   const rows = await listarLancamentosGrupoSerie(modelo);
   const abertos = rows.filter((lf) => !lancamentoPago(lf) && !lancamentoCancelado(lf));
-  const freq = normalizarFrequenciaSerie(modelo.frequencia);
+  const freq = frequenciaParaLancamentoFinanceiro(modelo);
+  const recorrenteLf = freq !== 'Único';
   let atualizados = 0;
 
   for (const lf of rows) {
@@ -622,7 +626,7 @@ async function sincronizarSerieNoFinanceiro(modelo, { competenciaMinima } = {}) 
     const aberto = !lancamentoPago(lf);
     if (!aberto) {
       await base44.entities.LancamentoFinanceiro.update(lf.id, {
-        is_recorrente: true,
+        is_recorrente: recorrenteLf,
         frequencia_recorrencia: freq,
       });
       atualizados += 1;
@@ -650,9 +654,9 @@ async function sincronizarSerieNoFinanceiro(modelo, { competenciaMinima } = {}) 
       centro_custo_id: modelo.centro_custo_id || lf.centro_custo_id || '',
       referencia_id: modelo.id,
       referencia_tipo: 'AgefinSerieModelo',
-      is_recorrente: true,
+      is_recorrente: recorrenteLf,
       frequencia_recorrencia: freq,
-      tags: tagsSerieFinanceiro(lf.tags),
+      tags: tagsSerieFinanceiro(lf.tags, { recorrente: recorrenteLf }),
     });
     atualizados += 1;
   }
@@ -832,8 +836,10 @@ export async function listarLancamentosRecorrentes() {
 }
 
 function payloadLancamentoAuto(modelo, competencia) {
-  const dataVencimento = dataVencimentoNaCompetencia(competencia, modelo.dia_vencimento);
+  const dataVencimento = dataVencimentoSerieNaCompetencia(modelo, competencia);
   const valor = Number(modelo.valor_previsto) || 0;
+  const freqLf = frequenciaParaLancamentoFinanceiro(modelo);
+  const recorrente = freqLf !== 'Único';
   return {
     tipo: 'Despesa',
     descricao: modelo.nome,
@@ -851,9 +857,15 @@ function payloadLancamentoAuto(modelo, competencia) {
     referencia_tipo: 'AgefinSerieModelo',
     referencia_id: modelo.id,
     observacoes: `Competência ${competencia} — aberta pelo planejamento financeiro. Conta financeira será definida na execução.`,
-    tags: ['conta_pagar', 'recorrente', TAG_LF_GERADO_AUTO, 'agefin_previsao', 'conta_a_definir'],
-    is_recorrente: true,
-    frequencia_recorrencia: normalizarFrequenciaSerie(modelo.frequencia),
+    tags: [
+      'conta_pagar',
+      ...(recorrente ? ['recorrente'] : []),
+      TAG_LF_GERADO_AUTO,
+      'agefin_previsao',
+      'conta_a_definir',
+    ],
+    is_recorrente: recorrente,
+    frequencia_recorrencia: freqLf,
     grupo_lancamento_id: modelo.grupo_lancamento_id,
   };
 }

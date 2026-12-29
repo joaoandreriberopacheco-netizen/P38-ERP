@@ -13,13 +13,17 @@ import BudgetCategoriaSelect from '@/components/budget-previsao/BudgetCategoriaS
 import FolhaCentroCustoSelect from '@/components/folha-previsao/FolhaCentroCustoSelect';
 import {
   DESCRICAO_FREQUENCIA_SERIE,
+  DIAS_SEMANA_LABELS,
   formatCompetenciaLabel,
   formatCurrency,
   FREQUENCIA_SERIE,
   FREQUENCIAS_SERIE_OPCOES,
+  labelRecorrenciaPersonalizada,
   MESES_VENCIMENTO_LABELS,
   MODO_CADASTRO_SERIE,
   serieEhParcelada,
+  serieEhUnica,
+  UNIDADE_RECORRENCIA_SERIE,
 } from '@/lib/agefinPrevisaoCalculos';
 import { gerarParcelasProposta } from '@/lib/agefinParcelamentoCalculos';
 import { cn } from '@/lib/utils';
@@ -74,11 +78,19 @@ export default function AgefinSerieDialog({
     mes_vencimento: new Date().getMonth() + 1,
     competencia_inicio_parcelas: '',
     total_parcelas: 2,
+    competencia_unica: '',
+    recorrencia_intervalo: 1,
+    recorrencia_unidade: UNIDADE_RECORRENCIA_SERIE.MESES,
+    competencia_inicio_recorrencia: '',
+    dia_semana: 5,
     observacoes: '',
   });
 
   const editando = Boolean(serie?.id);
   const modoParcelada = form.modo_cadastro === MODO_CADASTRO_SERIE.PARCELADA;
+  const modoUnica = form.modo_cadastro === MODO_CADASTRO_SERIE.UNICA;
+  const modoRecorrente = !modoParcelada && !modoUnica;
+  const frequenciaPersonalizada = form.frequencia === FREQUENCIA_SERIE.PERSONALIZADA;
 
   useEffect(() => {
     if (!open) return;
@@ -93,12 +105,17 @@ export default function AgefinSerieDialog({
     }
 
     const parcelada = serieEhParcelada(serie);
+    const unica = serieEhUnica(serie);
     const competenciaPadrao =
       String(serie?.competencia_inicio_parcelas || competenciaMes || '').slice(0, 7) ||
       new Date().toISOString().slice(0, 7);
 
+    let modo = MODO_CADASTRO_SERIE.RECORRENTE;
+    if (parcelada) modo = MODO_CADASTRO_SERIE.PARCELADA;
+    else if (unica) modo = MODO_CADASTRO_SERIE.UNICA;
+
     setForm({
-      modo_cadastro: parcelada ? MODO_CADASTRO_SERIE.PARCELADA : MODO_CADASTRO_SERIE.RECORRENTE,
+      modo_cadastro: modo,
       nome: serie?.nome || '',
       terceiro_nome: serie?.terceiro_nome || '',
       categoria_id: categoriaId,
@@ -111,11 +128,29 @@ export default function AgefinSerieDialog({
       mes_vencimento: Number(serie?.mes_vencimento) || new Date().getMonth() + 1,
       competencia_inicio_parcelas: competenciaPadrao,
       total_parcelas: Math.max(2, Number(serie?.total_parcelas) || 2),
+      competencia_unica:
+        String(serie?.competencia_unica || competenciaMes || '').slice(0, 7) || competenciaPadrao,
+      recorrencia_intervalo: Math.max(1, Number(serie?.recorrencia_intervalo) || 1),
+      recorrencia_unidade: serie?.recorrencia_unidade || UNIDADE_RECORRENCIA_SERIE.MESES,
+      competencia_inicio_recorrencia:
+        String(serie?.competencia_inicio_recorrencia || competenciaMes || '').slice(0, 7) ||
+        competenciaPadrao,
+      dia_semana:
+        serie?.dia_semana != null && serie?.dia_semana !== ''
+          ? Number(serie.dia_semana)
+          : 5,
       observacoes: serie?.observacoes || '',
     });
   }, [open, serie, categorias, competenciaMes]);
 
-  const precisaMesReferencia = !modoParcelada && form.frequencia !== FREQUENCIA_SERIE.MENSAL;
+  const precisaMesReferencia =
+    modoRecorrente &&
+    !frequenciaPersonalizada &&
+    form.frequencia !== FREQUENCIA_SERIE.MENSAL;
+  const precisaMesReferenciaPersonalizada =
+    modoRecorrente &&
+    frequenciaPersonalizada &&
+    form.recorrencia_unidade === UNIDADE_RECORRENCIA_SERIE.MESES;
 
   const previewParcelas = useMemo(() => {
     if (!modoParcelada) return [];
@@ -151,15 +186,33 @@ export default function AgefinSerieDialog({
     const competenciaInicio = String(form.competencia_inicio_parcelas || '').slice(0, 7);
     const totalParcelas = Math.max(2, parseInt(form.total_parcelas, 10) || 2);
 
+    let modoSave = MODO_CADASTRO_SERIE.RECORRENTE;
+    if (modoParcelada) modoSave = MODO_CADASTRO_SERIE.PARCELADA;
+    else if (modoUnica) modoSave = MODO_CADASTRO_SERIE.UNICA;
+
     onSave?.({
       ...serie,
       ...form,
-      modo_cadastro: modoParcelada ? MODO_CADASTRO_SERIE.PARCELADA : MODO_CADASTRO_SERIE.RECORRENTE,
+      modo_cadastro: modoSave,
       valor_previsto: valorTotal,
       dia_vencimento: dia,
       mes_vencimento: parseInt(form.mes_vencimento, 10) || 1,
       competencia_inicio_parcelas: modoParcelada ? competenciaInicio : null,
       total_parcelas: modoParcelada ? totalParcelas : null,
+      competencia_unica: modoUnica
+        ? String(form.competencia_unica || competenciaMes || '').slice(0, 7)
+        : null,
+      recorrencia_intervalo: frequenciaPersonalizada
+        ? Math.max(1, parseInt(form.recorrencia_intervalo, 10) || 1)
+        : null,
+      competencia_inicio_recorrencia: frequenciaPersonalizada
+        ? String(form.competencia_inicio_recorrencia || competenciaMes || '').slice(0, 7)
+        : null,
+      dia_semana:
+        frequenciaPersonalizada &&
+        form.recorrencia_unidade === UNIDADE_RECORRENCIA_SERIE.SEMANAS
+          ? parseInt(form.dia_semana, 10)
+          : null,
       _criarParcelamento: modoParcelada && !editando,
     });
   };
@@ -167,10 +220,14 @@ export default function AgefinSerieDialog({
   const titulo = editando
     ? modoParcelada
       ? 'Editar conta parcelada'
-      : 'Editar conta fixa'
+      : modoUnica
+        ? 'Editar despesa única'
+        : 'Editar conta fixa'
     : modoParcelada
       ? 'Nova conta parcelada'
-      : 'Nova conta fixa';
+      : modoUnica
+        ? 'Nova despesa única'
+        : 'Nova conta fixa';
 
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose?.()}>
@@ -182,20 +239,45 @@ export default function AgefinSerieDialog({
           {!editando && (
             <div className="space-y-2">
               <Label>Tipo de conta</Label>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-3 gap-2">
                 <OpcaoChip
-                  active={!modoParcelada}
+                  active={modoRecorrente}
                   onClick={() =>
-                    setForm((f) => ({ ...f, modo_cadastro: MODO_CADASTRO_SERIE.RECORRENTE }))
+                    setForm((f) => ({
+                      ...f,
+                      modo_cadastro: MODO_CADASTRO_SERIE.RECORRENTE,
+                      frequencia:
+                        f.frequencia === FREQUENCIA_SERIE.PERSONALIZADA
+                          ? f.frequencia
+                          : FREQUENCIA_SERIE.MENSAL,
+                    }))
                   }
+                  className="text-xs sm:text-sm"
                 >
                   Recorrente
+                </OpcaoChip>
+                <OpcaoChip
+                  active={modoUnica}
+                  onClick={() =>
+                    setForm((f) => ({
+                      ...f,
+                      modo_cadastro: MODO_CADASTRO_SERIE.UNICA,
+                      competencia_unica:
+                        f.competencia_unica ||
+                        String(competenciaMes || '').slice(0, 7) ||
+                        new Date().toISOString().slice(0, 7),
+                    }))
+                  }
+                  className="text-xs sm:text-sm"
+                >
+                  Única
                 </OpcaoChip>
                 <OpcaoChip
                   active={modoParcelada}
                   onClick={() =>
                     setForm((f) => ({ ...f, modo_cadastro: MODO_CADASTRO_SERIE.PARCELADA }))
                   }
+                  className="text-xs sm:text-sm"
                 >
                   Parcelada
                 </OpcaoChip>
@@ -203,7 +285,9 @@ export default function AgefinSerieDialog({
               <p className="text-[11px] text-muted-foreground leading-snug">
                 {modoParcelada
                   ? DESCRICAO_FREQUENCIA_SERIE[FREQUENCIA_SERIE.PARCELADA]
-                  : 'Valor fixo que se repete (mensal, anual, etc.).'}
+                  : modoUnica
+                    ? DESCRICAO_FREQUENCIA_SERIE[FREQUENCIA_SERIE.UNICA]
+                    : 'Valor fixo que se repete (mensal, anual, etc.).'}
               </p>
             </div>
           )}
@@ -243,29 +327,138 @@ export default function AgefinSerieDialog({
             />
           </div>
 
-          {!modoParcelada && (
+          {modoUnica && (
+            <div className="space-y-1.5">
+              <Label htmlFor="serie-competencia-unica">Mês da despesa</Label>
+              <Input
+                id="serie-competencia-unica"
+                type="month"
+                value={form.competencia_unica}
+                onChange={(e) => setForm((f) => ({ ...f, competencia_unica: e.target.value }))}
+                className="h-11"
+                required
+              />
+              <p className="text-[11px] text-muted-foreground leading-snug">
+                Só aparece na previsão deste mês — não repete nos seguintes.
+              </p>
+            </div>
+          )}
+
+          {modoRecorrente && (
             <>
               <div className="space-y-2">
                 <Label>Periodicidade</Label>
-                <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+                <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
                   {FREQUENCIAS_SERIE_OPCOES.map((freq) => (
                     <OpcaoChip
                       key={freq}
                       active={form.frequencia === freq}
                       onClick={() => setForm((f) => ({ ...f, frequencia: freq }))}
-                      className="col-span-1"
+                      className="col-span-1 text-xs sm:text-sm"
                     >
                       {freq}
                     </OpcaoChip>
                   ))}
+                  <OpcaoChip
+                    active={frequenciaPersonalizada}
+                    onClick={() =>
+                      setForm((f) => ({
+                        ...f,
+                        frequencia: FREQUENCIA_SERIE.PERSONALIZADA,
+                        recorrencia_unidade:
+                          f.recorrencia_unidade || UNIDADE_RECORRENCIA_SERIE.SEMANAS,
+                        dia_semana: f.dia_semana ?? 5,
+                      }))
+                    }
+                    className="col-span-2 sm:col-span-2 text-xs sm:text-sm"
+                  >
+                    Personalizada
+                  </OpcaoChip>
                 </div>
                 <p className="text-[11px] text-muted-foreground leading-snug">
-                  {DESCRICAO_FREQUENCIA_SERIE[form.frequencia] ||
-                    DESCRICAO_FREQUENCIA_SERIE[FREQUENCIA_SERIE.MENSAL]}
+                  {frequenciaPersonalizada
+                    ? DESCRICAO_FREQUENCIA_SERIE[FREQUENCIA_SERIE.PERSONALIZADA]
+                    : DESCRICAO_FREQUENCIA_SERIE[form.frequencia] ||
+                      DESCRICAO_FREQUENCIA_SERIE[FREQUENCIA_SERIE.MENSAL]}
                 </p>
               </div>
 
-              {precisaMesReferencia && (
+              {frequenciaPersonalizada && (
+                <div className="space-y-3 rounded-xl border border-border/50 bg-muted/20 p-3">
+                  <p className="text-xs font-medium text-muted-foreground">
+                    Intervalo · {labelRecorrenciaPersonalizada(form)}
+                  </p>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="serie-intervalo">A cada</Label>
+                      <Input
+                        id="serie-intervalo"
+                        type="number"
+                        inputMode="numeric"
+                        min={1}
+                        max={365}
+                        value={form.recorrencia_intervalo}
+                        onChange={(e) =>
+                          setForm((f) => ({ ...f, recorrencia_intervalo: e.target.value }))
+                        }
+                        className="h-11"
+                        required
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="serie-unidade">Unidade</Label>
+                      <select
+                        id="serie-unidade"
+                        value={form.recorrencia_unidade}
+                        onChange={(e) =>
+                          setForm((f) => ({ ...f, recorrencia_unidade: e.target.value }))
+                        }
+                        className="flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm"
+                      >
+                        <option value={UNIDADE_RECORRENCIA_SERIE.DIAS}>Dias</option>
+                        <option value={UNIDADE_RECORRENCIA_SERIE.SEMANAS}>Semanas</option>
+                        <option value={UNIDADE_RECORRENCIA_SERIE.MESES}>Meses</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="serie-inicio-rec">Primeiro mês da série</Label>
+                    <Input
+                      id="serie-inicio-rec"
+                      type="month"
+                      value={form.competencia_inicio_recorrencia}
+                      onChange={(e) =>
+                        setForm((f) => ({ ...f, competencia_inicio_recorrencia: e.target.value }))
+                      }
+                      className="h-11"
+                      required
+                    />
+                  </div>
+                  {form.recorrencia_unidade === UNIDADE_RECORRENCIA_SERIE.SEMANAS && (
+                    <div className="space-y-2">
+                      <Label>Dia da semana</Label>
+                      <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
+                        {DIAS_SEMANA_LABELS.map((nome, idx) => (
+                          <OpcaoChip
+                            key={nome}
+                            active={Number(form.dia_semana) === idx}
+                            onClick={() => setForm((f) => ({ ...f, dia_semana: idx }))}
+                            className="min-h-10 px-1 text-[10px] sm:text-xs"
+                            title={nome}
+                          >
+                            {nome.slice(0, 3)}
+                          </OpcaoChip>
+                        ))}
+                      </div>
+                      <p className="text-[11px] text-muted-foreground">
+                        Ex.: toda sexta-feira — escolha &quot;Sexta&quot; e intervalo 1 semana.
+                      </p>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {(precisaMesReferencia || precisaMesReferenciaPersonalizada) && (
                 <div className="space-y-2">
                   <Label>
                     {form.frequencia === FREQUENCIA_SERIE.ANUAL

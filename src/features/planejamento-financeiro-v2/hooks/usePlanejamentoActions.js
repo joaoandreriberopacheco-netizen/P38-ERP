@@ -177,14 +177,22 @@ export function usePlanejamentoActions({
     setSaving(true);
     try {
       const isParcelada = payload.modo_cadastro === MODO_CADASTRO_SERIE.PARCELADA;
+      const isUnica = payload.modo_cadastro === MODO_CADASTRO_SERIE.UNICA;
       const competenciaOrigem =
         String(payload.competencia_inicio_parcelas || competenciaMes || '').slice(0, 7) ||
         competenciaMes;
 
+      let modoCadastro = MODO_CADASTRO_SERIE.RECORRENTE;
+      if (isParcelada) modoCadastro = MODO_CADASTRO_SERIE.PARCELADA;
+      else if (isUnica) modoCadastro = MODO_CADASTRO_SERIE.UNICA;
+
       const serieSalva = await salvarSerie(
         {
           ...payload,
-          modo_cadastro: isParcelada ? MODO_CADASTRO_SERIE.PARCELADA : MODO_CADASTRO_SERIE.RECORRENTE,
+          modo_cadastro: modoCadastro,
+          competencia_unica: isUnica
+            ? String(payload.competencia_unica || competenciaMes || '').slice(0, 7)
+            : payload.competencia_unica,
         },
         payload.id ? { competenciaMinima: competenciaMes } : {},
       );
@@ -206,14 +214,24 @@ export function usePlanejamentoActions({
       invalidate();
       const freq = payload.frequencia || 'Mensal';
       toast({
-        title: isParcelada ? 'Conta parcelada salva' : payload.id ? 'Cadastro atualizado' : 'Conta salva',
+        title: isParcelada
+          ? 'Conta parcelada salva'
+          : isUnica
+            ? 'Despesa única salva'
+            : payload.id
+              ? 'Cadastro atualizado'
+              : 'Conta salva',
         description: isParcelada
           ? `${payload.total_parcelas || 2} parcelas a partir de ${formatCompetenciaLabel(competenciaOrigem)}.`
-          : payload.id
-            ? `A partir de ${formatCompetenciaLabel(competenciaMes)} — meses anteriores não mudam.`
-            : freq === 'Anual'
-              ? 'Conta anual cadastrada — aparece no bloco Anual e no mês de vencimento.'
-              : 'Ela já entra na programação e na projeção.',
+          : isUnica
+            ? `Prevista só em ${formatCompetenciaLabel(payload.competencia_unica || competenciaMes)}.`
+            : payload.id
+              ? `A partir de ${formatCompetenciaLabel(competenciaMes)} — meses anteriores não mudam.`
+              : freq === 'Anual'
+                ? 'Conta anual cadastrada — aparece no bloco Anual e no mês de vencimento.'
+                : freq === 'Personalizada'
+                  ? 'Recorrência personalizada cadastrada — entra nos meses do intervalo escolhido.'
+                  : 'Ela já entra na programação e na projeção.',
       });
     } catch (e) {
       toast({ title: 'Erro', description: e.message, variant: 'destructive' });
