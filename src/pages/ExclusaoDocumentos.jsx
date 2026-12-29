@@ -4,12 +4,21 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/components/ui/use-toast';
-import { Search, Trash2, AlertTriangle, CheckCircle2, ChevronRight, FileText, ShoppingCart, DollarSign, Package, Calendar, Plus, Minus } from 'lucide-react';
+import { Search, Trash2, AlertTriangle, CheckCircle2, ChevronRight, FileText, ShoppingCart, DollarSign, Package, Calendar, Plus, Minus, ClipboardList } from 'lucide-react';
 import { format } from 'date-fns';
 import { P38MobileLine, P38MobileLineList, p38AccentKeyFromTone } from '@/components/ui/p38-mobile-line';
 import { codigoDespesaTurno, despesaTurnoCorrespondeTermo } from '@/lib/codigoDespesaTurno';
-import { encontrarPedidoCompraPorTermo } from '@/lib/exclusaoDocumentosBusca';
+import {
+  encontrarContagemExpressPorTermo,
+  encontrarPedidoCompraPorTermo,
+  isConferenciaContagemExpress,
+} from '@/lib/exclusaoDocumentosBusca';
 import { excluirPedidoCompraComDependencias } from '@/lib/cancelarPedidoCompra';
+import {
+  excluirContagemExpressComDependencias,
+  listarMovimentosContagemExpressSessao,
+} from '@/lib/excluirContagemExpress';
+import { extrairReferenciaSessao } from '@/lib/contagemExpressSessao';
 import { listarLancamentosPedidoCompra } from '@/lib/pedidoCompraFinanceiro';
 
 const TIPOS = [
@@ -18,6 +27,7 @@ const TIPOS = [
   { value: 'ConsumoInterno', label: 'Consumo Interno', icon: ShoppingCart, cor: 'amber' },
   { value: 'LancamentoFinanceiro', label: 'Lançamento Financeiro', icon: DollarSign, cor: 'purple' },
   { value: 'MovimentacaoEstoque', label: 'Movimentação de Estoque', icon: FileText, cor: 'amber' },
+  { value: 'ContagemExpress', label: 'Contagem Express', icon: ClipboardList, cor: 'amber' },
   { value: 'MovimentosCaixaReforco', label: 'Reforço de Caixa', icon: Plus, cor: 'emerald' },
   { value: 'MovimentosCaixaRecolhimento', label: 'Recolhimento de Caixa', icon: Minus, cor: 'blue' },
   { value: 'DespesaTurno', label: 'Despesa do Turno', icon: DollarSign, cor: 'red' },
@@ -97,6 +107,17 @@ async function buscarFilhos(tipo, doc) {
     anexos.forEach((a) => filhos.push({ tipo: 'AnexoDocumento', label: `Anexo: ${a.nome_arquivo || a.descricao || a.id?.slice(0, 8)}`, id: a.id }));
   }
 
+  if (tipo === 'ContagemExpress') {
+    const movs = await listarMovimentosContagemExpressSessao(base44, doc);
+    movs.forEach((m) =>
+      filhos.push({
+        tipo: 'MovimentacaoEstoque',
+        label: `Ajuste inventário: ${m.produto_nome || m.produto_id} — ${m.tipo || ''} ${m.quantidade ?? ''}`,
+        id: m.id,
+      }),
+    );
+  }
+
   if (tipo === 'Embarque') {
     const movEst = await base44.entities.MovimentacaoEstoque.filter({
       referencia_tipo: 'PedidoCompra',
@@ -115,6 +136,11 @@ async function buscarFilhos(tipo, doc) {
 async function excluirTudo(tipo, doc, filhos) {
   if (tipo === 'PedidoCompra') {
     await excluirPedidoCompraComDependencias(base44, doc);
+    return;
+  }
+
+  if (tipo === 'ContagemExpress') {
+    await excluirContagemExpressComDependencias(base44, doc);
     return;
   }
 
@@ -185,11 +211,19 @@ export default function ExclusaoDocumentosPage() {
       else if (tipoSelecionado === 'DespesaTurno') docs = (await base44.entities.LancamentoFinanceiro.list()).filter(d => d.tipo === 'Despesa' && d.turno_caixa_id);
       else if (tipoSelecionado === 'Embarque') docs = await base44.entities.Embarque.list();
       else if (tipoSelecionado === 'AgendaLogistica') docs = await base44.entities.AgendaLogistica.list();
+      else if (tipoSelecionado === 'ContagemExpress') {
+        const conferencias = await base44.entities.ConferenciaEstoque.list('-created_date', 300);
+        docs = conferencias.filter(
+          (c) => isConferenciaContagemExpress(c) && c.status !== 'Cancelada',
+        );
+      }
 
       let encontrado = null;
 
       if (tipoSelecionado === 'PedidoCompra') {
         encontrado = encontrarPedidoCompraPorTermo(docs, termo.trim());
+      } else if (tipoSelecionado === 'ContagemExpress') {
+        encontrado = encontrarContagemExpressPorTermo(docs, termo.trim());
       } else {
         encontrado = docs.find((d) => {
         if (tipoSelecionado === 'DespesaTurno') {
@@ -262,6 +296,11 @@ export default function ExclusaoDocumentosPage() {
       const codigo = codigoDespesaTurno(doc);
       return codigo ? `${codigo} — ${doc.descricao?.slice(0, 40) || ''}` : doc.descricao?.slice(0, 40) || doc.id?.slice(0, 8);
     }
+    if (tipoSelecionado === 'ContagemExpress') {
+      const codigo = extrairReferenciaSessao(doc);
+      const itens = Array.isArray(doc.itens_conferidos) ? doc.itens_conferidos.length : 0;
+      return `${codigo} — ${doc.responsavel_nome || '—'} · ${itens} lançamento(s)`;
+    }
     return doc.codigo_exibicao || doc.numero || doc.descricao?.slice(0, 40) || doc.observacao?.slice(0, 40) || doc.produto_nome || doc.pedido_numero || doc.id?.slice(0, 8);
   };
 
@@ -299,6 +338,8 @@ export default function ExclusaoDocumentosPage() {
                       ? 'Ex: PC-00A1B2 (código alfanumérico do pedido)'
                     : tipoSelecionado === 'DespesaTurno'
                       ? 'Ex: DSP-A1B2C3D4 ou AREIA'
+                      : tipoSelecionado === 'ContagemExpress'
+                        ? 'Ex: UOSZD6 (código da sessão)'
                       : 'Número ou descrição...'
                 }
                 value={termo}
