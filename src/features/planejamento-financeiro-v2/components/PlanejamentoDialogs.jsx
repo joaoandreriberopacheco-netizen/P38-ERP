@@ -105,6 +105,9 @@ export default function PlanejamentoDialogs({
   onSalvarParcela,
   onRemoverParcelamento,
   removendoParcelamento,
+  onEditarCadastro,
+  onRemoverDaAgenda,
+  removendoCadastro,
 }) {
   return (
     <>
@@ -124,6 +127,9 @@ export default function PlanejamentoDialogs({
         onSalvarParcela={onSalvarParcela}
         onRemoverParcelamento={onRemoverParcelamento}
         removendoParcelamento={removendoParcelamento}
+        onEditarCadastro={onEditarCadastro}
+        onRemoverDaAgenda={onRemoverDaAgenda}
+        removendoCadastro={removendoCadastro}
       />
 
       <AgefinParcelamentoDialog

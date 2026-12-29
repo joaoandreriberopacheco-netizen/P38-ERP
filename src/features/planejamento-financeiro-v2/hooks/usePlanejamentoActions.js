@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useToast } from '@/components/ui/use-toast';
 import { formatCompetenciaLabel, isCompetenciaPlanejamento } from '@/lib/agefinPrevisaoCalculos';
+import { lancamentoPago } from '@/lib/agefinConsultaFilters';
 import {
   abrirCompetenciasDoMes,
   abrirCompetenciaSerie,
@@ -240,8 +241,21 @@ export function usePlanejamentoActions({
     }
   };
 
-  const handleDeleteSerie = async (serie) => {
-    if (!window.confirm(`Remover "${serie.nome}" da agenda? A programação deixa de incluí-la.`)) return;
+  const mensagemConfirmarRemoverSerie = (serie, { pagaNoMes = false } = {}) =>
+    [
+      `Remover "${serie?.nome}" da agenda?`,
+      '',
+      '• Deixa de aparecer na previsão e na projeção.',
+      '• Lançamentos em aberto desta conta serão cancelados no financeiro.',
+      '• Pagamentos já realizados permanecem no histórico (não são apagados).',
+      pagaNoMes ? '• Este mês tem conta paga — ela continua no financeiro.' : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+  const handleDeleteSerie = async (serie, { pagaNoMes = false, aoConcluir } = {}) => {
+    if (!serie?.id) return;
+    if (!window.confirm(mensagemConfirmarRemoverSerie(serie, { pagaNoMes }))) return;
     setSaving(true);
     try {
       queryClient.setQueryData(agefinQueryKeys.modelos, (old) =>
@@ -252,13 +266,32 @@ export function usePlanejamentoActions({
       queryClient.invalidateQueries({ queryKey: [...AGEFIN_PREVISAO_ROOT, 'lancamentos'] });
       queryClient.invalidateQueries({ queryKey: agefinQueryKeys.recorrentes });
       queryClient.invalidateQueries({ queryKey: ['visao-financeira'] });
-      toast({ title: 'Removida da agenda', description: 'Lançamentos em aberto cancelados no financeiro.' });
+      toast({
+        title: 'Removida da agenda',
+        description: 'Em aberto cancelados no financeiro; pagos preservados.',
+      });
+      aoConcluir?.();
     } catch (e) {
       queryClient.invalidateQueries({ queryKey: agefinQueryKeys.modelos });
       toast({ title: 'Erro', description: e.message, variant: 'destructive' });
     } finally {
       setSaving(false);
     }
+  };
+
+  const handleEditarCadastroDrawer = useCallback(() => {
+    if (!selectedModelo) return;
+    setSerieDialog({ ...selectedModelo });
+    setSelectedComp(null);
+  }, [selectedModelo, setSelectedComp]);
+
+  const handleRemoverCadastroDrawer = () => {
+    if (!selectedModelo) return;
+    const pagaNoMes = lancamentoPago(selectedComp?._lancamento);
+    void handleDeleteSerie(selectedModelo, {
+      pagaNoMes,
+      aoConcluir: () => setSelectedComp(null),
+    });
   };
 
   const handleMoverSerieCentro = async (serie, centro, onDone) => {
@@ -440,6 +473,8 @@ export function usePlanejamentoActions({
     handleDesfazerAbrirMes,
     handleSaveSerie,
     handleDeleteSerie,
+    handleEditarCadastroDrawer,
+    handleRemoverCadastroDrawer,
     handleMoverSerieCentro,
     handleSyncFinanceiro,
     handleCriarParcelamento,

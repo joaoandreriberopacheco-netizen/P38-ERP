@@ -282,6 +282,9 @@ export default function PlanejamentoFinanceiroV2Page() {
         }
         removendoParcelamento={actions.removendoParcelamento}
         competenciaMes={competenciaMes}
+        onEditarCadastro={actions.handleEditarCadastroDrawer}
+        onRemoverDaAgenda={actions.handleRemoverCadastroDrawer}
+        removendoCadastro={actions.saving}
       />
     </div>
   );
