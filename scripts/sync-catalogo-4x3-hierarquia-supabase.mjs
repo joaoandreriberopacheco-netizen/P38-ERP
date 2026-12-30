@@ -19,6 +19,7 @@ import {
   produtoPatchFromCatalogo4x3Row,
   mergeCatalogTagsAfter4x3Sync,
   shouldApplyCatalogo4x3NomeUpdate,
+  shouldApplyCatalogo4x3CompUpdate,
 } from './lib/catalogo4x3ProdutoEntityPatch.mjs';
 import {
   ensureCatalogoTaxonomyFromExcelRows,
@@ -185,6 +186,16 @@ async function main() {
     const { _tagsMerge, ...para } = rawPatch;
     if (para.nome && !shouldApplyCatalogo4x3NomeUpdate(existing.nome, para.nome)) {
       delete para.nome;
+    }
+    if (
+      !shouldApplyCatalogo4x3CompUpdate(existing.campo_hierarquico_2, para.campo_hierarquico_2)
+    ) {
+      delete para.campo_hierarquico_2;
+    }
+    if (
+      !shouldApplyCatalogo4x3CompUpdate(existing.campo_hierarquico_3, para.campo_hierarquico_3)
+    ) {
+      delete para.campo_hierarquico_3;
     }
     const de = existing;
     const patchForCompare = { ...para, _tagsMerge: tags };

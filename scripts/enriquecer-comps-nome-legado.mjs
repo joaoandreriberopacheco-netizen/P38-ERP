@@ -6,6 +6,7 @@
  *   node scripts/enriquecer-comps-nome-legado.mjs --xlsx docs/exports/P38-catalogo-4x3-completo-legado-joao.xlsx
  *   node scripts/enriquecer-comps-nome-legado.mjs --xlsx ... --familias TORNEIRA,RALO,RESISTÊNCIA --apply
  *   node scripts/enriquecer-comps-nome-legado.mjs --xlsx ... --from-auditoria --apply
+ *   node scripts/enriquecer-comps-nome-legado.mjs --xlsx ... --todos --apply
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -189,12 +190,14 @@ async function main() {
   let sheet = '';
   let apply = false;
   let fromAuditoria = false;
+  let todos = false;
   const familias = [];
   for (let i = 0; i < argv.length; i += 1) {
     if (argv[i] === '--xlsx' && argv[i + 1]) xlsx = argv[++i];
     else if (argv[i] === '--sheet' && argv[i + 1]) sheet = argv[++i];
     else if (argv[i] === '--apply') apply = true;
     else if (argv[i] === '--from-auditoria') fromAuditoria = true;
+    else if (argv[i] === '--todos') todos = true;
     else if (argv[i] === '--familias' && argv[i + 1]) {
       familias.push(...argv[++i].split(',').map((s) => s.trim()).filter(Boolean));
     }
@@ -210,8 +213,22 @@ async function main() {
   const supabase = requireP38SupabaseAdmin();
 
   let produtos = [];
+  if (todos) {
+    const { data, error } = await supabase
+      .from('produto')
+      .select(
+        'id,codigo_interno,nome,tags,campo_hierarquico_1,campo_hierarquico_2,campo_hierarquico_3',
+      )
+      .eq('ativo', true)
+      .not('codigo_interno', 'is', null);
+    if (error) throw new Error(error.message);
+    produtos = data || [];
+  }
   if (familias.length) {
-    produtos = await fetchByFamilias(supabase, familias);
+    const extra = await fetchByFamilias(supabase, familias);
+    const byId = new Map(produtos.map((p) => [p.id, p]));
+    for (const p of extra) byId.set(p.id, p);
+    produtos = [...byId.values()];
   }
   if (fromAuditoria) {
     const codes = loadAuditoriaCsv();
@@ -225,7 +242,7 @@ async function main() {
     produtos = [...byId.values()];
   }
   if (!produtos.length) {
-    console.error('Nenhum produto alvo — use --familias e/ou --from-auditoria');
+    console.error('Nenhum produto alvo — use --todos, --familias e/ou --from-auditoria');
     process.exit(1);
   }
 
