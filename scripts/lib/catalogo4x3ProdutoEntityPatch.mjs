@@ -40,6 +40,13 @@ export function resolveNomeCatalogo4x3FromRow(row = {}) {
 }
 
 /** Evita substituir nome rico (legado) por só o comp1 no sync. */
+/** Não apagar comp2/comp3 no Supabase quando o Excel/Supercharger vem vazio. */
+export function shouldApplyCatalogo4x3CompUpdate(existingVal, nextVal) {
+  const next = String(nextVal ?? '').trim();
+  if (!next) return false;
+  return true;
+}
+
 export function shouldApplyCatalogo4x3NomeUpdate(existingNome, nextNome) {
   const cur = String(existingNome ?? '').trim();
   const next = String(nextNome ?? '').trim();
