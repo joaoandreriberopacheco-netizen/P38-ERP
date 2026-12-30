@@ -1,7 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useToast } from '@/components/ui/use-toast';
-import { formatCompetenciaLabel, isCompetenciaPlanejamento } from '@/lib/agefinPrevisaoCalculos';
+import {
+  ESCOPO_EDICAO_SERIE,
+  criarSerieComDefaults,
+  dataVencimentoSerieNaCompetencia,
+  formatCompetenciaLabel,
+  FREQUENCIA_SERIE,
+  isCompetenciaPlanejamento,
+} from '@/lib/agefinPrevisaoCalculos';
+import { salvarOverrideCompetenciaMes } from '@/lib/agefinCompetenciaMesService';
 import { lancamentoPago } from '@/lib/agefinConsultaFilters';
 import {
   abrirCompetenciasDoMes,
@@ -187,16 +195,75 @@ export function usePlanejamentoActions({
       if (isParcelada) modoCadastro = MODO_CADASTRO_SERIE.PARCELADA;
       else if (isUnica) modoCadastro = MODO_CADASTRO_SERIE.UNICA;
 
-      const serieSalva = await salvarSerie(
-        {
-          ...payload,
-          modo_cadastro: modoCadastro,
-          competencia_unica: isUnica
-            ? String(payload.competencia_unica || competenciaMes || '').slice(0, 7)
-            : payload.competencia_unica,
-        },
-        payload.id ? { competenciaMinima: competenciaMes } : {},
-      );
+      const escopo =
+        payload._escopo_edicao ||
+        (payload.id ? ESCOPO_EDICAO_SERIE.MES_E_FUTURAS : undefined);
+      const original = payload._serie_original || null;
+      const compMes = String(competenciaMes || '').slice(0, 7);
+
+      const bodyPayload = {
+        ...payload,
+        modo_cadastro: modoCadastro,
+        competencia_unica: isUnica
+          ? String(payload.competencia_unica || competenciaMes || '').slice(0, 7)
+          : payload.competencia_unica,
+        competencia_inicio_recorrencia:
+          payload.frequencia === FREQUENCIA_SERIE.SEMANAL ||
+          payload.frequencia === FREQUENCIA_SERIE.PERSONALIZADA
+            ? String(
+                payload.competencia_inicio_recorrencia || competenciaMes || '',
+              ).slice(0, 7) || compMes
+            : payload.competencia_inicio_recorrencia,
+      };
+
+      if (payload.id && escopo === ESCOPO_EDICAO_SERIE.SOMENTE_MES && compMes) {
+        const modeloPreview = criarSerieComDefaults({ ...(original || {}), ...bodyPayload });
+        const ven = dataVencimentoSerieNaCompetencia(modeloPreview, compMes);
+        await salvarOverrideCompetenciaMes({
+          serieId: payload.id,
+          competencia: compMes,
+          valor: Number(payload.valor_previsto) || 0,
+          dataVencimento: ven,
+          diaVencimento: Number(payload.dia_vencimento) || 10,
+        });
+
+        const camposCadastroMudaram =
+          original &&
+          (original.nome !== bodyPayload.nome ||
+            original.terceiro_nome !== bodyPayload.terceiro_nome ||
+            original.categoria_id !== bodyPayload.categoria_id ||
+            original.centro_custo_id !== bodyPayload.centro_custo_id ||
+            original.frequencia !== bodyPayload.frequencia ||
+            String(original.dia_semana) !== String(bodyPayload.dia_semana));
+
+        if (camposCadastroMudaram) {
+          await salvarSerie(
+            {
+              ...bodyPayload,
+              valor_previsto: original.valor_previsto,
+              dia_vencimento: original.dia_vencimento,
+            },
+            {
+              competenciaMinima: compMes,
+              escopoEdicao: ESCOPO_EDICAO_SERIE.MES_E_FUTURAS,
+            },
+          );
+        }
+
+        setSerieDialog(null);
+        invalidate();
+        queryClient.invalidateQueries({ queryKey: agefinQueryKeys.overridesCompetencia });
+        toast({
+          title: 'Mês atualizado',
+          description: `Ajuste vale só para ${formatCompetenciaLabel(compMes)}.`,
+        });
+        return;
+      }
+
+      const serieSalva = await salvarSerie(bodyPayload, {
+        competenciaMinima: payload.id ? compMes : undefined,
+        escopoEdicao: escopo,
+      });
 
       if (isParcelada && payload._criarParcelamento) {
         await criarParcelamento({
@@ -227,8 +294,14 @@ export function usePlanejamentoActions({
           : isUnica
             ? `Prevista só em ${formatCompetenciaLabel(payload.competencia_unica || competenciaMes)}.`
             : payload.id
-              ? `A partir de ${formatCompetenciaLabel(competenciaMes)} — meses anteriores não mudam.`
-              : freq === 'Anual'
+              ? escopo === ESCOPO_EDICAO_SERIE.TODA_SERIE_ABERTAS
+                ? 'Cadastro propagado a todos os lançamentos em aberto da série.'
+                : escopo === ESCOPO_EDICAO_SERIE.FUTURAS_NAO_PAGAS
+                  ? `A partir de ${formatCompetenciaLabel(competenciaMes)} — contas pagas não mudam.`
+                  : `A partir de ${formatCompetenciaLabel(competenciaMes)} — meses anteriores não mudam.`
+              : freq === FREQUENCIA_SERIE.SEMANAL
+                ? 'Conta semanal cadastrada — escolha o dia da semana.'
+                : freq === 'Anual'
                 ? 'Conta anual cadastrada — aparece no bloco Anual e no mês de vencimento.'
                 : freq === 'Personalizada'
                   ? 'Recorrência personalizada cadastrada — entra nos meses do intervalo escolhido.'

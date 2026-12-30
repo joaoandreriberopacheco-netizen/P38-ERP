@@ -20,6 +20,7 @@ import {
   mapaFrequenciaPorGrupoLancamento,
   normalizarFrequenciaSerie,
   FREQUENCIA_SERIE,
+  ESCOPO_EDICAO_SERIE,
   serieDeveAparecerNaCompetencia,
   serieEhParcelada,
   serieEstaAtivaNaCompetencia,
@@ -698,7 +699,7 @@ async function cancelarLancamentosAbertosDaSerie(modelo) {
   return { cancelados };
 }
 
-export async function salvarSerie(payload, { competenciaMinima } = {}) {
+export async function salvarSerie(payload, { competenciaMinima, escopoEdicao, pularSyncFinanceiro } = {}) {
   const existente = payload.id
     ? (await obterSeriesParaEdicao()).find((s) => s.id === payload.id)
     : null;
@@ -711,14 +712,20 @@ export async function salvarSerie(payload, { competenciaMinima } = {}) {
     grupo_lancamento_id: grupoId,
   });
 
-  const corte =
+  let corte =
     competenciaMinima != null
       ? String(competenciaMinima).slice(0, 7)
       : existente
         ? getCompetenciaAtual()
         : undefined;
 
-  await sincronizarSerieNoFinanceiro(body, { competenciaMinima: corte });
+  if (escopoEdicao === ESCOPO_EDICAO_SERIE.TODA_SERIE_ABERTAS) {
+    corte = '1970-01';
+  }
+
+  if (!pularSyncFinanceiro) {
+    await sincronizarSerieNoFinanceiro(body, { competenciaMinima: corte });
+  }
 
   let entityRow = null;
   try {

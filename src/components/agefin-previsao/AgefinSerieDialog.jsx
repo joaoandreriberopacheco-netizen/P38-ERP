@@ -16,6 +16,8 @@ import {
   DIAS_SEMANA_LABELS,
   formatCompetenciaLabel,
   formatCurrency,
+  ESCOPO_EDICAO_SERIE,
+  ESCOPO_EDICAO_SERIE_LABELS,
   FREQUENCIA_SERIE,
   FREQUENCIAS_SERIE_OPCOES,
   labelRecorrenciaPersonalizada,
@@ -85,15 +87,20 @@ export default function AgefinSerieDialog({
     dia_semana: 5,
     observacoes: '',
   });
+  const [escopoEdicao, setEscopoEdicao] = useState(ESCOPO_EDICAO_SERIE.MES_E_FUTURAS);
+  const [serieSnapshot, setSerieSnapshot] = useState(null);
 
   const editando = Boolean(serie?.id);
   const modoParcelada = form.modo_cadastro === MODO_CADASTRO_SERIE.PARCELADA;
   const modoUnica = form.modo_cadastro === MODO_CADASTRO_SERIE.UNICA;
   const modoRecorrente = !modoParcelada && !modoUnica;
   const frequenciaPersonalizada = form.frequencia === FREQUENCIA_SERIE.PERSONALIZADA;
+  const frequenciaSemanal = form.frequencia === FREQUENCIA_SERIE.SEMANAL;
 
   useEffect(() => {
     if (!open) return;
+    setEscopoEdicao(ESCOPO_EDICAO_SERIE.MES_E_FUTURAS);
+    setSerieSnapshot(serie?.id ? { ...serie } : null);
 
     let categoriaId = serie?.categoria_id || '';
     let categoriaNome = serie?.categoria_nome || '';
@@ -146,6 +153,7 @@ export default function AgefinSerieDialog({
   const precisaMesReferencia =
     modoRecorrente &&
     !frequenciaPersonalizada &&
+    !frequenciaSemanal &&
     form.frequencia !== FREQUENCIA_SERIE.MENSAL;
   const precisaMesReferenciaPersonalizada =
     modoRecorrente &&
@@ -205,14 +213,18 @@ export default function AgefinSerieDialog({
       recorrencia_intervalo: frequenciaPersonalizada
         ? Math.max(1, parseInt(form.recorrencia_intervalo, 10) || 1)
         : null,
-      competencia_inicio_recorrencia: frequenciaPersonalizada
-        ? String(form.competencia_inicio_recorrencia || competenciaMes || '').slice(0, 7)
-        : null,
+      competencia_inicio_recorrencia:
+        frequenciaPersonalizada || frequenciaSemanal
+          ? String(form.competencia_inicio_recorrencia || competenciaMes || '').slice(0, 7)
+          : null,
       dia_semana:
-        frequenciaPersonalizada &&
-        form.recorrencia_unidade === UNIDADE_RECORRENCIA_SERIE.SEMANAS
+        frequenciaSemanal ||
+        (frequenciaPersonalizada &&
+          form.recorrencia_unidade === UNIDADE_RECORRENCIA_SERIE.SEMANAS)
           ? parseInt(form.dia_semana, 10)
           : null,
+      _escopo_edicao: editando ? escopoEdicao : undefined,
+      _serie_original: serieSnapshot,
       _criarParcelamento: modoParcelada && !editando,
     });
   };
@@ -348,13 +360,26 @@ export default function AgefinSerieDialog({
             <>
               <div className="space-y-2">
                 <Label>Periodicidade</Label>
-                <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+                <div className="flex flex-wrap gap-2">
                   {FREQUENCIAS_SERIE_OPCOES.map((freq) => (
                     <OpcaoChip
                       key={freq}
                       active={form.frequencia === freq}
-                      onClick={() => setForm((f) => ({ ...f, frequencia: freq }))}
-                      className="col-span-1 text-xs sm:text-sm"
+                      onClick={() =>
+                        setForm((f) => ({
+                          ...f,
+                          frequencia: freq,
+                          ...(freq === FREQUENCIA_SERIE.SEMANAL
+                            ? {
+                                dia_semana: f.dia_semana ?? 5,
+                                competencia_inicio_recorrencia:
+                                  f.competencia_inicio_recorrencia ||
+                                  String(competenciaMes || '').slice(0, 7),
+                              }
+                            : {}),
+                        }))
+                      }
+                      className="text-xs sm:text-sm shrink-0"
                     >
                       {freq}
                     </OpcaoChip>
@@ -366,11 +391,11 @@ export default function AgefinSerieDialog({
                         ...f,
                         frequencia: FREQUENCIA_SERIE.PERSONALIZADA,
                         recorrencia_unidade:
-                          f.recorrencia_unidade || UNIDADE_RECORRENCIA_SERIE.SEMANAS,
+                          f.recorrencia_unidade || UNIDADE_RECORRENCIA_SERIE.DIAS,
                         dia_semana: f.dia_semana ?? 5,
                       }))
                     }
-                    className="col-span-2 sm:col-span-2 text-xs sm:text-sm"
+                    className="text-xs sm:text-sm shrink-0"
                   >
                     Personalizada
                   </OpcaoChip>
@@ -382,6 +407,43 @@ export default function AgefinSerieDialog({
                       DESCRICAO_FREQUENCIA_SERIE[FREQUENCIA_SERIE.MENSAL]}
                 </p>
               </div>
+
+              {frequenciaSemanal && (
+                <div className="space-y-3 rounded-xl border border-border/50 bg-muted/20 p-3">
+                  <p className="text-xs text-muted-foreground">
+                    {DESCRICAO_FREQUENCIA_SERIE[FREQUENCIA_SERIE.SEMANAL]}
+                  </p>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="serie-inicio-semanal">Primeiro mês da série</Label>
+                    <Input
+                      id="serie-inicio-semanal"
+                      type="month"
+                      value={form.competencia_inicio_recorrencia}
+                      onChange={(e) =>
+                        setForm((f) => ({ ...f, competencia_inicio_recorrencia: e.target.value }))
+                      }
+                      className="h-11"
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Dia da semana</Label>
+                    <div className="flex flex-wrap gap-2">
+                      {DIAS_SEMANA_LABELS.map((nome, idx) => (
+                        <OpcaoChip
+                          key={nome}
+                          active={Number(form.dia_semana) === idx}
+                          onClick={() => setForm((f) => ({ ...f, dia_semana: idx }))}
+                          className="min-h-10 px-2.5 text-xs sm:text-sm"
+                          title={nome}
+                        >
+                          {nome.slice(0, 3)}
+                        </OpcaoChip>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
 
               {frequenciaPersonalizada && (
                 <div className="space-y-3 rounded-xl border border-border/50 bg-muted/20 p-3">
@@ -437,13 +499,13 @@ export default function AgefinSerieDialog({
                   {form.recorrencia_unidade === UNIDADE_RECORRENCIA_SERIE.SEMANAS && (
                     <div className="space-y-2">
                       <Label>Dia da semana</Label>
-                      <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
+                      <div className="flex flex-wrap gap-2">
                         {DIAS_SEMANA_LABELS.map((nome, idx) => (
                           <OpcaoChip
                             key={nome}
                             active={Number(form.dia_semana) === idx}
                             onClick={() => setForm((f) => ({ ...f, dia_semana: idx }))}
-                            className="min-h-10 px-1 text-[10px] sm:text-xs"
+                            className="min-h-10 px-2.5 text-xs sm:text-sm"
                             title={nome}
                           >
                             {nome.slice(0, 3)}
@@ -451,7 +513,7 @@ export default function AgefinSerieDialog({
                         ))}
                       </div>
                       <p className="text-[11px] text-muted-foreground">
-                        Ex.: toda sexta-feira — escolha &quot;Sexta&quot; e intervalo 1 semana.
+                        Para pagar todo o mesmo dia da semana, prefira a opção &quot;Semanal&quot; acima.
                       </p>
                     </div>
                   )}
@@ -595,6 +657,41 @@ export default function AgefinSerieDialog({
               />
             </div>
           </div>
+
+          {editando && competenciaMes && !modoParcelada && (
+            <div className="space-y-2 rounded-xl border border-border/50 bg-muted/20 p-3">
+              <Label>Como aplicar as alterações</Label>
+              <p className="text-[11px] text-muted-foreground leading-snug">
+                Referência: {formatCompetenciaLabel(competenciaMes)}. Pagamentos já feitos não são
+                apagados.
+              </p>
+              <div className="flex flex-col gap-2">
+                {[
+                  ESCOPO_EDICAO_SERIE.SOMENTE_MES,
+                  ESCOPO_EDICAO_SERIE.MES_E_FUTURAS,
+                  ESCOPO_EDICAO_SERIE.FUTURAS_NAO_PAGAS,
+                  ESCOPO_EDICAO_SERIE.TODA_SERIE_ABERTAS,
+                ].map((id) => (
+                  <label
+                    key={id}
+                    className={cn(
+                      'flex items-start gap-2 rounded-lg border border-border/50 px-3 py-2.5 cursor-pointer text-sm',
+                      escopoEdicao === id && 'border-primary bg-primary/5',
+                    )}
+                  >
+                    <input
+                      type="radio"
+                      name="escopo-edicao-serie"
+                      className="mt-1"
+                      checked={escopoEdicao === id}
+                      onChange={() => setEscopoEdicao(id)}
+                    />
+                    <span>{ESCOPO_EDICAO_SERIE_LABELS[id]}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+          )}
 
           <DialogFooter className="gap-2 pt-1 flex-col-reverse sm:flex-row">
             <Button type="button" variant="outline" className="w-full sm:w-auto h-11" onClick={onClose}>
