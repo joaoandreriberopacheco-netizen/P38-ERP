@@ -137,6 +137,7 @@
     "supercharger:comp3-sufixo-vitrine-ceramica": "node scripts/append-comp3-sufixo-vitrine-ceramica.mjs",
     "catalogo:auditar-descricao-generica": "node scripts/auditar-produtos-descricao-generica.mjs",
     "catalogo:restaurar-4x3-legado": "node scripts/restaurar-catalogo-desde-4x3-legado.mjs",
+    "catalogo:enriquecer-legado": "node scripts/enriquecer-comps-nome-legado.mjs",
     "export:piso-remanescente": "node scripts/gerar-excel-piso-remanescente-4x3.mjs",
     "sync:piso-remanescente": "node scripts/apply-piso-remanescente-supabase.mjs --xlsx docs/exports/P38-piso-remanescente-preenchido-joao.xlsx --apply",
     "export:catalogo-3x3": "node scripts/export-catalogo-3x3.mjs",
