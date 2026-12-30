@@ -2,7 +2,7 @@
  * SUPERAGEFIN — bloco de Folha no relatório impresso (dia 05).
  *
  * No vencimento dia 5 do mês M paga-se a competência M−1 (regra FOLHA_DIA_VENCIMENTO).
- * Inclui apenas **funcionários** — sócios ficam de fora (retirada costuma ser semanal / aos sábados).
+ * Inclui apenas **funcionários CLT** — sócios e prestadores ficam de fora (pagamentos separados no relatório).
  * No papel: **3 colunas de blocos** (cada bloco = nome + salário + espaço para anotar à mão).
  * Quebra de página por **linha de 3 cards** (não pela secção inteira) para evitar vazios.
  */
@@ -13,6 +13,7 @@ import {
   extrairSalarioBase,
   FOLHA_DIA_VENCIMENTO,
   fatorProporcionalCompetencia,
+  isPrestador,
   isSocio,
   mapaModelosPorColaborador,
   modeloEstaAtivoNaCompetencia,
@@ -85,6 +86,7 @@ export async function carregarFolhaParaRelatorioDia5(dataPagamentoIso) {
     if (!modeloEstaAtivoNaCompetencia(modelo, competencia)) continue;
     // Dia 5 = folha de funcionários. Sócios (retirada semanal aos sábados) não entram.
     if (isSocio(modelo)) continue;
+    if (isPrestador(modelo)) continue;
 
     const nome = nomeColaboradorCompetencia(comp, modelosMap) || modelo.colaborador_nome || '—';
     const salarioBase =
@@ -145,7 +147,7 @@ export function montarHtmlSecaoFolhaAnaloga({ folha, spx, escapeHtml, formatCurr
     };
   }
 
-  const totalConta = folha.totalLiquido > 0 ? folha.totalLiquido : folha.totalSalarios;
+  const totalConta = folha.totalSalarios > 0 ? folha.totalSalarios : folha.totalLiquido;
 
   const contaSintetica = {
     id: `superagefin-folha-${folha.dataPagamento}`,
@@ -188,7 +190,7 @@ export function montarHtmlSecaoFolhaAnaloga({ folha, spx, escapeHtml, formatCurr
     <div style="padding:8px 6px;background:#e2e8f0;border-bottom:1px solid #cbd5e1">
       <p style="margin:0;font-size:${spx(13)};line-height:1.25;font-weight:700;color:#000">Folha de pagamento (funcionários) — 3 colunas no papel</p>
       <p style="margin:4px 0 0;font-size:${spx(11)};line-height:1.25;color:#334155">
-        Vencimento ${escapeHtml(labelData)} · Competência ${escapeHtml(folha.competencia)} · Sócios não entram · Em cada bloco: nome, salário e espaço para adiantamentos / faltas / observações
+        Vencimento ${escapeHtml(labelData)} · Competência ${escapeHtml(folha.competencia)} · Sócios e prestadores não entram · Em cada bloco: nome, salário e espaço para adiantamentos / faltas / observações
       </p>
     </div>
     <div style="padding:6px 2px;background:#f8fafc">

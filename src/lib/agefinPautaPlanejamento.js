@@ -156,6 +156,7 @@ export function mesclarContasConsultaAgefinMes({
   modelosAgefin = [],
   parcelamentos = [],
   contasSociosSabado = [],
+  contasPrestadores = [],
   contaFolhaDia5 = null,
 }) {
   const monthDate = currentMonth instanceof Date ? currentMonth : new Date(currentMonth);
@@ -179,7 +180,7 @@ export function mesclarContasConsultaAgefinMes({
   const folha =
     contaFolhaDia5 && !listaJaTemFolhaPagamento(reais) ? [contaFolhaDia5] : [];
 
-  return [...reaisEnriquecidos, ...parcelas, ...contasSociosSabado, ...folha].sort(
+  return [...reaisEnriquecidos, ...parcelas, ...contasSociosSabado, ...contasPrestadores, ...folha].sort(
     (a, b) =>
       new Date(`${a.data_vencimento}T12:00:00-05:00`) -
       new Date(`${b.data_vencimento}T12:00:00-05:00`),

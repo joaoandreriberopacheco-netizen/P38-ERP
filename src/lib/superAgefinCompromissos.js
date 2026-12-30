@@ -4,14 +4,20 @@
  *
  * - Sócios com retirada semanal: um compromisso em cada sábado do mês
  *   (aparece na consulta e no relatório impresso).
- * - Folha de funcionários: um compromisso no dia 05 do mês (consulta + PDF).
+ * - Prestadores de serviço: compromissos conforme frequência (semanal = sábados, etc.).
+ * - Folha de funcionários CLT: um compromisso no dia 05 (consulta + PDF; prestadores ficam de fora).
  * - Provisões: secção analógica por centro de custo, após as contas do mês.
  */
 
 import {
+  isPrestador,
   isSocio,
+  modeloEstaAtivoNaCompetencia,
+  PAGAMENTO_PRESTADOR_FREQUENCIA,
+  parseDataIso,
   RETIRADA_FREQUENCIA,
 } from '@/lib/folhaPrevisaoCalculos';
+import { dataDia5DoMes } from '@/lib/superAgefinFolhaRelatorio';
 import { listarModelos as listarModelosFolha } from '@/lib/folhaPrevisaoService';
 import {
   formatCurrency as formatCurrencyBudget,
@@ -108,6 +114,134 @@ export function montarContasSinteticasSociosSabado(currentMonth, modelosFolha) {
   });
 }
 
+export function nomePrestadorModelo(modelo) {
+  return (
+    String(modelo?.colaborador_nome || modelo?.nome || '').trim() || 'Prestador'
+  );
+}
+
+export function modeloPrestadorComPagamento(modelo) {
+  if (!modelo || modelo.ativo === false) return false;
+  if (!isPrestador(modelo)) return false;
+  return Number(modelo.retirada_valor_fixo) > 0;
+}
+
+/** Data YYYY-MM-DD dentro do período de entrada/desligamento do modelo. */
+export function dataDentroVigenciaModelo(modelo, isoDate) {
+  const data = String(isoDate || '').slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) return false;
+  const entrada = parseDataIso(modelo?.data_entrada);
+  const fim = parseDataIso(modelo?.data_desligamento);
+  if (entrada && data < entrada) return false;
+  if (fim && data > fim) return false;
+  return true;
+}
+
+/** Dias do mês civil (1..último) em ISO, opcionalmente só dias úteis (seg–sex). */
+export function diasCivisNoMes(ymOrDate, { apenasDiasUteis = false } = {}) {
+  let y;
+  let m;
+  if (typeof ymOrDate === 'string' && /^\d{4}-\d{2}/.test(ymOrDate)) {
+    [y, m] = ymOrDate.slice(0, 7).split('-').map(Number);
+  } else {
+    const d = ymOrDate instanceof Date ? ymOrDate : new Date();
+    y = d.getFullYear();
+    m = d.getMonth() + 1;
+  }
+  if (!y || !m) return [];
+  const last = new Date(y, m, 0).getDate();
+  const ym = `${y}-${String(m).padStart(2, '0')}`;
+  const out = [];
+  for (let day = 1; day <= last; day += 1) {
+    if (apenasDiasUteis) {
+      const dow = new Date(y, m - 1, day).getDay();
+      if (dow === 0 || dow === 6) continue;
+    }
+    out.push(`${ym}-${String(day).padStart(2, '0')}`);
+  }
+  return out;
+}
+
+/**
+ * Datas de vencimento de um prestador no mês civil (valor = retirada_valor_fixo por ocorrência).
+ */
+export function datasVencimentoPrestadorNoMes(currentMonth, modelo) {
+  if (!modeloPrestadorComPagamento(modelo)) return [];
+  const competencia = competenciaDoMes(currentMonth);
+  if (!modeloEstaAtivoNaCompetencia(modelo, competencia)) return [];
+
+  const freq = modelo.retirada_frequencia || PAGAMENTO_PRESTADOR_FREQUENCIA.MENSAL;
+  let candidatas = [];
+
+  if (freq === PAGAMENTO_PRESTADOR_FREQUENCIA.SEMANAL) {
+    candidatas = sabadosNoMes(currentMonth);
+  } else if (freq === PAGAMENTO_PRESTADOR_FREQUENCIA.QUINZENAL) {
+    const ym = competencia;
+    const [y, m] = ym.split('-').map(Number);
+    const last = new Date(y, m, 0).getDate();
+    candidatas = [
+      `${ym}-15`,
+      `${y}-${String(m).padStart(2, '0')}-${String(last).padStart(2, '0')}`,
+    ];
+  } else if (freq === PAGAMENTO_PRESTADOR_FREQUENCIA.MENSAL) {
+    candidatas = [dataDia5DoMes(currentMonth)];
+  } else if (freq === PAGAMENTO_PRESTADOR_FREQUENCIA.DIARIO) {
+    candidatas = diasCivisNoMes(currentMonth, { apenasDiasUteis: true });
+  } else {
+    candidatas = [dataDia5DoMes(currentMonth)];
+  }
+
+  return candidatas.filter((data) => dataDentroVigenciaModelo(modelo, data));
+}
+
+/**
+ * Contas sintéticas: prestador × cada vencimento do mês (semanal = sábados).
+ */
+export function montarContasSinteticasPrestadores(currentMonth, modelosFolha) {
+  const prestadores = (modelosFolha || []).filter(modeloPrestadorComPagamento);
+  if (!prestadores.length) return [];
+
+  const contas = [];
+  for (const modelo of prestadores) {
+    const nome = nomePrestadorModelo(modelo);
+    const valor = Number(modelo.retirada_valor_fixo) || 0;
+    const colaboradorId = modelo.colaborador_id || modelo.id || 'x';
+    const freq = modelo.retirada_frequencia || PAGAMENTO_PRESTADOR_FREQUENCIA.MENSAL;
+    const datas = datasVencimentoPrestadorNoMes(currentMonth, modelo);
+    for (const dataVencimento of datas) {
+      contas.push({
+        id: `superagefin-prestador-${colaboradorId}-${dataVencimento}`,
+        descricao: `- ${nome}`,
+        valor,
+        data_vencimento: dataVencimento,
+        status: 'Em Aberto',
+        tipo: 'Despesa',
+        tags: ['conta_pagar', 'folha_prestador', 'superagefin_sintetico'],
+        terceiro_nome: nome,
+        categoria: 'Prestador de serviço',
+        natureza: 'Recorrente',
+        is_recorrente: true,
+        frequencia_recorrencia:
+          freq === PAGAMENTO_PRESTADOR_FREQUENCIA.SEMANAL
+            ? 'Semanal'
+            : freq === PAGAMENTO_PRESTADOR_FREQUENCIA.QUINZENAL
+              ? 'Quinzenal'
+              : freq === PAGAMENTO_PRESTADOR_FREQUENCIA.DIARIO
+                ? 'Diária'
+                : 'Mensal',
+        _superagefin_prestador: true,
+        _superagefin_sintetico: true,
+      });
+    }
+  }
+
+  return contas.sort((a, b) => {
+    const c = String(a.data_vencimento).localeCompare(String(b.data_vencimento));
+    if (c !== 0) return c;
+    return String(a.descricao).localeCompare(String(b.descricao), 'pt-BR', { sensitivity: 'base' });
+  });
+}
+
 export async function carregarModelosFolhaParaSuperAgefin() {
   try {
     return await listarModelosFolha();
@@ -130,7 +264,8 @@ export function montarContaSinteticaFolhaDia5(folhaRelatorio) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dataPagamento)) return null;
   const totalLiquido = Number(folhaRelatorio.totalLiquido) || 0;
   const totalSalarios = Number(folhaRelatorio.totalSalarios) || 0;
-  const valor = totalLiquido > 0 ? totalLiquido : totalSalarios;
+  // No papel os cards somam salário base; a linha «FOLHA DE PAGAMENTO» deve bater com essa soma.
+  const valor = totalSalarios > 0 ? totalSalarios : totalLiquido;
   if (!(valor > 0)) return null;
 
   return {
@@ -164,6 +299,7 @@ export function contaSuperAgefinSomenteLeitura(conta) {
   return Boolean(
     conta?._superagefin_sintetico ||
       conta?._superagefin_socio ||
+      conta?._superagefin_prestador ||
       conta?._superagefin_folha ||
       conta?._superagefin_parcela_planejamento,
   );
