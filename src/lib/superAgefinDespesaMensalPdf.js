@@ -421,7 +421,7 @@ function desenharFolhaPdf(pdf, { folha, setFont, y, ensureSpace, contentW, forma
   pdf.setTextColor(51, 65, 85);
   pdf.text(
     normalizePdfText(
-      `Competência ${folha.competencia || ''} · Sócios não entram · Espaço para anotações à mão`,
+      `Competência ${folha.competencia || ''} · Sócios e prestadores não entram · Espaço para anotações à mão`,
     ),
     MARGIN_X + 2,
     y + 10.5,

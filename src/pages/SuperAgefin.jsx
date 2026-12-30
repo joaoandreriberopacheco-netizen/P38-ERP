@@ -50,6 +50,7 @@ import {
   contaSuperAgefinSomenteLeitura,
   listaJaTemFolhaPagamento,
   montarContaSinteticaFolhaDia5,
+  montarContasSinteticasPrestadores,
   montarContasSinteticasSociosSabado,
 } from '@/lib/superAgefinCompromissos';
 import { gerarDespesaMensalPdf } from '@/lib/superAgefinDespesaMensalPdf';
@@ -193,7 +194,9 @@ function origemContaAgefin(conta) {
   if (
     conta?._superagefin_folha ||
     conta?._superagefin_socio ||
+    conta?._superagefin_prestador ||
     tags.includes('folha_socio') ||
+    tags.includes('folha_prestador') ||
     tags.includes('folha_previsao') ||
     tags.includes('folha') ||
     /folha\s+de\s+pagamento/i.test(String(conta?.descricao || ''))
@@ -408,7 +411,9 @@ export default function SuperAgefin() {
           ? 'Folha de pagamento (vencimento dia 05). Figura na consulta e no relatório; edição pela Folha.'
           : conta?._superagefin_socio
             ? 'Sócio (pagamento semanal aos sábados). Figura na consulta e no relatório; edição pela Folha.'
-            : conta?._superagefin_parcela_planejamento
+            : conta?._superagefin_prestador
+              ? 'Prestador de serviço (pagamento conforme cadastro na Folha). Figura na consulta e no relatório.'
+              : conta?._superagefin_parcela_planejamento
               ? 'Parcela do planejamento financeiro. Abra o mês no planejamento para gerar o lançamento real.'
               : 'Compromisso sintético da SUPERAGEFIN — só para consulta/impressão.',
       });
@@ -517,6 +522,11 @@ export default function SuperAgefin() {
     [currentMonth, modelosFolha],
   );
 
+  const contasPrestadores = useMemo(
+    () => montarContasSinteticasPrestadores(currentMonth, modelosFolha),
+    [currentMonth, modelosFolha],
+  );
+
   const monthData = useMemo(
     () =>
       mesclarContasConsultaAgefinMes({
@@ -525,9 +535,18 @@ export default function SuperAgefin() {
         modelosAgefin,
         parcelamentos: parcelamentosAgefin,
         contasSociosSabado,
+        contasPrestadores,
         contaFolhaDia5,
       }),
-    [contas, currentMonth, contasSociosSabado, contaFolhaDia5, modelosAgefin, parcelamentosAgefin],
+    [
+      contas,
+      currentMonth,
+      contasSociosSabado,
+      contasPrestadores,
+      contaFolhaDia5,
+      modelosAgefin,
+      parcelamentosAgefin,
+    ],
   );
 
   const filteredData = useMemo(() => {
@@ -739,12 +758,17 @@ export default function SuperAgefin() {
     setModelosAgefin(modelosFresh || []);
     setParcelamentosAgefin(parcelamentosFresh || []);
 
+    const contasPrestadoresImpressao = montarContasSinteticasPrestadores(
+      currentMonth,
+      modelosFolha,
+    );
     const monthDataImpressao = mesclarContasConsultaAgefinMes({
       currentMonth,
       contas,
       modelosAgefin: modelosFresh,
       parcelamentos: parcelamentosFresh,
       contasSociosSabado,
+      contasPrestadores: contasPrestadoresImpressao,
       contaFolhaDia5,
     });
 
