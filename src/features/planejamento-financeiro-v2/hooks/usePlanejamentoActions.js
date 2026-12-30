@@ -363,9 +363,18 @@ export function usePlanejamentoActions({
   );
 
   const handleRemoverCadastroDrawer = () => {
-    if (!selectedModelo) return;
+    const serie =
+      selectedModelo ||
+      (selectedComp?.serie_id && !String(selectedComp.serie_id).startsWith('lf-')
+        ? {
+            id: selectedComp.serie_id,
+            nome: selectedComp.serie_nome,
+            grupo_lancamento_id: selectedComp.grupo_lancamento_id,
+          }
+        : null);
+    if (!serie?.id) return;
     const pagaNoMes = lancamentoPago(selectedComp?._lancamento);
-    void handleDeleteSerie(selectedModelo, {
+    void handleDeleteSerie(serie, {
       pagaNoMes,
       aoConcluir: () => setSelectedComp(null),
     });

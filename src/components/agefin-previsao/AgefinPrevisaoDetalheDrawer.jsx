@@ -105,6 +105,16 @@ export default function AgefinPrevisaoDetalheDrawer({
     !parcela && !fantasma && modelo?.id
       ? chipPeriodoCompetenciaSerie(modelo, competencia.competencia)
       : '';
+  const serieCadastro =
+    modelo ||
+    (competencia?.serie_id && !String(competencia.serie_id).startsWith('lf-')
+      ? {
+          id: competencia.serie_id,
+          nome: competencia.serie_nome,
+          grupo_lancamento_id: competencia.grupo_lancamento_id,
+        }
+      : null);
+  const mostrarCadastroSerie = Boolean(serieCadastro && !fantasma && !parcela);
 
   const handleSalvar = () => {
     if (!podeSalvar || salvandoManual) return;
@@ -261,6 +271,34 @@ export default function AgefinPrevisaoDetalheDrawer({
                 {salvandoManual ? 'Salvando…' : 'Salvar'}
               </Button>
             )}
+            {mostrarCadastroSerie && onEditarCadastro && (
+              <Button
+                variant="outline"
+                className="w-full gap-2"
+                onClick={onEditarCadastro}
+                disabled={removendoCadastro}
+              >
+                <Pencil className="h-4 w-4" />
+                Editar cadastro (recorrência, fornecedor…)
+              </Button>
+            )}
+            {mostrarCadastroSerie && onRemoverDaAgenda && (
+              <Button
+                variant="outline"
+                className="w-full gap-2 text-destructive border-destructive/30 hover:bg-destructive/10"
+                onClick={onRemoverDaAgenda}
+                disabled={removendoCadastro}
+              >
+                <Trash2 className="h-4 w-4" />
+                {removendoCadastro ? 'A excluir…' : 'Excluir conta'}
+              </Button>
+            )}
+            {mostrarCadastroSerie && onRemoverDaAgenda && (
+              <p className="text-[11px] text-muted-foreground leading-snug -mt-1">
+                Excluir tira a conta da agenda e cancela lançamentos em aberto. Pagamentos já feitos
+                permanecem no histórico.
+              </p>
+            )}
             {!fantasma && !parcela && podeEditar && onParcelar && (
               <Button variant="outline" className="w-full gap-2" onClick={onParcelar}>
                 <SplitSquareHorizontal className="h-4 w-4" />
@@ -306,39 +344,6 @@ export default function AgefinPrevisaoDetalheDrawer({
               </Button>
             )}
 
-            {modelo && (onEditarCadastro || onRemoverDaAgenda) && (
-              <>
-                <div className="my-2 border-t border-border/50" />
-                <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-                  Cadastro da conta
-                </p>
-                {onEditarCadastro && (
-                  <Button
-                    variant="outline"
-                    className="w-full gap-2"
-                    onClick={onEditarCadastro}
-                    disabled={removendoCadastro}
-                  >
-                    <Pencil className="h-4 w-4" />
-                    Editar cadastro (recorrência, fornecedor…)
-                  </Button>
-                )}
-                {onRemoverDaAgenda && (
-                  <Button
-                    variant="outline"
-                    className="w-full gap-2 text-destructive border-destructive/30 hover:bg-destructive/10"
-                    onClick={onRemoverDaAgenda}
-                    disabled={removendoCadastro}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                    {removendoCadastro ? 'A remover…' : 'Remover da agenda'}
-                  </Button>
-                )}
-                <p className="text-[11px] text-muted-foreground leading-snug">
-                  Remover cancela lançamentos em aberto desta série. Pagamentos já feitos não são apagados.
-                </p>
-              </>
-            )}
           </div>
         </div>
       </DrawerContent>

@@ -6,6 +6,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -64,6 +65,8 @@ export default function AgefinSerieDialog({
   onCentrosChange,
   onSave,
   saving,
+  onExcluir,
+  removendoExclusao = false,
   competenciaMes = '',
 }) {
   const [form, setForm] = useState({
@@ -693,6 +696,19 @@ export default function AgefinSerieDialog({
             </div>
           )}
 
+          {editando && onExcluir && (
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full gap-2 h-11 text-destructive border-destructive/30 hover:bg-destructive/10"
+              disabled={saving || removendoExclusao}
+              onClick={() => onExcluir(serie)}
+            >
+              <Trash2 className="h-4 w-4" />
+              {removendoExclusao ? 'A excluir…' : 'Excluir conta'}
+            </Button>
+          )}
+
           <DialogFooter className="gap-2 pt-1 flex-col-reverse sm:flex-row">
             <Button type="button" variant="outline" className="w-full sm:w-auto h-11" onClick={onClose}>
               Cancelar
@@ -702,6 +718,7 @@ export default function AgefinSerieDialog({
               className="w-full sm:w-auto h-11"
               disabled={
                 saving ||
+                removendoExclusao ||
                 !form.nome.trim() ||
                 !form.categoria_id ||
                 (modoParcelada && !editando && previewParcelas.length < 2)

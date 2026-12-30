@@ -40,7 +40,14 @@ export default function PlanejamentoFinanceiroV2Page() {
   });
 
   const modelosMap = useMemo(() => mapaModelosPorId(queries.modelos), [queries.modelos]);
-  const selectedModelo = selectedComp ? modelosMap[selectedComp.serie_id] : null;
+  const selectedModelo = useMemo(() => {
+    if (!selectedComp) return null;
+    const direto = modelosMap[selectedComp.serie_id];
+    if (direto) return direto;
+    const sid = selectedComp.serie_id;
+    if (!sid || String(sid).startsWith('lf-')) return null;
+    return queries.modelos.find((m) => m.id === sid) || null;
+  }, [selectedComp, modelosMap, queries.modelos]);
   const contaPadrao = queries.contas.find((c) => c.ativo !== false) || queries.contas[0];
 
   const actions = usePlanejamentoActions({
@@ -286,6 +293,11 @@ export default function PlanejamentoFinanceiroV2Page() {
         onEditarCadastro={actions.handleEditarCadastro}
         onRemoverDaAgenda={actions.handleRemoverCadastroDrawer}
         removendoCadastro={actions.saving}
+        onExcluirSerie={(serie) => {
+          void actions.handleDeleteSerie(serie, {
+            aoConcluir: () => actions.setSerieDialog(null),
+          });
+        }}
       />
     </div>
   );

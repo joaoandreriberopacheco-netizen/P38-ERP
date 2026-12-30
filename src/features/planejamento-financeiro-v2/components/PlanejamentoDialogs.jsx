@@ -108,6 +108,7 @@ export default function PlanejamentoDialogs({
   onEditarCadastro,
   onRemoverDaAgenda,
   removendoCadastro,
+  onExcluirSerie,
 }) {
   return (
     <>
@@ -151,6 +152,8 @@ export default function PlanejamentoDialogs({
         onCentrosChange={onCentrosChange}
         onSave={onSaveSerie}
         saving={saving}
+        onExcluir={serieDialog?.id ? onExcluirSerie : undefined}
+        removendoExclusao={removendoCadastro}
         competenciaMes={competenciaMes}
       />
 
