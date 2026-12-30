@@ -177,6 +177,7 @@ async function main() {
   const plan = [];
   for (const cod of codes) {
     const row = SKU_MAP[cod];
+    if (normUpper(String(row?.comp1 || '')) === 'EXCLUIR') continue;
     const rawPatch = produtoPatchFromCatalogo4x3Row(row, patchCtx);
     if (!rawPatch) continue;
     const existing = byCodigo.get(cod);
