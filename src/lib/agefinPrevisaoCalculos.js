@@ -495,6 +495,102 @@ export function serieDeveAparecerNaCompetencia(modelo, competencia, frequenciasP
   }
 }
 
+const TRIMESTRE_CIVIL_LABELS = [
+  '1º trimestre',
+  '2º trimestre',
+  '3º trimestre',
+  '4º trimestre',
+];
+
+function intervaloMesesFrequenciaPadrao(frequencia) {
+  switch (normalizarFrequenciaSerie(frequencia)) {
+    case FREQUENCIA_SERIE.BIMESTRAL:
+      return 2;
+    case FREQUENCIA_SERIE.TRIMESTRAL:
+      return 3;
+    case FREQUENCIA_SERIE.SEMESTRAL:
+      return 6;
+    case FREQUENCIA_SERIE.ANUAL:
+      return 12;
+    default:
+      return 0;
+  }
+}
+
+/** Qual parcela do ciclo anual (ex.: trimestral → 1ª a 4ª), alinhada ao mês de referência. */
+export function parcelaCicloAnualSerie(modelo, competencia, frequenciasPorGrupo = {}) {
+  const f = frequenciaEfetivaSerie(modelo, frequenciasPorGrupo);
+  const intervalo = intervaloMesesFrequenciaPadrao(f);
+  if (!intervalo) return null;
+  const mesRef = Math.min(12, Math.max(1, Number(modelo?.mes_vencimento) || 1));
+  const mes = mesCompetenciaNum(competencia);
+  const offset = (mes - mesRef + 12) % 12;
+  if (offset % intervalo !== 0) return null;
+  const total = 12 / intervalo;
+  const indice = offset / intervalo + 1;
+  return { indice, total, frequencia: f };
+}
+
+export function trimestreCivilDeCompetencia(competencia) {
+  const mes = mesCompetenciaNum(competencia);
+  if (!mes || mes < 1 || mes > 12) return null;
+  return TRIMESTRE_CIVIL_LABELS[Math.ceil(mes / 3) - 1];
+}
+
+function semestreCivilDeCompetencia(competencia) {
+  const mes = mesCompetenciaNum(competencia);
+  if (!mes) return null;
+  return mes <= 6 ? '1º semestre' : '2º semestre';
+}
+
+function bimestreCivilDeCompetencia(competencia) {
+  const mes = mesCompetenciaNum(competencia);
+  if (!mes) return null;
+  return `${Math.ceil(mes / 2)}º bimestre`;
+}
+
+/**
+ * Rótulo curto do período de competência (ex.: IBAMA trimestral → "2º trimestre · 2ª/4").
+ * Usar em chip na lista ou sufixo no nome.
+ */
+export function chipPeriodoCompetenciaSerie(modelo, competencia, frequenciasPorGrupo = {}) {
+  if (!modelo || !competencia) return '';
+  const f = frequenciaEfetivaSerie(modelo, frequenciasPorGrupo);
+  const ciclo = parcelaCicloAnualSerie(modelo, competencia, frequenciasPorGrupo);
+  const parc = ciclo ? `${ciclo.indice}ª/${ciclo.total}` : '';
+
+  if (f === FREQUENCIA_SERIE.TRIMESTRAL) {
+    const tri = trimestreCivilDeCompetencia(competencia);
+    if (tri && parc) return `${tri} · ${parc}`;
+    return tri || parc;
+  }
+  if (f === FREQUENCIA_SERIE.BIMESTRAL) {
+    const bim = bimestreCivilDeCompetencia(competencia);
+    if (bim && parc) return `${bim} · ${parc}`;
+    return bim || parc;
+  }
+  if (f === FREQUENCIA_SERIE.SEMESTRAL) {
+    const sem = semestreCivilDeCompetencia(competencia);
+    if (sem && parc) return `${sem} · ${parc}`;
+    return sem || parc;
+  }
+  if (f === FREQUENCIA_SERIE.ANUAL) {
+    return parc || 'Anual';
+  }
+  return '';
+}
+
+export function sufixoPeriodoCompetenciaSerie(modelo, competencia, frequenciasPorGrupo = {}) {
+  const chip = chipPeriodoCompetenciaSerie(modelo, competencia, frequenciasPorGrupo);
+  return chip ? ` — ${chip}` : '';
+}
+
+/** Nome da conta + período (para lançamento financeiro / descrição). */
+export function descricaoSerieNaCompetencia(modelo, competencia, frequenciasPorGrupo = {}) {
+  const nome = String(modelo?.nome || '').trim() || 'Conta';
+  return nome + sufixoPeriodoCompetenciaSerie(modelo, competencia, frequenciasPorGrupo);
+}
+
 /** Agrupa séries por recorrência (mensal → anual) e, dentro de cada uma, por centro de custo. */
 export function agruparSeriesPorFrequenciaECentro(series, centrosRegistrados = []) {
   const centrosSet = new Set(
