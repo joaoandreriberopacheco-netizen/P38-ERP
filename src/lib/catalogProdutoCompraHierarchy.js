@@ -3,6 +3,8 @@
  * Excel → `scripts/sync-catalogo-4x3-hierarquia-supabase.mjs` (ou equivalente) para carga em massa.
  */
 
+import { catalogSkuCompositionLayers } from '@/lib/catalogSkuComposition';
+
 /**
  * Campos hierárquicos + nome (mesma regra que scripts/lib/catalogo4x3ProdutoEntityPatch.mjs).
  * H1–H3 = atributos compra · H4 = linha · H5 = subcategoria.
@@ -31,8 +33,17 @@ export function produtoNoMapaCatalogo4x3(produto) {
   return Boolean(String(produto?.campo_hierarquico_1 ?? '').trim());
 }
 
-/** Rótulo de vitrine: `nome` do cadastro Supabase. */
+/**
+ * Rótulo de vitrine: composição H1+H2+H3 quando existir (ex. sufixo M²/CX em comp3).
+ * O campo `nome` pode ficar desatualizado após sync só de comp3 — a lista usa isto.
+ */
 export function getCatalogProdutoCompraDisplayName(produto) {
+  const h1 = String(produto?.campo_hierarquico_1 ?? '').trim();
+  if (h1) {
+    const { h1: c1, h2, h3 } = catalogSkuCompositionLayers(produto);
+    const parts = [c1, h2, h3].map((s) => String(s ?? '').trim()).filter(Boolean);
+    if (parts.length) return parts.join(' ');
+  }
   const nome = String(produto?.nome ?? '').trim();
   return nome || produto?.codigo_interno || '—';
 }
