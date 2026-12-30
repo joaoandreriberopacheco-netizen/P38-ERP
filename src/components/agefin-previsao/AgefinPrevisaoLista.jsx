@@ -3,7 +3,7 @@ import { FinanceiroGrupo } from '@/components/financeiro/fluxo/FinanceiroListaSh
 import { calcularTotaisGrupo } from '@/lib/agefinPrevisaoCalculos';
 import AgefinPrevisaoRow from './AgefinPrevisaoRow';
 
-function ListaLinhas({ items, modelosMap, onOpen, flat = false }) {
+function ListaLinhas({ items, modelosMap, onOpen, onEditCadastro, flat = false }) {
   const content = (
     <>
       {items.map((c, i) => (
@@ -12,6 +12,7 @@ function ListaLinhas({ items, modelosMap, onOpen, flat = false }) {
           competencia={c}
           modelo={modelosMap[c.serie_id]}
           onClick={onOpen}
+          onEditCadastro={onEditCadastro}
           striped={i % 2 === 1}
         />
       ))}
@@ -29,7 +30,7 @@ function ListaLinhas({ items, modelosMap, onOpen, flat = false }) {
   return content;
 }
 
-function SecaoGrupo({ label, items, modelosMap, onOpen }) {
+function SecaoGrupo({ label, items, modelosMap, onOpen, onEditCadastro }) {
   if (!items?.length) return null;
   const totais = calcularTotaisGrupo(items, modelosMap);
 
@@ -44,7 +45,7 @@ function SecaoGrupo({ label, items, modelosMap, onOpen }) {
       defaultOpen
     >
       <div className="pl-1 sm:pl-2">
-        <ListaLinhas items={items} modelosMap={modelosMap} onOpen={onOpen} />
+        <ListaLinhas items={items} modelosMap={modelosMap} onOpen={onOpen} onEditCadastro={onEditCadastro} />
       </div>
     </FinanceiroGrupo>
   );
@@ -55,14 +56,31 @@ export default function AgefinPrevisaoLista({
   competencias = [],
   modelosMap,
   onOpen,
+  onEditCadastro,
   semAgrupamento = false,
 }) {
   if (semAgrupamento) {
-    return <ListaLinhas items={competencias} modelosMap={modelosMap} onOpen={onOpen} flat />;
+    return (
+      <ListaLinhas
+        items={competencias}
+        modelosMap={modelosMap}
+        onOpen={onOpen}
+        onEditCadastro={onEditCadastro}
+        flat
+      />
+    );
   }
 
   if (!grupos.length) {
-    return <ListaLinhas items={competencias} modelosMap={modelosMap} onOpen={onOpen} flat />;
+    return (
+      <ListaLinhas
+        items={competencias}
+        modelosMap={modelosMap}
+        onOpen={onOpen}
+        onEditCadastro={onEditCadastro}
+        flat
+      />
+    );
   }
 
   return (
@@ -74,6 +92,7 @@ export default function AgefinPrevisaoLista({
           items={grupo.items}
           modelosMap={modelosMap}
           onOpen={onOpen}
+          onEditCadastro={onEditCadastro}
         />
       ))}
     </div>

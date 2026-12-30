@@ -40,6 +40,7 @@ export default function PrevisaoMesTab({
   onGroupByChange,
   onSortOrderToggle,
   onOpenCompetencia,
+  onEditCadastro,
   onNovoLancamento,
 }) {
   const modelosMap = useMemo(() => mapaModelosPorId(modelos), [modelos]);
@@ -130,6 +131,7 @@ export default function PrevisaoMesTab({
           competencias={competenciasExibidas}
           modelosMap={modelosMap}
           onOpen={onOpenCompetencia}
+          onEditCadastro={onEditCadastro}
         />
       </FinanceiroListaEstado>
 
