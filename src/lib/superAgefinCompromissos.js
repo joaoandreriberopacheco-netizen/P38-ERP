@@ -211,6 +211,7 @@ export function vencimentoMensalPrestadorNoMes(currentMonth, modelo) {
 
 /**
  * Datas de vencimento de um prestador no mês civil (valor = retirada_valor_fixo por ocorrência).
+ * A série ancora em `data_entrada` (primeiro vencimento); ocorrências anteriores ao início são filtradas.
  */
 export function datasVencimentoPrestadorNoMes(currentMonth, modelo) {
   if (!modeloPrestadorComPagamento(modelo)) return [];

@@ -478,14 +478,14 @@ export default function FolhaPessoaDialog({
 
           <div>
             <LabelComAjuda
-              label={ehPrestador ? 'Início do contrato' : 'Data de entrada'}
-              ajudaLabel="Ajuda: data de entrada"
+              label={ehPrestador ? 'Primeiro vencimento da série' : 'Data de entrada'}
+              ajudaLabel={ehPrestador ? 'Ajuda: primeiro vencimento' : 'Ajuda: data de entrada'}
             >
               {ehPrestador ? (
                 <p className="text-muted-foreground">
-                  Define o início na previsão e o <strong className="text-foreground">dia do vencimento</strong>{' '}
-                  na AGEFIN (mensal = mesmo dia do mês; semanal = mesmo dia da semana). O fim do contrato é
-                  registrado em “Registrar saída”.
+                  Data do <strong className="text-foreground">primeiro pagamento</strong> na AGEFIN e início
+                  da série (ex.: 01/01/2027). Nas meses seguintes: mensal = mesmo dia do mês; semanal = mesmo
+                  dia da semana, a partir desta data. O fim do contrato é em “Registrar saída”.
                 </p>
               ) : (
                 <>
