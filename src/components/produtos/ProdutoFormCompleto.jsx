@@ -32,6 +32,11 @@ import {
 } from '@/lib/productUnits';
 import { buildSkuNomeFromComposicao, isComposicaoField } from '@/lib/catalogSkuComposition';
 import {
+  CATALOG_CAMADAS_3,
+  CATALOG_CAMADAS_4,
+  resolveCatalogCamadasPath,
+} from '@/lib/catalogCamadasPath';
+import {
   fetchEmbalagensByProdutoId,
   isProdutoEmbalagemEntityFlagOn,
   patchProdutoUnidadesFromEmbalagensRows,
@@ -251,6 +256,25 @@ export default function ProdutoFormCompleto({ produto, onSave, onClose, produtoS
   const [unitSelectorOpen, setUnitSelectorOpen] = useState(false);
 
   useUnsavedChangesWarning(temAlteracoesNaoSalvas);
+
+  const catalogoCamadasPreview = useMemo(() => {
+    const path = resolveCatalogCamadasPath(formData);
+    if (!path) return [];
+    const layerLabels = [...CATALOG_CAMADAS_4, ...CATALOG_CAMADAS_3].map((c) => c.label);
+    return path.map((value, i) => ({
+      level: i + 1,
+      label: layerLabels[i] || String(i + 1),
+      value,
+    }));
+  }, [
+    formData.catalogo_etapa,
+    formData.catalogo_categoria,
+    formData.campo_hierarquico_1,
+    formData.campo_hierarquico_2,
+    formData.campo_hierarquico_3,
+    formData.campo_hierarquico_4,
+    formData.campo_hierarquico_5,
+  ]);
 
   const handleImageUpload = async (e) => {
     const file = e.target.files[0];
@@ -1434,26 +1458,36 @@ export default function ProdutoFormCompleto({ produto, onSave, onClose, produtoS
               </div>
             </div>
 
-            {/* Composição do SKU (máx. 3) — forma a descrição do item */}
+            {/* Hierarquia 4+3 — igual catálogo / Smart Supply */}
             <div className="space-y-1">
               <div className="mb-3">
-                <Label className={P38_SECTION_TITLE}>Composição do SKU</Label>
+                <Label className={P38_SECTION_TITLE}>Hierarquia no catálogo (7 camadas)</Label>
                 <p className="text-xs text-muted-foreground mt-1">
-                  Até 3 partes que montam o nome do item (produto compra + atributos). Não inclui linha nem subcategoria.
+                  Camadas 1–4: onde o item fica na árvore (etapa → linha). Camadas 5–7: produto compra e atributos (formam o nome do SKU).
                 </p>
               </div>
 
-              {formData.nome && (
-                <div className={cn('mb-4 px-3 py-2 rounded-lg', P38_FORM_PANEL)}>
-                  <p className={cn(P38_FIELD_LABEL, 'mb-1')}>Preview do nome (SKU)</p>
-                  <p className={cn(P38_FIELD_VALUE, 'font-din-1451 uppercase tracking-wide')}>{formData.nome}</p>
+              {catalogoCamadasPreview.length > 0 ? (
+                <div className={cn('mb-4 px-3 py-2 rounded-lg space-y-1', P38_FORM_PANEL)}>
+                  <p className={cn(P38_FIELD_LABEL, 'mb-2')}>Pré-visualização da árvore</p>
+                  {catalogoCamadasPreview.map((row) => (
+                    <p key={row.level} className="text-xs text-muted-foreground flex gap-2">
+                      <span className="font-semibold tabular-nums w-4 shrink-0 text-foreground/70">{row.level}.</span>
+                      <span className="uppercase tracking-wide text-[10px] text-muted-foreground w-28 shrink-0">{row.label}</span>
+                      <span className={cn(P38_FIELD_VALUE, 'font-din-1451 uppercase flex-1 min-w-0 break-words')}>{row.value}</span>
+                    </p>
+                  ))}
                 </div>
+              ) : (
+                <p className="text-xs text-muted-foreground mb-3">Preencha pelo menos o produto compra (camada 5) para ver a árvore.</p>
               )}
 
+              <Label className={cn(P38_FIELD_LABEL, 'block mt-2 mb-1 text-muted-foreground')}>Classificação (camadas 1–4)</Label>
               {[
-                { field: 'campo_hierarquico_1', label: 'Produto compra *', placeholder: 'Ex.: JOELHO SOLDÁVEL 90°' },
-                { field: 'campo_hierarquico_2', label: 'Atributo 1', placeholder: 'Ex.: 32' },
-                { field: 'campo_hierarquico_3', label: 'Atributo 2', placeholder: 'Modelo ou variante, se houver' },
+                { field: 'catalogo_etapa', label: '1 · Etapa', placeholder: 'Ex.: C - ACABAMENTOS' },
+                { field: 'catalogo_categoria', label: '2 · Categoria', placeholder: 'Ex.: H - ACABAMENTOS PARA ÁREAS MOLHADAS' },
+                { field: 'campo_hierarquico_5', label: '3 · Subcategoria', placeholder: 'Ex.: Louças e metais' },
+                { field: 'campo_hierarquico_4', label: '4 · Linha', placeholder: 'Ex.: Torneiras' },
               ].map(({ field, label, placeholder }) => (
                 <div key={field} className="py-1">
                   <Label className={cn(P38_FIELD_LABEL, 'mb-1 block')}>{label}</Label>
@@ -1465,20 +1499,18 @@ export default function ProdutoFormCompleto({ produto, onSave, onClose, produtoS
                   />
                 </div>
               ))}
-            </div>
 
-            {/* Classificação no catálogo (camada 4) — o SKU “mora” aqui; não entra no nome */}
-            <div className={cn('space-y-1 pt-4 mt-2 border-t border-border/60')}>
-              <Label className={P38_SECTION_TITLE}>Classificação no catálogo</Label>
-              <p className="text-xs text-muted-foreground mt-1 mb-3">
-                Onde o produto aparece na árvore (camadas 1–4). Não compõem o nome do SKU. A lista A–J continua no campo
-                Categoria do cadastro geral.
-              </p>
+              <Label className={cn(P38_FIELD_LABEL, 'block mt-4 mb-1 text-muted-foreground')}>Composição do SKU (camadas 5–7)</Label>
+              {formData.nome && (
+                <div className={cn('mb-3 px-3 py-2 rounded-lg', P38_FORM_PANEL)}>
+                  <p className={cn(P38_FIELD_LABEL, 'mb-1')}>Nome no cadastro</p>
+                  <p className={cn(P38_FIELD_VALUE, 'font-din-1451 uppercase tracking-wide')}>{formData.nome}</p>
+                </div>
+              )}
               {[
-                { field: 'catalogo_etapa', label: 'Etapa', placeholder: 'Ex.: c. Acabamentos' },
-                { field: 'catalogo_categoria', label: 'Categoria catálogo', placeholder: 'Ex.: Hidráulica' },
-                { field: 'campo_hierarquico_5', label: 'Subcategoria', placeholder: 'Camada 3 do catálogo' },
-                { field: 'campo_hierarquico_4', label: 'Linha', placeholder: 'Ex.: LINHAS SOLDÁVEL' },
+                { field: 'campo_hierarquico_1', label: '5 · Produto compra *', placeholder: 'Ex.: TORNEIRA' },
+                { field: 'campo_hierarquico_2', label: '6 · Atributo 1', placeholder: 'Ex.: LAVATÓRIO' },
+                { field: 'campo_hierarquico_3', label: '7 · Atributo 2', placeholder: 'Ex.: BANCADA' },
               ].map(({ field, label, placeholder }) => (
                 <div key={field} className="py-1">
                   <Label className={cn(P38_FIELD_LABEL, 'mb-1 block')}>{label}</Label>

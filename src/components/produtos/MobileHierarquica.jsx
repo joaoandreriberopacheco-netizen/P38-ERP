@@ -942,18 +942,20 @@ export default function MobileHierarquica({ produtos, onEdit, groupByCategory = 
     () => catalogGroupAnalysisSig(catalogFilters),
     [catalogFilters]
   );
-  const flattenOptions = useMemo(
-    () => getCatalogFlattenOptions(catalogFilters),
-    [catalogFilters]
-  );
-
   const camadasTree = hierarchyMode === 'produto-compra' || hierarchyMode === '4x3';
+  const flattenOptions = useMemo(
+    () => getCatalogFlattenOptions(catalogFilters, { fullCamadasTree: camadasTree }),
+    [catalogFilters, camadasTree],
+  );
 
   // Reinicia expansão só quando filtros/hierarquia mudam — não a cada rebuild por ABCD/IEP ou preços.
   useEffect(() => {
     const level = flatList ? TREE_GRID_EXPAND_ALL_LEVEL : masterLevel;
     setExpandedKeys(
-      resolveExpandedKeysForMasterLevel(tree, level, effectiveGroupByCategory, { camadasTree }),
+      resolveExpandedKeysForMasterLevel(tree, level, effectiveGroupByCategory, {
+        camadasTree,
+        deepCollapseMaxLevel: camadasTree ? 0 : undefined,
+      }),
     );
     const scrollEl = scrollElement;
     if (scrollEl) scrollEl.scrollTop = 0;
@@ -1028,13 +1030,21 @@ export default function MobileHierarquica({ produtos, onEdit, groupByCategory = 
   const handleExpandAll = useCallback(() => {
     pendingScrollRestoreRef.current = scrollElement?.scrollTop ?? 0;
     setExpandedKeys(
-      resolveExpandedKeysForMasterLevel(tree, TREE_GRID_EXPAND_ALL_LEVEL, groupByCategory, { camadasTree }),
+      resolveExpandedKeysForMasterLevel(tree, TREE_GRID_EXPAND_ALL_LEVEL, groupByCategory, {
+        camadasTree,
+        deepCollapseMaxLevel: camadasTree ? 0 : undefined,
+      }),
     );
   }, [tree, groupByCategory, scrollElement, camadasTree]);
 
   const handleCollapseAll = useCallback(() => {
     pendingScrollRestoreRef.current = scrollElement?.scrollTop ?? 0;
-    setExpandedKeys(resolveExpandedKeysForMasterLevel(tree, 1, groupByCategory, { camadasTree }));
+    setExpandedKeys(
+      resolveExpandedKeysForMasterLevel(tree, 1, groupByCategory, {
+        camadasTree,
+        deepCollapseMaxLevel: camadasTree ? 0 : undefined,
+      }),
+    );
   }, [tree, groupByCategory, scrollElement]);
 
   if (produtos.length === 0) {

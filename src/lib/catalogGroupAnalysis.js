@@ -188,10 +188,15 @@ export function pruneTreeForGroupAnalysis(tree, options = {}) {
   return out;
 }
 
-export function getCatalogFlattenOptions(filters) {
+/**
+ * @param {object} [opts]
+ * @param {boolean} [opts.fullCamadasTree] — não funde etapa›categoria›… numa linha (árvore 7 camadas visível).
+ */
+export function getCatalogFlattenOptions(filters, opts = {}) {
+  const fullCamadasTree = Boolean(opts.fullCamadasTree);
   return {
     collapseSoloSkuBranches: !isAnalisePorAgrupamento(filters),
-    deepCollapseMaxLevel: CATALOG_DEEP_COLLAPSE_MAX_LEVEL,
+    deepCollapseMaxLevel: fullCamadasTree ? 0 : CATALOG_DEEP_COLLAPSE_MAX_LEVEL,
   };
 }
 
