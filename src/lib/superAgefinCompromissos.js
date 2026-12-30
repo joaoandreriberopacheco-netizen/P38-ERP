@@ -17,6 +17,7 @@ import {
   parseDataIso,
   RETIRADA_FREQUENCIA,
 } from '@/lib/folhaPrevisaoCalculos';
+import { vencimentoComMesmoDiaNoMes } from '@/components/utils/dateUtils';
 import { dataDia5DoMes } from '@/lib/superAgefinFolhaRelatorio';
 import { listarModelos as listarModelosFolha } from '@/lib/folhaPrevisaoService';
 import {
@@ -163,6 +164,52 @@ export function diasCivisNoMes(ymOrDate, { apenasDiasUteis = false } = {}) {
 }
 
 /**
+ * Dias do mês civil com o mesmo dia da semana que `referenciaIso` (0=dom … 6=sáb).
+ * Sem referência, mantém o comportamento legado de prestador semanal = sábados.
+ */
+export function diasSemanaNoMes(currentMonth, referenciaIso, { diaSemanaLegado = 6 } = {}) {
+  const ref = parseDataIso(referenciaIso);
+  const diaSemana =
+    ref != null
+      ? (() => {
+          const [y, m, d] = ref.split('-').map(Number);
+          return new Date(y, m - 1, d).getDay();
+        })()
+      : diaSemanaLegado;
+
+  let y;
+  let m;
+  if (typeof currentMonth === 'string' && /^\d{4}-\d{2}/.test(currentMonth)) {
+    [y, m] = currentMonth.slice(0, 7).split('-').map(Number);
+  } else {
+    const dt = currentMonth instanceof Date ? currentMonth : new Date();
+    y = dt.getFullYear();
+    m = dt.getMonth() + 1;
+  }
+  if (!y || !m) return [];
+
+  const ym = `${y}-${String(m).padStart(2, '0')}`;
+  const last = new Date(y, m, 0).getDate();
+  const out = [];
+  for (let day = 1; day <= last; day += 1) {
+    if (new Date(y, m - 1, day).getDay() === diaSemana) {
+      out.push(`${ym}-${String(day).padStart(2, '0')}`);
+    }
+  }
+  return out;
+}
+
+/** Vencimento mensal do prestador: dia do início do contrato ou dia 05 (folha) se vazio. */
+export function vencimentoMensalPrestadorNoMes(currentMonth, modelo) {
+  const competencia = competenciaDoMes(currentMonth);
+  const entrada = parseDataIso(modelo?.data_entrada);
+  if (entrada) {
+    return vencimentoComMesmoDiaNoMes(entrada, `${competencia}-01`);
+  }
+  return dataDia5DoMes(currentMonth);
+}
+
+/**
  * Datas de vencimento de um prestador no mês civil (valor = retirada_valor_fixo por ocorrência).
  */
 export function datasVencimentoPrestadorNoMes(currentMonth, modelo) {
@@ -171,10 +218,11 @@ export function datasVencimentoPrestadorNoMes(currentMonth, modelo) {
   if (!modeloEstaAtivoNaCompetencia(modelo, competencia)) return [];
 
   const freq = modelo.retirada_frequencia || PAGAMENTO_PRESTADOR_FREQUENCIA.MENSAL;
+  const entrada = parseDataIso(modelo?.data_entrada);
   let candidatas = [];
 
   if (freq === PAGAMENTO_PRESTADOR_FREQUENCIA.SEMANAL) {
-    candidatas = sabadosNoMes(currentMonth);
+    candidatas = diasSemanaNoMes(currentMonth, entrada);
   } else if (freq === PAGAMENTO_PRESTADOR_FREQUENCIA.QUINZENAL) {
     const ym = competencia;
     const [y, m] = ym.split('-').map(Number);
@@ -184,18 +232,18 @@ export function datasVencimentoPrestadorNoMes(currentMonth, modelo) {
       `${y}-${String(m).padStart(2, '0')}-${String(last).padStart(2, '0')}`,
     ];
   } else if (freq === PAGAMENTO_PRESTADOR_FREQUENCIA.MENSAL) {
-    candidatas = [dataDia5DoMes(currentMonth)];
+    candidatas = [vencimentoMensalPrestadorNoMes(currentMonth, modelo)];
   } else if (freq === PAGAMENTO_PRESTADOR_FREQUENCIA.DIARIO) {
     candidatas = diasCivisNoMes(currentMonth, { apenasDiasUteis: true });
   } else {
-    candidatas = [dataDia5DoMes(currentMonth)];
+    candidatas = [vencimentoMensalPrestadorNoMes(currentMonth, modelo)];
   }
 
   return candidatas.filter((data) => dataDentroVigenciaModelo(modelo, data));
 }
 
 /**
- * Contas sintéticas: prestador × cada vencimento do mês (semanal = sábados).
+ * Contas sintéticas: prestador × cada vencimento do mês (semanal = mesmo dia da semana do início).
  */
 export function montarContasSinteticasPrestadores(currentMonth, modelosFolha) {
   const prestadores = (modelosFolha || []).filter(modeloPrestadorComPagamento);

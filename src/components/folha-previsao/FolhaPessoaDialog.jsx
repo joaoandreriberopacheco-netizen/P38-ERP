@@ -483,8 +483,9 @@ export default function FolhaPessoaDialog({
             >
               {ehPrestador ? (
                 <p className="text-muted-foreground">
-                  Primeiro dia em que o prestador entra na previsão. O fim do contrato é registrado em
-                  “Registrar saída”.
+                  Define o início na previsão e o <strong className="text-foreground">dia do vencimento</strong>{' '}
+                  na AGEFIN (mensal = mesmo dia do mês; semanal = mesmo dia da semana). O fim do contrato é
+                  registrado em “Registrar saída”.
                 </p>
               ) : (
                 <>
