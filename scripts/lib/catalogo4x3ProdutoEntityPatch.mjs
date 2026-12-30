@@ -26,6 +26,32 @@ const CANONICAL_BY_CODE = {
   J: 'FERRAMENTAS E CONSUMÍVEIS',
 };
 
+/** Nome vitrine a partir da linha Excel/Supercharger (comp1+2+3 antes de descricao curta). */
+export function resolveNomeCatalogo4x3FromRow(row = {}) {
+  const novo = String(row.novo_sku || row.sku_atual || '').trim();
+  if (novo) return novo;
+  const joined = [row.comp1, row.comp2, row.comp3]
+    .map((s) => String(s ?? '').trim())
+    .filter(Boolean)
+    .join(' ')
+    .trim();
+  if (joined) return joined;
+  return String(row.descricao_concatenada || '').trim();
+}
+
+/** Evita substituir nome rico (legado) por só o comp1 no sync. */
+export function shouldApplyCatalogo4x3NomeUpdate(existingNome, nextNome) {
+  const cur = String(existingNome ?? '').trim();
+  const next = String(nextNome ?? '').trim();
+  if (!next) return false;
+  if (!cur) return true;
+  if (next.length >= cur.length) return true;
+  const curU = cur.toUpperCase();
+  const nextU = next.toUpperCase();
+  if (curU.startsWith(nextU) && cur.length > next.length) return false;
+  return false;
+}
+
 export function normUpper(s) {
   const t = String(s ?? '').trim();
   return t ? t.toUpperCase() : null;
@@ -129,7 +155,7 @@ export function produtoPatchFromCatalogo4x3Row(row, ctx = {}) {
   const h1 = String(row.comp1 || '').trim();
   if (!h1) return null;
 
-  const nome = String(row.novo_sku || row.sku_atual || row.descricao_concatenada || '').trim();
+  const nome = resolveNomeCatalogo4x3FromRow(row);
   const categoria_nome = categoriaNomeFromExcelRow(row);
   let categoria_id = null;
   if (categoria_nome && ctx.categoriaIdByNome) {
