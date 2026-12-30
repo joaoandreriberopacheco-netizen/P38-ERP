@@ -11,6 +11,8 @@ import {
   formatCicloAgefinCompetencia,
   isCompetenciaPlanejamento,
   statusCompetenciaEfetivo,
+  chipPeriodoCompetenciaSerie,
+  sufixoPeriodoCompetenciaSerie,
   tagFrequenciaSerie,
   valorEfetivoCompetencia,
   SITUACAO_SERIE,
@@ -44,12 +46,20 @@ export default function AgefinPrevisaoRow({ competencia, modelo, onClick, onEdit
   const dia = modelo?.dia_vencimento || competencia.dia_vencimento || 10;
   const tagFreq = tagFrequenciaSerie(modelo || competencia);
   const parcelaLabel = labelParcelaCurta(competencia);
+  const periodoChip =
+    !parcela && !fantasma && modelo?.id
+      ? chipPeriodoCompetenciaSerie(modelo, competencia.competencia)
+      : '';
+  const nomeComPeriodo =
+    competencia.serie_nome +
+    (periodoChip ? sufixoPeriodoCompetenciaSerie(modelo, competencia.competencia) : '');
 
   const meta = (
     <>
       {competencia.terceiro_nome && <span>{competencia.terceiro_nome}</span>}
       {fantasma && <P38StatusLabel tone="muted">Parcelada</P38StatusLabel>}
       {parcela && parcelaLabel && <P38StatusLabel tone="info">{parcelaLabel}</P38StatusLabel>}
+      {periodoChip && <P38StatusLabel tone="info">{periodoChip}</P38StatusLabel>}
       {tagFreq && <P38StatusLabel tone="muted">{tagFreq}</P38StatusLabel>}
       {planejamento ? (
         <P38StatusLabel tone="info">Planejamento</P38StatusLabel>
@@ -97,7 +107,7 @@ export default function AgefinPrevisaoRow({ competencia, modelo, onClick, onEdit
         }
       }}
       className={`w-full text-left cursor-pointer ${LINE_TITLE_CLASS} max-md:!py-3.5 max-md:min-h-[58px] ${planejamento ? 'opacity-95' : ''} ${fantasma ? 'opacity-70' : ''}`}
-      title={parcela ? `${competencia.serie_nome} — ${parcelaLabel}` : competencia.serie_nome}
+      title={parcela ? `${competencia.serie_nome} — ${parcelaLabel}` : nomeComPeriodo}
       subtitle={
         parcela
           ? parcelaLabel

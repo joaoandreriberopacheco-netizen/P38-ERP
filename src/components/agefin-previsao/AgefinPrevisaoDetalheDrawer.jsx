@@ -9,6 +9,8 @@ import {
   formatCicloAgefinCompetencia,
   formatCompetenciaLabel,
   statusCompetenciaEfetivo,
+  chipPeriodoCompetenciaSerie,
+  sufixoPeriodoCompetenciaSerie,
   tagFrequenciaSerie,
   competenciaBloqueadaEdicao,
   isCompetenciaPlanejamento,
@@ -99,6 +101,10 @@ export default function AgefinPrevisaoDetalheDrawer({
   const podeSalvar = podeEditar && valorNumerico >= 0;
   const tagFreq = tagFrequenciaSerie(modelo || competencia);
   const parcelaLabel = labelParcelaCurta(competencia);
+  const periodoChip =
+    !parcela && !fantasma && modelo?.id
+      ? chipPeriodoCompetenciaSerie(modelo, competencia.competencia)
+      : '';
 
   const handleSalvar = () => {
     if (!podeSalvar || salvandoManual) return;
@@ -124,8 +130,14 @@ export default function AgefinPrevisaoDetalheDrawer({
       <DrawerContent className="max-h-[92vh]">
         <DrawerHeader className="border-b border-border/40 pb-3">
           <DrawerTitle className="flex flex-wrap items-center gap-2">
-            <span>{competencia.serie_nome}</span>
+            <span>
+              {competencia.serie_nome}
+              {periodoChip
+                ? sufixoPeriodoCompetenciaSerie(modelo, competencia.competencia)
+                : ''}
+            </span>
             <Badge variant="outline">{formatCompetenciaLabel(competencia.competencia)}</Badge>
+            {periodoChip && <Badge variant="secondary">{periodoChip}</Badge>}
             {fantasma && <Badge variant="secondary">Parcelada</Badge>}
             {parcela && parcelaLabel && <Badge variant="secondary">{parcelaLabel}</Badge>}
             {tagFreq && <Badge variant="secondary">{tagFreq}</Badge>}

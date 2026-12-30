@@ -21,6 +21,7 @@ import {
   normalizarFrequenciaSerie,
   FREQUENCIA_SERIE,
   ESCOPO_EDICAO_SERIE,
+  descricaoSerieNaCompetencia,
   serieDeveAparecerNaCompetencia,
   serieEhParcelada,
   serieEstaAtivaNaCompetencia,
