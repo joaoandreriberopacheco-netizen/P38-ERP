@@ -279,11 +279,15 @@ export function usePlanejamentoActions({
     }
   };
 
-  const handleEditarCadastroDrawer = useCallback(() => {
-    if (!selectedModelo) return;
-    setSerieDialog({ ...selectedModelo });
-    setSelectedComp(null);
-  }, [selectedModelo, setSelectedComp]);
+  const handleEditarCadastro = useCallback(
+    (modeloArg) => {
+      const alvo = modeloArg || selectedModelo;
+      if (!alvo?.id) return;
+      setSerieDialog({ ...alvo });
+      setSelectedComp(null);
+    },
+    [selectedModelo, setSelectedComp],
+  );
 
   const handleRemoverCadastroDrawer = () => {
     if (!selectedModelo) return;
@@ -473,7 +477,7 @@ export function usePlanejamentoActions({
     handleDesfazerAbrirMes,
     handleSaveSerie,
     handleDeleteSerie,
-    handleEditarCadastroDrawer,
+    handleEditarCadastro,
     handleRemoverCadastroDrawer,
     handleMoverSerieCentro,
     handleSyncFinanceiro,
