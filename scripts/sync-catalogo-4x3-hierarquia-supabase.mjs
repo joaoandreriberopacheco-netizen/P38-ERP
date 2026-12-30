@@ -92,7 +92,7 @@ async function loadSkusFromXlsx(xlsxPath, sheetName = SHEET_ARG) {
       comp1: pick(row, 'comp1'),
       comp2: pick(row, 'comp2'),
       comp3: pick(row, 'comp3'),
-      // `descricao_concatenada` é só referência no Excel — não actualiza `nome` no Supabase.
+      descricao_concatenada: pick(row, 'descricao_concatenada'),
       novo_sku: pick(row, 'novo_sku'),
       sku_atual: pick(row, 'sku_atual'),
       legenda: pick(row, 'legenda'),

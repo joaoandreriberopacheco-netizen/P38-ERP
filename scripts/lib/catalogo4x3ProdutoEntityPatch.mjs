@@ -129,7 +129,7 @@ export function produtoPatchFromCatalogo4x3Row(row, ctx = {}) {
   const h1 = String(row.comp1 || '').trim();
   if (!h1) return null;
 
-  const nome = String(row.novo_sku || row.sku_atual || '').trim();
+  const nome = String(row.novo_sku || row.sku_atual || row.descricao_concatenada || '').trim();
   const categoria_nome = categoriaNomeFromExcelRow(row);
   let categoria_id = null;
   if (categoria_nome && ctx.categoriaIdByNome) {
