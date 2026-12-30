@@ -2,6 +2,7 @@ import {
   aplicarSalarioBaseNasRubricas,
   calcularRelatorioFolhaPorCentroCusto,
   extrairSalarioBase,
+  isPrestador,
   isSocio,
   TIPO_VINCULO,
 } from '@/lib/folhaPrevisaoCalculos';
@@ -40,7 +41,7 @@ export function obterRetiradaSimulada(modelo, ajuste = {}) {
 
 function ajusteTemAlteracaoValor(ajuste = {}, modelo) {
   if (!ajuste || ajuste.removido) return Boolean(ajuste?.removido);
-  if (isSocio(modelo)) {
+  if (isSocio(modelo) || isPrestador(modelo)) {
     return (
       (ajuste.retiradaValor != null && !valoresIguais(ajuste.retiradaValor, obterRetiradaOriginal(modelo))) ||
       (ajuste.salarioBase != null && !valoresIguais(ajuste.salarioBase, obterSalarioBaseOriginal(modelo)))
@@ -60,7 +61,7 @@ export function aplicarAjusteSimulacaoPessoa(modelo, ajuste = {}) {
 
   const clone = clonarModelo(modelo);
 
-  if (isSocio(clone)) {
+  if (isSocio(clone) || isPrestador(clone)) {
     if (ajuste.retiradaValor != null && Number.isFinite(Number(ajuste.retiradaValor))) {
       clone.retirada_valor_fixo = Math.max(0, Number(ajuste.retiradaValor));
     }
@@ -68,7 +69,7 @@ export function aplicarAjusteSimulacaoPessoa(modelo, ajuste = {}) {
       clone.rubricas = aplicarSalarioBaseNasRubricas(
         clone.rubricas,
         Math.max(0, Number(ajuste.salarioBase)),
-        TIPO_VINCULO.SOCIO,
+        clone.tipo_vinculo || TIPO_VINCULO.SOCIO,
       );
     }
     return clone;

@@ -27,7 +27,9 @@ function rowAccent(competencia, modelo) {
 
 export default function FolhaPrevisaoRow({ competencia, modelo, onClick, striped }) {
   const totais = calcularTotaisCompetencia(competencia, modelo);
-  const ehSocio = (modelo?.tipo_vinculo || competencia.tipo_vinculo) === TIPO_VINCULO.SOCIO;
+  const tipoVinculo =
+    modelo?.tipo_vinculo || competencia.tipo_vinculo || TIPO_VINCULO.FUNCIONARIO;
+  const ehSocio = tipoVinculo === TIPO_VINCULO.SOCIO;
   const desligado = modelo?.situacao === SITUACAO_FOLHA.DESLIGADO;
   const ultimoMes = competencia.situacao_mes === 'ultimo_mes';
   const statusEfetivo = statusCompetenciaEfetivo(competencia);
@@ -36,7 +38,7 @@ export default function FolhaPrevisaoRow({ competencia, modelo, onClick, striped
 
   const meta = (
     <>
-      <span>{TIPO_VINCULO_LABELS[ehSocio ? TIPO_VINCULO.SOCIO : TIPO_VINCULO.FUNCIONARIO]}</span>
+      <span>{TIPO_VINCULO_LABELS[tipoVinculo] || TIPO_VINCULO_LABELS[TIPO_VINCULO.FUNCIONARIO]}</span>
       {planejamento ? (
         <P38StatusLabel tone="info">Planejamento</P38StatusLabel>
       ) : (

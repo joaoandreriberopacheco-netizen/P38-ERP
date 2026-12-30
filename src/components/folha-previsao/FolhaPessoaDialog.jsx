@@ -16,6 +16,7 @@ import { P38HelpPopover } from '@/components/ui/p38-help-popover';
 import FolhaCentroCustoSelect from '@/components/folha-previsao/FolhaCentroCustoSelect';
 import {
   FOLHA_DIA_VENCIMENTO,
+  PAGAMENTO_PRESTADOR_FREQUENCIA_LABELS,
   RETIRADA_FREQUENCIA_LABELS,
   SITUACAO_FOLHA,
   TIPO_VINCULO,
@@ -103,6 +104,8 @@ export default function FolhaPessoaDialog({
   const editando = Boolean(cadastro?.id);
   const desligado = form.situacao === SITUACAO_FOLHA.DESLIGADO;
   const ehSocio = form.tipo_vinculo === TIPO_VINCULO.SOCIO;
+  const ehPrestador = form.tipo_vinculo === TIPO_VINCULO.PRESTADOR;
+  const ehFuncionario = form.tipo_vinculo === TIPO_VINCULO.FUNCIONARIO;
 
   const centrosParaSelect = useMemo(() => {
     if (centrosCustoRegistros?.length) return centrosCustoRegistros;
@@ -143,7 +146,8 @@ export default function FolhaPessoaDialog({
         ...prev,
         tipo_vinculo: tipo,
         rubricas: criarRubricasPadrao(tipo),
-        decimo_terceiro_ativo: tipo === TIPO_VINCULO.SOCIO ? false : true,
+        decimo_terceiro_ativo: tipo === TIPO_VINCULO.FUNCIONARIO,
+        ferias_programadas: tipo === TIPO_VINCULO.FUNCIONARIO ? prev.ferias_programadas || [] : [],
       }),
     );
     setSalarioBase(0);
@@ -209,7 +213,7 @@ export default function FolhaPessoaDialog({
           )}
 
           <div>
-            <Label>É funcionário ou sócio?</Label>
+            <Label>Tipo de vínculo na folha</Label>
             <Select
               value={form.tipo_vinculo || TIPO_VINCULO.FUNCIONARIO}
               onValueChange={handleTipoVinculo}
@@ -375,7 +379,48 @@ export default function FolhaPessoaDialog({
             </div>
           </div>
 
-          {ehSocio ? (
+          {ehPrestador ? (
+            <div className="rounded-lg ring-1 ring-border/40 p-3 space-y-3">
+              <Label className="font-medium">Pagamento do prestador</Label>
+              <p className="text-[11px] text-muted-foreground leading-snug">
+                Sem 13º, férias nem encargos de CLT. Use início e “Registrar saída” para o fim do
+                contrato.
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <Label className="text-xs">Frequência</Label>
+                  <Select
+                    value={form.retirada_frequencia || 'mensal'}
+                    onValueChange={(v) => setForm({ ...form, retirada_frequencia: v })}
+                    disabled={desligado}
+                  >
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {Object.entries(PAGAMENTO_PRESTADOR_FREQUENCIA_LABELS).map(([k, label]) => (
+                        <SelectItem key={k} value={k}>{label}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label className="text-xs">Valor (R$)</Label>
+                  <Input
+                    type="number"
+                    step="0.01"
+                    value={form.retirada_valor_fixo ?? 0}
+                    onChange={(e) =>
+                      setForm({ ...form, retirada_valor_fixo: parseFloat(e.target.value) || 0 })
+                    }
+                    disabled={desligado}
+                  />
+                </div>
+              </div>
+              <p className="text-[10px] text-muted-foreground">
+                Diária = valor × dias trabalhados no mês; semanal = vezes por mês; quinzenal = 2× no
+                mês.
+              </p>
+            </div>
+          ) : ehSocio ? (
             <div className="rounded-lg ring-1 ring-border/40 p-3 space-y-3">
               <Label className="font-medium">Retirada fixa</Label>
               <div className="grid grid-cols-2 gap-2">
@@ -432,13 +477,28 @@ export default function FolhaPessoaDialog({
           )}
 
           <div>
-            <LabelComAjuda label="Data de entrada" ajudaLabel="Ajuda: data de entrada">
-              <p className="text-muted-foreground">
-                <strong className="text-foreground">Quem já está há tempo:</strong> deixe em branco — o sistema considera direito integral (salário, 13º e férias cheios).
-              </p>
-              <p className="text-muted-foreground">
-                <strong className="text-foreground">Quem está entrando agora:</strong> informe o dia de início. O primeiro mês será proporcional aos dias trabalhados; 13º e contagem de férias seguem a mesma regra.
-              </p>
+            <LabelComAjuda
+              label={ehPrestador ? 'Início do contrato' : 'Data de entrada'}
+              ajudaLabel="Ajuda: data de entrada"
+            >
+              {ehPrestador ? (
+                <p className="text-muted-foreground">
+                  Primeiro dia em que o prestador entra na previsão. O fim do contrato é registrado em
+                  “Registrar saída”.
+                </p>
+              ) : (
+                <>
+                  <p className="text-muted-foreground">
+                    <strong className="text-foreground">Quem já está há tempo:</strong> deixe em branco
+                    — o sistema considera direito integral (salário, 13º e férias cheios).
+                  </p>
+                  <p className="text-muted-foreground">
+                    <strong className="text-foreground">Quem está entrando agora:</strong> informe o
+                    dia de início. O primeiro mês será proporcional aos dias trabalhados; 13º e
+                    contagem de férias seguem a mesma regra.
+                  </p>
+                </>
+              )}
             </LabelComAjuda>
             <Input
               type="date"
@@ -447,7 +507,7 @@ export default function FolhaPessoaDialog({
               onChange={(e) => setForm({ ...form, data_entrada: e.target.value })}
               disabled={desligado}
             />
-            {form.data_entrada && !ehSocio && (
+            {form.data_entrada && ehFuncionario && (
               <p className="text-[10px] text-muted-foreground mt-1.5">
                 Direito a férias a partir de{' '}
                 <strong className="text-foreground">
@@ -467,7 +527,7 @@ export default function FolhaPessoaDialog({
             <ChevronDown className={`h-4 w-4 transition-transform ${avancadoAberto ? 'rotate-180' : ''}`} />
           </button>
 
-          {avancadoAberto && !ehSocio && (
+          {avancadoAberto && ehFuncionario && (
             <div className="space-y-3 rounded-lg ring-1 ring-border/40 p-3">
               <div className="flex items-center gap-2">
                 <Checkbox

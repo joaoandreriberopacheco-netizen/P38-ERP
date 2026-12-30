@@ -18,6 +18,7 @@ import {
   SITUACAO_FOLHA,
   TIPO_VINCULO,
   TIPO_VINCULO_LABELS,
+  PAGAMENTO_PRESTADOR_FREQUENCIA_LABELS,
   RETIRADA_FREQUENCIA_LABELS,
   criarModeloComDefaults,
   criarRubricasPadrao,
@@ -133,6 +134,8 @@ export default function FolhaPrevisaoModeloDialog({
   const colaboradorSel = colaboradores.find((c) => c.id === form.colaborador_id);
   const desligado = form.situacao === SITUACAO_FOLHA.DESLIGADO;
   const ehSocio = form.tipo_vinculo === TIPO_VINCULO.SOCIO;
+  const ehPrestador = form.tipo_vinculo === TIPO_VINCULO.PRESTADOR;
+  const ehFuncionario = form.tipo_vinculo === TIPO_VINCULO.FUNCIONARIO;
 
   const handleTipoVinculo = (tipo) => {
     setForm((prev) =>
@@ -140,7 +143,8 @@ export default function FolhaPrevisaoModeloDialog({
         ...prev,
         tipo_vinculo: tipo,
         rubricas: criarRubricasPadrao(tipo),
-        decimo_terceiro_ativo: tipo === TIPO_VINCULO.SOCIO ? false : true,
+        decimo_terceiro_ativo: tipo === TIPO_VINCULO.FUNCIONARIO,
+        ferias_programadas: tipo === TIPO_VINCULO.FUNCIONARIO ? prev.ferias_programadas || [] : [],
       }),
     );
   };
@@ -244,6 +248,37 @@ export default function FolhaPrevisaoModeloDialog({
             </p>
           </div>
 
+          {ehPrestador && (
+            <div className="rounded-lg ring-1 ring-border/40 p-3 space-y-3">
+              <Label className="font-medium">Pagamento do prestador</Label>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <Label className="text-xs">Frequência</Label>
+                  <Select
+                    value={form.retirada_frequencia || 'mensal'}
+                    onValueChange={(v) => setForm({ ...form, retirada_frequencia: v })}
+                  >
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {Object.entries(PAGAMENTO_PRESTADOR_FREQUENCIA_LABELS).map(([k, label]) => (
+                        <SelectItem key={k} value={k}>{label}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label className="text-xs">Valor (R$)</Label>
+                  <Input
+                    type="number"
+                    step="0.01"
+                    value={form.retirada_valor_fixo ?? 0}
+                    onChange={(e) => setForm({ ...form, retirada_valor_fixo: parseFloat(e.target.value) || 0 })}
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
           {ehSocio && (
             <div className="rounded-lg ring-1 ring-border/40 p-3 space-y-3">
               <Label className="font-medium">Retirada fixa do sócio</Label>
@@ -278,7 +313,7 @@ export default function FolhaPrevisaoModeloDialog({
             </div>
           )}
 
-          {!ehSocio && (
+          {ehFuncionario && (
           <div className="rounded-lg ring-1 ring-border/40 p-3 space-y-3">
             <div className="flex items-center gap-2">
               <Checkbox
@@ -328,7 +363,7 @@ export default function FolhaPrevisaoModeloDialog({
           </div>
           )}
 
-          {!ehSocio && (
+          {ehFuncionario && (
           <div>
             <div className="mb-2 flex items-center justify-between">
               <Label>Férias programadas</Label>

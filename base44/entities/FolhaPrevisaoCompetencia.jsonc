@@ -13,7 +13,7 @@
     },
     "tipo_vinculo": {
       "type": "string",
-      "enum": ["funcionario", "socio"],
+      "enum": ["funcionario", "socio", "prestador"],
       "default": "funcionario"
     },
     "modelo_id": {

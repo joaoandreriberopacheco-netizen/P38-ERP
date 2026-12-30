@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/p38-mobile-line';
 import {
   formatCurrency,
+  isPrestador,
   isSocio,
   TIPO_VINCULO_LABELS,
 } from '@/lib/folhaPrevisaoCalculos';
@@ -33,6 +34,8 @@ export default function SimulacaoPessoaRow({
 }) {
   const cortado = Boolean(ajuste?.removido);
   const ehSocio = isSocio(modelo);
+  const ehPrestador = isPrestador(modelo);
+  const usaRetirada = ehSocio || ehPrestador;
   const nome = colaborador?.nome || modelo.colaborador_nome || modelo.nome || 'Pessoa';
   const tipoLabel = TIPO_VINCULO_LABELS[modelo.tipo_vinculo] || 'Funcionário';
 
@@ -41,8 +44,8 @@ export default function SimulacaoPessoaRow({
   const salarioSimulado = obterSalarioBaseSimulado(modelo, ajuste);
   const retiradaSimulada = obterRetiradaSimulada(modelo, ajuste);
 
-  const salarioAlterado = !ehSocio && Math.abs(salarioSimulado - salarioOriginal) > 0.009;
-  const retiradaAlterada = ehSocio && Math.abs(retiradaSimulada - retiradaOriginal) > 0.009;
+  const salarioAlterado = !usaRetirada && Math.abs(salarioSimulado - salarioOriginal) > 0.009;
+  const retiradaAlterada = usaRetirada && Math.abs(retiradaSimulada - retiradaOriginal) > 0.009;
   const alterado = cortado || salarioAlterado || retiradaAlterada;
 
   return (
@@ -83,7 +86,7 @@ export default function SimulacaoPessoaRow({
             </Label>
           </div>
 
-          {!cortado && !ehSocio && (
+          {!cortado && !usaRetirada && (
             <div className="w-full space-y-1">
               <Label htmlFor={`salario-${modelo.id}`} className="text-[10px] text-muted-foreground">
                 Salário base (R$)
@@ -108,10 +111,10 @@ export default function SimulacaoPessoaRow({
             </div>
           )}
 
-          {!cortado && ehSocio && (
+          {!cortado && usaRetirada && (
             <div className="w-full space-y-1">
               <Label htmlFor={`retirada-${modelo.id}`} className="text-[10px] text-muted-foreground">
-                Retirada (R$)
+                {ehPrestador ? 'Pagamento (R$)' : 'Retirada (R$)'}
               </Label>
               <Input
                 id={`retirada-${modelo.id}`}
