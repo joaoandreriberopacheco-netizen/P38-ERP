@@ -4,7 +4,15 @@
  */
 
 import { boundsMesCivil } from '@/components/utils/dateUtils';
-import { dataVencimentoNaCompetencia, serieEhParcelada } from '@/lib/agefinPrevisaoCalculos';
+import { lancamentoCancelado } from '@/lib/agefinConsultaFilters';
+import {
+  dataVencimentoNaCompetencia,
+  dataVencimentoSerieNaCompetencia,
+  descricaoSerieNaCompetencia,
+  serieDeveAparecerNaCompetencia,
+  serieEhParcelada,
+  serieEhUnica,
+} from '@/lib/agefinPrevisaoCalculos';
 import { competenciaDoMes, listaJaTemFolhaPagamento } from '@/lib/superAgefinCompromissos';
 
 function tagsLancamento(lancamento) {
@@ -34,7 +42,8 @@ export function lancamentoEntraPautaAgefinPrevisao(lancamento, modelosAgefin = [
   const modelo = (modelosAgefin || []).find(
     (m) => m?.grupo_lancamento_id && m.grupo_lancamento_id === lancamento.grupo_lancamento_id,
   );
-  return serieEhParcelada(modelo);
+  if (!modelo) return false;
+  return true;
 }
 
 export function grupoSerieEhParcelado(modelo, lancamentosRecorrentes = []) {
@@ -46,6 +55,22 @@ export function grupoSerieEhParcelado(modelo, lancamentosRecorrentes = []) {
       lf?.grupo_lancamento_id === gid &&
       (lf.frequencia_recorrencia === 'Parcelado' || lancamentoEhParcelaPlanejamento(lf)),
   );
+}
+
+/** Já existe LancamentoFinanceiro desta série no mês (evita duplicar sintético na SUPERAGEFIN). */
+export function lancamentoCobreSeriePrevisaoNoMes(lancamentos = [], modelo, competenciaMes) {
+  if (!modelo) return false;
+  const mes = String(competenciaMes || '').slice(0, 7);
+  if (!mes) return false;
+  const gid = modelo.grupo_lancamento_id;
+  const serieId = modelo.id;
+  return (lancamentos || []).some((lf) => {
+    if (lancamentoCancelado(lf)) return false;
+    if (String(lf.data_vencimento || '').slice(0, 7) !== mes) return false;
+    if (gid && lf.grupo_lancamento_id === gid) return true;
+    if (serieId && lf.referencia_id === serieId) return true;
+    return false;
+  });
 }
 
 export function lancamentoCobreParcelaVirtual(lancamentos = [], modelo, parcela) {
@@ -175,12 +200,24 @@ export function mesclarContasConsultaAgefinMes({
     competencia: monthDate,
     modelosAgefin,
     parcelamentos,
-    lancamentosMes: contas,
+    lancamentosMes: reais,
+  });
+  const previsaoSeries = montarContasSinteticasPrevisaoSerieAgefin({
+    competencia: monthDate,
+    modelosAgefin,
+    lancamentosMes: reais,
   });
   const folha =
     contaFolhaDia5 && !listaJaTemFolhaPagamento(reais) ? [contaFolhaDia5] : [];
 
-  return [...reaisEnriquecidos, ...parcelas, ...contasSociosSabado, ...contasPrestadores, ...folha].sort(
+  return [
+    ...reaisEnriquecidos,
+    ...parcelas,
+    ...previsaoSeries,
+    ...contasSociosSabado,
+    ...contasPrestadores,
+    ...folha,
+  ].sort(
     (a, b) =>
       new Date(`${a.data_vencimento}T12:00:00-05:00`) -
       new Date(`${b.data_vencimento}T12:00:00-05:00`),
@@ -266,6 +303,58 @@ export function montarContasSinteticasParcelasAgefin({
         _superagefin_sintetico: true,
       });
     }
+  }
+
+  return contas.sort((a, b) => {
+    const c = String(a.data_vencimento).localeCompare(String(b.data_vencimento));
+    if (c !== 0) return c;
+    return String(a.descricao).localeCompare(String(b.descricao), 'pt-BR', { sensitivity: 'base' });
+  });
+}
+
+/**
+ * Despesas do planejamento (única, recorrente, etc.) ainda sem LF no mês — como na aba Previsão.
+ */
+export function montarContasSinteticasPrevisaoSerieAgefin({
+  competencia,
+  modelosAgefin = [],
+  lancamentosMes = [],
+}) {
+  const mes = competenciaDoMes(competencia);
+  const contas = [];
+
+  for (const modelo of modelosAgefin || []) {
+    if (modelo?.ativo === false) continue;
+    if (serieEhParcelada(modelo)) continue;
+    if (!serieDeveAparecerNaCompetencia(modelo, mes)) continue;
+    if (lancamentoCobreSeriePrevisaoNoMes(lancamentosMes, modelo, mes)) continue;
+
+    const valor = Number(modelo.valor_previsto) || 0;
+    if (valor <= 0) continue;
+
+    const dataVencimento = dataVencimentoSerieNaCompetencia(modelo, mes);
+    const nome = String(modelo.nome || 'Despesa prevista').trim();
+    const descricao = descricaoSerieNaCompetencia(modelo, mes) || nome;
+    const recorrente = !serieEhUnica(modelo);
+
+    contas.push({
+      id: `superagefin-prev-${modelo.id}-${mes}`,
+      descricao,
+      valor,
+      data_vencimento: dataVencimento,
+      status: 'Em Aberto',
+      tipo: 'Despesa',
+      tags: ['conta_pagar', 'agefin_previsao', 'superagefin_sintetico'],
+      terceiro_nome: modelo.terceiro_nome || '',
+      categoria: modelo.categoria_nome || '',
+      centro_custo: modelo.centro_custo || '',
+      natureza: recorrente ? 'Recorrente' : 'Única',
+      is_recorrente: recorrente,
+      frequencia_recorrencia: recorrente ? modelo.frequencia || 'Mensal' : 'Único',
+      grupo_lancamento_id: modelo.grupo_lancamento_id || '',
+      _superagefin_previsao_planejamento: true,
+      _superagefin_sintetico: true,
+    });
   }
 
   return contas.sort((a, b) => {

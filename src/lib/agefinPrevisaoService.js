@@ -24,6 +24,7 @@ import {
   descricaoSerieNaCompetencia,
   serieDeveAparecerNaCompetencia,
   serieEhParcelada,
+  serieEhUnica,
   serieEstaAtivaNaCompetencia,
 } from '@/lib/agefinPrevisaoCalculos';
 import { listarCentrosCustoRegistros } from '@/lib/folhaPrevisaoService';
@@ -666,8 +667,17 @@ async function sincronizarSerieNoFinanceiro(modelo, { competenciaMinima } = {}) 
   let criados = 0;
   if (!rows.length && !serieEhParcelada(modelo)) {
     const compAtual = getCompetenciaAtual();
-    const comp =
-      serieDeveAparecerNaCompetencia(modelo, compAtual) ? compAtual : competenciaAncoraSerie(modelo, compAtual);
+    let comp;
+    if (serieEhUnica(modelo)) {
+      comp = String(modelo?.competencia_unica || '').slice(0, 7);
+      if (!comp || !serieDeveAparecerNaCompetencia(modelo, comp)) {
+        return { atualizados, criados };
+      }
+    } else {
+      comp = serieDeveAparecerNaCompetencia(modelo, compAtual)
+        ? compAtual
+        : competenciaAncoraSerie(modelo, compAtual);
+    }
     const existente = await resolverLancamentoFilhoCompetencia(modelo, comp, { reconciliar: true });
     if (existente) {
       atualizados += 1;
