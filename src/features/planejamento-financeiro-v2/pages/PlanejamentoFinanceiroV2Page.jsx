@@ -193,6 +193,7 @@ export default function PlanejamentoFinanceiroV2Page() {
             onGroupByChange={setGroupBy}
             onSortOrderToggle={() => setSortOrder((o) => (o === 'asc' ? 'desc' : 'asc'))}
             onOpenCompetencia={setSelectedComp}
+            onEditCadastro={actions.handleEditarCadastro}
             onNovoLancamento={() => actions.setSerieDialog({})}
           />
         </TabsContent>
@@ -282,6 +283,9 @@ export default function PlanejamentoFinanceiroV2Page() {
         }
         removendoParcelamento={actions.removendoParcelamento}
         competenciaMes={competenciaMes}
+        onEditarCadastro={actions.handleEditarCadastro}
+        onRemoverDaAgenda={actions.handleRemoverCadastroDrawer}
+        removendoCadastro={actions.saving}
       />
     </div>
   );

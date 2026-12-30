@@ -28,23 +28,77 @@ export const FREQUENCIA_SERIE = {
   SEMESTRAL: 'Semestral',
   ANUAL: 'Anual',
   PARCELADA: 'Parcelada',
+  UNICA: 'Única',
+  PERSONALIZADA: 'Personalizada',
 };
 
 export const MODO_CADASTRO_SERIE = {
   RECORRENTE: 'recorrente',
   PARCELADA: 'parcelada',
+  UNICA: 'unica',
 };
+
+export const UNIDADE_RECORRENCIA_SERIE = {
+  DIAS: 'dias',
+  SEMANAS: 'semanas',
+  MESES: 'meses',
+};
+
+export const DIAS_SEMANA_LABELS = [
+  'Domingo',
+  'Segunda',
+  'Terça',
+  'Quarta',
+  'Quinta',
+  'Sexta',
+  'Sábado',
+];
 
 export const FREQUENCIAS_SERIE_OPCOES = [
   FREQUENCIA_SERIE.MENSAL,
+  FREQUENCIA_SERIE.SEMANAL,
   FREQUENCIA_SERIE.BIMESTRAL,
   FREQUENCIA_SERIE.TRIMESTRAL,
   FREQUENCIA_SERIE.SEMESTRAL,
   FREQUENCIA_SERIE.ANUAL,
 ];
 
+/** Ao editar uma série já usada na previsão — o que gravar. */
+export const ESCOPO_EDICAO_SERIE = {
+  SOMENTE_MES: 'somente_mes',
+  MES_E_FUTURAS: 'mes_e_futuras',
+  FUTURAS_NAO_PAGAS: 'futuras_nao_pagas',
+  TODA_SERIE_ABERTAS: 'toda_serie_abertas',
+};
+
+export const ESCOPO_EDICAO_SERIE_LABELS = {
+  [ESCOPO_EDICAO_SERIE.SOMENTE_MES]: 'Somente este mês (valor/vencimento locais)',
+  [ESCOPO_EDICAO_SERIE.MES_E_FUTURAS]: 'Este mês e os futuros (ex.: 250 → 300 daqui pra frente)',
+  [ESCOPO_EDICAO_SERIE.FUTURAS_NAO_PAGAS]: 'Futuras em aberto — pagas não mudam',
+  [ESCOPO_EDICAO_SERIE.TODA_SERIE_ABERTAS]: 'Toda a série em aberto, inclusive meses passados',
+};
+
 export function serieEhParcelada(modelo) {
   return String(modelo?.modo_cadastro || '').toLowerCase() === MODO_CADASTRO_SERIE.PARCELADA;
+}
+
+export function serieEhUnica(modelo) {
+  return (
+    String(modelo?.modo_cadastro || '').toLowerCase() === MODO_CADASTRO_SERIE.UNICA ||
+    normalizarFrequenciaSerie(modelo?.frequencia) === FREQUENCIA_SERIE.UNICA
+  );
+}
+
+export function serieUsaRecorrenciaPersonalizada(modelo) {
+  if (serieEhParcelada(modelo) || serieEhUnica(modelo)) return false;
+  return normalizarFrequenciaSerie(modelo?.frequencia) === FREQUENCIA_SERIE.PERSONALIZADA;
+}
+
+export function serieEhSemanal(modelo) {
+  if (serieEhParcelada(modelo) || serieEhUnica(modelo) || serieUsaRecorrenciaPersonalizada(modelo)) {
+    return false;
+  }
+  return normalizarFrequenciaSerie(modelo?.frequencia) === FREQUENCIA_SERIE.SEMANAL;
 }
 
 export const MESES_VENCIMENTO_LABELS = [
@@ -54,21 +108,29 @@ export const MESES_VENCIMENTO_LABELS = [
 
 export const ORDEM_FREQUENCIAS_CONTAS_FIXAS = [
   FREQUENCIA_SERIE.MENSAL,
+  FREQUENCIA_SERIE.SEMANAL,
   FREQUENCIA_SERIE.BIMESTRAL,
   FREQUENCIA_SERIE.TRIMESTRAL,
   FREQUENCIA_SERIE.SEMESTRAL,
   FREQUENCIA_SERIE.ANUAL,
+  FREQUENCIA_SERIE.PERSONALIZADA,
+  FREQUENCIA_SERIE.UNICA,
   FREQUENCIA_SERIE.PARCELADA,
 ];
 
 export const DESCRICAO_FREQUENCIA_SERIE = {
   [FREQUENCIA_SERIE.MENSAL]: 'Recorrência mensal — aparece em todos os meses.',
+  [FREQUENCIA_SERIE.SEMANAL]:
+    'Toda semana no dia escolhido (ex.: toda sexta) — na previsão do mês, uma linha por mês.',
   [FREQUENCIA_SERIE.BIMESTRAL]: 'A cada 2 meses, a partir do mês de referência.',
   [FREQUENCIA_SERIE.TRIMESTRAL]: 'A cada 3 meses, a partir do mês de referência.',
   [FREQUENCIA_SERIE.SEMESTRAL]: 'A cada 6 meses, a partir do mês de referência.',
   [FREQUENCIA_SERIE.ANUAL]: 'Uma vez por ano, no mês de vencimento escolhido.',
   [FREQUENCIA_SERIE.PARCELADA]:
     'Valor total dividido em parcelas — cada parcela aparece no mês correspondente.',
+  [FREQUENCIA_SERIE.UNICA]: 'Despesa prevista só em um mês — não se repete nos meses seguintes.',
+  [FREQUENCIA_SERIE.PERSONALIZADA]:
+    'Intervalo livre (dias, semanas ou meses) — ex.: toda sexta-feira ou a cada 7 dias.',
 };
 
 export function normalizarFrequenciaSerie(frequencia) {
@@ -187,11 +249,36 @@ export function dataVencimentoReferenciaSerie(modelo, competencia) {
   return dataVencimentoNaCompetencia(mesVenc, dia) || dataVencimentoNaCompetencia(competencia, dia);
 }
 
+export function labelRecorrenciaPersonalizada(modelo) {
+  const n = Math.max(1, Number(modelo?.recorrencia_intervalo) || 1);
+  const unidade = String(modelo?.recorrencia_unidade || UNIDADE_RECORRENCIA_SERIE.MESES).toLowerCase();
+  const dia = Number(modelo?.dia_semana);
+  const unidadeLabel =
+    unidade === UNIDADE_RECORRENCIA_SERIE.DIAS
+      ? n === 1
+        ? 'dia'
+        : 'dias'
+      : unidade === UNIDADE_RECORRENCIA_SERIE.SEMANAS
+        ? n === 1
+          ? 'semana'
+          : 'semanas'
+        : n === 1
+          ? 'mês'
+          : 'meses';
+  let base = `A cada ${n} ${unidadeLabel}`;
+  if (unidade === UNIDADE_RECORRENCIA_SERIE.SEMANAS && dia >= 0 && dia <= 6) {
+    base += ` (${DIAS_SEMANA_LABELS[dia]})`;
+  }
+  return base;
+}
+
 export function labelFrequenciaSerie(modelo) {
   if (serieEhParcelada(modelo)) {
     const total = Number(modelo?.total_parcelas) || 0;
     return total > 0 ? `Parcelada (${total}x)` : FREQUENCIA_SERIE.PARCELADA;
   }
+  if (serieEhUnica(modelo)) return FREQUENCIA_SERIE.UNICA;
+  if (serieUsaRecorrenciaPersonalizada(modelo)) return labelRecorrenciaPersonalizada(modelo);
   return normalizarFrequenciaSerie(modelo?.frequencia);
 }
 
@@ -217,6 +304,155 @@ export function mesCompetenciaNum(competencia) {
   return parseInt(String(competencia).slice(5, 7), 10);
 }
 
+function parseIsoDate(iso) {
+  const m = String(iso || '').slice(0, 10).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return null;
+  return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+}
+
+function diasEntreDatas(isoA, isoB) {
+  const a = parseIsoDate(isoA);
+  const b = parseIsoDate(isoB);
+  if (!a || !b) return null;
+  const ms = b.getTime() - a.getTime();
+  return Math.floor(ms / (24 * 60 * 60 * 1000));
+}
+
+/** Primeiro dia da semana (0=dom … 6=sáb) no mês da competência. */
+export function primeiroDiaSemanaNaCompetencia(competencia, diaSemana = 5) {
+  const [y, m] = String(competencia).slice(0, 7).split('-').map(Number);
+  if (!y || !m) return null;
+  const alvo = Math.min(6, Math.max(0, Number(diaSemana)));
+  for (let d = 1; d <= 31; d += 1) {
+    const dt = new Date(y, m - 1, d);
+    if (dt.getMonth() !== m - 1) break;
+    if (dt.getDay() === alvo) {
+      return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    }
+  }
+  return null;
+}
+
+export function dataAncoraRecorrenciaSerie(modelo, ref = getCompetenciaAtual()) {
+  const compIni =
+    String(modelo?.competencia_inicio_recorrencia || modelo?.competencia_unica || ref).slice(0, 7) ||
+    ref;
+  const dia = Number(modelo?.dia_vencimento) || 10;
+  return dataVencimentoNaCompetencia(compIni, dia) || `${compIni}-10`;
+}
+
+export function dataVencimentoSerieNaCompetencia(modelo, competencia) {
+  const diaSemPreset = Number(modelo?.dia_semana);
+  if (serieEhSemanal(modelo) && diaSemPreset >= 0 && diaSemPreset <= 6) {
+    const venSem = primeiroDiaSemanaNaCompetencia(competencia, diaSemPreset);
+    if (venSem) return venSem;
+  }
+
+  if (serieUsaRecorrenciaPersonalizada(modelo)) {
+    const unidade = String(modelo?.recorrencia_unidade || UNIDADE_RECORRENCIA_SERIE.MESES).toLowerCase();
+    if (unidade === UNIDADE_RECORRENCIA_SERIE.SEMANAS) {
+      const diaSem = Number(modelo?.dia_semana);
+      const ven =
+        diaSem >= 0 && diaSem <= 6
+          ? primeiroDiaSemanaNaCompetencia(competencia, diaSem)
+          : null;
+      if (ven) return ven;
+    }
+    if (unidade === UNIDADE_RECORRENCIA_SERIE.DIAS) {
+      const anchor = dataAncoraRecorrenciaSerie(modelo, competencia);
+      const intervalo = Math.max(1, Number(modelo?.recorrencia_intervalo) || 1);
+      const [y, m] = String(competencia).slice(0, 7).split('-').map(Number);
+      for (let d = 1; d <= 31; d += 1) {
+        const iso = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const diff = diasEntreDatas(anchor, iso);
+        if (diff != null && diff >= 0 && diff % intervalo === 0) return iso;
+      }
+    }
+  }
+  return dataVencimentoNaCompetencia(competencia, modelo?.dia_vencimento);
+}
+
+function serieSemanalApareceNaCompetencia(modelo, competencia) {
+  const anchorComp = String(modelo?.competencia_inicio_recorrencia || getCompetenciaAtual()).slice(
+    0,
+    7,
+  );
+  if (competencia < anchorComp) return false;
+  const diaSem = Number(modelo?.dia_semana);
+  if (diaSem >= 0 && diaSem <= 6) {
+    const ven = primeiroDiaSemanaNaCompetencia(competencia, diaSem);
+    if (!ven) return false;
+    const anchor = dataAncoraRecorrenciaSerie(modelo, competencia);
+    const semanas = diasEntreDatas(anchor, ven);
+    if (semanas == null || semanas < 0) return false;
+    return Math.floor(semanas / 7) % 1 === 0;
+  }
+  return competencia >= anchorComp;
+}
+
+function seriePersonalizadaApareceNaCompetencia(modelo, competencia) {
+  const intervalo = Math.max(1, Number(modelo?.recorrencia_intervalo) || 1);
+  const unidade = String(modelo?.recorrencia_unidade || UNIDADE_RECORRENCIA_SERIE.MESES).toLowerCase();
+  const anchorComp = String(modelo?.competencia_inicio_recorrencia || getCompetenciaAtual()).slice(
+    0,
+    7,
+  );
+  if (competencia < anchorComp) return false;
+
+  if (unidade === UNIDADE_RECORRENCIA_SERIE.MESES) {
+    const mesRef = Math.min(12, Math.max(1, Number(modelo.mes_vencimento) || 1));
+    const mes = mesCompetenciaNum(competencia);
+    const offset = (mes - mesRef + 12) % 12;
+    return offset % intervalo === 0;
+  }
+
+  if (unidade === UNIDADE_RECORRENCIA_SERIE.SEMANAS) {
+    const anchor = dataAncoraRecorrenciaSerie(modelo, competencia);
+    const diaSem = Number(modelo?.dia_semana);
+    if (diaSem >= 0 && diaSem <= 6) {
+      const ven = primeiroDiaSemanaNaCompetencia(competencia, diaSem);
+      if (!ven) return false;
+      const semanas = diasEntreDatas(anchor, ven);
+      if (semanas == null || semanas < 0) return false;
+      return Math.floor(semanas / 7) % intervalo === 0;
+    }
+    return competencia >= anchorComp;
+  }
+
+  if (unidade === UNIDADE_RECORRENCIA_SERIE.DIAS) {
+    const anchor = dataAncoraRecorrenciaSerie(modelo, competencia);
+    const [y, m] = String(competencia).slice(0, 7).split('-').map(Number);
+    for (let d = 1; d <= 31; d += 1) {
+      const iso = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const diff = diasEntreDatas(anchor, iso);
+      if (diff != null && diff >= 0 && diff % intervalo === 0) return true;
+    }
+    return false;
+  }
+
+  return false;
+}
+
+/** Frequência gravada no LancamentoFinanceiro a partir do cadastro da série. */
+export function frequenciaParaLancamentoFinanceiro(modelo) {
+  if (serieEhUnica(modelo)) return 'Único';
+  if (serieUsaRecorrenciaPersonalizada(modelo)) {
+    const u = String(modelo?.recorrencia_unidade || '').toLowerCase();
+    const i = Math.max(1, Number(modelo?.recorrencia_intervalo) || 1);
+    if (u === UNIDADE_RECORRENCIA_SERIE.SEMANAS && i === 1) return FREQUENCIA_SERIE.SEMANAL;
+    if (u === UNIDADE_RECORRENCIA_SERIE.MESES) {
+      if (i === 1) return FREQUENCIA_SERIE.MENSAL;
+      if (i === 2) return FREQUENCIA_SERIE.BIMESTRAL;
+      if (i === 3) return FREQUENCIA_SERIE.TRIMESTRAL;
+      if (i === 6) return FREQUENCIA_SERIE.SEMESTRAL;
+    }
+    return FREQUENCIA_SERIE.MENSAL;
+  }
+  const f = normalizarFrequenciaSerie(modelo?.frequencia);
+  if (f === FREQUENCIA_SERIE.UNICA || f === FREQUENCIA_SERIE.PERSONALIZADA) return FREQUENCIA_SERIE.MENSAL;
+  return f;
+}
+
 /**
  * Define em quais meses a conta fixa entra na previsão / projeção.
  * mes_vencimento (1–12) é o mês âncora (ex.: IPTU em março; bimestral a partir de jan).
@@ -224,7 +460,21 @@ export function mesCompetenciaNum(competencia) {
 export function serieDeveAparecerNaCompetencia(modelo, competencia, frequenciasPorGrupo = {}) {
   if (!serieEstaAtivaNaCompetencia(modelo, competencia)) return false;
   if (serieEhParcelada(modelo)) return false;
+
+  if (serieEhUnica(modelo)) {
+    const unica = String(modelo?.competencia_unica || '').slice(0, 7);
+    return Boolean(unica && competencia === unica);
+  }
+
   const f = frequenciaEfetivaSerie(modelo, frequenciasPorGrupo);
+  if (f === FREQUENCIA_SERIE.PERSONALIZADA) {
+    return seriePersonalizadaApareceNaCompetencia(modelo, competencia);
+  }
+
+  if (f === FREQUENCIA_SERIE.SEMANAL) {
+    return serieSemanalApareceNaCompetencia(modelo, competencia);
+  }
+
   const mesRef = Math.min(12, Math.max(1, Number(modelo.mes_vencimento) || 1));
   const mes = mesCompetenciaNum(competencia);
   const offset = (mes - mesRef + 12) % 12;
@@ -256,7 +506,11 @@ export function agruparSeriesPorFrequenciaECentro(series, centrosRegistrados = [
   }
 
   for (const serie of series || []) {
-    const freq = frequenciaEfetivaSerie(serie);
+    const freq = serieEhParcelada(serie)
+      ? FREQUENCIA_SERIE.PARCELADA
+      : serieEhUnica(serie)
+        ? FREQUENCIA_SERIE.UNICA
+        : frequenciaEfetivaSerie(serie);
     if (!out[freq]) out[freq] = {};
     const centro = String(serie.centro_custo || '').trim();
     const chave =
@@ -342,7 +596,9 @@ export function agruparSeriesPorFrequenciaEGrupo(
   for (const serie of series || []) {
     const freq = serieEhParcelada(serie)
       ? FREQUENCIA_SERIE.PARCELADA
-      : frequenciaEfetivaSerie(serie, frequenciasPorGrupo);
+      : serieEhUnica(serie)
+        ? FREQUENCIA_SERIE.UNICA
+        : frequenciaEfetivaSerie(serie, frequenciasPorGrupo);
     if (!porFreq[freq]) porFreq[freq] = [];
     porFreq[freq].push(serie);
   }
@@ -664,6 +920,9 @@ export function dataVencimentoCompetencia(comp, modelo) {
   const lf = comp?._lancamento;
   if (lf?.data_vencimento) return String(lf.data_vencimento).slice(0, 10);
   if (comp?._overrideDataVencimento) return String(comp._overrideDataVencimento).slice(0, 10);
+  if (modelo && comp?.competencia) {
+    return dataVencimentoSerieNaCompetencia(modelo, comp.competencia);
+  }
   const dia = Number(modelo?.dia_vencimento ?? comp?.dia_vencimento) || 10;
   return dataVencimentoNaCompetencia(comp?.competencia, dia);
 }
@@ -875,11 +1134,24 @@ export function calcularProjecaoAgefin(modelos, competenciaInicio, lancamentos =
 }
 
 export function criarSerieComDefaults(partial = {}) {
+  const modoRaw = String(partial.modo_cadastro || '').toLowerCase();
   const modoCadastro =
-    String(partial.modo_cadastro || '').toLowerCase() === MODO_CADASTRO_SERIE.PARCELADA
+    modoRaw === MODO_CADASTRO_SERIE.PARCELADA
       ? MODO_CADASTRO_SERIE.PARCELADA
-      : MODO_CADASTRO_SERIE.RECORRENTE;
-  const frequencia = normalizarFrequenciaSerie(partial.frequencia || FREQUENCIA_SERIE.MENSAL);
+      : modoRaw === MODO_CADASTRO_SERIE.UNICA
+        ? MODO_CADASTRO_SERIE.UNICA
+        : MODO_CADASTRO_SERIE.RECORRENTE;
+
+  let frequencia = normalizarFrequenciaSerie(partial.frequencia || FREQUENCIA_SERIE.MENSAL);
+  if (modoCadastro === MODO_CADASTRO_SERIE.UNICA) frequencia = FREQUENCIA_SERIE.UNICA;
+  else if (frequencia === FREQUENCIA_SERIE.UNICA && modoCadastro === MODO_CADASTRO_SERIE.RECORRENTE) {
+    frequencia = FREQUENCIA_SERIE.MENSAL;
+  }
+
+  const compPadrao =
+    String(partial.competencia_inicio_recorrencia || partial.competencia_unica || '').slice(0, 7) ||
+    null;
+
   return {
     id: partial.id || gerarSerieId(),
     nome: partial.nome || '',
@@ -893,6 +1165,21 @@ export function criarSerieComDefaults(partial = {}) {
     dia_vencimento: Number(partial.dia_vencimento) || 10,
     frequencia,
     modo_cadastro: modoCadastro,
+    competencia_unica:
+      modoCadastro === MODO_CADASTRO_SERIE.UNICA
+        ? String(partial.competencia_unica || compPadrao || '').slice(0, 7) || null
+        : null,
+    recorrencia_intervalo: Math.max(1, Number(partial.recorrencia_intervalo) || 1),
+    recorrencia_unidade:
+      partial.recorrencia_unidade || UNIDADE_RECORRENCIA_SERIE.MESES,
+    competencia_inicio_recorrencia:
+      frequencia === FREQUENCIA_SERIE.PERSONALIZADA || frequencia === FREQUENCIA_SERIE.SEMANAL
+        ? compPadrao || getCompetenciaAtual()
+        : null,
+    dia_semana:
+      partial.dia_semana != null && partial.dia_semana !== ''
+        ? Math.min(6, Math.max(0, Number(partial.dia_semana)))
+        : null,
     total_parcelas:
       modoCadastro === MODO_CADASTRO_SERIE.PARCELADA
         ? Math.max(2, Number(partial.total_parcelas) || 2)

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Link2, FileText, SplitSquareHorizontal, Undo2 } from 'lucide-react';
+import { Link2, FileText, Pencil, SplitSquareHorizontal, Trash2, Undo2 } from 'lucide-react';
 import { P38HelpPopover } from '@/components/ui/p38-help-popover';
 import {
   formatCurrency,
@@ -48,6 +48,9 @@ export default function AgefinPrevisaoDetalheDrawer({
   onSalvarParcela,
   onRemoverParcelamento,
   removendoParcelamento,
+  onEditarCadastro,
+  onRemoverDaAgenda,
+  removendoCadastro,
 }) {
   const [valorInput, setValorInput] = useState('');
   const [vencimentoInput, setVencimentoInput] = useState('');
@@ -289,6 +292,40 @@ export default function AgefinPrevisaoDetalheDrawer({
                 <Link2 className="h-4 w-4" />
                 Enviar ao financeiro
               </Button>
+            )}
+
+            {modelo && (onEditarCadastro || onRemoverDaAgenda) && (
+              <>
+                <div className="my-2 border-t border-border/50" />
+                <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                  Cadastro da conta
+                </p>
+                {onEditarCadastro && (
+                  <Button
+                    variant="outline"
+                    className="w-full gap-2"
+                    onClick={onEditarCadastro}
+                    disabled={removendoCadastro}
+                  >
+                    <Pencil className="h-4 w-4" />
+                    Editar cadastro (recorrência, fornecedor…)
+                  </Button>
+                )}
+                {onRemoverDaAgenda && (
+                  <Button
+                    variant="outline"
+                    className="w-full gap-2 text-destructive border-destructive/30 hover:bg-destructive/10"
+                    onClick={onRemoverDaAgenda}
+                    disabled={removendoCadastro}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                    {removendoCadastro ? 'A remover…' : 'Remover da agenda'}
+                  </Button>
+                )}
+                <p className="text-[11px] text-muted-foreground leading-snug">
+                  Remover cancela lançamentos em aberto desta série. Pagamentos já feitos não são apagados.
+                </p>
+              </>
             )}
           </div>
         </div>

@@ -1,4 +1,6 @@
 import React from 'react';
+import { Pencil } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import {
   P38MobileLine,
   P38StatusLabel,
@@ -30,7 +32,7 @@ const ORIGEM_LABELS = {
   auto: 'Previsto auto',
 };
 
-export default function AgefinPrevisaoRow({ competencia, modelo, onClick, striped }) {
+export default function AgefinPrevisaoRow({ competencia, modelo, onClick, onEditCadastro, striped }) {
   const fantasma = Boolean(competencia._fantasmaParcelamento);
   const parcela = Boolean(competencia._modoParcela);
   const valor =
@@ -65,15 +67,36 @@ export default function AgefinPrevisaoRow({ competencia, modelo, onClick, stripe
     </>
   );
 
+  const podeEditarCadastro = Boolean(modelo?.id && onEditCadastro && !fantasma);
+
+  const valorNode =
+    fantasma ? (
+      <span className="text-muted-foreground line-through tabular-nums">
+        {formatFinanceiroValor(valor)}
+      </span>
+    ) : (
+      <>
+        <span className="text-foreground/85">−</span>
+        {formatFinanceiroValor(valor)}
+      </>
+    );
+
   return (
     <P38MobileLine
-      as="button"
-      type="button"
+      as="div"
+      role="button"
+      tabIndex={0}
       thinAccent
       striped={striped}
       accent={p38AccentKeyFromTone(rowAccent(competencia, modelo))}
       onClick={() => onClick?.(competencia)}
-      className={`w-full text-left ${LINE_TITLE_CLASS} max-md:!py-3.5 max-md:min-h-[58px] ${planejamento ? 'opacity-95' : ''} ${fantasma ? 'opacity-70' : ''}`}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onClick?.(competencia);
+        }
+      }}
+      className={`w-full text-left cursor-pointer ${LINE_TITLE_CLASS} max-md:!py-3.5 max-md:min-h-[58px] ${planejamento ? 'opacity-95' : ''} ${fantasma ? 'opacity-70' : ''}`}
       title={parcela ? `${competencia.serie_nome} — ${parcelaLabel}` : competencia.serie_nome}
       subtitle={
         parcela
@@ -81,17 +104,23 @@ export default function AgefinPrevisaoRow({ competencia, modelo, onClick, stripe
           : formatCicloAgefinCompetencia(competencia.competencia, dia)
       }
       meta={meta}
-      value={
-        fantasma ? (
-          <span className="text-muted-foreground line-through tabular-nums">
-            {formatFinanceiroValor(valor)}
-          </span>
-        ) : (
-          <>
-            <span className="text-foreground/85">−</span>
-            {formatFinanceiroValor(valor)}
-          </>
-        )
+      value={valorNode}
+      trailing={
+        podeEditarCadastro ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8 shrink-0 -mr-1"
+            aria-label="Editar cadastro da conta"
+            onClick={(e) => {
+              e.stopPropagation();
+              onEditCadastro(modelo);
+            }}
+          >
+            <Pencil className="h-4 w-4 text-muted-foreground" />
+          </Button>
+        ) : null
       }
     />
   );
