@@ -18,6 +18,7 @@ import {
   patchDiffers,
   produtoPatchFromCatalogo4x3Row,
   mergeCatalogTagsAfter4x3Sync,
+  shouldApplyCatalogo4x3NomeUpdate,
 } from './lib/catalogo4x3ProdutoEntityPatch.mjs';
 import {
   ensureCatalogoTaxonomyFromExcelRows,
@@ -182,6 +183,9 @@ async function main() {
 
     const tags = rawPatch._tagsMerge || [];
     const { _tagsMerge, ...para } = rawPatch;
+    if (para.nome && !shouldApplyCatalogo4x3NomeUpdate(existing.nome, para.nome)) {
+      delete para.nome;
+    }
     const de = existing;
     const patchForCompare = { ...para, _tagsMerge: tags };
     if (!patchDiffers(existing, patchForCompare)) continue;
