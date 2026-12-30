@@ -301,7 +301,8 @@ export function contaSuperAgefinSomenteLeitura(conta) {
       conta?._superagefin_socio ||
       conta?._superagefin_prestador ||
       conta?._superagefin_folha ||
-      conta?._superagefin_parcela_planejamento,
+      conta?._superagefin_parcela_planejamento ||
+      conta?._superagefin_previsao_planejamento,
   );
 }
 

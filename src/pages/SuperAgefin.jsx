@@ -415,7 +415,9 @@ export default function SuperAgefin() {
               ? 'Prestador de serviço (pagamento conforme cadastro na Folha). Figura na consulta e no relatório.'
               : conta?._superagefin_parcela_planejamento
               ? 'Parcela do planejamento financeiro. Abra o mês no planejamento para gerar o lançamento real.'
-              : 'Compromisso sintético da SUPERAGEFIN — só para consulta/impressão.',
+              : conta?._superagefin_previsao_planejamento
+                ? 'Despesa prevista no planejamento (ex.: única) ainda sem lançamento financeiro neste mês. Figura no PDF; gere o LF no planejamento quando for pagar.'
+                : 'Compromisso sintético da SUPERAGEFIN — só para consulta/impressão.',
       });
       return;
     }
