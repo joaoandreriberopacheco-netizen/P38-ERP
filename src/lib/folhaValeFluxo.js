@@ -130,7 +130,13 @@ export async function sincronizarValeFolhaComLancamento(lancamento) {
 
 export function montarTagsValeFolha(tagsBase, pessoa) {
   const set = new Set([...(tagsBase || []), 'vale_folha', 'folha_previsao']);
-  set.add(pessoa?.tipo_vinculo === 'socio' ? 'folha_socio' : 'folha_funcionario');
+  set.add(
+    pessoa?.tipo_vinculo === 'socio'
+      ? 'folha_socio'
+      : pessoa?.tipo_vinculo === 'prestador'
+        ? 'folha_prestador'
+        : 'folha_funcionario',
+  );
   return Array.from(set);
 }
 

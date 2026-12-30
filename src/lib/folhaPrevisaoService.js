@@ -636,7 +636,11 @@ export async function sincronizarLancamentoFinanceiro(competencia, opcoes = {}) 
     tags: [
       'conta_pagar',
       'folha_previsao',
-      modelo?.tipo_vinculo === 'socio' ? 'folha_socio' : 'folha_funcionario',
+      modelo?.tipo_vinculo === 'socio'
+        ? 'folha_socio'
+        : modelo?.tipo_vinculo === 'prestador'
+          ? 'folha_prestador'
+          : 'folha_funcionario',
     ],
     grupo_lancamento_id: grupoId,
     referencia_tipo: 'Manual',

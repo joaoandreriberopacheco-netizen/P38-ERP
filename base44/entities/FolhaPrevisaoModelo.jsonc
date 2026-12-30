@@ -21,14 +21,14 @@
     },
     "tipo_vinculo": {
       "type": "string",
-      "enum": ["funcionario", "socio"],
+      "enum": ["funcionario", "socio", "prestador"],
       "default": "funcionario",
-      "description": "Funcionário CLT/contratado ou sócio que trabalha na operação"
+      "description": "Funcionário CLT, sócio ou prestador de serviço (sem 13º/férias CLT)"
     },
     "retirada_frequencia": {
       "type": "string",
-      "enum": ["semanal", "mensal"],
-      "description": "Frequência da retirada fixa (sócios)"
+      "enum": ["diario", "semanal", "quinzenal", "mensal"],
+      "description": "Frequência da retirada fixa (sócios: semanal/mensal; prestadores: diária/quinzenal etc.)"
     },
     "retirada_valor_fixo": {
       "type": "number",

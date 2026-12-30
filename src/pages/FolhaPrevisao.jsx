@@ -76,6 +76,7 @@ const FILTRO_VINCULO_OPTS = [
   { id: 'todos', label: 'Todos' },
   { id: TIPO_VINCULO.FUNCIONARIO, label: 'Funcionários' },
   { id: TIPO_VINCULO.SOCIO, label: 'Sócios' },
+  { id: TIPO_VINCULO.PRESTADOR, label: 'Prestadores' },
 ];
 
 function FiltroVinculoChips({ value, onChange }) {

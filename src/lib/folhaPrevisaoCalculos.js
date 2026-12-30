@@ -56,11 +56,13 @@ export const SITUACAO_FOLHA_LABELS = {
 export const TIPO_VINCULO = {
   FUNCIONARIO: 'funcionario',
   SOCIO: 'socio',
+  PRESTADOR: 'prestador',
 };
 
 export const TIPO_VINCULO_LABELS = {
   funcionario: 'Funcionário',
   socio: 'Sócio',
+  prestador: 'Prestador de serviço',
 };
 
 export const CLASSIFICACAO_DESPESA_FOLHA = {
@@ -83,6 +85,21 @@ export const RETIRADA_FREQUENCIA_LABELS = {
   mensal: 'Mensal',
 };
 
+/** Pagamento de prestadores (reutiliza retirada_frequencia / retirada_valor_fixo no modelo). */
+export const PAGAMENTO_PRESTADOR_FREQUENCIA = {
+  DIARIO: 'diario',
+  SEMANAL: 'semanal',
+  QUINZENAL: 'quinzenal',
+  MENSAL: 'mensal',
+};
+
+export const PAGAMENTO_PRESTADOR_FREQUENCIA_LABELS = {
+  diario: 'Diária',
+  semanal: 'Semanal',
+  quinzenal: 'Quinzenal',
+  mensal: 'Mensal',
+};
+
 /** Rubricas padrão para funcionário */
 export const RUBRICAS_MODELO_PADRAO = [
   { tipo: 'provento', nome: 'Salário base', valor_base: 0, ordem: 1 },
@@ -95,6 +112,11 @@ export const RUBRICAS_MODELO_PADRAO = [
 /** Rubricas padrão para sócio (retirada configurada à parte) */
 export const RUBRICAS_MODELO_PADRAO_SOCIO = [
   { tipo: 'provento', nome: 'Pró-labore', valor_base: 0, ordem: 1 },
+];
+
+/** Prestador — sem encargos CLT; valor principal via pagamento recorrente */
+export const RUBRICAS_MODELO_PADRAO_PRESTADOR = [
+  { tipo: 'provento', nome: 'Honorários / serviços', valor_base: 0, ordem: 1 },
 ];
 
 export const DECIMO_PADRAO = {
@@ -253,6 +275,30 @@ export function semanasNoMes(competencia) {
 
 export function isSocio(modeloOrComp) {
   return (modeloOrComp?.tipo_vinculo || TIPO_VINCULO.FUNCIONARIO) === TIPO_VINCULO.SOCIO;
+}
+
+export function isPrestador(modeloOrComp) {
+  return (modeloOrComp?.tipo_vinculo || TIPO_VINCULO.FUNCIONARIO) === TIPO_VINCULO.PRESTADOR;
+}
+
+export function isFuncionarioClt(modeloOrComp) {
+  return (modeloOrComp?.tipo_vinculo || TIPO_VINCULO.FUNCIONARIO) === TIPO_VINCULO.FUNCIONARIO;
+}
+
+export function valorPrestadorNoMes(modelo, competenciaStr) {
+  const valor = Number(modelo?.retirada_valor_fixo) || 0;
+  if (valor <= 0 || !isPrestador(modelo)) return 0;
+  const freq = modelo.retirada_frequencia || PAGAMENTO_PRESTADOR_FREQUENCIA.MENSAL;
+  if (freq === PAGAMENTO_PRESTADOR_FREQUENCIA.DIARIO) {
+    return valor * diasTrabalhadosNaCompetencia(modelo, competenciaStr);
+  }
+  if (freq === PAGAMENTO_PRESTADOR_FREQUENCIA.SEMANAL) {
+    return valor * semanasNoMes(competenciaStr);
+  }
+  if (freq === PAGAMENTO_PRESTADOR_FREQUENCIA.QUINZENAL) {
+    return valor * 2;
+  }
+  return valor;
 }
 
 export function valorRetiradaSocioNoMes(modelo, competenciaStr) {
@@ -453,10 +499,11 @@ export function calcularProvisoesEventos(competencia, modelo) {
   const salarioBase = obterSalarioBase(rubricas);
   const mesNum = competenciaParaMes(competenciaStr);
   const socio = isSocio(modelo);
+  const prestador = isPrestador(modelo);
   const fatorMes = fatorProporcionalCompetencia(modelo, competenciaStr);
   const fatorDecimo = fatorDecimoTerceiroProporcional(modelo, competenciaStr);
 
-  if (!socio && modelo.decimo_terceiro_ativo !== false && salarioBase > 0) {
+  if (isFuncionarioClt(modelo) && modelo.decimo_terceiro_ativo !== false && salarioBase > 0) {
     const p1 = modelo.decimo_mes_parcela_1 ?? DECIMO_PADRAO.decimo_mes_parcela_1;
     const p2 = modelo.decimo_mes_parcela_2 ?? DECIMO_PADRAO.decimo_mes_parcela_2;
     const pct = (modelo.decimo_percentual_parcela ?? DECIMO_PADRAO.decimo_percentual_parcela) / 100;
@@ -481,7 +528,7 @@ export function calcularProvisoesEventos(competencia, modelo) {
     }
   }
 
-  for (const f of modelo.ferias_programadas || []) {
+  for (const f of prestador ? [] : modelo.ferias_programadas || []) {
     if (f.status === 'cancelado') continue;
     if (f.competencia_prevista === competenciaStr) {
       provisoes.push({
@@ -494,20 +541,39 @@ export function calcularProvisoesEventos(competencia, modelo) {
     }
   }
 
-  const retiradaSocio = valorRetiradaSocioNoMes(modelo, competenciaStr) * fatorMes;
-  if (retiradaSocio > 0) {
-    const freq = modelo.retirada_frequencia || RETIRADA_FREQUENCIA.MENSAL;
-    const detalhe =
-      freq === RETIRADA_FREQUENCIA.SEMANAL
-        ? ` (${semanasNoMes(competenciaStr)}× ${formatCurrency(modelo.retirada_valor_fixo)})`
-        : '';
-    provisoes.push({
-      id: `retirada-socio-${competenciaStr}`,
-      tipo: 'provento',
-      nome: `Retirada sócio${detalhe}`,
-      valor: retiradaSocio,
-      categoria: 'retirada_socio',
-    });
+  if (socio) {
+    const retiradaSocio = valorRetiradaSocioNoMes(modelo, competenciaStr) * fatorMes;
+    if (retiradaSocio > 0) {
+      const freq = modelo.retirada_frequencia || RETIRADA_FREQUENCIA.MENSAL;
+      const detalhe =
+        freq === RETIRADA_FREQUENCIA.SEMANAL
+          ? ` (${semanasNoMes(competenciaStr)}× ${formatCurrency(modelo.retirada_valor_fixo)})`
+          : '';
+      provisoes.push({
+        id: `retirada-socio-${competenciaStr}`,
+        tipo: 'provento',
+        nome: `Retirada sócio${detalhe}`,
+        valor: retiradaSocio,
+        categoria: 'retirada_socio',
+      });
+    }
+  }
+
+  if (prestador) {
+    const freq = modelo.retirada_frequencia || PAGAMENTO_PRESTADOR_FREQUENCIA.MENSAL;
+    const base = valorPrestadorNoMes(modelo, competenciaStr);
+    const fatorPrestador = freq === PAGAMENTO_PRESTADOR_FREQUENCIA.DIARIO ? 1 : fatorMes;
+    const totalPrestador = base * fatorPrestador;
+    if (totalPrestador > 0) {
+      const rotuloFreq = PAGAMENTO_PRESTADOR_FREQUENCIA_LABELS[freq] || 'Mensal';
+      provisoes.push({
+        id: `prestador-${competenciaStr}`,
+        tipo: 'provento',
+        nome: `Prestador (${rotuloFreq})`,
+        valor: totalPrestador,
+        categoria: 'honorarios_prestador',
+      });
+    }
   }
 
   if (isMesDesligamento(modelo, competenciaStr)) {
@@ -580,6 +646,9 @@ export function calcularTotaisCompetencia(competencia, modelo = null) {
   const totalRetiradaSocio = provisoes
     .filter((p) => p.categoria === 'retirada_socio')
     .reduce((acc, p) => acc + (Number(p.valor) || 0), 0);
+  const totalPrestador = provisoes
+    .filter((p) => p.categoria === 'honorarios_prestador')
+    .reduce((acc, p) => acc + (Number(p.valor) || 0), 0);
 
   return {
     proventosFixos,
@@ -600,6 +669,7 @@ export function calcularTotaisCompetencia(competencia, modelo = null) {
     totalDecimo,
     totalFerias,
     totalRetiradaSocio,
+    totalPrestador,
     provisoes,
     tipoVinculo: modelo?.tipo_vinculo || competencia?.tipo_vinculo || TIPO_VINCULO.FUNCIONARIO,
     desligado: modelo?.situacao === SITUACAO_FOLHA.DESLIGADO,
@@ -662,8 +732,10 @@ export function calcularProjecaoCaixa(modelos, meses = 12, competenciaInicio = n
     let decimo = 0;
     let ferias = 0;
     let retiradasSocio = 0;
+    let honorariosPrestadores = 0;
     let custoSocios = 0;
     let custoFuncionarios = 0;
+    let custoPrestadores = 0;
     let adicionalFeriasEstimado = 0;
     let ativos = 0;
 
@@ -676,8 +748,8 @@ export function calcularProjecaoCaixa(modelos, meses = 12, competenciaInicio = n
         movimentos: [],
       };
       const t = calcularTotaisCompetencia(fakeComp, modelo);
-      const ehFuncionario =
-        (modelo?.tipo_vinculo || TIPO_VINCULO.FUNCIONARIO) === TIPO_VINCULO.FUNCIONARIO;
+      const tipoV = modelo?.tipo_vinculo || TIPO_VINCULO.FUNCIONARIO;
+      const ehFuncionario = tipoV === TIPO_VINCULO.FUNCIONARIO;
       const salarioBaseFuncionario = ehFuncionario ? extrairSalarioBase(modelo) : 0;
       const fatorMes = fatorProporcionalCompetencia(modelo, competencia);
       // Provisão mensal do 1/3 adicional de férias: (salário / 3) / 12 = salário / 36.
@@ -691,9 +763,12 @@ export function calcularProjecaoCaixa(modelos, meses = 12, competenciaInicio = n
       decimo += t.totalDecimo;
       ferias += t.totalFerias;
       retiradasSocio += t.totalRetiradaSocio;
+      honorariosPrestadores += t.totalPrestador || 0;
       adicionalFeriasEstimado += provisaoTercoFeriasMensal;
-      if ((modelo?.tipo_vinculo || TIPO_VINCULO.FUNCIONARIO) === TIPO_VINCULO.SOCIO) {
+      if (tipoV === TIPO_VINCULO.SOCIO) {
         custoSocios += custoTotalComProvisao;
+      } else if (tipoV === TIPO_VINCULO.PRESTADOR) {
+        custoPrestadores += custoTotalComProvisao;
       } else {
         custoFuncionarios += custoTotalComProvisao;
       }
@@ -706,9 +781,11 @@ export function calcularProjecaoCaixa(modelos, meses = 12, competenciaInicio = n
       decimo,
       ferias,
       retiradasSocio,
+      honorariosPrestadores,
       adicionalFeriasEstimado,
       custoSocios,
       custoFuncionarios,
+      custoPrestadores,
       ativos,
     });
   }
@@ -865,7 +942,12 @@ export function extrairSalarioBase(modelo) {
 }
 
 export function aplicarSalarioBaseNasRubricas(rubricas, valor, tipoVinculo = TIPO_VINCULO.FUNCIONARIO) {
-  const nomeAlvo = tipoVinculo === TIPO_VINCULO.SOCIO ? 'Pró-labore' : 'Salário base';
+  const nomeAlvo =
+    tipoVinculo === TIPO_VINCULO.SOCIO
+      ? 'Pró-labore'
+      : tipoVinculo === TIPO_VINCULO.PRESTADOR
+        ? 'Honorários / serviços'
+        : 'Salário base';
   const lista = [...(rubricas?.length ? rubricas : criarRubricasPadrao(tipoVinculo))];
   const idx = lista.findIndex(
     (r) =>
@@ -894,7 +976,12 @@ export function clonarRubricas(rubricas) {
 }
 
 export function criarRubricasPadrao(tipoVinculo = TIPO_VINCULO.FUNCIONARIO) {
-  const base = tipoVinculo === TIPO_VINCULO.SOCIO ? RUBRICAS_MODELO_PADRAO_SOCIO : RUBRICAS_MODELO_PADRAO;
+  const base =
+    tipoVinculo === TIPO_VINCULO.SOCIO
+      ? RUBRICAS_MODELO_PADRAO_SOCIO
+      : tipoVinculo === TIPO_VINCULO.PRESTADOR
+        ? RUBRICAS_MODELO_PADRAO_PRESTADOR
+        : RUBRICAS_MODELO_PADRAO;
   return base.map((r) => ({
     ...r,
     id: gerarIdInterno('rub'),
@@ -918,7 +1005,7 @@ export function criarModeloComDefaults(extra = {}) {
     retirada_frequencia: RETIRADA_FREQUENCIA.MENSAL,
     retirada_valor_fixo: 0,
     ...DECIMO_PADRAO,
-    decimo_terceiro_ativo: socio ? false : true,
+    decimo_terceiro_ativo: tipo === TIPO_VINCULO.FUNCIONARIO,
     centro_custo: '',
     centro_custo_id: '',
     custo_direto: custoDiretoExtra,
@@ -943,14 +1030,17 @@ export function filtrarCompetenciasPorTipo(competencias, modelosMap, filtro) {
 export function agruparCompetenciasPorTipo(competencias, modelosMap) {
   const funcionarios = [];
   const socios = [];
+  const prestadores = [];
   for (const c of competencias || []) {
     const tipo = modelosMap[c.colaborador_id]?.tipo_vinculo || c.tipo_vinculo || TIPO_VINCULO.FUNCIONARIO;
     if (tipo === TIPO_VINCULO.SOCIO) socios.push(c);
+    else if (tipo === TIPO_VINCULO.PRESTADOR) prestadores.push(c);
     else funcionarios.push(c);
   }
   return {
     funcionarios: ordenarCompetenciasPorNome(funcionarios, modelosMap),
     socios: ordenarCompetenciasPorNome(socios, modelosMap),
+    prestadores: ordenarCompetenciasPorNome(prestadores, modelosMap),
   };
 }
 
