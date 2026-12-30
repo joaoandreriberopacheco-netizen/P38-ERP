@@ -589,9 +589,10 @@ export default function TreeGrid({ produtos, onEdit, onDelete, visibleColumns = 
     () => catalogGroupAnalysisSig(catalogFilters),
     [catalogFilters]
   );
+  const fullCamadasTree = hierarchyMode === 'produto-compra' || hierarchyMode === '4x3';
   const flattenOptions = useMemo(
-    () => getCatalogFlattenOptions(catalogFilters),
-    [catalogFilters]
+    () => getCatalogFlattenOptions(catalogFilters, { fullCamadasTree }),
+    [catalogFilters, fullCamadasTree],
   );
 
   // Reinicia expansão só quando filtros/hierarquia mudam — não a cada rebuild por ABCD/IEP ou preços.
@@ -604,6 +605,7 @@ export default function TreeGrid({ produtos, onEdit, onDelete, visibleColumns = 
     setExpandedKeys(
       resolveExpandedKeysForMasterLevel(treeRef.current, masterLevel, effectiveGroupByCategory, {
         camadasTree,
+        deepCollapseMaxLevel: camadasTree ? 0 : undefined,
       }),
     );
   }, [produtosStructureSig, effectiveGroupByCategory, masterLevel, groupAnalysisSig, hierarchyMode]);

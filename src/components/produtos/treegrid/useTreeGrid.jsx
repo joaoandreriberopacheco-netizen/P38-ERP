@@ -853,7 +853,7 @@ export function catalogProdutoCompraOnlyStructureSig(produtos) {
     .join('\0');
 }
 
-/** SMART SUPPLY: árvore só produto compra → atributos → SKU (sem etapa/categoria na árvore). */
+/** Catálogo / Smart Supply: `compraTreeOnly` limita a H1–H3; por defeito usa 7 camadas (4+3). */
 export function useCatalogTreeGrid(
   produtos,
   { groupByCategory = false, hierarchyMode = 'cadastro', compraTreeOnly = false } = {},
