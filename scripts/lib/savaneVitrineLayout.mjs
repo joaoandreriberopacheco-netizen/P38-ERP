@@ -4613,29 +4613,6 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       return savaneVitrineStageImageForItem(item) || faces[0] || '';
     }
 
-    /** Formigres: bolinha do moodboard = textura (imgpiso ou face de superfície), não a foto de estúdio. */
-    function savaneVitrineFormigresTextureUrlForItem(item) {
-      if (typeof CATALOG_SKIN === 'undefined' || CATALOG_SKIN !== 'formigres' || !item) return '';
-      const imgs = typeof getGaleria === 'function' ? getGaleria(item) : item.imagens || [];
-      if (!Array.isArray(imgs)) return '';
-      const piso = imgs.find((im) => im?.url && String(im.tipo || '').toLowerCase() === 'piso');
-      if (piso?.url) return String(piso.url).trim();
-      const stage = savaneVitrineStageImageForItem(item) || '';
-      for (const im of imgs) {
-        if (!im?.url) continue;
-        if (savaneVitrineImageIsAmbienteForItem(item, im)) continue;
-        const tipo = String(im.tipo || '').toLowerCase();
-        if (tipo === 'principal' || tipo === 'ambiente') continue;
-        const u = String(im.url).trim();
-        if (stage && u === stage) continue;
-        const low = u.toLowerCase();
-        if (tipo === 'face' || low.includes('imgpiso') || low.includes('imgf') || low.includes('faces')) {
-          return u;
-        }
-      }
-      return '';
-    }
-
     function savaneVitrineRgbHex(r, g, b) {
       const h = (n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0');
       return '#' + h(r) + h(g) + h(b);
@@ -4920,8 +4897,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       savaneVitrineMoodMainUrl = main;
       savaneVitrineMoodAmbienteUrl = ambiente;
       savaneVitrineMoodPrincipalFaceUrl = principalFace || main;
-      savaneVitrineMoodTextureUrl =
-        savaneVitrineFormigresTextureUrlForItem(item) || savaneVitrineMoodPrincipalFaceUrl;
+      savaneVitrineMoodTextureUrl = savaneVitrineMoodPrincipalFaceUrl;
       const texture = savaneVitrineMoodTextureUrl;
       if (!main) {
         board.hidden = true;

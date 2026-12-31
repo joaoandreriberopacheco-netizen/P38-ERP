@@ -37,34 +37,8 @@ function rgbMaxChannelDist(r, g, b, br, bg, bb) {
   return Math.max(Math.abs(r - br), Math.abs(g - bg), Math.abs(b - bb));
 }
 
-/** Cerâmica muito clara/lisa: flood agressivo come a peça — só remove branco quase puro nas bordas. */
-export function vitrineImageLooksPaleSmoothRgba(data, width, height, channels) {
-  if (!data?.length || channels < 3) return false;
-  let n = 0;
-  let pale = 0;
-  let chromaSum = 0;
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const i = (y * width + x) * channels;
-      if (channels > 3 && data[i + 3] < 48) continue;
-      const r = data[i];
-      const g = data[i + 1];
-      const b = data[i + 2];
-      const min = Math.min(r, g, b);
-      const max = Math.max(r, g, b);
-      n += 1;
-      if (min >= 230) pale += 1;
-      chromaSum += max - min;
-    }
-  }
-  if (n < 80) return false;
-  const paleRatio = pale / n;
-  const meanChroma = chromaSum / n;
-  return paleRatio >= 0.48 && meanChroma < 17;
-}
-
 /** Flood a partir das bordas: fundo ligado à moldura (branco/cinza) → alpha 0; sombra e cerâmica ficam. */
-export function knockOutConnectedBackgroundRgba(data, width, height, channels, { tolerance = 34, conservative = false } = {}) {
+export function knockOutConnectedBackgroundRgba(data, width, height, channels, { tolerance = 34 } = {}) {
   if (channels < 4 || !width || !height) return false;
   const corners = [
     0,
@@ -83,12 +57,9 @@ export function knockOutConnectedBackgroundRgba(data, width, height, channels, {
     const r = data[i];
     const g = data[i + 1];
     const b = data[i + 2];
+    if (rgbMaxChannelDist(r, g, b, bg[0], bg[1], bg[2]) <= tolerance) return true;
     const min = Math.min(r, g, b);
     const max = Math.max(r, g, b);
-    if (conservative) {
-      return min >= 249 && max - min <= 7;
-    }
-    if (rgbMaxChannelDist(r, g, b, bg[0], bg[1], bg[2]) <= tolerance) return true;
     return min >= 228 && max - min <= 14;
   };
 
@@ -161,11 +132,7 @@ export async function trimThumbForVitrineKnockout(buf) {
 
     const { data, info } = pipe;
     const { width, height, channels } = info;
-    const paleSmooth = vitrineImageLooksPaleSmoothRgba(data, width, height, channels);
-    knockOutConnectedBackgroundRgba(data, width, height, channels, {
-      tolerance: paleSmooth ? 12 : 34,
-      conservative: paleSmooth,
-    });
+    knockOutConnectedBackgroundRgba(data, width, height, channels, { tolerance: 34 });
 
     let knocked = await sharp(data, { raw: { width, height, channels } })
       .png()
