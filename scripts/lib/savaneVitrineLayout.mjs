@@ -3412,7 +3412,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         forceTurn: turn,
         box,
         preferLandscape: !squareSlot,
-        allowUpscale: true,
+        allowUpscale: false,
       });
       host.classList.add('is-thumb-window-lit');
     }
@@ -3919,22 +3919,22 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       );
     }
 
-    /** Carrossel / vitrine: boa resolução sem _original pesado por defeito. */
+    /** Carrossel / vitrine: melhor resolução disponível (_original / alta); exibição sem upscale no CSS. */
     function savaneVitrineScoreStageUrl(url) {
       const u = String(url || '').toLowerCase();
       if (!u) return -999;
       let score = 0;
-      if (u.startsWith('data:image/')) score -= 50;
-      if (u.includes('_original')) score -= 35;
-      if (u.includes('-f1-') || u.includes('f1-')) score += 100;
-      if (u.includes('-baixa-')) score += 88;
-      if (u.includes('-site-')) score += 76;
-      if (u.includes('-alta-')) score += 52;
+      if (u.startsWith('data:image/')) score -= 40;
+      if (u.includes('_original')) score += 200;
+      if (u.includes('-alta-')) score += 150;
+      if (u.includes('-site-')) score += 100;
+      if (u.includes('-f1-') || u.includes('f1-')) score += 85;
+      if (u.includes('-baixa-')) score += 25;
       if (savaneVitrineUrlIsAmbiente(u)) score -= 500;
       else if (u.includes('/ambients/')) score -= 80;
-      if (u.includes('thumb-trim/')) score -= 40;
-      if (u.endsWith('.webp')) score += 12;
-      if (u.endsWith('.jpg') || u.endsWith('.jpeg')) score += 8;
+      if (u.includes('thumb-trim/')) score -= 120;
+      if (u.endsWith('.webp')) score += 5;
+      if (u.endsWith('.jpg') || u.endsWith('.jpeg')) score += 3;
       return score;
     }
 
@@ -3961,8 +3961,9 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       return score;
     }
 
-    function savaneVitrineExhibitFaceUrlForItem(item, scoreFn) {
+    function savaneVitrineExhibitFaceUrlForItem(item, scoreFn, opts) {
       if (!item) return '';
+      const preferMax = opts?.preferMaxResolution === true;
       const fmtMeta = item.formato ? savaneVitrineFormatAspectMeta(item.formato) : null;
       const squareFmt = fmtMeta?.square === true;
       const ranked = savaneVitrineCollectFaceUrls(item)
@@ -3970,6 +3971,10 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         .sort((a, b) => b.score - a.score);
       const nonAmbient = ranked.filter((r) => !savaneVitrineUrlIsAmbiente(r.url));
       const pool = nonAmbient.length ? nonAmbient : ranked;
+      if (preferMax) {
+        const best = pool.find((r) => r.score > -100);
+        return best?.url || pool[0]?.url || '';
+      }
       const bestNonOriginal = pool.find((r) => r.score > -100 && !String(r.url).includes('_original'));
       if (bestNonOriginal) return bestNonOriginal.url;
       const bestAny = pool.find((r) => r.score > -100);
@@ -3980,6 +3985,10 @@ export function buildSavaneVitrineClientJs(opts = {}) {
     }
 
     function savaneVitrineGridImageForItem(item) {
+      const faceStage = savaneVitrineExhibitFaceUrlForItem(item, savaneVitrineScoreStageUrl, {
+        preferMaxResolution: true,
+      });
+      if (faceStage) return faceStage;
       const face = savaneVitrineExhibitFaceUrlForItem(item, savaneVitrineScoreGridUrl);
       const fmtMeta = item?.formato ? savaneVitrineFormatAspectMeta(item.formato) : null;
       const squareFmt = fmtMeta?.square === true;
@@ -3997,7 +4006,9 @@ export function buildSavaneVitrineClientJs(opts = {}) {
     }
 
     function savaneVitrineStageImageForItem(item) {
-      const face = savaneVitrineExhibitFaceUrlForItem(item, savaneVitrineScoreStageUrl);
+      const face = savaneVitrineExhibitFaceUrlForItem(item, savaneVitrineScoreStageUrl, {
+        preferMaxResolution: true,
+      });
       if (face) return face;
       if (item?.vitrine_use_trim && item?.thumb_card_src) return String(item.thumb_card_src);
       if (item?.thumb_card_src) return String(item.thumb_card_src);
