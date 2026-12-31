@@ -1894,34 +1894,104 @@ export function buildSavaneVitrineCss() {
     ${s} .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-total-block {
       display: none;
     }
-    html.savane-vitrine-desktop-ui ${s} .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-filmstrip-wrap {
-      display: none;
-    }
     html.savane-vitrine-desktop-ui ${s} .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-stage {
       flex: 1 1 auto;
       min-height: min(58dvh, 520px);
+    }
+    html.savane-vitrine-desktop-ui ${s} .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock {
+      max-height: none;
+      overflow: visible;
+      padding-top: 2px;
+      padding-bottom: 6px;
+    }
+    html.savane-vitrine-desktop-ui ${s} .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock-card {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 12px clamp(16px, 3vw, 36px);
+      grid-template: unset;
+    }
+    html.savane-vitrine-desktop-ui ${s} .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock-zone-copy {
+      flex: 1 1 auto;
+      margin-bottom: 0;
+      min-width: 0;
+    }
+    html.savane-vitrine-desktop-ui ${s} .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock-copy-head {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 10px clamp(12px, 2vw, 20px);
+      width: 100%;
+    }
+    html.savane-vitrine-desktop-ui ${s} .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock-copy-main {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: clamp(6px, 1.2vw, 12px);
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    html.savane-vitrine-desktop-ui ${s} .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock-title {
+      flex: 0 1 auto;
+      max-width: min(32%, 14rem);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    html.savane-vitrine-desktop-ui ${s} .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock-lean-line {
+      margin: 0;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    html.savane-vitrine-desktop-ui ${s} .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock-preco {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: row;
+      align-items: baseline;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    html.savane-vitrine-desktop-ui ${s} .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock-preco-lbl {
+      font-size: 0.58rem;
+      opacity: 0.85;
+    }
+    html.savane-vitrine-desktop-ui ${s} .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock-zone-shop {
+      flex: 0 0 auto;
+      margin: 0;
+    }
+    html.savane-vitrine-desktop-ui ${s} .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock-shop-row {
+      flex-wrap: nowrap;
+      gap: 8px;
     }
     ${s} .savane-vitrine-expand {
       position: fixed;
       inset: 0;
       z-index: 280;
       display: flex;
-      align-items: stretch;
+      align-items: center;
       justify-content: center;
+      padding: max(12px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px))
+        max(12px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+      box-sizing: border-box;
       background: rgba(10, 11, 12, 0.55);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
+      cursor: pointer;
     }
     ${s} .savane-vitrine-expand[hidden] { display: none !important; }
     ${s} .savane-vitrine-expand-panel {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: auto minmax(0, 1fr);
-      width: 100%;
-      height: 100dvh;
-      max-height: 100dvh;
+      width: min(100%, 920px);
+      height: auto;
+      max-height: min(86dvh, 780px);
+      flex: 0 1 auto;
       background: #fff;
       overflow: hidden;
+      border-radius: 14px;
+      box-shadow: 0 20px 64px rgba(0, 0, 0, 0.22);
+      cursor: default;
     }
     ${s} .savane-vitrine-expand-head {
       display: flex;
@@ -1961,6 +2031,13 @@ export function buildSavaneVitrineCss() {
       min-height: 0;
       padding: 12px;
       background: #fafafa;
+    }
+    ${s} .savane-vitrine-expand-stage.has-moodboard {
+      flex-direction: row;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: nowrap;
     }
     ${s} .savane-vitrine-moodboard {
       width: min(100%, 680px);
@@ -2063,6 +2140,21 @@ export function buildSavaneVitrineCss() {
       object-fit: cover;
       pointer-events: none;
     }
+    ${s} .savane-vitrine-expand-stage.has-moodboard .savane-vitrine-expand-palette {
+      order: 2;
+      flex: 0 0 auto;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 10px;
+      flex-wrap: nowrap;
+      width: auto;
+      padding: clamp(36px, 8vw, 52px) 4px 8px;
+    }
+    ${s} .savane-vitrine-expand-stage.has-moodboard .savane-vitrine-moodboard {
+      order: 1;
+      flex: 0 1 auto;
+    }
     ${s} .savane-vitrine-expand-palette {
       display: flex;
       align-items: center;
@@ -2074,8 +2166,8 @@ export function buildSavaneVitrineCss() {
     }
     ${s} .savane-vitrine-expand-palette:empty { display: none; }
     ${s} .savane-vitrine-palette-swatch {
-      width: 16px;
-      height: 16px;
+      width: 18px;
+      height: 18px;
       border-radius: 999px;
       border: 2px solid rgba(255, 255, 255, 0.95);
       box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.14);
@@ -2127,12 +2219,9 @@ export function buildSavaneVitrineCss() {
     }
     @media (min-width: 721px) {
       ${s} .savane-vitrine-expand-panel {
-        width: min(96vw, 1280px);
-        height: min(92dvh, 860px);
-        margin: auto;
-        border-radius: 16px;
-        box-shadow: 0 24px 80px rgba(0, 0, 0, 0.2);
-        grid-template-columns: minmax(0, 1.12fr) minmax(280px, 0.5fr);
+        width: min(88vw, 960px);
+        max-height: min(84dvh, 720px);
+        grid-template-columns: minmax(0, 1.12fr) minmax(260px, 0.46fr);
         grid-template-rows: auto minmax(0, 1fr);
       }
       ${s} .savane-vitrine-expand-head { grid-column: 1 / -1; }
@@ -3787,77 +3876,146 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       return '#' + h(r) + h(g) + h(b);
     }
 
-    function savaneVitrineMergePaletteColors(lists, limit) {
-      const merged = [];
-      const dist = (a, b) =>
-        Math.abs(a.r - b.r) + Math.abs(a.g - b.g) + Math.abs(a.b - b.b);
-      lists.flat().forEach((c) => {
-        if (!c) return;
-        if (merged.some((m) => dist(m, c) < 28)) return;
-        merged.push(c);
+    function savaneVitrinePaletteDist(a, b) {
+      return Math.abs(a.r - b.r) + Math.abs(a.g - b.g) + Math.abs(a.b - b.b);
+    }
+
+    function savaneVitrinePickSpreadPaletteColors(lists, limit) {
+      const all = lists.flat().filter(Boolean);
+      all.sort((a, b) => b.w - a.w);
+      const picked = [];
+      const tryPick = (minDist) => {
+        for (const c of all) {
+          if (picked.length >= limit) break;
+          if (picked.some((p) => savaneVitrinePaletteDist(p, c) < minDist)) continue;
+          picked.push(c);
+        }
+      };
+      tryPick(26);
+      if (picked.length < limit) tryPick(16);
+      if (picked.length < limit) tryPick(8);
+      for (const c of all) {
+        if (picked.length >= limit) break;
+        if (!picked.includes(c)) picked.push(c);
+      }
+      return picked.slice(0, limit).map((c) => savaneVitrineRgbHex(c.r, c.g, c.b));
+    }
+
+    function savaneVitrineSampleImageElementColors(img) {
+      try {
+        const w = 48;
+        const h = 48;
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return [];
+        const sw = img.naturalWidth || img.width;
+        const sh = img.naturalHeight || img.height;
+        const margin = 0.12;
+        const sx = sw * margin;
+        const sy = sh * margin;
+        const sww = sw * (1 - margin * 2);
+        const shh = sh * (1 - margin * 2);
+        ctx.drawImage(img, sx, sy, sww, shh, 0, 0, w, h);
+        const data = ctx.getImageData(0, 0, w, h).data;
+        const bins = new Map();
+        for (let i = 0; i < data.length; i += 4) {
+          if (data[i + 3] < 180) continue;
+          const r = data[i];
+          const g = data[i + 1];
+          const b = data[i + 2];
+          const max = Math.max(r, g, b);
+          const min = Math.min(r, g, b);
+          if (min > 238 && max > 245) continue;
+          if (max < 14) continue;
+          const key = (r >> 3) + ',' + (g >> 3) + ',' + (b >> 3);
+          const chroma = max - min;
+          const weight = 1 + chroma * 0.85 + (255 - Math.abs((r + g + b) / 3 - 128)) * 0.08;
+          const prev = bins.get(key);
+          if (prev) prev.w += weight;
+          else bins.set(key, { r, g, b, w: weight });
+        }
+        return [...bins.values()].sort((a, b) => b.w - a.w);
+      } catch {
+        return [];
+      }
+    }
+
+    function savaneVitrineLoadImageForPalette(url) {
+      const u = String(url || '').trim();
+      return new Promise((resolve) => {
+        if (!u || u.startsWith('data:')) {
+          resolve(null);
+          return;
+        }
+        const finish = (img) => {
+          if (!img || !img.naturalWidth) {
+            resolve(null);
+            return;
+          }
+          resolve(savaneVitrineSampleImageElementColors(img));
+        };
+        fetch(u, { mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer' })
+          .then((res) => {
+            if (!res.ok) throw new Error('fetch');
+            return res.blob();
+          })
+          .then((blob) => {
+            const obj = URL.createObjectURL(blob);
+            const img = new Image();
+            img.decoding = 'async';
+            img.onload = () => {
+              const colors = savaneVitrineSampleImageElementColors(img);
+              URL.revokeObjectURL(obj);
+              resolve(colors);
+            };
+            img.onerror = () => {
+              URL.revokeObjectURL(obj);
+              resolve(null);
+            };
+            img.src = obj;
+          })
+          .catch(() => {
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.referrerPolicy = 'no-referrer';
+            img.decoding = 'async';
+            img.onload = () => finish(img);
+            img.onerror = () => resolve(null);
+            img.src = u;
+          });
       });
-      merged.sort((a, b) => b.w - a.w);
-      return merged.slice(0, limit).map((c) => savaneVitrineRgbHex(c.r, c.g, c.b));
     }
 
     function savaneVitrineSampleUrlColors(url) {
-      return new Promise((resolve) => {
-        const u = String(url || '').trim();
-        if (!u || u.startsWith('data:')) {
-          resolve([]);
-          return;
-        }
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        img.decoding = 'async';
-        img.onload = () => {
-          try {
-            const w = 40;
-            const h = 40;
-            const canvas = document.createElement('canvas');
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext('2d');
-            if (!ctx) {
-              resolve([]);
-              return;
-            }
-            ctx.drawImage(img, 0, 0, w, h);
-            const data = ctx.getImageData(0, 0, w, h).data;
-            const bins = new Map();
-            for (let i = 0; i < data.length; i += 4) {
-              if (data[i + 3] < 200) continue;
-              const r = data[i];
-              const g = data[i + 1];
-              const b = data[i + 2];
-              const max = Math.max(r, g, b);
-              const min = Math.min(r, g, b);
-              if (max - min < 6 && max > 210) continue;
-              if (max < 18) continue;
-              const key = (r >> 4) + ',' + (g >> 4) + ',' + (b >> 4);
-              const prev = bins.get(key);
-              const weight = 1 + (max - min);
-              if (prev) prev.w += weight;
-              else bins.set(key, { r, g, b, w: weight });
-            }
-            resolve([...bins.values()].sort((a, b) => b.w - a.w));
-          } catch {
-            resolve([]);
-          }
-        };
-        img.onerror = () => resolve([]);
-        img.src = u;
-      });
+      return savaneVitrineLoadImageForPalette(url).then((list) => list || []);
+    }
+
+    function savaneVitrinePaletteFallbackHexes() {
+      return ['#b8956a', '#6f4f3a', '#e8dcc8', '#8a9aa8'];
     }
 
     function savaneVitrineRenderPaletteColors(item) {
       const palette = document.getElementById('savane-vitrine-expand-palette');
       if (!palette || !item) return;
-      const urls = [savaneVitrineMoodMainUrl, savaneVitrineMoodAmbienteUrl].filter(Boolean);
+      const seenUrl = new Set();
+      const urls = [];
+      const pushUrl = (url) => {
+        const u = String(url || '').trim();
+        if (!u || seenUrl.has(u)) return;
+        seenUrl.add(u);
+        urls.push(u);
+      };
+      pushUrl(savaneVitrineMoodMainUrl);
+      pushUrl(savaneVitrineMoodTextureUrl);
+      pushUrl(savaneVitrineMoodAmbienteUrl);
       Promise.all(urls.map((url) => savaneVitrineSampleUrlColors(url))).then((lists) => {
-        let hexes = savaneVitrineMergePaletteColors(lists, 4);
-        if (hexes.length < 3) hexes = ['#6b6b6b', '#a8a8a8', '#dedede', '#f4f4f4'].slice(0, 4);
+        let hexes = savaneVitrinePickSpreadPaletteColors(lists, 4);
+        const fallbacks = savaneVitrinePaletteFallbackHexes();
+        while (hexes.length < 4 && fallbacks[hexes.length]) hexes.push(fallbacks[hexes.length]);
         palette.innerHTML = hexes
+          .slice(0, 4)
           .map(
             (hex) =>
               '<span class="savane-vitrine-palette-swatch" style="background:' +
@@ -4062,6 +4220,9 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       savaneVitrineExpandBound = true;
       const root = document.getElementById('savane-vitrine-expand');
       if (!root) return;
+      root.querySelector('.savane-vitrine-expand-panel')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+      });
       const applyExpandQty = (cod, v) => {
         if (typeof setQty === 'function') setQty(cod, v);
         savaneVitrineRefreshExpandPanel(savaneVitrineExpandItem);
