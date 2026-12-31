@@ -150,6 +150,7 @@ import {
   applyCatalogVitrineLayoutCfg,
   catalogSkinSupportsVitrine,
 } from '../lib/catalogoVitrineBuild.mjs';
+import { enrichItensVitrinePalettes } from '../lib/vitrinePaletteFromImage.mjs';
 
 const ROOT = process.cwd();
 const args = process.argv.slice(2);
@@ -565,6 +566,21 @@ if (VITRINE_BUILD) {
 }
 
 const VITRINE_SAVANE_TRIM = VITRINE_BUILD && CFG.skin === 'savane';
+
+async function enrichVitrineCatalogPalettesIfNeeded(itens) {
+  if (!VITRINE_BUILD || !itens?.length) return itens;
+  console.error(`Vitrine — paletas de cor (${itens.length} itens, build sharp)…`);
+  const out = await enrichItensVitrinePalettes(itens, {
+    onProgress: (done, total) => {
+      if (total > 0 && (done === total || done % 40 === 0)) {
+        console.error(`  paletas ${done}/${total}`);
+      }
+    },
+  });
+  const withPal = out.filter((i) => i.vitrine_palette?.length).length;
+  console.error(`Paletas geradas: ${withPal} de ${out.length}.`);
+  return out;
+}
 
 const CLASSIF_DIR = CFG.classifDir;
 const OUT_HTML = CFG.outHtml;
@@ -1053,6 +1069,9 @@ function slimItem(item) {
     thumb_card_src: item.thumb_card_src || '',
     vitrine_use_trim: !!item.vitrine_use_trim,
     vitrine_light_face: !!item.vitrine_light_face,
+    vitrine_palette: Array.isArray(item.vitrine_palette)
+      ? item.vitrine_palette.filter((h) => typeof h === 'string' && h.startsWith('#')).slice(0, 4)
+      : [],
     filter_fmt: savaneFormatoKey(formatoCatalogo === '—' ? '' : formatoCatalogo),
     filter_linha: savaneLinhaKey(item),
     filter_material: String(item.subtipo || '').toLowerCase(),
@@ -8800,6 +8819,7 @@ async function mainAsync() {
     } else if (!VITRINE_BUILD) {
       itens = await enrichItensThumbTrim(itens, path.dirname(OUT_DEPLOY_HTML), CFG);
     }
+    itens = await enrichVitrineCatalogPalettesIfNeeded(itens);
     let pdfThumbs = {};
     let pdfThumbsInline = {};
     if (!CFG.skipPdfThumbs) {
@@ -8897,6 +8917,7 @@ async function mainAsync() {
   } else if (!VITRINE_BUILD) {
     itens = await enrichItensThumbTrim(itens, path.dirname(OUT_DEPLOY_HTML), CFG);
   }
+  itens = await enrichVitrineCatalogPalettesIfNeeded(itens);
   let pdfThumbs = {};
   if (!CFG.skipPdfThumbs) {
     console.error('A gerar miniaturas leves para PDF…');
