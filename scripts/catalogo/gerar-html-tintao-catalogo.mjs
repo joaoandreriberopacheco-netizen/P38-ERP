@@ -944,7 +944,7 @@ async function enrichFormigresVitrineRulerThumbTrim(itens, deployDir) {
   );
   const trimMap = await buildThumbTrimFileMap(urls, deployDir, {
     trimFn: trimThumbForVitrineKnockout,
-    cacheKeySuffix: ':vitrine-knockout-v2',
+    cacheKeySuffix: ':vitrine-knockout-v3',
   });
   const out = (itens || []).map((item) => {
     if (!pick(item)) return item;
