@@ -907,27 +907,39 @@ async function enrichSavaneVitrineSelectiveThumbTrim(itens, deployDir) {
   return out;
 }
 
-/** Formigres vitrine — recorte da imgprincipal em réguas (só a peça, sem moldura), como Cejatel. */
-function catalogFormatoIsLongRuler(fmtRaw) {
+/**
+ * Formigres vitrine — recorte da imgprincipal (Sharp trim) quando o JPEG vem quadrado
+ * com margem branca e só a peça no meio. Réguas longas + placas (20×60, 34×60, 60×120…).
+ */
+function catalogFormatoSidesFromRaw(fmtRaw) {
   const m = String(fmtRaw || '')
     .toLowerCase()
     .match(/(\d+(?:[.,]\d+)?)\s*[x×]\s*(\d+(?:[.,]\d+)?)/);
-  if (!m) return false;
+  if (!m) return null;
   const w = parseFloat(m[1].replace(',', '.'));
   const h = parseFloat(m[2].replace(',', '.'));
-  const major = Math.max(w, h);
-  const minor = Math.min(w, h);
-  if (major < 70) return false;
-  return major / minor > 3;
+  if (!w || !h) return null;
+  return { w, h };
+}
+
+function catalogFormatoNeedsFormigresVitrinePrincipalTrim(fmtRaw) {
+  const sides = catalogFormatoSidesFromRaw(fmtRaw);
+  if (!sides) return false;
+  const major = Math.max(sides.w, sides.h);
+  const minor = Math.min(sides.w, sides.h);
+  const ratio = major / minor;
+  if (ratio <= 1.12) return false;
+  if (major >= 70 && ratio > 3) return true;
+  return ratio >= 1.65;
 }
 
 async function enrichFormigresVitrineRulerThumbTrim(itens, deployDir) {
-  const pick = (item) => catalogFormatoIsLongRuler(item?.formato);
+  const pick = (item) => catalogFormatoNeedsFormigresVitrinePrincipalTrim(item?.formato);
   const subset = (itens || []).filter(pick);
   if (!subset.length) return itens;
   const urls = subset.map(firstCatalogImageUrl).filter(Boolean);
   console.error(
-    `Formigres vitrine — recorte régua (${urls.length} fotos, cerâmica solitária como Cejatel)…`,
+    `Formigres vitrine — recorte face principal (${urls.length} fotos, margem branca / placas & réguas)…`,
   );
   const trimMap = await buildThumbTrimFileMap(urls, deployDir);
   const out = (itens || []).map((item) => {
@@ -939,7 +951,7 @@ async function enrichFormigresVitrineRulerThumbTrim(itens, deployDir) {
       : item;
   });
   const n = out.filter((i) => i.vitrine_use_trim).length;
-  console.error(`Formigres vitrine — réguas recortadas: ${n} de ${subset.length}.`);
+  console.error(`Formigres vitrine — faces recortadas: ${n} de ${subset.length}.`);
   return out;
 }
 
