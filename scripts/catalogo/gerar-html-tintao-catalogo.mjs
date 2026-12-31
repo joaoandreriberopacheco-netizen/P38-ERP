@@ -149,6 +149,7 @@ import {
   applyCatalogClassicVitrineLinkCfg,
   applyCatalogVitrineLayoutCfg,
   catalogSkinSupportsVitrine,
+  ensureVitrineDeployVercelJson,
 } from '../lib/catalogoVitrineBuild.mjs';
 import { enrichItensVitrinePalettes } from '../lib/vitrinePaletteFromImage.mjs';
 
