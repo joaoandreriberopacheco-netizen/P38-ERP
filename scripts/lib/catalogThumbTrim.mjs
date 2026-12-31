@@ -63,21 +63,84 @@ export function vitrineImageLooksPaleSmoothRgba(data, width, height, channels) {
   return paleRatio >= 0.48 && meanChroma < 17;
 }
 
-/** Flood a partir das bordas: fundo ligado à moldura (branco/cinza) → alpha 0; sombra e cerâmica ficam. */
-export function knockOutConnectedBackgroundRgba(data, width, height, channels, { tolerance = 34, conservative = false } = {}) {
-  if (channels < 4 || !width || !height) return false;
-  const corners = [
-    0,
-    (width - 1) * channels,
-    (height - 1) * width * channels,
-    ((height - 1) * width + (width - 1)) * channels,
-  ];
-  const bg = [0, 0, 0];
-  for (let c = 0; c < 3; c++) {
-    let sum = 0;
-    for (const o of corners) sum += data[o + c];
-    bg[c] = Math.round(sum / corners.length);
+function sampleEdgeBackgroundRgb(data, width, height, channels) {
+  const rs = [];
+  const gs = [];
+  const bs = [];
+  const push = (x, y) => {
+    const i = (y * width + x) * channels;
+    rs.push(data[i]);
+    gs.push(data[i + 1]);
+    bs.push(data[i + 2]);
+  };
+  for (let x = 0; x < width; x++) {
+    push(x, 0);
+    push(x, height - 1);
   }
+  for (let y = 1; y < height - 1; y++) {
+    push(0, y);
+    push(width - 1, y);
+  }
+  const med = (arr) => {
+    const s = [...arr].sort((a, b) => a - b);
+    return s[Math.floor(s.length / 2)] ?? 255;
+  };
+  return [med(rs), med(gs), med(bs)];
+}
+
+function colorDistRgb(r, g, b, br, bg, bb) {
+  return Math.abs(r - br) + Math.abs(g - bg) + Math.abs(b - bb);
+}
+
+/** Recoloca pixels da cerâmica que o flood tirou por estarem claros junto ao fundo. */
+export function knockOutRestoreProductBleedRgba(data, width, height, channels, bg, { margin = 26 } = {}) {
+  if (channels < 4) return;
+  const w = width;
+  const h = height;
+  const alphaAt = (pi) => data[pi * channels + 3];
+  const idx = (x, y) => y * w + x;
+  for (let pass = 0; pass < 2; pass++) {
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const pi = idx(x, y);
+        if (alphaAt(pi) > 48) continue;
+        const i = pi * channels;
+        const r = data[i];
+        const g = data[i + 1];
+        const b = data[i + 2];
+        const toBg = colorDistRgb(r, g, b, bg[0], bg[1], bg[2]);
+        let restore = false;
+        const neighbors = [
+          [x - 1, y],
+          [x + 1, y],
+          [x, y - 1],
+          [x, y + 1],
+        ];
+        for (const [nx, ny] of neighbors) {
+          if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+          const ni = idx(nx, ny) * channels;
+          if (data[ni + 3] < 200) continue;
+          const nr = data[ni];
+          const ng = data[ni + 1];
+          const nb = data[ni + 2];
+          const toN = colorDistRgb(r, g, b, nr, ng, nb);
+          const nToBg = colorDistRgb(nr, ng, nb, bg[0], bg[1], bg[2]);
+          if (toN + 6 < toBg && nToBg > margin) {
+            restore = true;
+            break;
+          }
+        }
+        if (restore) data[i + 3] = 255;
+      }
+    }
+  }
+}
+
+/** Flood a partir das bordas: só pixels da cor do fundo (amostra na moldura) → alpha 0. */
+export function knockOutConnectedBackgroundRgba(data, width, height, channels, { tolerance = 18, conservative = false } = {}) {
+  if (channels < 4 || !width || !height) return false;
+  const bg = sampleEdgeBackgroundRgb(data, width, height, channels);
+  const tol = conservative ? Math.min(10, tolerance) : tolerance;
 
   const isBackgroundPixel = (i) => {
     const r = data[i];
@@ -85,11 +148,11 @@ export function knockOutConnectedBackgroundRgba(data, width, height, channels, {
     const b = data[i + 2];
     const min = Math.min(r, g, b);
     const max = Math.max(r, g, b);
+    const dist = rgbMaxChannelDist(r, g, b, bg[0], bg[1], bg[2]);
     if (conservative) {
-      return min >= 249 && max - min <= 7;
+      return dist <= tol && min >= 244 && max - min <= 10;
     }
-    if (rgbMaxChannelDist(r, g, b, bg[0], bg[1], bg[2]) <= tolerance) return true;
-    return min >= 228 && max - min <= 14;
+    return dist <= tol;
   };
 
   const visited = new Uint8Array(width * height);
@@ -161,10 +224,14 @@ export async function trimThumbForVitrineKnockout(buf) {
 
     const { data, info } = pipe;
     const { width, height, channels } = info;
+    const bg = sampleEdgeBackgroundRgb(data, width, height, channels);
     const paleSmooth = vitrineImageLooksPaleSmoothRgba(data, width, height, channels);
     knockOutConnectedBackgroundRgba(data, width, height, channels, {
-      tolerance: paleSmooth ? 12 : 34,
+      tolerance: paleSmooth ? 14 : 18,
       conservative: paleSmooth,
+    });
+    knockOutRestoreProductBleedRgba(data, width, height, channels, bg, {
+      margin: paleSmooth ? 18 : 24,
     });
 
     let knocked = await sharp(data, { raw: { width, height, channels } })
