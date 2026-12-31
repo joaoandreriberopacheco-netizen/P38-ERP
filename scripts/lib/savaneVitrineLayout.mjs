@@ -1418,6 +1418,11 @@ export function buildSavaneVitrineCss() {
       --vitrine-film-thumb-h: 34px;
       max-width: min(52vw, 280px);
     }
+    ${s} .savane-vitrine-film-thumb.is-plank-fmt:not(.is-ruler-fmt) {
+      --vitrine-film-thumb-h: 42px;
+      min-width: 30px;
+      max-width: min(32vw, 118px);
+    }
     ${s} .savane-vitrine-film-thumb img {
       width: 100%;
       height: 100%;
@@ -7140,9 +7145,12 @@ export function buildSavaneVitrineClientJs(opts = {}) {
             ? savaneVitrineMoodPieceAspect(item, fmtMeta)
             : '1 / 1';
         const rulerCls = fmtMeta.ruler ? ' is-ruler-fmt' : '';
+        const plankCls =
+          !fmtMeta.ruler && thumbAspect !== '1 / 1' && thumbAspect !== '1/1' ? ' is-plank-fmt' : '';
         parts.push(
           '<button type="button" class="savane-vitrine-film-thumb' +
             rulerCls +
+            plankCls +
             (active ? ' is-active' : '') +
             '" data-idx="' +
             idx +

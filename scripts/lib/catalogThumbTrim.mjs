@@ -194,6 +194,113 @@ export function knockOutConnectedBackgroundRgba(data, width, height, channels, {
   return qTail > 0;
 }
 
+export function catalogFormatoAspectRatioFromRaw(fmtRaw) {
+  const m = String(fmtRaw || '')
+    .toLowerCase()
+    .match(/(\d+(?:[.,]\d+)?)\s*[x×]\s*(\d+(?:[.,]\d+)?)/);
+  if (!m) return 0;
+  const w = parseFloat(m[1].replace(',', '.'));
+  const h = parseFloat(m[2].replace(',', '.'));
+  if (!w || !h) return 0;
+  return Math.max(w, h) / Math.min(w, h);
+}
+
+/** Flood só em placas longas; retângulos “baixos” (33×59, 34×60) só cortam a moldura. */
+export function catalogFormatoAllowsVitrineFloodKnockout(fmtRaw) {
+  const ratio = catalogFormatoAspectRatioFromRaw(fmtRaw);
+  if (ratio <= 1.12) return false;
+  const m = String(fmtRaw || '')
+    .toLowerCase()
+    .match(/(\d+(?:[.,]\d+)?)\s*[x×]\s*(\d+(?:[.,]\d+)?)/);
+  if (!m) return ratio >= 2.08;
+  const w = parseFloat(m[1].replace(',', '.'));
+  const h = parseFloat(m[2].replace(',', '.'));
+  const major = Math.max(w, h);
+  return ratio >= 2.08 || (major >= 70 && ratio > 3);
+}
+
+/** Mármore/desenhos: variação de cor no centro — não fazer flood (come o branco da peça). */
+export function vitrineImageHasRichSurfaceTextureRgba(data, width, height, channels) {
+  if (!data?.length || channels < 3) return false;
+  const x0 = Math.floor(width * 0.2);
+  const x1 = Math.ceil(width * 0.8);
+  const y0 = Math.floor(height * 0.15);
+  const y1 = Math.ceil(height * 0.85);
+  const chromas = [];
+  for (let y = y0; y < y1; y++) {
+    for (let x = x0; x < x1; x++) {
+      const i = (y * width + x) * channels;
+      if (channels > 3 && data[i + 3] < 48) continue;
+      const r = data[i];
+      const g = data[i + 1];
+      const b = data[i + 2];
+      chromas.push(Math.max(r, g, b) - Math.min(r, g, b));
+    }
+  }
+  if (chromas.length < 60) return false;
+  const mean = chromas.reduce((a, c) => a + c, 0) / chromas.length;
+  let varSum = 0;
+  for (const c of chromas) varSum += (c - mean) ** 2;
+  const std = Math.sqrt(varSum / chromas.length);
+  return std >= 17 || mean >= 11.5;
+}
+
+export function vitrineKnockoutInnerHoleRatioRgba(data, width, height, channels) {
+  if (channels < 4) return 0;
+  let xMin = width;
+  let yMin = height;
+  let xMax = 0;
+  let yMax = 0;
+  let hits = 0;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = (y * width + x) * channels;
+      if (data[i + 3] < 72) continue;
+      hits += 1;
+      if (x < xMin) xMin = x;
+      if (y < yMin) yMin = y;
+      if (x > xMax) xMax = x;
+      if (y > yMax) yMax = y;
+    }
+  }
+  if (hits < 40) return 0;
+  let holes = 0;
+  const area = (xMax - xMin + 1) * (yMax - yMin + 1);
+  for (let y = yMin; y <= yMax; y++) {
+    for (let x = xMin; x <= xMax; x++) {
+      const i = (y * width + x) * channels;
+      if (data[i + 3] < 72) holes += 1;
+    }
+  }
+  return holes / Math.max(1, area);
+}
+
+function vitrineOpaqueFillRgba(data, width, height, channels) {
+  if (channels < 4) return;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = (y * width + x) * channels;
+      data[i + 3] = 255;
+    }
+  }
+}
+
+async function vitrineExportTrimWebp(pngBuf) {
+  const metaOut = await sharp(pngBuf).metadata();
+  if (!metaOut.width || !metaOut.height || metaOut.width < 8) return null;
+  return sharp(pngBuf)
+    .resize(480, 480, { fit: 'inside', withoutEnlargement: true })
+    .extend({
+      top: 8,
+      bottom: 8,
+      left: 8,
+      right: 8,
+      background: { r: 0, g: 0, b: 0, alpha: 0 },
+    })
+    .webp({ quality: 90, alphaQuality: 100 })
+    .toBuffer();
+}
+
 async function sharpBorderTrimPng(buf) {
   const metaIn = await sharp(buf).metadata();
   for (const threshold of [36, 28, 20, 14]) {
@@ -211,47 +318,46 @@ async function sharpBorderTrimPng(buf) {
   return sharp(buf).rotate().png().toBuffer();
 }
 
-/** Vitrine Formigres/Cejatel: tira moldura branca e fundo ligado; mantém sombra de estúdio na peça. */
-export async function trimThumbForVitrineKnockout(buf) {
+/** Vitrine Formigres: moldura + flood opcional (só placas longas / sem desenho). */
+export async function trimThumbForVitrineKnockout(buf, { formato } = {}) {
   if (!buf?.length) return null;
   try {
     let pipe = await sharpBorderTrimPng(buf);
-    pipe = await sharp(pipe)
+    const rawBuf = await sharp(pipe)
       .resize(1000, 1000, { fit: 'inside', withoutEnlargement: true })
       .ensureAlpha()
       .raw()
       .toBuffer({ resolveWithObject: true });
 
-    const { data, info } = pipe;
+    const { data, info } = rawBuf;
     const { width, height, channels } = info;
+    const beforeFlood = new Uint8Array(data);
     const bg = sampleEdgeBackgroundRgb(data, width, height, channels);
     const paleSmooth = vitrineImageLooksPaleSmoothRgba(data, width, height, channels);
-    knockOutConnectedBackgroundRgba(data, width, height, channels, {
-      tolerance: paleSmooth ? 14 : 18,
-      conservative: paleSmooth,
-    });
-    knockOutRestoreProductBleedRgba(data, width, height, channels, bg, {
-      margin: paleSmooth ? 18 : 24,
-    });
+    const richTexture = vitrineImageHasRichSurfaceTextureRgba(data, width, height, channels);
+    const allowFlood = catalogFormatoAllowsVitrineFloodKnockout(formato);
+    const tryFlood = allowFlood && !richTexture;
 
-    let knocked = await sharp(data, { raw: { width, height, channels } })
-      .png()
-      .toBuffer();
+    if (tryFlood) {
+      knockOutConnectedBackgroundRgba(data, width, height, channels, {
+        tolerance: paleSmooth ? 12 : 16,
+        conservative: paleSmooth,
+      });
+      knockOutRestoreProductBleedRgba(data, width, height, channels, bg, {
+        margin: paleSmooth ? 18 : 24,
+      });
+      const holeRatio = vitrineKnockoutInnerHoleRatioRgba(data, width, height, channels);
+      if (holeRatio > 0.028) {
+        data.set(beforeFlood);
+        vitrineOpaqueFillRgba(data, width, height, channels);
+      }
+    } else {
+      vitrineOpaqueFillRgba(data, width, height, channels);
+    }
+
+    let knocked = await sharp(data, { raw: { width, height, channels } }).png().toBuffer();
     knocked = await sharp(knocked).trim().png().toBuffer();
-    const metaOut = await sharp(knocked).metadata();
-    if (!metaOut.width || !metaOut.height || metaOut.width < 8) return null;
-
-    return sharp(knocked)
-      .resize(480, 480, { fit: 'inside', withoutEnlargement: true })
-      .extend({
-        top: 8,
-        bottom: 8,
-        left: 8,
-        right: 8,
-        background: { r: 0, g: 0, b: 0, alpha: 0 },
-      })
-      .webp({ quality: 90, alphaQuality: 100 })
-      .toBuffer();
+    return vitrineExportTrimWebp(knocked);
   } catch {
     return null;
   }
@@ -301,7 +407,11 @@ export async function trimThumbForCardShadow(buf) {
 /**
  * Gera ficheiros em `deployDir/thumb-trim/` e devolve mapa url → caminho relativo (ex. thumb-trim/abc.webp).
  */
-export async function buildThumbTrimFileMap(urls, deployDir, { onProgress, trimFn, cacheKeySuffix = '' } = {}) {
+export async function buildThumbTrimFileMap(
+  urls,
+  deployDir,
+  { onProgress, trimFn, cacheKeySuffix = '', urlMeta = null } = {},
+) {
   const list = [...new Set((urls || []).filter(Boolean))];
   const processTrim = trimFn || trimThumbForCardShadow;
   const trimDir = path.join(deployDir, 'thumb-trim');
@@ -323,7 +433,8 @@ export async function buildThumbTrimFileMap(urls, deployDir, { onProgress, trimF
         continue;
       }
       const buf = await fetchCatalogImageBuffer(url);
-      const out = buf ? await processTrim(buf) : null;
+      const meta = urlMeta && typeof urlMeta === 'object' ? urlMeta[url] : undefined;
+      const out = buf ? await processTrim(buf, meta) : null;
       if (out) {
         fs.writeFileSync(abs, out);
         map[url] = rel;
