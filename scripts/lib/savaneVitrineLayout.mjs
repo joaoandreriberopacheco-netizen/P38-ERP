@@ -1453,7 +1453,7 @@ export function buildSavaneVitrineCss() {
     }
     ${s} .savane-vitrine-grid-card {
       content-visibility: auto;
-      contain-intrinsic-size: auto 280px;
+      contain-intrinsic-size: auto 220px;
     }
     ${s} .savane-vitrine-grid-card:active {
       transform: scale(0.99);
@@ -1468,11 +1468,14 @@ export function buildSavaneVitrineCss() {
       flex: 0 0 auto;
       padding: 0;
       box-sizing: border-box;
-      background: #f5f5f3;
+      background: #f0f0ee;
       display: block;
       overflow: hidden;
       position: relative;
-      aspect-ratio: 3 / 4;
+      aspect-ratio: var(--grid-feed-aspect, 3 / 4);
+    }
+    ${s} .savane-vitrine-grid-card-thumb.is-grid-feed-square {
+      aspect-ratio: 1 / 1;
     }
     html.savane-vitrine-desktop-ui ${s} .savane-vitrine-grid-card-thumb img {
       transition: opacity 0.22s ease;
@@ -1480,13 +1483,16 @@ export function buildSavaneVitrineCss() {
     ${s} .savane-vitrine-grid-card-thumb .savane-vitrine-grid-photo-frame {
       position: absolute;
       inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      display: block;
       width: 100%;
       height: 100%;
       margin: 0;
       padding: 0;
+    }
+    ${s} .savane-vitrine-grid-card-thumb.is-thumb-window-lit .savane-vitrine-grid-photo-frame {
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     ${s} .savane-vitrine-grid-sentinel {
       grid-column: 1 / -1;
@@ -3135,9 +3141,19 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         else if (maxH < Math.round(maxW * 0.35)) maxH = Math.round(maxW * 0.55);
         return { w: maxW, h: maxH, square: false, feed: true };
       }
-      if (maxH < 56 && maxW > 0 && desk) maxH = Math.round((maxW * 4) / 3);
+      if (desk && thumb) {
+        const aspectH = savaneVitrineGridThumbAspectHeight(thumb, maxW);
+        if (aspectH > 0) maxH = Math.max(maxH, aspectH);
+        else if (maxH < 56 && maxW > 0) maxH = Math.round((maxW * 4) / 3);
+        if (thumb.classList.contains('is-grid-feed-square')) {
+          maxH = maxW;
+          return { w: maxW, h: maxH, square: true, feed: false };
+        }
+      } else if (maxH < 56 && maxW > 0 && desk) {
+        maxH = Math.round((maxW * 4) / 3);
+      }
       if (!desk) {
-        const pad = 14;
+        const pad = 8;
         maxW = Math.max(40, maxW - pad);
         maxH = 128;
       }
@@ -3396,6 +3412,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         forceTurn: turn,
         box,
         preferLandscape: !squareSlot,
+        allowUpscale: true,
       });
       host.classList.add('is-thumb-window-lit');
     }
