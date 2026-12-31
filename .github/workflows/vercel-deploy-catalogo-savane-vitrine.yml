@@ -13,6 +13,8 @@ on:
     paths:
       - 'deploy/catalogo-savane-vitrine/**'
       - 'scripts/lib/savaneVitrineLayout.mjs'
+      - 'scripts/lib/savaneVitrineFormatMeta.mjs'
+      - 'scripts/lib/catalogoVitrineBuild.mjs'
       - '.github/workflows/vercel-deploy-catalogo-savane-vitrine.yml'
 
 jobs:
