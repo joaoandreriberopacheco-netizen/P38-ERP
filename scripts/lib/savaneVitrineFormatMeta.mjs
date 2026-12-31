@@ -90,6 +90,19 @@ export function vitrineFormatAspectMeta(fmtRaw = '') {
     minor <= 12.5 ||
     (ratio >= 2 && minor <= 14.5) ||
     (ratio >= 2.5 && major < 70);
+  const isPortraitTile = h > w * 1.06 && ratio >= 1.35 && ratio <= 3.2 && major < 120;
+  if (isPortraitTile && !isSlimFill) {
+    return {
+      aspect: aspectCssFromSides(w, h),
+      ruler: false,
+      square: false,
+      slimFill: false,
+      slimBar: true,
+      ratio,
+      major,
+      minor,
+    };
+  }
   if (isSlimFill) {
     if (slimStageKind({ ratio, major }) === 'bar') {
       return {
