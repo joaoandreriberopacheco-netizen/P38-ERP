@@ -942,18 +942,9 @@ async function enrichFormigresVitrineRulerThumbTrim(itens, deployDir) {
   console.error(
     `Formigres vitrine — knockout fundo branco (${urls.length} fotos, placas & réguas)…`,
   );
-  const urlMeta = Object.fromEntries(
-    subset
-      .map((item) => {
-        const u = firstCatalogImageUrl(item);
-        return u ? [u, { formato: item.formato }] : null;
-      })
-      .filter(Boolean),
-  );
   const trimMap = await buildThumbTrimFileMap(urls, deployDir, {
     trimFn: trimThumbForVitrineKnockout,
-    cacheKeySuffix: ':vitrine-knockout-v4',
-    urlMeta,
+    cacheKeySuffix: ':vitrine-knockout-v2',
   });
   const out = (itens || []).map((item) => {
     if (!pick(item)) return item;
