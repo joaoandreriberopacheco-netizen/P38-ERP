@@ -878,14 +878,49 @@ export function buildSavaneFilterClientJs(meta, copy) {
       savaneFilterUpdateSidebarSummary();
       applySearch(document.getElementById('search')?.value || '');
     }
+    function savaneClassicScrollToFormato(fmtKey) {
+      if (!fmtKey) return;
+      if (typeof SAVANE_VITRINE_LAYOUT === 'undefined' || !SAVANE_VITRINE_LAYOUT) return;
+      if (typeof savaneVitrineGetUiMode === 'function' && savaneVitrineGetUiMode() !== 'classic') return;
+      const scroll = () => {
+        const cat = document.getElementById('catalogo');
+        if (!cat) return;
+        const want = String(fmtKey);
+        const rows = cat.querySelectorAll('.model-row:not(.hidden)');
+        let target = null;
+        for (const row of rows) {
+          const rf = row.getAttribute('data-savane-formato') || row.getAttribute('data-filter-fmt') || '';
+          if (rf === want) {
+            target = row;
+            break;
+          }
+        }
+        if (!target) return;
+        let node = target.parentElement;
+        while (node && node !== cat) {
+          if (node.tagName === 'DETAILS' && node.classList.contains('acc')) node.open = true;
+          node = node.parentElement;
+        }
+        const root = document.documentElement;
+        const insetRaw =
+          root.style.getPropertyValue('--savane-classic-head-inset') ||
+          getComputedStyle(root).getPropertyValue('--savane-masthead-h');
+        const inset = Math.max(48, parseInt(String(insetRaw).trim(), 10) || 58);
+        const top = target.getBoundingClientRect().top + window.scrollY - inset - 6;
+        window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+      };
+      requestAnimationFrame(() => requestAnimationFrame(scroll));
+    }
     function savaneFilterToggleTag(group, id) {
       const set = savaneFilterActiveSet(group);
+      const added = !set.has(id);
       if (set.has(id)) set.delete(id);
       else set.add(id);
       savaneFilterSyncPanelUi(group);
       savaneFilterUpdateRailState();
       savaneFilterUpdateSidebarSummary();
       applySearch(document.getElementById('search')?.value || '');
+      if (group === 'formato' && added) savaneClassicScrollToFormato(id);
     }
     function initSavaneFilters() {
       if (!b2bFacetFiltersEnabled() || !SAVANE_FILTER_META) return;
