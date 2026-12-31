@@ -5753,6 +5753,29 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       return true;
     }
 
+    function savaneVitrineGabriellaUrlLooksStudioFace(url) {
+      const base = String(url || '').split('/').pop()?.toLowerCase() || '';
+      if (!base) return false;
+      if (/ambiente/.test(base)) return false;
+      if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\./.test(base)) return false;
+      return true;
+    }
+
+    /** Gabriella: cenas WP (UUID, etc.) vêm como tipo face — vão para o slot ambiente, não aos thumbs. */
+    function savaneVitrineGabriellaSceneFaceMarkedAsAmbiente(item, imOrUrl) {
+      if (typeof CATALOG_SKIN === 'undefined' || CATALOG_SKIN !== 'gabriela' || !item) return false;
+      const im =
+        imOrUrl && typeof imOrUrl === 'object'
+          ? imOrUrl
+          : { url: imOrUrl, tipo: '' };
+      const u = String(im?.url || '').trim();
+      if (!u || im.tipo === 'ambiente' || savaneVitrineUrlIsAmbiente(u)) return false;
+      if (im.tipo === 'principal' && savaneVitrineGabriellaUrlLooksStudioFace(u)) return false;
+      if (im.tipo === 'face' && !savaneVitrineGabriellaUrlLooksStudioFace(u)) return true;
+      if (im.tipo === 'face' || im.tipo === 'principal') return !savaneVitrineGabriellaUrlLooksStudioFace(u);
+      return false;
+    }
+
     function savaneVitrineUrlIsAmbiente(url) {
       const u = String(url || '').toLowerCase();
       if (!u) return false;
@@ -5783,6 +5806,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       const u = String(im?.url || '').trim();
       if (!u) return false;
       if (im.tipo === 'ambiente' || savaneVitrineUrlIsAmbiente(u)) return true;
+      if (savaneVitrineGabriellaSceneFaceMarkedAsAmbiente(item, im)) return true;
       return savaneVitrineCejatelSceneFaceMarkedAsAmbiente(item, im);
     }
 
@@ -5797,6 +5821,10 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       if (u.includes('-site-')) score += 100;
       if (u.includes('-f1-') || u.includes('f1-') || /imgf\d+/i.test(u)) score += 40;
       if (u.includes('-baixa-')) score += 25;
+      if (u.includes('gabcer.com.br')) {
+        if (/-\d+x\d+\.(jpe?g|png|webp|gif)$/.test(u)) score -= 220;
+        else score += 35;
+      }
       if (savaneVitrineUrlIsAmbiente(u)) score -= 500;
       else if (u.includes('/ambients/')) score -= 80;
       if (u.includes('thumb-trim/')) score += 180;
