@@ -42,4 +42,22 @@ Cria o projeto na Vercel (se faltar) e faz deploy produção de todas as pastas 
 
 URLs públicas (override): variáveis `CATALOGO_*_VITRINE_PUBLIC_URL` em `scripts/lib/catalogoVitrineBuild.mjs`.
 
+## Grok Build (hosting alternativo)
+
+Quando a Vercel não publica (quota, projeto em falta, etc.), cada pasta `deploy/catalogo-*-vitrine` pode ir para o **Grok Build** com `publish-app` (mesmo fluxo da Cejatel vitrine).
+
+| Pasta deploy | Slug da app | URL (após publicar) |
+|--------------|-------------|---------------------|
+| `deploy/catalogo-cejatel-vitrine` | `catalogo-cejatel-vitrine` | `https://catalogo-cejatel-vitrine.apps.grok.bot/` |
+| `deploy/catalogo-savane-vitrine` | `catalogo-savane-vitrine` | `https://catalogo-savane-vitrine.apps.grok.bot/` |
+| `deploy/catalogo-alfagres-vitrine` | `catalogo-alfagres-vitrine` | `https://catalogo-alfagres-vitrine.apps.grok.bot/` |
+| `deploy/catalogo-formigres-vitrine` | `catalogo-formigres-vitrine` | `https://catalogo-formigres-vitrine.apps.grok.bot/` |
+| `deploy/catalogo-gabriella-vitrine` | `catalogo-gabriella-vitrine` | `https://catalogo-gabriella-vitrine.apps.grok.bot/` |
+| `deploy/catalogo-carmelo-fior-vitrine` | `catalogo-carmelo-fior-vitrine` | `https://catalogo-carmelo-fior-vitrine.apps.grok.bot/` (hub) · `…/marcas/{slug}/` |
+| `deploy/catalogo-rocha-vitrine` | `catalogo-rocha-vitrine` | `https://catalogo-rocha-vitrine.apps.grok.bot/` |
+
+Visibilidade recomendada: **privado** (login Grok Build), igual ao catálogo B2B. A Cejatel vitrine pode ter **auto-republish** ligado nas definições da app.
+
+Regenerar HTML antes de publicar: `npm run catalogo:html-todos-vitrine` (ou por marca). Commit + push na `main`.
+
 Na **vitrine** (ex.: `catalogo-savane-vitrine-p38`), o FAB no cabeçalho alterna três modos na **mesma URL**: **vitrine** (carrossel), **galeria** (grelha) e **detalhes** (lista acordeão — o mesmo conteúdo que o HTML clássico em `catalogo-savane-p38`). No deploy só-clássico, o link **Modo vitrine** abre a vitrine.
