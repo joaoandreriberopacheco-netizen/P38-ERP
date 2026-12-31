@@ -66,12 +66,18 @@ async function main() {
   let ambientFilled = 0;
   if (!skipAmbientEnrich && raw.length) {
     process.stderr.write('\nSavane: a completar fotos de ambiente (show)…\n');
-    const enriched = await enrichSavaneProdutosAmbients(raw, {
-      onProgress: (n, total) => process.stderr.write(`  ambiente ${n}/${total}\r`),
-    });
-    raw = enriched.produtos;
-    ambientFilled = enriched.filled;
-    process.stderr.write(`\n  ambientes novos: ${ambientFilled}\n`);
+    try {
+      const enriched = await enrichSavaneProdutosAmbients(raw, {
+        onProgress: (n, total) => process.stderr.write(`  ambiente ${n}/${total}\r`),
+      });
+      raw = enriched.produtos;
+      ambientFilled = enriched.filled;
+      process.stderr.write(`\n  ambientes novos: ${ambientFilled}\n`);
+    } catch (err) {
+      process.stderr.write(
+        `\nSavane: enrich ambiente interrompido (${err?.message || err}); a gravar snapshot da listagem.\n`,
+      );
+    }
   }
 
   const snapshot = buildSnapshot(raw);
