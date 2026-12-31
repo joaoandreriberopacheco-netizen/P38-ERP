@@ -6071,9 +6071,12 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     }
     function getGaleriaSortRank(im) {
       const t = String(im?.tipo || '').toLowerCase();
+      const u = String(im?.url || '');
+      if (t === 'ambiente' || catalogUrlLooksAmbiente(u)) return 100;
       if (t === 'principal') return 0;
-      if (t === 'ambiente' || catalogUrlLooksAmbiente(im?.url)) return 1;
-      return 2;
+      if (t === 'face' || t === 'detalhe' || t === 'piso' || t === 'showcase' || t === 'aplicacao') return 10;
+      if (!catalogUrlLooksAmbiente(u)) return 10;
+      return 50;
     }
     function getGaleria(item) {
       const imgs = Array.isArray(item.imagens) ? item.imagens.filter((i) => i && i.url) : [];
@@ -6086,6 +6089,38 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         });
       }
       return item.imagem_url ? [{ url: item.imagem_url, tipo: 'principal' }] : [];
+    }
+    function galeriaUrlKey(url) {
+      const raw = String(url || '').trim();
+      if (!raw) return '';
+      try {
+        return new URL(raw, location.href).pathname;
+      } catch {
+        return raw.split('?')[0].split('#')[0];
+      }
+    }
+    function galeriaIndexForUrl(imagens, urlHint) {
+      if (!Array.isArray(imagens) || !imagens.length) return -1;
+      const key = galeriaUrlKey(urlHint);
+      if (!key) return -1;
+      return imagens.findIndex((im) => galeriaUrlKey(im?.url) === key);
+    }
+    function galeriaOpenIndexForItem(item, imagens, urlHint) {
+      const gal = imagens?.length ? imagens : item ? getGaleria(item) : [];
+      if (!gal.length) return 0;
+      if (urlHint) {
+        const byHint = galeriaIndexForUrl(gal, urlHint);
+        if (byHint >= 0) return byHint;
+      }
+      if (item && typeof catalogExhibitImageForItem === 'function') {
+        const exhibit = catalogExhibitImageForItem(item, gal[0]?.url || item.imagem_url || '');
+        const byExhibit = galeriaIndexForUrl(gal, exhibit);
+        if (byExhibit >= 0) return byExhibit;
+      }
+      const nonAmb = gal.findIndex(
+        (im) => im && im.tipo !== 'ambiente' && !catalogUrlLooksAmbiente(im.url),
+      );
+      return nonAmb >= 0 ? nonAmb : 0;
     }
     function gemeasSearchText(item) {
       if (!item.gemeas || !item.gemeas.length) return '';
@@ -8649,17 +8684,21 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       ).join('');
     }
 
-    function openGaleria(imagens, title, loadingMore, produtoUrl, contextItem) {
+    function openGaleria(imagens, title, loadingMore, produtoUrl, contextItem, startIndex) {
       galeriaItem = contextItem || null;
       galeriaAtual = imagens.length ? imagens : [];
-      galeriaIdx = 0;
+      const idx =
+        Number.isFinite(startIndex) && startIndex >= 0
+          ? Math.min(startIndex, Math.max(0, galeriaAtual.length - 1))
+          : galeriaOpenIndexForItem(contextItem, galeriaAtual, '');
+      galeriaIdx = idx;
       lbTitle.textContent = title || 'Modelo';
       if (loadingMore) {
         lbMeta.textContent = 'A carregar mais fotos…';
         lbMeta.classList.add('loading');
       }
       syncLightboxFabricanteLink(produtoUrl);
-      renderGaleriaIdx(0);
+      renderGaleriaIdx(idx);
       syncLightboxThumbShadow();
       lb.classList.add('open');
       syncBodyScrollLock();
@@ -8744,7 +8783,12 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const title = btn.dataset.title || 'Modelo';
       const item = itemsByCode.get(String(btn.dataset.cod || ''));
       const imagens = item ? getGaleria(item) : [];
-      openGaleria(imagens, title, false, resolveFabricanteProdutoUrl(item), item);
+      const thumbSrc =
+        btn.querySelector('img')?.getAttribute('src') ||
+        btn.querySelector('img')?.currentSrc ||
+        '';
+      const startIdx = galeriaOpenIndexForItem(item, imagens, thumbSrc);
+      openGaleria(imagens, title, false, resolveFabricanteProdutoUrl(item), item, startIdx);
     }
 
     btnPrev.addEventListener('click', () => renderGaleriaIdx(galeriaIdx - 1));
