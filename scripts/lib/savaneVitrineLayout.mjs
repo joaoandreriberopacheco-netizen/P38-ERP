@@ -879,7 +879,7 @@ export function buildSavaneVitrineCss() {
       width: min(74vw, 292px);
       max-height: min(44dvh, 340px);
     }
-    ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-slide.is-center .savane-vitrine-slide-inner:not(.is-ruler) {
+    ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-slide.is-center .savane-vitrine-slide-inner:not(.is-ruler):not(.is-mobile-bare-stage) {
       width: min(94vw, 440px);
       max-height: min(58dvh, 520px);
     }
@@ -1857,7 +1857,7 @@ export function buildSavaneVitrineCss() {
       width: min(36vw, 300px) !important;
       max-height: min(16dvh, 132px) !important;
     }
-    ${s} .savane-vitrine-stage.is-flat-carousel .savane-vitrine-slide.is-center .savane-vitrine-slide-inner:not(.is-ruler):not(.is-square):not(.is-slim-fill) {
+    ${s} .savane-vitrine-stage.is-flat-carousel .savane-vitrine-slide.is-center .savane-vitrine-slide-inner:not(.is-ruler):not(.is-square):not(.is-slim-fill):not(.is-mobile-bare-stage) {
       width: min(30vw, 340px) !important;
       height: auto !important;
       max-height: min(50dvh, 440px) !important;
@@ -3956,6 +3956,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
 
     function savaneVitrinePhotoWantsTurnForFormat(fmtRaw, nw, nh) {
       if (!nw || !nh) return false;
+      if (savaneVitrineFormatAspectMeta(fmtRaw).ruler) return false;
       const sides = savaneVitrineFormatoSidesFromItem(fmtRaw);
       if (!sides) return false;
       const fmtPortrait = sides.h > sides.w * 1.04;
@@ -3998,6 +3999,17 @@ export function buildSavaneVitrineClientJs(opts = {}) {
 
     function savaneVitrineLandscapeTurnForExhibit(fmtRaw, nw, nh) {
       return savaneVitrineFactoryImageWantsLandscapeTurn(fmtRaw, nw, nh);
+    }
+
+    /** Réguas: JPEG já largo (peça deitada no ficheiro) → não rodar; retrato fino → regra antiga. */
+    function savaneVitrineRulerLandscapeTurn(nw, nh, boxW, boxH) {
+      if (!nw || !nh) return false;
+      if (nw > nh * 1.12) return false;
+      const bw = Math.max(1, boxW || 1);
+      const bh = Math.max(1, boxH || 1);
+      const upright = savaneVitrineContainArea(bw, bh, nw, nh);
+      const rotated = savaneVitrineContainArea(bw, bh, nh, nw);
+      return rotated > upright * 1.008 || nh >= nw * 0.94;
     }
 
     function savaneVitrineMobilePlankBoxAspect(fmtMeta, fmtRaw) {
@@ -5047,6 +5059,8 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         const scale0 = Math.min(box.w / nw, box.h / nh);
         const scale90 = Math.min(box.w / nh, box.h / nw);
         turn = scale90 > scale0 * 1.008;
+      } else if (meta?.ruler) {
+        turn = savaneVitrineRulerLandscapeTurn(nw, nh, box.w, box.h);
       } else {
         turn = savaneVitrineLandscapeTurnForExhibit(fmtKey, nw, nh);
         if (!turn) {
@@ -5102,8 +5116,13 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         if (!onFilmThumb) host.style.setProperty('--vitrine-fmt-aspect', meta.aspect);
         const upright = savaneVitrineContainArea(1, 1, nw, nh);
         const rotated = savaneVitrineContainArea(1, 1, nh, nw);
-        let preferTurn = rotated > upright * 1.008 || nh >= nw * 0.94;
-        if (!preferTurn) preferTurn = savaneVitrineLandscapeTurnForExhibit(fmtKey, nw, nh);
+        const exhibitBox = savaneVitrineThumbBoxForHost(host);
+        const preferTurn = savaneVitrineRulerLandscapeTurn(
+          nw,
+          nh,
+          exhibitBox.w,
+          exhibitBox.h,
+        );
         savaneVitrineApplyExhibitFit(img, host, { forceTurn: preferTurn });
         host.classList.add('is-thumb-window-lit');
         return;
