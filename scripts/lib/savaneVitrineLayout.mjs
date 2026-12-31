@@ -2074,10 +2074,29 @@ export function buildSavaneVitrineCss() {
       width: 100%;
       justify-self: stretch;
     }
+    ${s} .savane-vitrine-mood-grid.is-plank-wide {
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.78fr);
+    }
+    ${s} .savane-vitrine-mood-grid.is-plank-wide .savane-vitrine-mood-slot.is-piece {
+      aspect-ratio: var(--mood-fmt-aspect, 3 / 1);
+      max-height: min(36dvh, 240px);
+      min-height: 100px;
+    }
+    ${s} .savane-vitrine-mood-grid.is-plank-wide .savane-vitrine-mood-slot.is-ambiente {
+      min-height: 84px;
+      max-height: min(32dvh, 210px);
+    }
     ${s} .savane-vitrine-mood-slot.is-piece img {
       object-fit: contain;
       object-position: center;
       background: #f7f7f7;
+    }
+    ${s} .savane-vitrine-mood-slot.is-piece.is-turned img {
+      transform: rotate(90deg);
+      width: auto;
+      height: auto;
+      max-width: 88%;
+      max-height: 88%;
     }
     ${s} .savane-vitrine-mood-slot.is-ambiente {
       grid-column: 2;
@@ -3996,9 +4015,71 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       return ['#b8956a', '#6f4f3a', '#e8dcc8', '#8a9aa8'];
     }
 
+    function savaneVitrinePaintPaletteSwatches(palette, hexes) {
+      if (!palette) return;
+      palette.innerHTML = (hexes || [])
+        .slice(0, 4)
+        .map(
+          (hex) =>
+            '<span class="savane-vitrine-palette-swatch" style="background:' +
+            esc(hex) +
+            '" title="' +
+            esc(hex) +
+            '" aria-hidden="true"></span>',
+        )
+        .join('');
+    }
+
+    function savaneVitrineItemPaletteHexes(item) {
+      const baked = item?.vitrine_palette;
+      if (Array.isArray(baked) && baked.length >= 2) {
+        return baked.filter((h) => typeof h === 'string' && /^#[0-9a-f]{6}$/i.test(h)).slice(0, 4);
+      }
+      return [];
+    }
+
+    function savaneVitrineMoodPieceAspect(item, fmtMeta) {
+      if (!fmtMeta || !item) return fmtMeta?.aspect || '3 / 4';
+      const fmtKey = item.filter_fmt || item.formato || '';
+      const sides = savaneVitrineFormatoSidesFromItem(fmtKey);
+      if (!sides) return fmtMeta.aspect || '3 / 4';
+      if (fmtMeta.slimFill || fmtMeta.slimBar || fmtMeta.ruler) {
+        const major = Math.max(sides.w, sides.h);
+        const minor = Math.min(sides.w, sides.h);
+        return major + ' / ' + minor;
+      }
+      return fmtMeta.aspect || '3 / 4';
+    }
+
+    function savaneVitrineMoodIsPlankWide(fmtMeta) {
+      return !!(fmtMeta && (fmtMeta.slimFill || fmtMeta.slimBar || fmtMeta.ruler));
+    }
+
+    function savaneVitrineSyncMoodPieceTurn(pieceSlot, fmtKey) {
+      if (!pieceSlot) return;
+      const img = pieceSlot.querySelector('img');
+      if (!img) return;
+      const apply = () => {
+        const nw = img.naturalWidth;
+        const nh = img.naturalHeight;
+        if (!nw || !nh) return;
+        pieceSlot.classList.toggle(
+          'is-turned',
+          savaneVitrinePhotoWantsTurnForFormat(fmtKey, nw, nh),
+        );
+      };
+      if (img.complete) apply();
+      else img.addEventListener('load', apply, { once: true });
+    }
+
     function savaneVitrineRenderPaletteColors(item) {
       const palette = document.getElementById('savane-vitrine-expand-palette');
       if (!palette || !item) return;
+      const baked = savaneVitrineItemPaletteHexes(item);
+      if (baked.length >= 2) {
+        savaneVitrinePaintPaletteSwatches(palette, baked);
+        return;
+      }
       const seenUrl = new Set();
       const urls = [];
       const pushUrl = (url) => {
@@ -4014,17 +4095,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         let hexes = savaneVitrinePickSpreadPaletteColors(lists, 4);
         const fallbacks = savaneVitrinePaletteFallbackHexes();
         while (hexes.length < 4 && fallbacks[hexes.length]) hexes.push(fallbacks[hexes.length]);
-        palette.innerHTML = hexes
-          .slice(0, 4)
-          .map(
-            (hex) =>
-              '<span class="savane-vitrine-palette-swatch" style="background:' +
-              esc(hex) +
-              '" title="' +
-              esc(hex) +
-              '" aria-hidden="true"></span>',
-          )
-          .join('');
+        savaneVitrinePaintPaletteSwatches(palette, hexes);
       });
     }
 
@@ -4075,12 +4146,15 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       }
       const fmtKey = item.filter_fmt || item.formato || '';
       const fmtMeta = fmtKey ? savaneVitrineFormatAspectMeta(fmtKey) : null;
-      const aspect = fmtMeta?.aspect || '3 / 4';
+      const aspect = savaneVitrineMoodPieceAspect(item, fmtMeta);
+      const plankWide = savaneVitrineMoodIsPlankWide(fmtMeta);
       const thumbs = faceUrls.length ? faceUrls : [main];
       board.hidden = false;
       stage?.classList.add('has-moodboard');
       board.innerHTML =
-        '<div class="savane-vitrine-mood-grid" style="--mood-fmt-aspect:' +
+        '<div class="savane-vitrine-mood-grid' +
+        (plankWide ? ' is-plank-wide' : '') +
+        '" style="--mood-fmt-aspect:' +
         aspect +
         '">' +
         '<div class="savane-vitrine-mood-slot is-piece" data-slot="piece">' +
@@ -4111,6 +4185,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
           )
           .join('') +
         '</div></div>';
+      savaneVitrineSyncMoodPieceTurn(board.querySelector('.savane-vitrine-mood-slot.is-piece'), fmtKey);
       savaneVitrineRenderPaletteColors(item);
     }
 
