@@ -3351,6 +3351,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       if (savaneVitrineUiMode === 'grid') savaneVitrineSyncGridMobileFeedChrome();
     }
     let savaneVitrineDockPaintIdx = -1;
+    let savaneVitrineFilmstripPaintIdx = -1;
     let savaneVitrineDockBound = false;
     let savaneVitrineExpandBound = false;
     let savaneVitrineExpandItem = null;
@@ -4539,27 +4540,14 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       });
     }
 
-    function savaneVitrineTryOpenGaleriaFromCenterTap(target, dx, dy) {
+    function savaneVitrineTryOpenExpandFromCenterTap(target, dx, dy) {
       if (Math.abs(dx) > 10 || Math.abs(dy) > 10) return false;
       if (!target?.closest?.('.savane-vitrine-slide.is-center')) return false;
       const stage = document.getElementById('savane-vitrine-stage');
       if (stage?.classList.contains('is-format-roll')) return false;
       const item = savaneVitrineVisible[savaneVitrineFocusIdx];
-      if (!item || typeof openGaleria !== 'function') return false;
-      const imagens = typeof getGaleria === 'function' ? getGaleria(item) : [];
-      const face = savaneVitrineStageImageForItem(item);
-      const startIdx =
-        typeof galeriaOpenIndexForItem === 'function'
-          ? galeriaOpenIndexForItem(item, imagens, face)
-          : 0;
-      openGaleria(
-        imagens,
-        typeof itemTitulo === 'function' ? itemTitulo(item) : '',
-        false,
-        item.produto_url || '',
-        item,
-        startIdx,
-      );
+      if (!item) return false;
+      savaneVitrineOpenExpand(item);
       return true;
     }
 
@@ -4885,6 +4873,25 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       savaneVitrineRenderDock(lead);
     }
 
+    function savaneVitrineSyncFilmstripLead(frac) {
+      const lead = savaneVitrineLeadFocusIdxFromFrac(frac);
+      if (lead === savaneVitrineFilmstripPaintIdx) return;
+      savaneVitrineFilmstripPaintIdx = lead;
+      const strip = document.getElementById('savane-vitrine-filmstrip');
+      if (!strip) return;
+      let activeEl = null;
+      strip.querySelectorAll('.savane-vitrine-film-thumb').forEach((el) => {
+        const idx = Number(el.dataset.idx);
+        const active = idx === lead;
+        el.classList.toggle('is-active', active);
+        el.setAttribute('aria-selected', active ? 'true' : 'false');
+        if (active) activeEl = el;
+      });
+      if (activeEl) {
+        activeEl.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+    }
+
     function savaneVitrinePaintHorizontalFrac(frac, updateCounter, dragFollow) {
       const track = document.getElementById('savane-vitrine-track');
       if (!track) return;
@@ -4901,6 +4908,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
           savaneVitrineVisible.length > 1
             ? leadIdx + 1 + ' / ' + savaneVitrineVisible.length + ' modelos'
             : '1 modelo';
+        savaneVitrineSyncFilmstripLead(frac);
       }
     }
 
@@ -5118,6 +5126,8 @@ export function buildSavaneVitrineClientJs(opts = {}) {
           savaneVitrineHDragBias = 0;
           savaneVitrinePaintHorizontalFrac(0, true);
           savaneVitrineRenderDock();
+          savaneVitrineFilmstripPaintIdx = savaneVitrineFocusIdx;
+          savaneVitrineSyncFilmstripActive();
           if (typeof done === 'function') done();
         }, snapMsLoop);
         return;
@@ -5145,6 +5155,8 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         savaneVitrineHDragBias = 0;
         savaneVitrinePaintHorizontalFrac(0, true);
         savaneVitrineRenderDock();
+        savaneVitrineFilmstripPaintIdx = savaneVitrineFocusIdx;
+        savaneVitrineSyncFilmstripActive();
         if (typeof done === 'function') done();
       }, snapMs);
     }
@@ -5733,6 +5745,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         );
         savaneVitrinePaintHorizontalFrac(frac, true, true);
         savaneVitrineSyncDockLead(frac);
+        savaneVitrineSyncFilmstripLead(frac);
       }
     }
 
@@ -5815,21 +5828,8 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         const stage = document.getElementById('savane-vitrine-stage');
         if (stage?.classList.contains('is-format-roll')) return;
         const item = savaneVitrineVisible[savaneVitrineFocusIdx];
-        if (!item || typeof openGaleria !== 'function') return;
-        const imagens = typeof getGaleria === 'function' ? getGaleria(item) : [];
-        const face = savaneVitrineStageImageForItem(item);
-        const startIdx =
-          typeof galeriaOpenIndexForItem === 'function'
-            ? galeriaOpenIndexForItem(item, imagens, face)
-            : 0;
-        openGaleria(
-          imagens,
-          typeof itemTitulo === 'function' ? itemTitulo(item) : '',
-          false,
-          item.produto_url || '',
-          item,
-          startIdx,
-        );
+        if (!item) return;
+        savaneVitrineOpenExpand(item);
       });
       const ctr = document.getElementById('savane-vitrine-counter');
       if (ctr) {
@@ -6419,17 +6419,20 @@ export function buildSavaneVitrineClientJs(opts = {}) {
     }
 
     function savaneVitrineSyncFilmstripActive() {
+      savaneVitrineFilmstripPaintIdx = savaneVitrineFocusIdx;
       const strip = document.getElementById('savane-vitrine-filmstrip');
       if (!strip) return;
+      let activeEl = null;
       strip.querySelectorAll('.savane-vitrine-film-thumb').forEach((el) => {
         const idx = Number(el.dataset.idx);
         const active = idx === savaneVitrineFocusIdx;
         el.classList.toggle('is-active', active);
         el.setAttribute('aria-selected', active ? 'true' : 'false');
-        if (active) {
-          el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-        }
+        if (active) activeEl = el;
       });
+      if (activeEl) {
+        activeEl.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
     }
 
     function savaneVitrineRenderFilmstrip() {
@@ -6440,10 +6443,21 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       if (!strip) return;
       if (!savaneVitrineVisible.length) {
         strip.innerHTML = '';
+        strip.removeAttribute('data-sig');
+        savaneVitrineFilmstripPaintIdx = -1;
         if (gridBtn) gridBtn.hidden = true;
         if (gridEl) gridEl.hidden = true;
         return;
       }
+      const sig = savaneVitrineVisible.map((it) => String(it.codigo_tintao || '')).join('|');
+      if (
+        strip.dataset.sig === sig &&
+        strip.querySelectorAll('.savane-vitrine-film-thumb').length === savaneVitrineVisible.length
+      ) {
+        savaneVitrineSyncFilmstripActive();
+        return;
+      }
+      strip.dataset.sig = sig;
       const showGridToggle = savaneVitrineVisible.length >= SAVANE_VITRINE_GRID_MIN;
       const gridOpen = document.getElementById('savane-vitrine-mount')?.classList.contains('is-grid-view');
       if (gridBtn) {
@@ -6663,13 +6677,14 @@ export function buildSavaneVitrineClientJs(opts = {}) {
           Math.max(0, savaneVitrineFocusIdx + delta),
         );
       }
+      savaneVitrineDockPaintIdx = savaneVitrineFocusIdx;
       savaneVitrineRenderAll();
     }
 
     function savaneVitrineEndDrag(endTarget) {
       const { mode, dx, dy, tapTarget } = savaneVitrineDrag;
       const tapEl = endTarget || tapTarget;
-      if (!mode && savaneVitrineTryOpenGaleriaFromCenterTap(tapEl, dx, dy)) {
+      if (!mode && savaneVitrineTryOpenExpandFromCenterTap(tapEl, dx, dy)) {
         savaneVitrineDrag.active = false;
         savaneVitrineDrag.mode = '';
         savaneVitrineDrag.dx = 0;
