@@ -2410,6 +2410,11 @@ export function buildSavaneVitrineCss() {
       object-fit: cover;
       pointer-events: none;
     }
+    ${s} .savane-vitrine-mood-face-thumb.is-turned img {
+      object-fit: contain;
+      transform: rotate(90deg) scale(0.92);
+      transform-origin: center center;
+    }
     ${s} .savane-vitrine-expand-stage.has-moodboard .savane-vitrine-expand-palette {
       order: 2;
       flex: 0 0 auto;
@@ -4435,10 +4440,10 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       for (const im of imgs) {
         if (!im?.url) continue;
         const u = String(im.url).trim();
-        const isAmb = im.tipo === 'ambiente' || savaneVitrineUrlIsAmbiente(u);
+        const isAmb = savaneVitrineImageIsAmbienteForItem(item, im);
         if (!isAmb) continue;
         let sc = savaneVitrineExpandUrlScore(u);
-        if (im.tipo === 'ambiente') sc += 800;
+        if (im.tipo === 'ambiente' || savaneVitrineCejatelSceneFaceMarkedAsAmbiente(item, im)) sc += 800;
         if (sc > bestScore) {
           bestScore = sc;
           best = u;
@@ -4452,12 +4457,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       if (!u) return false;
       const amb = savaneVitrineAmbienteUrlForItem(item);
       if (amb && u === amb) return false;
-      if (savaneVitrineUrlIsAmbiente(u)) return false;
-      const imgs = typeof getGaleria === 'function' ? getGaleria(item) : item?.imagens || [];
-      if (Array.isArray(imgs)) {
-        const entry = imgs.find((im) => im?.url && String(im.url).trim() === u);
-        if (entry?.tipo === 'ambiente') return false;
-      }
+      if (savaneVitrineImageIsAmbienteForItem(item, u)) return false;
       return true;
     }
 
@@ -4656,6 +4656,25 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       else img.addEventListener('load', apply, { once: true });
     }
 
+    function savaneVitrineSyncMoodFaceThumbTurns(board, fmtKey) {
+      if (!board || !fmtKey) return;
+      const meta = savaneVitrineFormatAspectMeta(fmtKey);
+      if (meta?.square || meta?.ruler) return;
+      board.querySelectorAll('.savane-vitrine-mood-face-thumb').forEach((btn) => {
+        const img = btn.querySelector('img');
+        if (!img) return;
+        const apply = () => {
+          const nw = img.naturalWidth;
+          const nh = img.naturalHeight;
+          if (!nw || !nh) return;
+          const turn = savaneVitrineLandscapeTurnForExhibit(fmtKey, nw, nh);
+          btn.classList.toggle('is-turned', turn);
+        };
+        if (img.complete) apply();
+        else img.addEventListener('load', apply, { once: true });
+      });
+    }
+
     function savaneVitrineRenderPaletteColors(item) {
       const palette = document.getElementById('savane-vitrine-expand-palette');
       if (!palette || !item) return;
@@ -4782,6 +4801,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
           .join('') +
         '</div></div>';
       savaneVitrineSyncMoodPieceTurn(board.querySelector('.savane-vitrine-mood-slot.is-piece'), fmtKey);
+      savaneVitrineSyncMoodFaceThumbTurns(board, fmtKey);
       savaneVitrineRenderPaletteColors(item);
     }
 
@@ -5609,6 +5629,29 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       }, snapMs);
     }
 
+    function savaneVitrineUrlLooksCejatelStudioFace(url) {
+      return /_F[C]?[0-9]+_T[0-9]+/i.test(String(url || ''));
+    }
+
+    function savaneVitrineGalleryHasCejatelStudioFaces(item) {
+      if (typeof CATALOG_SKIN === 'undefined' || CATALOG_SKIN !== 'cejatel' || !item) return false;
+      const imgs = Array.isArray(item.imagens) ? item.imagens : [];
+      return imgs.some((im) => im?.url && savaneVitrineUrlLooksCejatelStudioFace(im.url));
+    }
+
+    /** Cejatel: JPG de cena (ex. Apolo-Black.jpg) vem com tipo "face" mas não é tile FC/T. */
+    function savaneVitrineCejatelSceneFaceMarkedAsAmbiente(item, imOrUrl) {
+      if (!savaneVitrineGalleryHasCejatelStudioFaces(item)) return false;
+      const im =
+        imOrUrl && typeof imOrUrl === 'object'
+          ? imOrUrl
+          : { url: imOrUrl, tipo: '' };
+      const u = String(im?.url || '').trim();
+      if (!u || savaneVitrineUrlLooksCejatelStudioFace(u)) return false;
+      if (im.tipo !== 'face') return false;
+      return true;
+    }
+
     function savaneVitrineUrlIsAmbiente(url) {
       const u = String(url || '').toLowerCase();
       if (!u) return false;
@@ -5623,14 +5666,23 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       }
       // Cejatel: cenas de ambiente vêm muitas vezes com tipo "face" (ex. Cena-31_Cejatel_…)
       if (
-        u.includes('/cena-') ||
-        u.includes('/cena_') ||
-        u.includes('_cena-') ||
-        u.includes('_cena_')
+        u.includes('cena-') ||
+        u.includes('cena_')
       ) {
         return true;
       }
       return false;
+    }
+
+    function savaneVitrineImageIsAmbienteForItem(item, imOrUrl) {
+      const im =
+        imOrUrl && typeof imOrUrl === 'object'
+          ? imOrUrl
+          : { url: imOrUrl, tipo: '' };
+      const u = String(im?.url || '').trim();
+      if (!u) return false;
+      if (im.tipo === 'ambiente' || savaneVitrineUrlIsAmbiente(u)) return true;
+      return savaneVitrineCejatelSceneFaceMarkedAsAmbiente(item, im);
     }
 
     /** Carrossel / vitrine: melhor resolução disponível (_original / alta); exibição sem upscale no CSS. */
@@ -5754,11 +5806,11 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       if (Array.isArray(imgs)) {
         imgs.forEach((im) => {
           if (!im) return;
-          if (im.tipo === 'ambiente' || savaneVitrineUrlIsAmbiente(im.url)) return;
+          if (savaneVitrineImageIsAmbienteForItem(item, im)) return;
           push(im.url);
         });
       }
-      if (!urls.length && item?.imagem_url && !savaneVitrineUrlIsAmbiente(item.imagem_url)) {
+      if (!urls.length && item?.imagem_url && !savaneVitrineImageIsAmbienteForItem(item, item.imagem_url)) {
         push(item.imagem_url);
       }
       return urls;

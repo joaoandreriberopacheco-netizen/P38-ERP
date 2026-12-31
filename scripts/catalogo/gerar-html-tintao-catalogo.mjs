@@ -6059,21 +6059,54 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const un = String(item.unidade || '').trim();
       return un || '—';
     }
+    function catalogUrlLooksCejatelStudioFace(url) {
+      return /_F[C]?\\d+_T\\d+/i.test(String(url || ''));
+    }
+    function catalogGalleryHasCejatelStudioFaces(item) {
+      if (CATALOG_SKIN !== 'cejatel' || !item) return false;
+      const imgs = Array.isArray(item.imagens) ? item.imagens : [];
+      return imgs.some((im) => im?.url && catalogUrlLooksCejatelStudioFace(im.url));
+    }
+    function catalogCejatelSceneFaceMarkedAsAmbiente(item, imOrUrl) {
+      if (!catalogGalleryHasCejatelStudioFaces(item)) return false;
+      const im =
+        imOrUrl && typeof imOrUrl === 'object'
+          ? imOrUrl
+          : { url: imOrUrl, tipo: '' };
+      const u = String(im?.url || '').trim();
+      if (!u || catalogUrlLooksCejatelStudioFace(u)) return false;
+      if (im.tipo !== 'face') return false;
+      return true;
+    }
     function catalogUrlLooksAmbiente(url) {
       const u = String(url || '').toLowerCase();
       if (!u) return false;
-      return (
+      if (
         u.includes('/ambients/') ||
         u.includes('/ambient/') ||
         u.includes('imgamb') ||
         u.includes('-amb.') ||
         u.includes('ambiente')
-      );
+      ) {
+        return true;
+      }
+      if (u.includes('cena-') || u.includes('cena_')) return true;
+      return false;
     }
-    function getGaleriaSortRank(im) {
+    function catalogImageLooksAmbiente(item, imOrUrl) {
+      const im =
+        imOrUrl && typeof imOrUrl === 'object'
+          ? imOrUrl
+          : { url: imOrUrl, tipo: '' };
+      const u = String(im?.url || '').trim();
+      if (!u) return false;
+      if (im.tipo === 'ambiente' || catalogUrlLooksAmbiente(u)) return true;
+      return catalogCejatelSceneFaceMarkedAsAmbiente(item, im);
+    }
+    function getGaleriaSortRank(im, item) {
       const t = String(im?.tipo || '').toLowerCase();
       const u = String(im?.url || '');
-      if (t === 'ambiente' || catalogUrlLooksAmbiente(u)) return 100;
+      if (catalogImageLooksAmbiente(item, im)) return 100;
       if (t === 'principal') return 0;
       if (t === 'face' || t === 'detalhe' || t === 'piso' || t === 'showcase' || t === 'aplicacao') return 10;
       if (!catalogUrlLooksAmbiente(u)) return 10;
@@ -6083,8 +6116,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const imgs = Array.isArray(item.imagens) ? item.imagens.filter((i) => i && i.url) : [];
       if (imgs.length) {
         return imgs.slice().sort((a, b) => {
-          const ra = getGaleriaSortRank(a);
-          const rb = getGaleriaSortRank(b);
+          const ra = getGaleriaSortRank(a, item);
+          const rb = getGaleriaSortRank(b, item);
           if (ra !== rb) return ra - rb;
           return 0;
         });
@@ -6118,9 +6151,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         const byExhibit = galeriaIndexForUrl(gal, exhibit);
         if (byExhibit >= 0) return byExhibit;
       }
-      const nonAmb = gal.findIndex(
-        (im) => im && im.tipo !== 'ambiente' && !catalogUrlLooksAmbiente(im.url),
-      );
+      const nonAmb = gal.findIndex((im) => im && !catalogImageLooksAmbiente(item, im));
       return nonAmb >= 0 ? nonAmb : 0;
     }
     function gemeasSearchText(item) {
@@ -6668,23 +6699,23 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const urls = [];
       const push = (u) => {
         const s = String(u || '').trim();
-        if (s && !urls.includes(s) && !catalogUrlLooksAmbiente(s)) urls.push(s);
+        if (s && !urls.includes(s) && !catalogImageLooksAmbiente(item, s)) urls.push(s);
       };
       const gal = item && (typeof getGaleria === 'function' ? getGaleria(item) : item.imagens);
       if (Array.isArray(gal)) {
         gal.forEach((im) => {
-          if (!im || im.tipo === 'ambiente' || catalogUrlLooksAmbiente(im.url)) return;
+          if (!im || catalogImageLooksAmbiente(item, im)) return;
           push(im.url);
         });
       }
       push(fallback);
-      if (!urls.length && item && item.imagem_url && !catalogUrlLooksAmbiente(item.imagem_url)) {
+      if (!urls.length && item && item.imagem_url && !catalogImageLooksAmbiente(item, item.imagem_url)) {
         push(item.imagem_url);
       }
       const scoreUrl = (u) => {
         const x = String(u || '').toLowerCase();
         if (!x) return -999;
-        if (catalogUrlLooksAmbiente(x)) return -999;
+        if (catalogImageLooksAmbiente(item, u)) return -999;
         if (x.includes('-f1-') || x.includes('f1-')) return 90;
         if (x.includes('-site-')) return 55;
         if (x.includes('-baixa-')) return 40;
