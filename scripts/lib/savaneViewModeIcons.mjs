@@ -1,5 +1,5 @@
 /**
- * Ícones do seletor mobile vitrine / grade / lista (masthead).
+ * Ícones do seletor vitrine / detalhes (masthead). Modo galeria descontinuado.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,7 +10,6 @@ const ASSETS_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..',
 /** Ícones oficiais — `fab-visualizacao/` do pacote icones_modo_exibição (viewBox 64, traço 3.2). */
 export const SAVANE_VIEW_MODE_ICON_FILES = {
   vitrine: 'modo-vitrine-carrossel.svg',
-  grid: 'modo-grid.svg',
   list: 'modo-lista-detalhes.svg',
 };
 
