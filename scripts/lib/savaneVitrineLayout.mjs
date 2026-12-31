@@ -2336,7 +2336,8 @@ export function buildSavaneVitrineCss() {
       grid-column: 2;
       grid-row: 1;
       border-radius: 10px;
-      min-height: 96px;
+      aspect-ratio: 4 / 3;
+      min-height: 88px;
       max-height: min(28dvh, 220px);
     }
     ${s} .savane-vitrine-mood-slot.is-ambiente:not(.is-empty) {
@@ -4397,13 +4398,21 @@ export function buildSavaneVitrineClientJs(opts = {}) {
     function savaneVitrineAmbienteUrlForItem(item) {
       const imgs = typeof getGaleria === 'function' ? getGaleria(item) : item?.imagens || [];
       if (!Array.isArray(imgs)) return '';
+      let best = '';
+      let bestScore = -Infinity;
       for (const im of imgs) {
         if (!im?.url) continue;
-        if (im.tipo === 'ambiente' || savaneVitrineUrlIsAmbiente(im.url)) {
-          return String(im.url).trim();
+        const u = String(im.url).trim();
+        const isAmb = im.tipo === 'ambiente' || savaneVitrineUrlIsAmbiente(u);
+        if (!isAmb) continue;
+        let sc = savaneVitrineExpandUrlScore(u);
+        if (im.tipo === 'ambiente') sc += 800;
+        if (sc > bestScore) {
+          bestScore = sc;
+          best = u;
         }
       }
-      return '';
+      return best;
     }
 
     function savaneVitrineIsSelectableFaceUrl(item, url) {
@@ -4676,13 +4685,14 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       const palette = document.getElementById('savane-vitrine-expand-palette');
       if (!board || !item) return;
       const faceUrls = savaneVitrineFaceUrls(item);
+      const principalFace = savaneVitrineMoodPrincipalFaceForItem(item);
       const main =
         savaneVitrineMoodMainUrl ||
+        principalFace ||
         savaneVitrineStageImageForItem(item) ||
         faceUrls[0] ||
         '';
       const ambiente = savaneVitrineMoodAmbienteUrl || savaneVitrineAmbienteUrlForItem(item) || '';
-      const principalFace = savaneVitrineMoodPrincipalFaceForItem(item);
       savaneVitrineMoodMainUrl = main;
       savaneVitrineMoodAmbienteUrl = ambiente;
       savaneVitrineMoodPrincipalFaceUrl = principalFace || main;
@@ -5543,13 +5553,25 @@ export function buildSavaneVitrineClientJs(opts = {}) {
     function savaneVitrineUrlIsAmbiente(url) {
       const u = String(url || '').toLowerCase();
       if (!u) return false;
-      return (
+      if (
         u.includes('/ambients/') ||
         u.includes('/ambient/') ||
         u.includes('imgamb') ||
         u.includes('-amb.') ||
         u.includes('ambiente')
-      );
+      ) {
+        return true;
+      }
+      // Cejatel: cenas de ambiente vêm muitas vezes com tipo "face" (ex. Cena-31_Cejatel_…)
+      if (
+        u.includes('/cena-') ||
+        u.includes('/cena_') ||
+        u.includes('_cena-') ||
+        u.includes('_cena_')
+      ) {
+        return true;
+      }
+      return false;
     }
 
     /** Carrossel / vitrine: melhor resolução disponível (_original / alta); exibição sem upscale no CSS. */
