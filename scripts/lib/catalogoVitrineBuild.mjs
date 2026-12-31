@@ -1,8 +1,41 @@
 /**
  * Layout vitrine (coverflow) — paths, URLs e overrides por marca.
  */
+import fs from 'node:fs';
 import path from 'node:path';
 const ROOT = process.cwd();
+
+const VITRINE_VERCEL_HEADERS = [
+  {
+    source: '/(.*)',
+    headers: [
+      { key: 'X-Content-Type-Options', value: 'nosniff' },
+      { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+    ],
+  },
+];
+
+/** Garante vercel.json na pasta deploy (raiz / → catalogo.html quando aplicável). */
+export function ensureVitrineDeployVercelJson(deployHtmlAbs) {
+  const deployDir = path.dirname(deployHtmlAbs);
+  const entry = path.basename(deployHtmlAbs);
+  const vercelPath = path.join(deployDir, 'vercel.json');
+  /** @type {Record<string, unknown>} */
+  const doc = {
+    $schema: 'https://openapi.vercel.sh/vercel.json',
+    version: 2,
+    public: true,
+    headers: VITRINE_VERCEL_HEADERS,
+  };
+  if (entry === 'catalogo.html') {
+    doc.rewrites = [
+      { source: '/', destination: '/catalogo.html' },
+      { source: '/catalogo', destination: '/catalogo.html' },
+    ];
+  }
+  fs.mkdirSync(deployDir, { recursive: true });
+  fs.writeFileSync(vercelPath, `${JSON.stringify(doc, null, 2)}\n`);
+}
 
 const VITRINE_HINT =
   'Passe suave entre modelos · deslize na vertical para mudar o formato · revise paletes e total em baixo';
