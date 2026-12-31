@@ -72,7 +72,7 @@ async function fetchImageBuffer(url) {
 }
 
 /** Amostra centro da imagem (evita bordas brancas do contain). */
-export async function vitrinePaletteFromImageUrl(url, { size = 56 } = {}) {
+export async function vitrinePaletteFromImageUrl(url, { size = 56, margin = 0.14 } = {}) {
   const buf = await fetchImageBuffer(url);
   if (!buf?.length) return [];
   try {
@@ -80,11 +80,11 @@ export async function vitrinePaletteFromImageUrl(url, { size = 56 } = {}) {
     const w = meta.width || 0;
     const h = meta.height || 0;
     if (!w || !h) return [];
-    const margin = 0.14;
-    const left = Math.floor(w * margin);
-    const top = Math.floor(h * margin);
-    const width = Math.max(1, Math.floor(w * (1 - margin * 2)));
-    const height = Math.max(1, Math.floor(h * (1 - margin * 2)));
+    const cropMargin = margin;
+    const left = Math.floor(w * cropMargin);
+    const top = Math.floor(h * cropMargin);
+    const width = Math.max(1, Math.floor(w * (1 - cropMargin * 2)));
+    const height = Math.max(1, Math.floor(h * (1 - cropMargin * 2)));
     const { data, info } = await sharp(buf)
       .rotate()
       .extract({ left, top, width, height })
@@ -109,47 +109,18 @@ export function vitrineAmbienteImageUrl(item) {
   return amb ? String(amb.url).trim() : '';
 }
 
-function hexToRgb(hex) {
-  const h = String(hex || '').replace('#', '');
-  if (h.length !== 6) return null;
-  return {
-    r: parseInt(h.slice(0, 2), 16),
-    g: parseInt(h.slice(2, 4), 16),
-    b: parseInt(h.slice(4, 6), 16),
-  };
-}
-
-function hexDist(a, b) {
-  const ra = hexToRgb(a);
-  const rb = hexToRgb(b);
-  if (!ra || !rb) return 999;
-  return Math.abs(ra.r - rb.r) + Math.abs(ra.g - rb.g) + Math.abs(ra.b - rb.b);
-}
-
-function mergeFaceAmbientePalettes(face, amb) {
-  const merged = [];
-  const add = (hex) => {
-    const k = String(hex || '').toLowerCase();
-    if (!k.startsWith('#')) return;
-    if (merged.some((h) => hexDist(h, k) < 18)) return;
-    merged.push(k);
-  };
-  if (amb.length) {
-    face.slice(0, 2).forEach(add);
-    amb.slice(0, 2).forEach(add);
-  }
-  [...face, ...amb].forEach(add);
-  return merged.slice(0, 4);
-}
-
 export async function vitrinePaletteForCatalogItem(item) {
-  const faceUrl = firstCatalogImageUrl(item);
   const ambUrl = vitrineAmbienteImageUrl(item);
-  const [face, amb] = await Promise.all([
-    faceUrl ? vitrinePaletteFromImageUrl(faceUrl) : Promise.resolve([]),
-    ambUrl && ambUrl !== faceUrl ? vitrinePaletteFromImageUrl(ambUrl) : Promise.resolve([]),
-  ]);
-  return mergeFaceAmbientePalettes(face, amb);
+  if (ambUrl) {
+    const amb = await vitrinePaletteFromImageUrl(ambUrl, { size: 64, margin: 0.06 });
+    if (amb.length >= 2) return amb.slice(0, 4);
+  }
+  const faceUrl = firstCatalogImageUrl(item);
+  if (faceUrl) {
+    const face = await vitrinePaletteFromImageUrl(faceUrl);
+    return face.slice(0, 4);
+  }
+  return [];
 }
 
 export async function enrichItensVitrinePalettes(itens, { onProgress } = {}) {
