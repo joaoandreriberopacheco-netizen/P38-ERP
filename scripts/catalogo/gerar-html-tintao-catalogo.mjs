@@ -567,6 +567,7 @@ if (VITRINE_BUILD) {
 }
 
 const VITRINE_SAVANE_TRIM = VITRINE_BUILD && CFG.skin === 'savane';
+const VITRINE_FORMIGRES_RULER_TRIM = VITRINE_BUILD && CFG.skin === 'formigres';
 
 async function enrichVitrineCatalogPalettesIfNeeded(itens) {
   if (!VITRINE_BUILD || !itens?.length) return itens;
@@ -903,6 +904,42 @@ async function enrichSavaneVitrineSelectiveThumbTrim(itens, deployDir) {
     const rel = url ? trimMap[url] : '';
     return rel ? { ...item, thumb_card_src: rel, vitrine_use_trim: true } : item;
   });
+  return out;
+}
+
+/** Formigres vitrine — recorte da imgprincipal em réguas (só a peça, sem moldura), como Cejatel. */
+function catalogFormatoIsLongRuler(fmtRaw) {
+  const m = String(fmtRaw || '')
+    .toLowerCase()
+    .match(/(\d+(?:[.,]\d+)?)\s*[x×]\s*(\d+(?:[.,]\d+)?)/);
+  if (!m) return false;
+  const w = parseFloat(m[1].replace(',', '.'));
+  const h = parseFloat(m[2].replace(',', '.'));
+  const major = Math.max(w, h);
+  const minor = Math.min(w, h);
+  if (major < 70) return false;
+  return major / minor > 3;
+}
+
+async function enrichFormigresVitrineRulerThumbTrim(itens, deployDir) {
+  const pick = (item) => catalogFormatoIsLongRuler(item?.formato);
+  const subset = (itens || []).filter(pick);
+  if (!subset.length) return itens;
+  const urls = subset.map(firstCatalogImageUrl).filter(Boolean);
+  console.error(
+    `Formigres vitrine — recorte régua (${urls.length} fotos, cerâmica solitária como Cejatel)…`,
+  );
+  const trimMap = await buildThumbTrimFileMap(urls, deployDir);
+  const out = (itens || []).map((item) => {
+    if (!pick(item)) return item;
+    const url = firstCatalogImageUrl(item);
+    const rel = url ? trimMap[url] : '';
+    return rel
+      ? { ...item, thumb_card_src: rel, vitrine_use_trim: true, vitrine_light_face: true }
+      : item;
+  });
+  const n = out.filter((i) => i.vitrine_use_trim).length;
+  console.error(`Formigres vitrine — réguas recortadas: ${n} de ${subset.length}.`);
   return out;
 }
 
@@ -8900,6 +8937,8 @@ async function mainAsync() {
     itens = filterItensByMarcaHub(itens);
     if (VITRINE_SAVANE_TRIM) {
       itens = await enrichSavaneVitrineSelectiveThumbTrim(itens, path.dirname(OUT_DEPLOY_HTML));
+    } else if (VITRINE_FORMIGRES_RULER_TRIM) {
+      itens = await enrichFormigresVitrineRulerThumbTrim(itens, path.dirname(OUT_DEPLOY_HTML));
     } else if (!VITRINE_BUILD) {
       itens = await enrichItensThumbTrim(itens, path.dirname(OUT_DEPLOY_HTML), CFG);
     }
@@ -8998,6 +9037,8 @@ async function mainAsync() {
   if (MODO === 'cejatel') copyCejatelLogosToDeploy();
   if (VITRINE_SAVANE_TRIM) {
     itens = await enrichSavaneVitrineSelectiveThumbTrim(itens, path.dirname(OUT_DEPLOY_HTML));
+  } else if (VITRINE_FORMIGRES_RULER_TRIM) {
+    itens = await enrichFormigresVitrineRulerThumbTrim(itens, path.dirname(OUT_DEPLOY_HTML));
   } else if (!VITRINE_BUILD) {
     itens = await enrichItensThumbTrim(itens, path.dirname(OUT_DEPLOY_HTML), CFG);
   }

@@ -5771,12 +5771,12 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       if (u.includes('_original')) score += 200;
       if (u.includes('-alta-')) score += 150;
       if (u.includes('-site-')) score += 100;
-      if (u.includes('-f1-') || u.includes('f1-') || /imgf\d+/i.test(u)) score += 95;
+      if (u.includes('-f1-') || u.includes('f1-') || /imgf\d+/i.test(u)) score += 40;
       if (u.includes('-baixa-')) score += 25;
       if (savaneVitrineUrlIsAmbiente(u)) score -= 500;
       else if (u.includes('/ambients/')) score -= 80;
-      if (u.includes('thumb-trim/')) score -= 120;
-      if (u.includes('imgprincipal')) score -= 25;
+      if (u.includes('thumb-trim/')) score += 180;
+      if (u.includes('imgprincipal')) score += 30;
       if (u.endsWith('.webp')) score += 5;
       if (u.endsWith('.jpg') || u.endsWith('.jpeg')) score += 3;
       return score;
@@ -5815,10 +5815,6 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         .sort((a, b) => b.score - a.score);
       const nonAmbient = ranked.filter((r) => !savaneVitrineUrlIsAmbiente(r.url));
       const pool = nonAmbient.length ? nonAmbient : ranked;
-      if (fmtMeta?.ruler) {
-        const stripFace = pool.find((r) => /imgf\d+/i.test(r.url) && r.score > -100);
-        if (stripFace) return stripFace.url;
-      }
       if (preferMax) {
         const best = pool.find((r) => r.score > -100);
         return best?.url || pool[0]?.url || '';
@@ -5833,6 +5829,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
     }
 
     function savaneVitrineGridImageForItem(item) {
+      if (item?.vitrine_use_trim && item?.thumb_card_src) return String(item.thumb_card_src);
       const faceStage = savaneVitrineExhibitFaceUrlForItem(item, savaneVitrineScoreStageUrl, {
         preferMaxResolution: true,
       });
@@ -5854,11 +5851,11 @@ export function buildSavaneVitrineClientJs(opts = {}) {
     }
 
     function savaneVitrineStageImageForItem(item) {
+      if (item?.vitrine_use_trim && item?.thumb_card_src) return String(item.thumb_card_src);
       const face = savaneVitrineExhibitFaceUrlForItem(item, savaneVitrineScoreStageUrl, {
         preferMaxResolution: true,
       });
       if (face) return face;
-      if (item?.vitrine_use_trim && item?.thumb_card_src) return String(item.thumb_card_src);
       if (item?.thumb_card_src) return String(item.thumb_card_src);
       return '';
     }
