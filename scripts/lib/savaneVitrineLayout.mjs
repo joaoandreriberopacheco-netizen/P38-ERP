@@ -4034,15 +4034,17 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       return savaneVitrineFactoryImageWantsLandscapeTurn(fmtRaw, nw, nh);
     }
 
-    /** Réguas: JPEG já largo (peça deitada no ficheiro) → não rodar; retrato fino → regra antiga. */
+    /** Réguas: mesma regra da fábrica — só girar se o JPEG veio em pé; quadrado quase não gira. */
     function savaneVitrineRulerLandscapeTurn(nw, nh, boxW, boxH) {
       if (!nw || !nh) return false;
-      if (nw > nh * 1.12) return false;
+      if (nw > nh * 1.015) return false;
+      if (nh > nw * 1.015) return true;
+      if (savaneVitrineAspectNearSquare(nw, nh, 1.06)) return false;
       const bw = Math.max(1, boxW || 1);
       const bh = Math.max(1, boxH || 1);
       const upright = savaneVitrineContainArea(bw, bh, nw, nh);
       const rotated = savaneVitrineContainArea(bw, bh, nh, nw);
-      return rotated > upright * 1.008 || nh >= nw * 0.94;
+      return rotated > upright * 1.008;
     }
 
     function savaneVitrineExhibitTurnForBox(fmtKey, nw, nh, boxW, boxH) {
@@ -5769,11 +5771,12 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       if (u.includes('_original')) score += 200;
       if (u.includes('-alta-')) score += 150;
       if (u.includes('-site-')) score += 100;
-      if (u.includes('-f1-') || u.includes('f1-')) score += 85;
+      if (u.includes('-f1-') || u.includes('f1-') || /imgf\d+/i.test(u)) score += 95;
       if (u.includes('-baixa-')) score += 25;
       if (savaneVitrineUrlIsAmbiente(u)) score -= 500;
       else if (u.includes('/ambients/')) score -= 80;
       if (u.includes('thumb-trim/')) score -= 120;
+      if (u.includes('imgprincipal')) score -= 25;
       if (u.endsWith('.webp')) score += 5;
       if (u.endsWith('.jpg') || u.endsWith('.jpeg')) score += 3;
       return score;
@@ -5812,6 +5815,10 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         .sort((a, b) => b.score - a.score);
       const nonAmbient = ranked.filter((r) => !savaneVitrineUrlIsAmbiente(r.url));
       const pool = nonAmbient.length ? nonAmbient : ranked;
+      if (fmtMeta?.ruler) {
+        const stripFace = pool.find((r) => /imgf\d+/i.test(r.url) && r.score > -100);
+        if (stripFace) return stripFace.url;
+      }
       if (preferMax) {
         const best = pool.find((r) => r.score > -100);
         return best?.url || pool[0]?.url || '';
