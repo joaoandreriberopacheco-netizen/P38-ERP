@@ -2651,7 +2651,7 @@ export function buildSavaneVitrineCss() {
         min-height: 0;
         transform: none;
         pointer-events: none;
-        z-index: 36;
+        z-index: 300;
         border-left: 1px solid var(--border, #e4e4e4);
         background: linear-gradient(to left, #fff 88%, rgba(255, 255, 255, 0.94));
         box-sizing: border-box;
@@ -2697,6 +2697,16 @@ export function buildSavaneVitrineCss() {
       ${s}.savane-vitrine-desktop-ui .savane-vitrine-format-rail-bubble {
         font-size: 1.22rem;
         padding: 12px 18px;
+        z-index: 310;
+      }
+      html.savane-vitrine-desktop-ui.savane-vitrine-expand-open ${s} .savane-vitrine-expand {
+        padding-right: calc(var(--vitrine-sacred-rail, 5.35rem) + max(10px, env(safe-area-inset-right, 0px)));
+      }
+      html.savane-vitrine-desktop-ui.savane-vitrine-expand-open ${s} .savane-vitrine-format-rail {
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: none;
       }
       ${s} .savane-vitrine-stage.is-ruler-format {
         flex: 0 1 auto;
@@ -4369,6 +4379,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       savaneVitrineRefreshExpandPanel(item);
       root.hidden = false;
       document.documentElement.classList.add('savane-vitrine-expand-open');
+      savaneVitrineRenderFormatRail();
       document.getElementById('savane-vitrine-expand-close')?.focus();
     }
 
@@ -5259,6 +5270,9 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       }
       savaneVitrineFormatoFilter = fmt;
       savaneVitrineFocusIdx = 0;
+      if (document.documentElement.classList.contains('savane-vitrine-expand-open')) {
+        savaneVitrineCloseExpand();
+      }
       /* Só refresca a galeria se o utilizador já estava nela; modo vitrine = carrossel (alternância só no seletor). */
       savaneVitrinePendingGridAfterFormat = savaneVitrineUiMode === 'grid';
       if (savaneVitrineUiMode === 'vitrine') mountExitGrid();
@@ -5398,7 +5412,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       const fab = document.getElementById('savane-vitrine-format-fab');
       if (fab) fab.hidden = true;
       if (!rail || !index) return;
-      if (keys.length < 2) {
+      if (!keys.length) {
         rail.hidden = true;
         index.innerHTML = '';
         savaneVitrineFormatRailHideBubble();
