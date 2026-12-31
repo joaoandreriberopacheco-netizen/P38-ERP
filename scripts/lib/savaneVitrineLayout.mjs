@@ -2198,16 +2198,16 @@ export function buildSavaneVitrineCss() {
       height: 22px;
       padding: 0;
       border-radius: 999px;
-      border: 2px solid rgba(255, 255, 255, 0.95);
-      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.14);
+      border: none;
+      box-shadow: none;
       flex: 0 0 auto;
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
+      appearance: none;
     }
     ${s} .savane-vitrine-expand-stage.has-moodboard .savane-vitrine-palette-swatch {
       width: 28px;
       height: 28px;
-      border-width: 2px;
     }
     ${s} .savane-vitrine-palette-swatch:focus-visible {
       outline: 2px solid var(--accent, #c45c26);
@@ -2959,7 +2959,7 @@ export function buildSavaneVitrineCatalogMountHtml() {
     '<div class="savane-vitrine-expand-body">' +
     '<div class="savane-vitrine-expand-stage" id="savane-vitrine-expand-stage">' +
     '<div class="savane-vitrine-moodboard" id="savane-vitrine-moodboard" hidden aria-label="Mood board da peça"></div>' +
-    '<div class="savane-vitrine-expand-palette" id="savane-vitrine-expand-palette" aria-label="Cores extraídas da peça e do ambiente"></div>' +
+    '<div class="savane-vitrine-expand-palette" id="savane-vitrine-expand-palette" aria-label="Cores da cena ambiente — toque para adicionar ao pedido"></div>' +
     '<div class="savane-vitrine-expand-hero-wrap"><img alt="" id="savane-vitrine-expand-hero" decoding="async" /></div>' +
     '</div>' +
     '<div class="savane-vitrine-expand-orbit" id="savane-vitrine-expand-orbit" aria-label="Mais fotos"></div>' +
@@ -4139,9 +4139,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         seenUrl.add(u);
         urls.push(u);
       };
-      pushUrl(savaneVitrineMoodMainUrl);
-      pushUrl(savaneVitrineMoodTextureUrl);
-      pushUrl(savaneVitrineMoodAmbienteUrl);
+      pushUrl(savaneVitrineMoodAmbienteUrl || savaneVitrineAmbienteUrlForItem(item));
       Promise.all(urls.map((url) => savaneVitrineSampleUrlColors(url))).then((lists) => {
         let hexes = savaneVitrinePickSpreadPaletteColors(lists, 4);
         const fallbacks = savaneVitrinePaletteFallbackHexes();
