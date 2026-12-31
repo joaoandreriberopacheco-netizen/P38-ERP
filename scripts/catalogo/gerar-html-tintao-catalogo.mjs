@@ -8980,6 +8980,7 @@ async function mainAsync() {
   fs.writeFileSync(OUT_HTML, html);
   fs.writeFileSync(OUT_DEPLOY_HTML, html);
   fs.writeFileSync(OUT_PDF_THUMBS, `${JSON.stringify(pdfThumbs)}\n`);
+  if (VITRINE_BUILD) ensureVitrineDeployVercelJson(OUT_DEPLOY_HTML);
   if (MODO === 'formigres') ensureFormigresPublicRootAccess();
 
   const htmlKb = Math.round(fs.statSync(OUT_DEPLOY_HTML).size / 1024);
