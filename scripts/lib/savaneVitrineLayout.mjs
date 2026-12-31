@@ -3776,7 +3776,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         .map((e) => e.url);
     }
 
-    function savaneVitrineMoodTextureUrl(item, mainUrl, faceUrls) {
+    function savaneVitrinePickMoodTextureUrl(item, mainUrl, faceUrls) {
       const list = faceUrls || savaneVitrineFaceUrls(item);
       const alt = list.find((u) => u && u !== mainUrl);
       return alt || mainUrl || savaneVitrineStageImageForItem(item) || '';
@@ -3904,7 +3904,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         savaneVitrineMoodAmbienteUrl ||
         entries.find((e) => e.tipo === 'ambiente' || savaneVitrineUrlIsAmbiente(e.url))?.url ||
         '';
-      const texture = savaneVitrineMoodTextureUrl(item, main, faceUrls);
+      const texture = savaneVitrinePickMoodTextureUrl(item, main, faceUrls);
       savaneVitrineMoodMainUrl = main;
       savaneVitrineMoodAmbienteUrl = ambiente;
       savaneVitrineMoodTextureUrl = texture;
