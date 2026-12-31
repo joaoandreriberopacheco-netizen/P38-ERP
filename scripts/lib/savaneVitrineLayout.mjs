@@ -849,6 +849,23 @@ export function buildSavaneVitrineCss() {
       width: min(74vw, 292px);
       max-height: min(44dvh, 340px);
     }
+    ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-slide.is-center .savane-vitrine-slide-inner:not(.is-ruler) {
+      width: min(94vw, 440px);
+      max-height: min(58dvh, 520px);
+    }
+    ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-slide.is-center .savane-vitrine-slide-inner.is-square {
+      width: min(88vw, 360px, 52dvh);
+      height: min(88vw, 360px, 52dvh);
+      max-height: min(88vw, 360px, 52dvh);
+    }
+    ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-slide.is-center .savane-vitrine-slide-inner.is-ruler {
+      width: min(96vw, 480px) !important;
+      max-height: min(40dvh, 280px) !important;
+    }
+    ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-stage {
+      padding-left: 0;
+      padding-right: 0;
+    }
     ${s} .savane-vitrine-slide:not(.is-center) .savane-vitrine-slide-inner {
       width: min(46vw, 168px);
       max-height: min(26dvh, 168px);
@@ -3058,7 +3075,8 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       return ((idx % n) + n) % n;
     }
     function savaneVitrineSlideRadius() {
-      if (savaneVitrineIsDesktopVitrine() && savaneVitrineFocusIsRuler()) return 1;
+      if (!savaneVitrineIsDesktopVitrine()) return 0;
+      if (savaneVitrineFocusIsRuler()) return 1;
       return ${VITRINE_WATERWHEEL_SLIDE_RADIUS};
     }
     function savaneVitrineCarouselStridePx() {

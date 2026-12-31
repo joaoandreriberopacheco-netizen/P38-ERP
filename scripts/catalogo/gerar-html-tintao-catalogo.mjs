@@ -358,7 +358,7 @@ const CONFIGS = {
     publicUrl: (process.env.CATALOGO_SAVANE_PUBLIC_URL || 'https://catalogo-savane-p38.vercel.app/').replace(/\/?$/, '/'),
     snapshotSlug: 'savane',
     skipApiEnrich: true,
-    skipPdfThumbs: false,
+    skipPdfThumbs: process.env.CATALOGO_SKIP_PDF_THUMBS === '1',
     skipGemeasDedup: true,
     title: 'Savane Cerâmica — Catálogo B2B',
     h1: 'Savane Cerâmica · Pisos e Revestimentos',

@@ -18,9 +18,11 @@ import {
   buildSnapshot,
   fetchAllProdutos,
 } from '../lib/savaneSnapshot.mjs';
+import { enrichSavaneProdutosAmbients } from '../lib/savaneCatalog.mjs';
 
 const args = process.argv.slice(2);
 const dryRun = args.includes('--dry-run');
+const skipAmbientEnrich = args.includes('--skip-ambient-enrich');
 
 function upsertIndice(meta) {
   const indice = readJson(indicePath(), {
@@ -52,7 +54,7 @@ function upsertIndice(meta) {
 async function main() {
   process.stderr.write('Savane: a buscar catálogo…\n');
   let done = 0;
-  const raw = await fetchAllProdutos({
+  let raw = await fetchAllProdutos({
     onProgress: (n, total) => {
       if (n !== done) {
         done = n;
@@ -60,6 +62,23 @@ async function main() {
       }
     },
   });
+
+  let ambientFilled = 0;
+  if (!skipAmbientEnrich && raw.length) {
+    process.stderr.write('\nSavane: a completar fotos de ambiente (show)…\n');
+    try {
+      const enriched = await enrichSavaneProdutosAmbients(raw, {
+        onProgress: (n, total) => process.stderr.write(`  ambiente ${n}/${total}\r`),
+      });
+      raw = enriched.produtos;
+      ambientFilled = enriched.filled;
+      process.stderr.write(`\n  ambientes novos: ${ambientFilled}\n`);
+    } catch (err) {
+      process.stderr.write(
+        `\nSavane: enrich ambiente interrompido (${err?.message || err}); a gravar snapshot da listagem.\n`,
+      );
+    }
+  }
 
   const snapshot = buildSnapshot(raw);
   const outDir = fabricanteDir(FABRICANTE.slug);
@@ -69,6 +88,7 @@ async function main() {
     exportedAt: snapshot.exportedAt,
     count: snapshot.count,
     formatos: Object.keys(snapshot.por_formato || {}).length,
+    ambientFilled,
   };
 
   if (dryRun) {
