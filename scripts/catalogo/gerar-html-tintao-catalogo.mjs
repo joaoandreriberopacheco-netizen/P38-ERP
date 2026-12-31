@@ -33,6 +33,7 @@ import {
   applyThumbTrimToItens,
   buildThumbTrimFileMap,
   firstCatalogImageUrl,
+  trimThumbForVitrineKnockout,
 } from '../lib/catalogThumbTrim.mjs';
 import {
   buildCatalogTourClientJs,
@@ -939,9 +940,12 @@ async function enrichFormigresVitrineRulerThumbTrim(itens, deployDir) {
   if (!subset.length) return itens;
   const urls = subset.map(firstCatalogImageUrl).filter(Boolean);
   console.error(
-    `Formigres vitrine — recorte face principal (${urls.length} fotos, margem branca / placas & réguas)…`,
+    `Formigres vitrine — knockout fundo branco (${urls.length} fotos, placas & réguas)…`,
   );
-  const trimMap = await buildThumbTrimFileMap(urls, deployDir);
+  const trimMap = await buildThumbTrimFileMap(urls, deployDir, {
+    trimFn: trimThumbForVitrineKnockout,
+    cacheKeySuffix: ':vitrine-knockout-v1',
+  });
   const out = (itens || []).map((item) => {
     if (!pick(item)) return item;
     const url = firstCatalogImageUrl(item);
