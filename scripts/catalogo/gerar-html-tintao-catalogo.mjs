@@ -108,7 +108,6 @@ import {
   alfagresFormatoGuidePath,
 } from '../lib/alfagresBrand.mjs';
 import {
-  buildCarmeloFiorVitrineB2bLayoutCss,
   buildCarmeloFiorVitrineCatalogLayoutCss,
 } from '../lib/carmeloFiorVitrineBrand.mjs';
 import {
@@ -2505,7 +2504,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         toolsHtml: b2bFacetMastheadToolsHtml,
         logoWhite: cfg.skin === 'savane' || cfg.skin === 'alfagres',
         leanChrome: b2bFacetLeanChrome,
-        brandDarkBar: savaneHeaderLayout && b2bFacetLeanChrome,
+        brandDarkBar:
+          savaneHeaderLayout && b2bFacetLeanChrome && !b2bMultiMarcaSkin(cfg.skin),
         statBelowHtml: b2bFacetStatBelowHtml,
         hubNavHtml: b2bFacetHubNavHtml,
         logoIntrinsicWidth: cfg.skin === 'alfagres' ? 110 : 200,
@@ -2750,7 +2750,9 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     ? (cfg.skin === 'savane'
         ? buildSavaneB2bLayoutCss(savaneHeroBgDataUri)
         : cfg.skin === 'arielle' && VITRINE_BUILD
-          ? buildCarmeloFiorVitrineB2bLayoutCss(savaneHeroBgDataUri) + buildCarmeloFiorVitrineCatalogLayoutCss()
+          ? buildB2bFacetMastheadCss('arielle')
+            + buildCarmeloMarcaFacetCss(cfg.marcaSlug || '', hubMarcaMeta)
+            + buildCarmeloFiorVitrineCatalogLayoutCss()
         : cfg.skin === 'rocha'
           ? buildRochaB2bLayoutCss() + buildRochaCatalogLayoutCss()
           : cfg.skin === 'alfagres'

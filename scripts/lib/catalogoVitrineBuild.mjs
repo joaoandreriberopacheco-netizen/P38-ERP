@@ -90,6 +90,13 @@ export function vitrinePublicUrlForCfg(cfg) {
   return base;
 }
 
+/** Raiz do hub vitrine (ex.: menu de marcas Carmelo Fior vitrine). */
+export function vitrineHubPublicUrlForCfg(cfg) {
+  const meta = metaForCfg(cfg);
+  if (!meta) return '';
+  return envUrl(meta.envKey, meta.defaultUrl);
+}
+
 function vitrineDocsHtmlPath(classicPath) {
   const dir = path.dirname(classicPath);
   const base = path.basename(classicPath, '.html');
@@ -115,7 +122,7 @@ export function applyCatalogVitrineLayoutCfg(cfg) {
     throw new Error(`Sem metadados vitrine para skin=${cfg.skin}`);
   }
   const outDeploy = path.join(ROOT, rel);
-  return {
+  const next = {
     ...cfg,
     catalogLayout: 'vitrine',
     classicCatalogUrl,
@@ -126,6 +133,11 @@ export function applyCatalogVitrineLayoutCfg(cfg) {
     hint: VITRINE_HINT,
     pdfPrintTitle: cfg.pdfPrintTitle ? String(cfg.pdfPrintTitle).replace(/^Catálogo/, 'Vitrine') : cfg.pdfPrintTitle,
   };
+  if (cfg.skin === 'arielle') {
+    next.carmeloHubUrl = vitrineHubPublicUrlForCfg(cfg);
+    next.hubNavLabel = '← Outras marcas (vitrine)';
+  }
+  return next;
 }
 
 export function applyCatalogClassicVitrineLinkCfg(cfg) {
