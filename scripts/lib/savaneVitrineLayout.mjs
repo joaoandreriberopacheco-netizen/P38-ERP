@@ -1963,95 +1963,123 @@ export function buildSavaneVitrineCss() {
       background: #fafafa;
     }
     ${s} .savane-vitrine-moodboard {
-      display: grid;
-      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.55fr);
-      grid-template-rows: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      width: min(100%, 520px);
-      aspect-ratio: 16 / 10;
-      max-height: min(42dvh, 360px);
+      width: min(100%, 680px);
     }
     ${s} .savane-vitrine-moodboard[hidden] { display: none !important; }
-    ${s} .savane-vitrine-mood-tile {
+    ${s} .savane-vitrine-expand-stage.has-moodboard .savane-vitrine-expand-hero-wrap {
+      display: none;
+    }
+    ${s} .savane-vitrine-mood-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.68fr);
+      grid-template-rows: minmax(0, 1fr) minmax(0, 0.72fr) auto;
+      gap: 10px;
+      align-items: stretch;
+    }
+    ${s} .savane-vitrine-mood-slot {
       position: relative;
       padding: 0;
+      margin: 0;
       border: none;
       overflow: hidden;
-      background: #ececec;
-      cursor: pointer;
+      background: #efefef;
       display: flex;
       align-items: center;
       justify-content: center;
+      cursor: default;
     }
-    ${s} .savane-vitrine-mood-tile.is-face {
+    ${s} .savane-vitrine-mood-slot.is-piece {
       grid-row: 1 / span 2;
       border-radius: 12px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.1);
-    }
-    ${s} .savane-vitrine-mood-tile.is-round {
-      border-radius: 999px;
-      aspect-ratio: 1;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.1);
+      aspect-ratio: var(--mood-fmt-aspect, 3 / 4);
+      max-height: min(46dvh, 400px);
       width: 100%;
-      max-width: 100%;
+      justify-self: stretch;
+    }
+    ${s} .savane-vitrine-mood-slot.is-piece img {
+      object-fit: contain;
+      object-position: center;
+      background: #f7f7f7;
+    }
+    ${s} .savane-vitrine-mood-slot.is-ambiente {
+      grid-column: 2;
+      grid-row: 1;
+      border-radius: 10px;
+      min-height: 96px;
+      max-height: min(28dvh, 220px);
+    }
+    ${s} .savane-vitrine-mood-slot.is-ambiente img {
+      object-fit: cover;
+      object-position: center;
+    }
+    ${s} .savane-vitrine-mood-slot.is-texture {
+      grid-column: 2;
+      grid-row: 2;
+      width: min(88%, 132px);
       justify-self: center;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+      align-self: center;
+      aspect-ratio: 1;
+      border-radius: 999px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.09);
     }
-    ${s} .savane-vitrine-mood-tile.is-active {
-      outline: 2px solid var(--accent, #c45c26);
-      outline-offset: 2px;
+    ${s} .savane-vitrine-mood-slot.is-texture img {
+      object-fit: cover;
+      object-position: center;
     }
-    ${s} .savane-vitrine-mood-tile img {
+    ${s} .savane-vitrine-mood-slot img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    ${s} .savane-vitrine-mood-faces {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 0 4px;
+      -webkit-overflow-scrolling: touch;
+    }
+    ${s} .savane-vitrine-mood-face-thumb {
+      flex: 0 0 auto;
+      width: 52px;
+      height: 52px;
+      padding: 0;
+      border: 2px solid transparent;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #e8e8e8;
+      cursor: pointer;
+    }
+    ${s} .savane-vitrine-mood-face-thumb.is-active {
+      border-color: var(--accent, #c45c26);
+      box-shadow: 0 0 0 1px rgba(196, 92, 38, 0.25);
+    }
+    ${s} .savane-vitrine-mood-face-thumb img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: center;
-      pointer-events: none;
-    }
-    ${s} .savane-vitrine-mood-tile.is-face img {
-      object-fit: contain;
-      background: #f5f5f5;
-    }
-    ${s} .savane-vitrine-mood-label {
-      position: absolute;
-      left: 8px;
-      bottom: 8px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.62rem;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      background: rgba(255, 255, 255, 0.92);
-      color: var(--text-strong, #1a1a1a);
       pointer-events: none;
     }
     ${s} .savane-vitrine-expand-palette {
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 10px;
-      min-height: 0;
+      justify-content: flex-start;
+      gap: 8px;
+      flex-wrap: wrap;
+      width: min(100%, 680px);
+      padding: 4px 2px 0;
     }
     ${s} .savane-vitrine-expand-palette:empty { display: none; }
-    ${s} .savane-vitrine-palette-dot {
-      width: 14px;
-      height: 14px;
-      padding: 0;
-      border: 2px solid rgba(255, 255, 255, 0.95);
+    ${s} .savane-vitrine-palette-swatch {
+      width: 16px;
+      height: 16px;
       border-radius: 999px;
-      overflow: hidden;
-      cursor: pointer;
-      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
+      border: 2px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.14);
       flex: 0 0 auto;
-    }
-    ${s} .savane-vitrine-palette-dot.is-active {
-      box-shadow: 0 0 0 2px var(--accent, #c45c26);
-    }
-    ${s} .savane-vitrine-palette-dot img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      pointer-events: none;
     }
     ${s} .savane-vitrine-expand-hero-wrap {
       flex: 1 1 auto;
@@ -2799,7 +2827,7 @@ export function buildSavaneVitrineCatalogMountHtml() {
     '<div class="savane-vitrine-expand-body">' +
     '<div class="savane-vitrine-expand-stage" id="savane-vitrine-expand-stage">' +
     '<div class="savane-vitrine-moodboard" id="savane-vitrine-moodboard" hidden aria-label="Mood board da peça"></div>' +
-    '<div class="savane-vitrine-expand-palette" id="savane-vitrine-expand-palette" aria-label="Paleta peça, ambiente e detalhe"></div>' +
+    '<div class="savane-vitrine-expand-palette" id="savane-vitrine-expand-palette" aria-label="Cores extraídas da peça e do ambiente"></div>' +
     '<div class="savane-vitrine-expand-hero-wrap"><img alt="" id="savane-vitrine-expand-hero" decoding="async" /></div>' +
     '</div>' +
     '<div class="savane-vitrine-expand-orbit" id="savane-vitrine-expand-orbit" aria-label="Mais fotos"></div>' +
@@ -3123,6 +3151,9 @@ export function buildSavaneVitrineClientJs(opts = {}) {
     let savaneVitrineExpandBound = false;
     let savaneVitrineExpandItem = null;
     let savaneVitrineExpandActiveUrl = '';
+    let savaneVitrineMoodMainUrl = '';
+    let savaneVitrineMoodAmbienteUrl = '';
+    let savaneVitrineMoodTextureUrl = '';
     const SAVANE_VITRINE_PACK_SVG = ${JSON.stringify(SAVANE_VITRINE_PACK_SVG_HTML)};
     const SAVANE_VITRINE_FORMAT_FAB_ICON = ${formatoFabIconSrc};
     const SAVANE_VITRINE_VIEW_ICONS = ${viewModeIcons};
@@ -3739,79 +3770,190 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       return out;
     }
 
-    function savaneVitrineMoodboardUrls(item) {
-      const entries = savaneVitrineExpandGalleryEntries(item);
-      const face = savaneVitrineStageImageForItem(item) || entries.find((e) => !savaneVitrineUrlIsAmbiente(e.url))?.url || '';
-      const ambiente =
-        entries.find((e) => e.tipo === 'ambiente' || savaneVitrineUrlIsAmbiente(e.url))?.url || '';
-      let detail = '';
-      for (const e of entries) {
-        if (!e.url || e.url === face || e.url === ambiente) continue;
-        if (savaneVitrineUrlIsAmbiente(e.url)) continue;
-        detail = e.url;
-        break;
-      }
-      return { face, ambiente, detail };
+    function savaneVitrineFaceUrls(item) {
+      return savaneVitrineExpandGalleryEntries(item)
+        .filter((e) => e.url && !savaneVitrineUrlIsAmbiente(e.url))
+        .map((e) => e.url);
     }
 
-    function savaneVitrineMoodboardTiles(item) {
-      const { face, ambiente, detail } = savaneVitrineMoodboardUrls(item);
-      const tiles = [];
-      if (face) tiles.push({ key: 'face', url: face, label: 'Peça', round: false });
-      if (ambiente) tiles.push({ key: 'ambiente', url: ambiente, label: 'Ambiente', round: true });
-      if (detail) tiles.push({ key: 'detail', url: detail, label: 'Detalhe', round: true });
-      return tiles;
+    function savaneVitrineMoodTextureUrl(item, mainUrl, faceUrls) {
+      const list = faceUrls || savaneVitrineFaceUrls(item);
+      const alt = list.find((u) => u && u !== mainUrl);
+      return alt || mainUrl || savaneVitrineStageImageForItem(item) || '';
+    }
+
+    function savaneVitrineRgbHex(r, g, b) {
+      const h = (n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0');
+      return '#' + h(r) + h(g) + h(b);
+    }
+
+    function savaneVitrineMergePaletteColors(lists, limit) {
+      const merged = [];
+      const dist = (a, b) =>
+        Math.abs(a.r - b.r) + Math.abs(a.g - b.g) + Math.abs(a.b - b.b);
+      lists.flat().forEach((c) => {
+        if (!c) return;
+        if (merged.some((m) => dist(m, c) < 28)) return;
+        merged.push(c);
+      });
+      merged.sort((a, b) => b.w - a.w);
+      return merged.slice(0, limit).map((c) => savaneVitrineRgbHex(c.r, c.g, c.b));
+    }
+
+    function savaneVitrineSampleUrlColors(url) {
+      return new Promise((resolve) => {
+        const u = String(url || '').trim();
+        if (!u || u.startsWith('data:')) {
+          resolve([]);
+          return;
+        }
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.decoding = 'async';
+        img.onload = () => {
+          try {
+            const w = 40;
+            const h = 40;
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) {
+              resolve([]);
+              return;
+            }
+            ctx.drawImage(img, 0, 0, w, h);
+            const data = ctx.getImageData(0, 0, w, h).data;
+            const bins = new Map();
+            for (let i = 0; i < data.length; i += 4) {
+              if (data[i + 3] < 200) continue;
+              const r = data[i];
+              const g = data[i + 1];
+              const b = data[i + 2];
+              const max = Math.max(r, g, b);
+              const min = Math.min(r, g, b);
+              if (max - min < 6 && max > 210) continue;
+              if (max < 18) continue;
+              const key = (r >> 4) + ',' + (g >> 4) + ',' + (b >> 4);
+              const prev = bins.get(key);
+              const weight = 1 + (max - min);
+              if (prev) prev.w += weight;
+              else bins.set(key, { r, g, b, w: weight });
+            }
+            resolve([...bins.values()].sort((a, b) => b.w - a.w));
+          } catch {
+            resolve([]);
+          }
+        };
+        img.onerror = () => resolve([]);
+        img.src = u;
+      });
+    }
+
+    function savaneVitrineRenderPaletteColors(item) {
+      const palette = document.getElementById('savane-vitrine-expand-palette');
+      if (!palette || !item) return;
+      const urls = [savaneVitrineMoodMainUrl, savaneVitrineMoodAmbienteUrl].filter(Boolean);
+      Promise.all(urls.map((url) => savaneVitrineSampleUrlColors(url))).then((lists) => {
+        let hexes = savaneVitrineMergePaletteColors(lists, 4);
+        if (hexes.length < 3) hexes = ['#6b6b6b', '#a8a8a8', '#dedede', '#f4f4f4'].slice(0, 4);
+        palette.innerHTML = hexes
+          .map(
+            (hex) =>
+              '<span class="savane-vitrine-palette-swatch" style="background:' +
+              esc(hex) +
+              '" title="' +
+              esc(hex) +
+              '" aria-hidden="true"></span>',
+          )
+          .join('');
+      });
+    }
+
+    function savaneVitrineMoodSyncPieceImg(url) {
+      const img = document.querySelector('.savane-vitrine-mood-slot.is-piece img');
+      if (img && url) img.src = url;
+      document.querySelectorAll('.savane-vitrine-mood-face-thumb').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.url === url);
+      });
+    }
+
+    function savaneVitrineMoodSelectFace(url) {
+      if (!url || !savaneVitrineExpandItem) return;
+      savaneVitrineMoodMainUrl = url;
+      savaneVitrineExpandActiveUrl = url;
+      savaneVitrineMoodSyncPieceImg(url);
+      const hero = document.getElementById('savane-vitrine-expand-hero');
+      if (hero) hero.src = url;
+      savaneVitrineRenderPaletteColors(savaneVitrineExpandItem);
     }
 
     function savaneVitrineRenderMoodboard(item) {
       const board = document.getElementById('savane-vitrine-moodboard');
+      const stage = document.getElementById('savane-vitrine-expand-stage');
       const palette = document.getElementById('savane-vitrine-expand-palette');
-      const tiles = savaneVitrineMoodboardTiles(item);
-      if (!board) return tiles;
-      if (tiles.length < 2) {
+      if (!board || !item) return;
+      const faceUrls = savaneVitrineFaceUrls(item);
+      const main =
+        savaneVitrineMoodMainUrl ||
+        savaneVitrineStageImageForItem(item) ||
+        faceUrls[0] ||
+        '';
+      const entries = savaneVitrineExpandGalleryEntries(item);
+      const ambiente =
+        savaneVitrineMoodAmbienteUrl ||
+        entries.find((e) => e.tipo === 'ambiente' || savaneVitrineUrlIsAmbiente(e.url))?.url ||
+        '';
+      const texture = savaneVitrineMoodTextureUrl(item, main, faceUrls);
+      savaneVitrineMoodMainUrl = main;
+      savaneVitrineMoodAmbienteUrl = ambiente;
+      savaneVitrineMoodTextureUrl = texture;
+      if (!main) {
         board.hidden = true;
         board.innerHTML = '';
+        stage?.classList.remove('has-moodboard');
         if (palette) palette.innerHTML = '';
-        return tiles;
+        return;
       }
+      const fmtKey = item.filter_fmt || item.formato || '';
+      const fmtMeta = fmtKey ? savaneVitrineFormatAspectMeta(fmtKey) : null;
+      const aspect = fmtMeta?.aspect || '3 / 4';
+      const thumbs = faceUrls.length ? faceUrls : [main];
       board.hidden = false;
-      const active = savaneVitrineExpandActiveUrl || tiles[0].url;
-      board.innerHTML = tiles
-        .map(
-          (t) =>
-            '<button type="button" class="savane-vitrine-mood-tile' +
-            (t.round ? ' is-round' : ' is-face') +
-            (t.url === active ? ' is-active' : '') +
-            '" data-url="' +
-            esc(t.url) +
-            '" data-mood-key="' +
-            esc(t.key) +
-            '"><img src="' +
-            esc(t.url) +
-            '" alt="" loading="lazy" decoding="async" /><span class="savane-vitrine-mood-label">' +
-            esc(t.label) +
-            '</span></button>',
-        )
-        .join('');
-      if (palette) {
-        palette.innerHTML = tiles
+      stage?.classList.add('has-moodboard');
+      board.innerHTML =
+        '<div class="savane-vitrine-mood-grid" style="--mood-fmt-aspect:' +
+        aspect +
+        '">' +
+        '<div class="savane-vitrine-mood-slot is-piece" data-slot="piece">' +
+        '<img src="' +
+        esc(main) +
+        '" alt="" loading="eager" decoding="async" fetchpriority="high" /></div>' +
+        (ambiente
+          ? '<div class="savane-vitrine-mood-slot is-ambiente" data-slot="ambiente"><img src="' +
+            esc(ambiente) +
+            '" alt="" loading="lazy" decoding="async" /></div>'
+          : '<div class="savane-vitrine-mood-slot is-ambiente is-empty" aria-hidden="true"></div>') +
+        '<div class="savane-vitrine-mood-slot is-texture" data-slot="texture"><img src="' +
+        esc(texture) +
+        '" alt="" loading="lazy" decoding="async" /></div>' +
+        '<div class="savane-vitrine-mood-faces" role="listbox" aria-label="Faces da peça">' +
+        thumbs
           .map(
-            (t) =>
-              '<button type="button" class="savane-vitrine-palette-dot' +
-              (t.url === active ? ' is-active' : '') +
+            (u) =>
+              '<button type="button" class="savane-vitrine-mood-face-thumb' +
+              (u === main ? ' is-active' : '') +
               '" data-url="' +
-              esc(t.url) +
-              '" title="' +
-              esc(t.label) +
-              '" aria-label="' +
-              esc(t.label) +
+              esc(u) +
+              '" role="option" aria-selected="' +
+              (u === main ? 'true' : 'false') +
               '"><img src="' +
-              esc(t.url) +
-              '" alt="" loading="lazy" /></button>',
+              esc(u) +
+              '" alt="" loading="lazy" decoding="async" /></button>',
           )
-          .join('');
-      }
-      return tiles;
+          .join('') +
+        '</div></div>';
+      savaneVitrineRenderPaletteColors(item);
     }
 
     function savaneVitrineExpandSetHero(url) {
@@ -3820,9 +3962,6 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       savaneVitrineExpandActiveUrl = url;
       hero.src = url;
       document.querySelectorAll('.savane-vitrine-expand-orbit-btn').forEach((btn) => {
-        btn.classList.toggle('is-active', btn.dataset.url === url);
-      });
-      document.querySelectorAll('.savane-vitrine-mood-tile, .savane-vitrine-palette-dot').forEach((btn) => {
         btn.classList.toggle('is-active', btn.dataset.url === url);
       });
     }
@@ -3890,6 +4029,10 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       document.documentElement.classList.remove('savane-vitrine-expand-open');
       savaneVitrineExpandItem = null;
       savaneVitrineExpandActiveUrl = '';
+      savaneVitrineMoodMainUrl = '';
+      savaneVitrineMoodAmbienteUrl = '';
+      savaneVitrineMoodTextureUrl = '';
+      document.getElementById('savane-vitrine-expand-stage')?.classList.remove('has-moodboard');
     }
 
     function savaneVitrineOpenExpand(item) {
@@ -3898,30 +4041,16 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       const root = document.getElementById('savane-vitrine-expand');
       if (!root) return;
       savaneVitrineExpandItem = item;
-      const entries = savaneVitrineExpandGalleryEntries(item);
-      const moodTiles = savaneVitrineMoodboardTiles(item);
-      const moodUrls = new Set(moodTiles.map((t) => t.url));
+      savaneVitrineMoodMainUrl = '';
+      savaneVitrineMoodAmbienteUrl = '';
+      savaneVitrineMoodTextureUrl = '';
       const orbit = document.getElementById('savane-vitrine-expand-orbit');
       if (orbit) {
-        const extra = entries.filter((en) => !moodUrls.has(en.url));
-        orbit.innerHTML = extra
-          .map(
-            (en) =>
-              '<button type="button" class="savane-vitrine-expand-orbit-btn" data-url="' +
-              esc(en.url) +
-              '" aria-label="' +
-              esc(en.label || 'Foto') +
-              '"><img src="' +
-              esc(en.url) +
-              '" alt="" loading="lazy" decoding="async" /></button>',
-          )
-          .join('');
-        orbit.hidden = extra.length === 0;
+        orbit.hidden = true;
+        orbit.innerHTML = '';
       }
-      const heroUrl = moodTiles[0]?.url || entries[0]?.url || savaneVitrineStageImageForItem(item);
-      savaneVitrineExpandActiveUrl = heroUrl;
       savaneVitrineRenderMoodboard(item);
-      savaneVitrineExpandSetHero(heroUrl);
+      savaneVitrineExpandSetHero(savaneVitrineMoodMainUrl || savaneVitrineStageImageForItem(item));
       savaneVitrineRefreshExpandPanel(item);
       root.hidden = false;
       document.documentElement.classList.add('savane-vitrine-expand-open');
@@ -3944,11 +4073,9 @@ export function buildSavaneVitrineClientJs(opts = {}) {
           savaneVitrineCloseExpand();
           return;
         }
-        const pick = e.target.closest(
-          '.savane-vitrine-expand-orbit-btn, .savane-vitrine-mood-tile, .savane-vitrine-palette-dot',
-        );
-        if (pick?.dataset.url) {
-          savaneVitrineExpandSetHero(pick.dataset.url);
+        const faceThumb = e.target.closest('.savane-vitrine-mood-face-thumb');
+        if (faceThumb?.dataset.url) {
+          savaneVitrineMoodSelectFace(faceThumb.dataset.url);
           return;
         }
         if (e.target === root) savaneVitrineCloseExpand();
