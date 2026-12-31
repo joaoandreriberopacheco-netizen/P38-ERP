@@ -6,6 +6,7 @@ import {
   extractImagensFromSavane,
   savaneAmbientImageUrl,
   savaneProdutoPageUrl,
+  savaneUrlLooksAmbiente,
 } from '../lib/savaneCatalog.mjs';
 
 assert.equal(
@@ -31,6 +32,29 @@ assert.deepEqual(
   ['principal', 'ambiente', 'detalhe'],
 );
 assert.equal(gal[1].url, 'https://example.com/ambiente.jpg');
+
+assert.equal(
+  savaneUrlLooksAmbiente(
+    'https://www.savane.com.br/public/images/products/ambients/rovere-antico-f3-efb2535d18.png',
+  ),
+  true,
+);
+
+const galAmbInFaces = extractImagensFromSavane({
+  imagem_url: 'https://example.com/face1.jpg',
+  images: [
+    { url: 'https://example.com/face1.jpg' },
+    {
+      url: 'https://example.com/public/images/products/ambients/cena-compresses-abcd.jpg',
+    },
+    { url: 'https://example.com/face2.jpg' },
+  ],
+  ambients: [],
+});
+assert.deepEqual(
+  galAmbInFaces.map((g) => g.tipo),
+  ['principal', 'ambiente', 'detalhe'],
+);
 
 const html = fs.readFileSync(
   path.join(process.cwd(), 'deploy', 'catalogo-savane', 'index.html'),

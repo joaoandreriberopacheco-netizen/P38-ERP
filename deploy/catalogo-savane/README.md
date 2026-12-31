@@ -14,7 +14,7 @@ npm run catalogo:publicar-savane
 
 Gera `deploy/catalogo-savane/index.html` a partir do snapshot + classificação local (`docs/imports-local/`).
 
-**Fotos de ambiente:** vêm do campo `ambients[]` da API Savane (`ProductController/index`), pasta `public/images/products/ambients/` — o mesmo que o botão **AMBIENTE** na página do produto. Depois de mudanças no extractor, rode `npm run catalogo:snapshot-savane` antes de classificar/HTML.
+**Fotos de ambiente:** vêm do campo `ambients[]` da API Savane (`ProductController/index`), pasta `public/images/products/ambients/` — o mesmo que o botão **AMBIENTE** na página do produto. O snapshot também tenta `ProductController/show` para modelos que a listagem traz só com faces (`npm run catalogo:snapshot-savane`; para pular: `--skip-ambient-enrich`). Depois de mudanças no extractor, rode o snapshot antes de classificar/HTML.
 
 ## Preços
 

@@ -56,6 +56,19 @@ export function savaneAmbientImageUrl(file) {
   return `${SAVANE_AMBIENT_IMAGE_BASE}/${file}`;
 }
 
+/** Mesma regra da vitrine / lightbox — URL aponta para pasta ou nome de ambiente. */
+export function savaneUrlLooksAmbiente(url = '') {
+  const u = String(url || '').toLowerCase();
+  if (!u) return false;
+  return (
+    u.includes('/ambients/') ||
+    u.includes('/ambient/') ||
+    u.includes('imgamb') ||
+    u.includes('-amb.') ||
+    u.includes('ambiente')
+  );
+}
+
 export function savaneProdutoPageUrl(prod) {
   const slug = String(prod?.slug || '').trim();
   return slug ? `${SAVANE_BASE}/produto/${slug}` : '';
@@ -156,15 +169,28 @@ export function extractImagensFromSavane(prod) {
   };
 
   const faceUrls = [];
+  const ambientFromImages = [];
   for (const img of prod?.images || []) {
-    faceUrls.push(img.url || savaneImageUrl(img.image || img.thumb || img.image_thumb));
+    const url = img.url || savaneImageUrl(img.image || img.thumb || img.image_thumb);
+    if (!url) continue;
+    if (savaneUrlLooksAmbiente(url) || String(img.tipo || '').toLowerCase() === 'ambiente') {
+      const u = String(url).trim();
+      if (u && !ambientFromImages.includes(u)) ambientFromImages.push(u);
+    } else {
+      faceUrls.push(url);
+    }
   }
-  if (!faceUrls.length && prod?.imagem_url) faceUrls.push(prod.imagem_url);
+  if (!faceUrls.length && prod?.imagem_url && !savaneUrlLooksAmbiente(prod.imagem_url)) {
+    faceUrls.push(prod.imagem_url);
+  }
 
   if (faceUrls[0]) push(faceUrls[0], 'principal');
 
   for (const a of prod?.ambients || []) {
     push(a.url || savaneAmbientImageUrl(a.image || a.image_thumb), 'ambiente');
+  }
+  for (const u of ambientFromImages) {
+    push(u, 'ambiente');
   }
   if (!out.some((i) => i.tipo === 'ambiente') && prod?.imagem_amb_url) {
     push(prod.imagem_amb_url, 'ambiente');
@@ -174,6 +200,48 @@ export function extractImagensFromSavane(prod) {
     push(faceUrls[i], 'detalhe');
   }
   return out;
+}
+
+/** Ficha individual (quando a listagem não traz ambients[]). */
+export async function fetchProdutoDetail(id, session) {
+  const sess = session || (await bootstrapSession());
+  return postController(sess.token, sess.cookies, 'show', { id: String(id) });
+}
+
+/**
+ * Preenche ambients[] a partir de ProductController/show para produtos só com faces.
+ * @returns {{ produtos: ReturnType<normalizeProduto>[], filled: number }}
+ */
+export async function enrichSavaneProdutosAmbients(produtos, { onProgress } = {}) {
+  const session = await bootstrapSession();
+  const out = [];
+  let filled = 0;
+  let done = 0;
+  for (const p of produtos || []) {
+    let next = p;
+    const hasAmb =
+      (Array.isArray(p?.ambients) && p.ambients.some((a) => a?.image || a?.url)) ||
+      (p?.imagem_amb_url && savaneUrlLooksAmbiente(p.imagem_amb_url));
+    if (!hasAmb && p?.id) {
+      try {
+        const raw = await fetchProdutoDetail(p.id, session);
+        const norm = normalizeProduto(raw);
+        if (
+          norm &&
+          ((norm.ambients?.length && norm.ambients.some((a) => a.url)) || norm.imagem_amb_url)
+        ) {
+          next = { ...p, ambients: norm.ambients, imagem_amb_url: norm.imagem_amb_url };
+          filled += 1;
+        }
+      } catch {
+        /* mantém produto da listagem */
+      }
+    }
+    out.push(next);
+    done += 1;
+    if (onProgress) onProgress(done, produtos.length);
+  }
+  return { produtos: out, filled };
 }
 
 export async function fetchAllProdutos({ onProgress } = {}) {
