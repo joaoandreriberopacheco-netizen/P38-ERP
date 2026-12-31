@@ -197,12 +197,17 @@ export function buildSavaneVitrineCss() {
     ${s}:not(.savane-vitrine-desktop-ui) .wrap.savane-wrap-with-filters > .toolbar {
       display: none !important;
     }
+    ${s} .savane-masthead--lean:not(.savane-masthead--brand-dark) .savane-vitrine-mobile-search-toggle {
+      background: rgba(0, 0, 0, 0.07);
+      color: #181a1b;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
     ${s} .savane-vitrine-mobile-search-toggle {
       position: absolute;
       right: 58px;
       top: 50%;
       transform: translateY(-50%);
-      z-index: 18;
+      z-index: 20;
       width: 42px;
       height: 42px;
       margin: 0;
@@ -217,7 +222,7 @@ export function buildSavaneVitrineCss() {
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
     }
-  html.savane-vitrine-desktop-ui ${s} .savane-vitrine-mobile-search-toggle {
+  html.savane-vitrine-desktop-ui[data-savane-layout="vitrine"] .savane-vitrine-mobile-search-toggle {
       display: none !important;
     }
     ${s} .savane-vitrine-mobile-search-toggle svg {
@@ -245,7 +250,7 @@ export function buildSavaneVitrineCss() {
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
     }
-    html.savane-vitrine-mobile-search-open ${s} .savane-vitrine-mobile-search-panel {
+    html.savane-vitrine-mobile-search-open[data-savane-layout="vitrine"] .savane-vitrine-mobile-search-panel {
       display: flex;
     }
     ${s} .savane-vitrine-mobile-search-panel-inner {
@@ -296,7 +301,7 @@ export function buildSavaneVitrineCss() {
       right: max(10px, env(safe-area-inset-right, 0px));
       top: 50%;
       transform: translateY(-50%);
-      z-index: 14;
+      z-index: 20;
     }
     ${s} .savane-vitrine-view-mode-fab-trigger {
       width: 44px;
@@ -1611,11 +1616,11 @@ export function buildSavaneVitrineCss() {
         -webkit-line-clamp: 2;
       }
     }
-    html.savane-vitrine-desktop-ui ${s} .savane-vitrine-grid {
+    html.savane-vitrine-desktop-ui[data-savane-layout="vitrine"] .savane-vitrine-grid {
       padding: 16px clamp(20px, 3vw, 48px) 32px;
       background: #fff;
     }
-    html.savane-vitrine-desktop-ui ${s} .savane-vitrine-grid-inner {
+    html.savane-vitrine-desktop-ui[data-savane-layout="vitrine"] .savane-vitrine-grid-inner {
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 32px 16px;
       max-width: 1560px;
@@ -1623,13 +1628,13 @@ export function buildSavaneVitrineCss() {
       width: 100%;
     }
     @media (min-width: 1500px) {
-      html.savane-vitrine-desktop-ui ${s} .savane-vitrine-grid-inner {
+      html.savane-vitrine-desktop-ui[data-savane-layout="vitrine"] .savane-vitrine-grid-inner {
         grid-template-columns: repeat(5, minmax(0, 1fr));
         max-width: 1680px;
       }
     }
     @media (max-width: 1024px) {
-      html.savane-vitrine-desktop-ui ${s} .savane-vitrine-grid-inner {
+      html.savane-vitrine-desktop-ui[data-savane-layout="vitrine"] .savane-vitrine-grid-inner {
         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
     }
@@ -1670,26 +1675,26 @@ export function buildSavaneVitrineCss() {
     ${s} .savane-vitrine-grid-card.is-grid-wide {
       grid-column: 1 / -1;
     }
-    html.savane-vitrine-desktop-ui ${s} .savane-vitrine-grid-card.is-grid-span-2 {
+    html.savane-vitrine-desktop-ui[data-savane-layout="vitrine"] .savane-vitrine-grid-card.is-grid-span-2 {
       grid-column: span 2;
     }
-    html.savane-vitrine-desktop-ui ${s} .savane-vitrine-grid-card.is-grid-wide {
+    html.savane-vitrine-desktop-ui[data-savane-layout="vitrine"] .savane-vitrine-grid-card.is-grid-wide {
       grid-column: span 2;
     }
-    html.savane-vitrine-desktop-ui ${s} .savane-vitrine-grid-card {
+    html.savane-vitrine-desktop-ui[data-savane-layout="vitrine"] .savane-vitrine-grid-card {
       border: none;
       border-radius: 0;
       background: transparent;
       box-shadow: none;
     }
-    html.savane-vitrine-desktop-ui ${s} .savane-vitrine-grid-card:hover .savane-vitrine-grid-card-thumb img {
+    html.savane-vitrine-desktop-ui[data-savane-layout="vitrine"] .savane-vitrine-grid-card:hover .savane-vitrine-grid-card-thumb img {
       opacity: 0.92;
     }
-    html.savane-vitrine-desktop-ui ${s} .savane-vitrine-grid-card.is-active {
+    html.savane-vitrine-desktop-ui[data-savane-layout="vitrine"] .savane-vitrine-grid-card.is-active {
       border: none;
       box-shadow: none;
     }
-    html.savane-vitrine-desktop-ui ${s} .savane-vitrine-grid-card.is-active .savane-vitrine-grid-card-title {
+    html.savane-vitrine-desktop-ui[data-savane-layout="vitrine"] .savane-vitrine-grid-card.is-active .savane-vitrine-grid-card-title {
       text-decoration: underline;
       text-underline-offset: 3px;
     }
@@ -1719,7 +1724,7 @@ export function buildSavaneVitrineCss() {
     ${s} .savane-vitrine-grid-card-thumb.is-grid-feed-square {
       aspect-ratio: 1 / 1;
     }
-    html.savane-vitrine-desktop-ui ${s} .savane-vitrine-grid-card-thumb img {
+    html.savane-vitrine-desktop-ui[data-savane-layout="vitrine"] .savane-vitrine-grid-card-thumb img {
       transition: opacity 0.22s ease;
     }
     ${s} .savane-vitrine-grid-card-thumb .savane-vitrine-grid-photo-frame {
@@ -1755,7 +1760,7 @@ export function buildSavaneVitrineCss() {
       width: 100%;
       min-width: 0;
     }
-    html.savane-vitrine-desktop-ui ${s} .savane-vitrine-grid-card-body {
+    html.savane-vitrine-desktop-ui[data-savane-layout="vitrine"] .savane-vitrine-grid-card-body {
       padding: 10px 0 0;
       border-top: none;
     }
@@ -1779,7 +1784,7 @@ export function buildSavaneVitrineCss() {
       color: #6b6b6b;
       line-height: 1.3;
     }
-    html.savane-vitrine-desktop-ui ${s} .savane-vitrine-grid-card-title {
+    html.savane-vitrine-desktop-ui[data-savane-layout="vitrine"] .savane-vitrine-grid-card-title {
       font-weight: 400;
       font-size: 0.8125rem;
       line-height: 1.35;
@@ -1811,18 +1816,18 @@ export function buildSavaneVitrineCss() {
       text-align: right;
       white-space: nowrap;
     }
-    html.savane-vitrine-desktop-ui ${s} .savane-vitrine-grid-card-row {
+    html.savane-vitrine-desktop-ui[data-savane-layout="vitrine"] .savane-vitrine-grid-card-row {
       flex-direction: column;
       align-items: flex-start;
       gap: 4px;
     }
-    html.savane-vitrine-desktop-ui ${s} .savane-vitrine-grid-card-ref {
+    html.savane-vitrine-desktop-ui[data-savane-layout="vitrine"] .savane-vitrine-grid-card-ref {
       font-size: 0.6875rem;
       font-weight: 400;
       color: #767676;
       letter-spacing: 0.02em;
     }
-    html.savane-vitrine-desktop-ui ${s} .savane-vitrine-grid-card-price {
+    html.savane-vitrine-desktop-ui[data-savane-layout="vitrine"] .savane-vitrine-grid-card-price {
       font-size: 0.8125rem;
       font-weight: 400;
       color: #1a1a1a;
@@ -2151,36 +2156,36 @@ export function buildSavaneVitrineCss() {
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    html.savane-vitrine-desktop-ui ${s} .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-stage {
+    html.savane-vitrine-desktop-ui[data-savane-layout="vitrine"] .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-stage {
       flex: 1 1 auto;
       min-height: min(58dvh, 520px);
     }
-    html.savane-vitrine-desktop-ui ${s} .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock {
+    html.savane-vitrine-desktop-ui[data-savane-layout="vitrine"] .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock {
       max-height: none;
       overflow: visible;
       padding-top: 2px;
       padding-bottom: 6px;
     }
-    html.savane-vitrine-desktop-ui ${s} .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock-card {
+    html.savane-vitrine-desktop-ui[data-savane-layout="vitrine"] .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock-card {
       display: flex;
       flex-direction: row;
       align-items: center;
       gap: 12px clamp(16px, 3vw, 36px);
       grid-template: unset;
     }
-    html.savane-vitrine-desktop-ui ${s} .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock-zone-copy {
+    html.savane-vitrine-desktop-ui[data-savane-layout="vitrine"] .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock-zone-copy {
       flex: 1 1 auto;
       margin-bottom: 0;
       min-width: 0;
     }
-    html.savane-vitrine-desktop-ui ${s} .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock-copy-head {
+    html.savane-vitrine-desktop-ui[data-savane-layout="vitrine"] .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock-copy-head {
       display: flex;
       flex-direction: row;
       align-items: center;
       gap: 10px clamp(12px, 2vw, 20px);
       width: 100%;
     }
-    html.savane-vitrine-desktop-ui ${s} .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock-copy-main {
+    html.savane-vitrine-desktop-ui[data-savane-layout="vitrine"] .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock-copy-main {
       display: flex;
       flex-direction: row;
       align-items: center;
@@ -2188,19 +2193,19 @@ export function buildSavaneVitrineCss() {
       flex: 1 1 auto;
       min-width: 0;
     }
-    html.savane-vitrine-desktop-ui ${s} .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock-title {
+    html.savane-vitrine-desktop-ui[data-savane-layout="vitrine"] .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock-title {
       flex: 0 1 auto;
       max-width: min(32%, 14rem);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    html.savane-vitrine-desktop-ui ${s} .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock-lean-line {
+    html.savane-vitrine-desktop-ui[data-savane-layout="vitrine"] .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock-lean-line {
       margin: 0;
       flex: 1 1 auto;
       min-width: 0;
     }
-    html.savane-vitrine-desktop-ui ${s} .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock-preco {
+    html.savane-vitrine-desktop-ui[data-savane-layout="vitrine"] .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock-preco {
       flex: 0 0 auto;
       display: flex;
       flex-direction: row;
@@ -2208,15 +2213,15 @@ export function buildSavaneVitrineCss() {
       gap: 6px;
       white-space: nowrap;
     }
-    html.savane-vitrine-desktop-ui ${s} .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock-preco-lbl {
+    html.savane-vitrine-desktop-ui[data-savane-layout="vitrine"] .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock-preco-lbl {
       font-size: 0.58rem;
       opacity: 0.85;
     }
-    html.savane-vitrine-desktop-ui ${s} .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock-zone-shop {
+    html.savane-vitrine-desktop-ui[data-savane-layout="vitrine"] .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock-zone-shop {
       flex: 0 0 auto;
       margin: 0;
     }
-    html.savane-vitrine-desktop-ui ${s} .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock-shop-row {
+    html.savane-vitrine-desktop-ui[data-savane-layout="vitrine"] .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock-shop-row {
       flex-wrap: nowrap;
       gap: 8px;
     }
@@ -3627,7 +3632,9 @@ export function buildSavaneVitrineClientJs(opts = {}) {
             savaneVitrineOpenMobileSearch();
           }
         });
-        header.appendChild(toggle);
+        const fabPeer = document.getElementById('savane-vitrine-view-mode-fab');
+        if (fabPeer) header.insertBefore(toggle, fabPeer);
+        else header.appendChild(toggle);
       }
       let panel = document.getElementById('savane-vitrine-mobile-search-panel');
       if (!panel) {
@@ -7591,6 +7598,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         savaneVitrineBooted = true;
       }
       savaneVitrineSyncDesktopUiClass();
+      savaneVitrineBootstrapMobileSearch();
       savaneVitrineApplyFilters(document.getElementById('search')?.value || '');
     }
   `;

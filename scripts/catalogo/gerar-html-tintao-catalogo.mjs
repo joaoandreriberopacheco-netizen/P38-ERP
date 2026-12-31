@@ -2472,8 +2472,16 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   const siteHubHtml = showHubNav
     ? `<a class="site-hub-link" href="${escTpl(b2bHubHref)}">← Marcas</a><span class="site-divider" aria-hidden="true"></span>`
     : '';
+  const carmeloVitrineHubLogoSrc =
+    VITRINE_BUILD && cfg.carmeloHubUrl
+      ? cfg.marcaSlug
+        ? '../../assets/carmelofior-porcelanato-logo.webp'
+        : './assets/carmelofior-porcelanato-logo.webp'
+      : '';
   const b2bFacetHubNavHtml = showHubNav
-    ? `<a class="b2b-facet-hub-link" href="${escTpl(b2bHubHref)}">${escTpl(hubNavLabel)}</a>`
+    ? carmeloVitrineHubLogoSrc
+      ? `<a class="b2b-facet-hub-link b2b-facet-hub-link--group-logo" href="${escTpl(b2bHubHref)}" aria-label="Marcas Carmelo Fior"><img src="${carmeloVitrineHubLogoSrc}" alt="Carmelo Fior" width="160" height="36" decoding="async" /></a>`
+      : `<a class="b2b-facet-hub-link" href="${escTpl(b2bHubHref)}">${escTpl(hubNavLabel)}</a>`
     : '';
   const siteDescontoHtml = `<div class="site-desconto">
         <label for="desconto-pct">${isB2bSkin ? 'Desc. comercial' : 'Desconto'}</label>
