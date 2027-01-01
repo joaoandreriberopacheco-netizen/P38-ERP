@@ -6995,6 +6995,14 @@ export function buildSavaneVitrineClientJs(opts = {}) {
     }
 
     function savaneVitrineDockActiveCod() {
+      const expandRoot = document.getElementById('savane-vitrine-expand');
+      const expandQty = document.getElementById('savane-vitrine-expand-qty');
+      if (expandRoot && !expandRoot.hidden) {
+        if (expandQty?.dataset?.cod) return String(expandQty.dataset.cod);
+        if (savaneVitrineExpandItem?.codigo_tintao != null) {
+          return String(savaneVitrineExpandItem.codigo_tintao);
+        }
+      }
       const input = document.getElementById('savane-vitrine-dock-qty');
       const fromInput = input?.dataset?.cod;
       if (fromInput) return String(fromInput);
@@ -8117,7 +8125,16 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         if (t.closest('.qty-input') || t.classList.contains('qty-input')) return true;
         return true;
       }
-      if (savaneVitrineKeyboardOverlaysOpen()) return true;
+      if (savaneVitrineViewModeMenuOpen) return true;
+      if (document.documentElement.classList.contains('savane-vitrine-mobile-search-open')) return true;
+      const lb = document.getElementById('lightbox');
+      if (lb?.classList.contains('open')) return true;
+      const pedido = document.getElementById('pedido-overlay');
+      if (pedido?.classList?.contains('open')) return true;
+      const formatSheet = document.getElementById('savane-vitrine-format-sheet');
+      if (formatSheet && !formatSheet.hidden) return true;
+      const packSheet = document.getElementById('savane-vitrine-pack-sheet');
+      if (packSheet && !packSheet.hidden) return true;
       if (savaneVitrineUiMode === 'classic') return true;
       const mount = document.getElementById('savane-vitrine-mount');
       if (!mount || mount.hidden) return true;
