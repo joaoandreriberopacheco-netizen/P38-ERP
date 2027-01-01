@@ -30,6 +30,8 @@ const VITRINE_FORMAT_CURTAIN_MIN_MS = 380;
 /** Preload do mood board (faces + ambiente) atrás da cortina. */
 const VITRINE_FORMAT_MOOD_PRELOAD_MS = 3600;
 const VITRINE_FORMAT_MOOD_PRELOAD_MS_PEER = 2200;
+const VITRINE_EXPAND_CURTAIN_REVEAL_MS = 440;
+const VITRINE_EXPAND_MOOD_OPEN_PRELOAD_MS = 3200;
 const VITRINE_EASE = 'cubic-bezier(0.16, 0.84, 0.2, 1)';
 /** Curva única do carrossel 2D (modelos + formatos). */
 const VITRINE_CAROUSEL_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
@@ -2506,6 +2508,7 @@ export function buildSavaneVitrineCss() {
     }
     ${s} .savane-vitrine-expand[hidden] { display: none !important; }
     ${s} .savane-vitrine-expand-panel {
+      position: relative;
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: auto minmax(0, 1fr);
@@ -2518,6 +2521,36 @@ export function buildSavaneVitrineCss() {
       border-radius: 14px;
       box-shadow: 0 20px 64px rgba(0, 0, 0, 0.22);
       cursor: default;
+    }
+    ${s} .savane-vitrine-expand-curtain {
+      position: absolute;
+      inset: 0;
+      z-index: 48;
+      border-radius: inherit;
+      background: #fff;
+      pointer-events: none;
+      opacity: 1;
+      transition: opacity var(--savane-vitrine-expand-curtain-reveal, ${VITRINE_EXPAND_CURTAIN_REVEAL_MS}ms) ease;
+    }
+    ${s} .savane-vitrine-expand-curtain[hidden] {
+      display: none !important;
+    }
+    ${s} .savane-vitrine-expand-curtain.is-dissolving {
+      opacity: 0;
+    }
+    ${s} .savane-vitrine-expand-curtain-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    ${s} .savane-vitrine-expand-panel.is-mood-loading .savane-vitrine-expand-body,
+    ${s} .savane-vitrine-expand-panel.is-mood-loading .savane-vitrine-expand-head {
+      visibility: hidden;
+    }
+    ${s} .savane-vitrine-expand-panel.is-mood-revealing .savane-vitrine-expand-body,
+    ${s} .savane-vitrine-expand-panel.is-mood-revealing .savane-vitrine-expand-head {
+      animation: savane-vitrine-curtain-reveal-stage var(--savane-vitrine-expand-curtain-reveal, ${VITRINE_EXPAND_CURTAIN_REVEAL_MS}ms)
+        ease forwards;
     }
     ${s} .savane-vitrine-expand-head {
       display: flex;
@@ -3663,7 +3696,14 @@ export function buildSavaneVitrineCss() {
     @media (prefers-reduced-motion: reduce) {
       ${s} .savane-vitrine-slide,
       ${s} .savane-vitrine-format-badge { transition: opacity 0.12s linear; }
-      ${s} .savane-vitrine-format-curtain-canvas { display: none; }
+      ${s} .savane-vitrine-format-curtain-canvas,
+      ${s} .savane-vitrine-expand-curtain-canvas { display: none; }
+      ${s} .savane-vitrine-expand-panel.is-mood-revealing .savane-vitrine-expand-body,
+      ${s} .savane-vitrine-expand-panel.is-mood-revealing .savane-vitrine-expand-head {
+        animation: none;
+        opacity: 1;
+        filter: none;
+      }
       ${s} .savane-vitrine-mount.is-format-revealing .savane-vitrine-stage,
       ${s} .savane-vitrine-mount.is-format-revealing .savane-vitrine-view-bar,
       ${s} .savane-vitrine-mount.is-format-revealing .savane-vitrine-counter,
@@ -3725,6 +3765,8 @@ export function buildSavaneVitrineCatalogMountHtml() {
     '</div></div>' +
     '<div class="savane-vitrine-expand" id="savane-vitrine-expand" hidden role="dialog" aria-modal="true" aria-labelledby="savane-vitrine-expand-title">' +
     '<div class="savane-vitrine-expand-panel">' +
+    '<div class="savane-vitrine-expand-curtain" id="savane-vitrine-expand-curtain" hidden aria-hidden="true">' +
+    '<canvas class="savane-vitrine-expand-curtain-canvas" id="savane-vitrine-expand-curtain-canvas" aria-hidden="true"></canvas></div>' +
     '<header class="savane-vitrine-expand-head">' +
     '<div><h2 class="savane-vitrine-expand-title" id="savane-vitrine-expand-title"></h2>' +
     '<p class="savane-vitrine-expand-sub" id="savane-vitrine-expand-sub"></p></div>' +
@@ -3836,6 +3878,13 @@ export function buildSavaneVitrineClientJs(opts = {}) {
     let savaneVitrineFormatCurtainT0 = 0;
     let savaneVitrineFormatCurtainPipeRunning = false;
     let savaneVitrineFormatCurtainCommitIdx = null;
+    const SAVANE_VITRINE_EXPAND_CURTAIN_REVEAL_MS = ${VITRINE_EXPAND_CURTAIN_REVEAL_MS};
+    const SAVANE_VITRINE_EXPAND_MOOD_OPEN_MS = ${VITRINE_EXPAND_MOOD_OPEN_PRELOAD_MS};
+    let savaneVitrineExpandCurtainOn = false;
+    let savaneVitrineExpandCurtainRaf = 0;
+    let savaneVitrineExpandCurtainParts = null;
+    let savaneVitrineExpandCurtainT0 = 0;
+    let savaneVitrineExpandOpenBusy = false;
     let savaneVitrineSuppressTapUntil = 0;
     let savaneVitrineRollSnapTimer = null;
     let savaneVitrineFormatRollIdx = -1;
@@ -5180,10 +5229,28 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         savaneVitrineCloseExpand();
         return;
       }
-      if (!document.getElementById('savane-vitrine-moodboard')?.innerHTML?.trim()) {
-        savaneVitrineRenderMoodboard(savaneVitrineExpandItem);
+      savaneVitrineRevealMoodboardInExpand();
+    }
+
+    async function savaneVitrineRevealMoodboardInExpand() {
+      const item = savaneVitrineExpandItem;
+      if (!item || savaneVitrineExpandOpenBusy) return;
+      savaneVitrineExpandOpenBusy = true;
+      savaneVitrineMoodboardOpen = true;
+      const panel = document.querySelector('.savane-vitrine-expand-panel');
+      panel?.classList.add('is-mood-loading');
+      panel?.classList.remove('is-mood-revealing');
+      savaneVitrineExpandCurtainEngage();
+      try {
+        await savaneVitrinePreloadMoodUrlsForItem(item, SAVANE_VITRINE_EXPAND_MOOD_OPEN_MS);
+        savaneVitrineRenderMoodboard(item);
+        await savaneVitrineWaitExpandMoodImgsReady();
+        savaneVitrineSetMoodboardVisible(true);
+        await savaneVitrineExpandCurtainReveal();
+        savaneVitrineArmExpandPanelClickGuard();
+      } finally {
+        savaneVitrineExpandOpenBusy = false;
       }
-      savaneVitrineSetMoodboardVisible(true);
     }
 
     function savaneVitrineOpenAmbienteZoom(url) {
@@ -5435,14 +5502,19 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       savaneVitrineMoodboardOpen = false;
       savaneVitrineExpandPanelClickGuardUntil = 0;
       document.getElementById('savane-vitrine-expand-stage')?.classList.remove('has-moodboard');
+      savaneVitrineExpandCurtainDisengage();
+      savaneVitrineExpandOpenBusy = false;
     }
 
-    function savaneVitrineOpenExpand(item, opts) {
+    async function savaneVitrineOpenExpand(item, opts) {
       if (!item || savaneVitrineUiMode === 'classic') return;
+      if (savaneVitrineExpandOpenBusy) return;
       savaneVitrineBindExpandOnce();
       const root = document.getElementById('savane-vitrine-expand');
-      if (!root) return;
+      const panel = root?.querySelector('.savane-vitrine-expand-panel');
+      if (!root || !panel) return;
       const showMoodboard = !!(opts && opts.showMoodboard);
+      savaneVitrineExpandOpenBusy = true;
       savaneVitrineExpandItem = item;
       savaneVitrineMoodboardOpen = showMoodboard;
       savaneVitrineMoodMainUrl = '';
@@ -5454,14 +5526,25 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         orbit.hidden = true;
         orbit.innerHTML = '';
       }
-      savaneVitrineRenderMoodboard(item);
-      savaneVitrineExpandSetHero(savaneVitrineMoodMainUrl || savaneVitrineStageImageForItem(item));
-      savaneVitrineRefreshExpandPanel(item);
       root.hidden = false;
       document.documentElement.classList.add('savane-vitrine-expand-open');
-      savaneVitrineArmExpandPanelClickGuard();
-      savaneVitrineRenderFormatRail();
-      document.getElementById('savane-vitrine-expand-close')?.focus({ preventScroll: true });
+      panel.classList.add('is-mood-loading');
+      panel.classList.remove('is-mood-revealing');
+      savaneVitrineExpandCurtainEngage();
+      try {
+        await savaneVitrinePreloadMoodUrlsForItem(item, SAVANE_VITRINE_EXPAND_MOOD_OPEN_MS);
+        savaneVitrineRenderMoodboard(item);
+        savaneVitrineExpandSetHero(savaneVitrineMoodMainUrl || savaneVitrineStageImageForItem(item));
+        savaneVitrineRefreshExpandPanel(item);
+        await savaneVitrineWaitExpandMoodImgsReady();
+        savaneVitrineSetMoodboardVisible(showMoodboard);
+        await savaneVitrineExpandCurtainReveal();
+        savaneVitrineArmExpandPanelClickGuard();
+        savaneVitrineRenderFormatRail();
+        document.getElementById('savane-vitrine-expand-close')?.focus({ preventScroll: true });
+      } finally {
+        savaneVitrineExpandOpenBusy = false;
+      }
     }
 
     function savaneVitrineBindExpandOnce() {
@@ -6135,6 +6218,161 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         jobs.push(savaneVitrinePreloadMoodUrlsForItem(it, SAVANE_VITRINE_MOOD_PRELOAD_MS_PEER)),
       );
       return Promise.all(jobs);
+    }
+
+    function savaneVitrinePreloadMoodForFocusedItem() {
+      const item = savaneVitrineVisible[savaneVitrineFocusIdx];
+      if (!item || savaneVitrineUiMode === 'classic') return;
+      savaneVitrinePreloadMoodUrlsForItem(item, 2400);
+    }
+
+    function savaneVitrineExpandCurtainResize(canvas, w, h) {
+      if (!canvas) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const cw = Math.max(1, Math.floor(w));
+      const ch = Math.max(1, Math.floor(h));
+      canvas.width = Math.floor(cw * dpr);
+      canvas.height = Math.floor(ch * dpr);
+      canvas.style.width = cw + 'px';
+      canvas.style.height = ch + 'px';
+      const ctx = canvas.getContext('2d');
+      if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { w: cw, h: ch };
+    }
+
+    function savaneVitrineExpandCurtainSeed(w, h) {
+      const area = w * h;
+      const count = savaneVitrineClamp(Math.round(area / 3800), 36, 160);
+      const parts = [];
+      for (let i = 0; i < count; i++) {
+        const accent = Math.random() < 0.22;
+        parts.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: accent ? 1 + Math.random() * 2.2 : 0.4 + Math.random() * 1.4,
+          vx: (Math.random() - 0.5) * 0.32,
+          vy: 0.12 + Math.random() * 0.48,
+          ph: Math.random() * Math.PI * 2,
+          sp: 0.4 + Math.random() * 1.05,
+          accent,
+          a: 0.1 + Math.random() * (accent ? 0.38 : 0.26),
+        });
+      }
+      savaneVitrineExpandCurtainParts = parts;
+    }
+
+    function savaneVitrineExpandCurtainPaint() {
+      const canvas = document.getElementById('savane-vitrine-expand-curtain-canvas');
+      if (!canvas || !savaneVitrineExpandCurtainParts) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      const t = (performance.now() - savaneVitrineExpandCurtainT0) * 0.001;
+      ctx.clearRect(0, 0, w, h);
+      for (let i = 0; i < savaneVitrineExpandCurtainParts.length; i++) {
+        const p = savaneVitrineExpandCurtainParts[i];
+        p.x += p.vx + Math.sin(t * p.sp + p.ph) * 0.11;
+        p.y += p.vy + Math.cos(t * p.sp * 0.72 + p.ph) * 0.07;
+        if (p.x < -8) p.x = w + 8;
+        if (p.x > w + 8) p.x = -8;
+        if (p.y > h + 10) {
+          p.y = -6;
+          p.x = Math.random() * w;
+        }
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.accent
+          ? 'rgba(154, 118, 82, ' + p.a + ')'
+          : 'rgba(168, 166, 162, ' + p.a + ')';
+        ctx.fill();
+      }
+    }
+
+    function savaneVitrineExpandCurtainLoop() {
+      savaneVitrineExpandCurtainPaint();
+      savaneVitrineExpandCurtainRaf = requestAnimationFrame(savaneVitrineExpandCurtainLoop);
+    }
+
+    function savaneVitrineExpandCurtainEngage() {
+      const curtain = document.getElementById('savane-vitrine-expand-curtain');
+      const canvas = document.getElementById('savane-vitrine-expand-curtain-canvas');
+      const panel = document.querySelector('.savane-vitrine-expand-panel');
+      if (!curtain || !panel) return;
+      panel.style.setProperty('--savane-vitrine-expand-curtain-reveal', SAVANE_VITRINE_EXPAND_CURTAIN_REVEAL_MS + 'ms');
+      if (!savaneVitrineExpandCurtainOn) {
+        savaneVitrineExpandCurtainOn = true;
+        savaneVitrineExpandCurtainT0 = performance.now();
+        curtain.hidden = false;
+        curtain.classList.remove('is-dissolving');
+        if (!savaneVitrineFormatCurtainReduced() && canvas) {
+          const rect = panel.getBoundingClientRect();
+          const dim = savaneVitrineExpandCurtainResize(canvas, rect.width, rect.height);
+          if (dim) savaneVitrineExpandCurtainSeed(dim.w, dim.h);
+          savaneVitrineExpandCurtainRaf = requestAnimationFrame(savaneVitrineExpandCurtainLoop);
+        }
+      }
+    }
+
+    function savaneVitrineExpandCurtainDisengage() {
+      const curtain = document.getElementById('savane-vitrine-expand-curtain');
+      const canvas = document.getElementById('savane-vitrine-expand-curtain-canvas');
+      if (savaneVitrineExpandCurtainRaf) {
+        cancelAnimationFrame(savaneVitrineExpandCurtainRaf);
+        savaneVitrineExpandCurtainRaf = 0;
+      }
+      savaneVitrineExpandCurtainOn = false;
+      savaneVitrineExpandCurtainParts = null;
+      if (curtain) {
+        curtain.classList.remove('is-dissolving');
+        curtain.hidden = true;
+      }
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        ctx?.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      document.querySelector('.savane-vitrine-expand-panel')?.classList.remove('is-mood-loading', 'is-mood-revealing');
+    }
+
+    function savaneVitrineExpandCurtainReveal() {
+      const curtain = document.getElementById('savane-vitrine-expand-curtain');
+      const panel = document.querySelector('.savane-vitrine-expand-panel');
+      panel?.classList.remove('is-mood-loading');
+      panel?.classList.add('is-mood-revealing');
+      if (curtain) curtain.classList.add('is-dissolving');
+      return new Promise((resolve) => {
+        window.setTimeout(() => {
+          savaneVitrineExpandCurtainDisengage();
+          resolve();
+        }, SAVANE_VITRINE_EXPAND_CURTAIN_REVEAL_MS + 36);
+      });
+    }
+
+    function savaneVitrineWaitExpandMoodImgsReady() {
+      return new Promise((resolve) => {
+        const imgs = Array.from(
+          document.querySelectorAll(
+            '#savane-vitrine-expand-hero, #savane-vitrine-moodboard img, #savane-vitrine-expand-palette img',
+          ),
+        );
+        if (!imgs.length) {
+          resolve();
+          return;
+        }
+        let pending = 0;
+        const tick = () => {
+          pending -= 1;
+          if (pending <= 0) resolve();
+        };
+        imgs.forEach((img) => {
+          if (img.complete && img.naturalWidth > 0) return;
+          pending += 1;
+          img.addEventListener('load', tick, { once: true });
+          img.addEventListener('error', tick, { once: true });
+        });
+        if (pending === 0) resolve();
+        else window.setTimeout(resolve, 500);
+      });
     }
 
   function savaneVitrineFormatCurtainReduced() {
@@ -7585,6 +7823,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
           ? savaneVitrineFocusIdx + 1 + ' / ' + savaneVitrineVisible.length + ' modelos'
           : '1 modelo';
       }
+      savaneVitrinePreloadMoodForFocusedItem();
     }
 
     function savaneVitrineDockSpecRowHtml(cells, opts) {
