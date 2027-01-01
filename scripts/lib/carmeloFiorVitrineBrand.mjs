@@ -29,10 +29,11 @@ export function buildCarmeloFiorVitrineCatalogLayoutCss() {
     }
     html[data-savane-layout="vitrine"][data-skin="arielle"] header.savane-masthead--lean .b2b-facet-masthead-hub {
       position: absolute;
-      left: max(12px, env(safe-area-inset-left, 0px));
-      right: auto;
+      left: auto;
+      right: max(12px, env(safe-area-inset-right, 0px));
       top: 100%;
       margin-left: 0;
+      margin-right: 0;
       padding: 6px 0 0;
       z-index: 1;
     }

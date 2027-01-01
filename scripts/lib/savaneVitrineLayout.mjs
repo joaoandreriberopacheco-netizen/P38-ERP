@@ -5183,10 +5183,16 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         const step = e.target.closest('[data-expand-delta]');
         if (!step) return;
         const input = document.getElementById('savane-vitrine-expand-qty');
-        const cod = input?.dataset.cod;
+        const cod =
+          input?.dataset?.cod ||
+          (savaneVitrineExpandItem?.codigo_tintao != null
+            ? String(savaneVitrineExpandItem.codigo_tintao)
+            : '');
         if (!cod) return;
-        const cur = Number(input.value) || 0;
-        applyExpandQty(cod, Math.max(0, cur + Number(step.dataset.expandDelta)));
+        const cur = Number(input?.value) || (typeof getQty === 'function' ? getQty(cod) : 0);
+        const d = Number(step.dataset.expandDelta);
+        if (!Number.isFinite(d)) return;
+        applyExpandQty(cod, Math.max(0, cur + d));
       };
       panel?.addEventListener('click', handleExpandPanelClick);
       root.addEventListener('click', (e) => {
@@ -6714,14 +6720,27 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       return dock;
     }
 
+    function savaneVitrineDockActiveCod() {
+      const input = document.getElementById('savane-vitrine-dock-qty');
+      const fromInput = input?.dataset?.cod;
+      if (fromInput) return String(fromInput);
+      const item = savaneVitrineVisible[savaneVitrineFocusIdx];
+      return item?.codigo_tintao != null ? String(item.codigo_tintao) : '';
+    }
+
     function savaneVitrineBindDockOnce() {
       if (savaneVitrineDockBound) return;
       savaneVitrineDockBound = true;
       const dock = document.getElementById('savane-vitrine-dock');
       const sheet = document.getElementById('savane-vitrine-pack-sheet');
       const applyQty = (cod, v) => {
-        if (typeof setQty === 'function') setQty(cod, v);
+        if (!cod || typeof setQty !== 'function') return;
+        setQty(cod, v);
         savaneVitrineRenderDock();
+        const expand = document.getElementById('savane-vitrine-expand');
+        if (savaneVitrineExpandItem && expand && !expand.hidden) {
+          savaneVitrineRefreshExpandPanel(savaneVitrineExpandItem);
+        }
         if (typeof updatePedidoBadge === 'function') updatePedidoBadge();
       };
       dock?.addEventListener('click', (e) => {
@@ -6730,13 +6749,14 @@ export function buildSavaneVitrineClientJs(opts = {}) {
           savaneVitrineTogglePackSheet();
           return;
         }
-        const step = e.target.closest('.savane-vitrine-step');
-        if (!step) return;
+        const step = e.target.closest('.savane-vitrine-step[data-delta]');
+        if (!step || !step.closest('#savane-vitrine-dock')) return;
         const input = document.getElementById('savane-vitrine-dock-qty');
-        const cod = input?.dataset.cod;
+        const cod = savaneVitrineDockActiveCod();
         if (!cod) return;
-        const cur = Number(input.value) || 0;
+        const cur = Number(input?.value) || (typeof getQty === 'function' ? getQty(cod) : 0);
         const d = Number(step.dataset.delta);
+        if (!Number.isFinite(d)) return;
         applyQty(cod, Math.max(0, cur + d));
       });
       dock?.addEventListener('change', (e) => {
@@ -7744,7 +7764,6 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       if (!savaneVitrineBooted) {
         savaneVitrinePatchApplySearch();
         savaneVitrineBindStageGestures();
-        savaneVitrineBindDockOnce();
         savaneVitrineBindExpandOnce();
         savaneVitrineBindViewUiOnce();
         document.getElementById('savane-vitrine-prev')?.addEventListener('click', () => savaneVitrineStep(-1));
