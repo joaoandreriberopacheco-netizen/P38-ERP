@@ -270,5 +270,6 @@ export function buildSavaneFilterMeta(itens = [], legendCtx = {}) {
         code,
       };
     }),
+    regimeUseDialog: Boolean(legendCtx.regimeUseDialog),
   };
 }

@@ -73,6 +73,12 @@ function checkHtml(name, html) {
     checks.formigresOnboarding =
       html.includes('id="catalog-tour-overlay"') && html.includes('formigres-catalog-tour-v3');
     checks.tourInSidebar = html.includes('id="savane-filter-rail-tour"');
+    checks.regimeSuframaDialog =
+      html.includes('id="regime-overlay"') &&
+      html.includes('regime-dialog--facet') &&
+      html.includes('B2B_REGIME_IN_SIDEBAR = false') &&
+      html.includes('"regimeUseDialog":true') &&
+      !html.includes('id="savane-filter-regime-body"');
     checks.noHelpTourFab = !html.includes('id="help-tour-fab"');
     checks.b2bRichCatalogCss = html.includes('/* b2b-rich-catalog */');
     checks.carmeloCardSpecVisible =
