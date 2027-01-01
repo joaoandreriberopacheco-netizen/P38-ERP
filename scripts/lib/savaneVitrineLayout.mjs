@@ -568,7 +568,7 @@ export function buildSavaneVitrineCss() {
       position: absolute;
       inset: 0;
       z-index: 14;
-      display: none !important;
+      display: flex;
       align-items: center;
       justify-content: center;
       background: #fff;
@@ -1110,6 +1110,13 @@ export function buildSavaneVitrineCss() {
       ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-format-badge {
         font-size: clamp(0.95rem, 4.2vw, 1.2rem);
         opacity: 0.9;
+      }
+      ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-stage.is-format-roll .savane-vitrine-peek {
+        opacity: 0.55 !important;
+        visibility: visible !important;
+      }
+      ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-format-roll-slot {
+        height: min(28dvh, ${VITRINE_FORMAT_LINE_PX}px);
       }
       ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-mount.is-lookbook-dock #savane-vitrine-view-bar {
         order: 2;
@@ -5901,6 +5908,10 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       }
     }
 
+    function savaneVitrineFormatVerticalEnabled() {
+      return savaneVitrineLastFormatoKeys.length >= 2 && savaneVitrineUiMode !== 'grid';
+    }
+
     function savaneVitrineFormatRollBaseIdx(keys) {
       if (
         savaneVitrineFormatRollIdx >= 0 &&
@@ -8155,9 +8166,11 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         const dy = e.clientY - savaneVitrineDrag.y0;
         if (!savaneVitrineDrag.mode) {
           if (Math.abs(dx) < SAVANE_VITRINE_GESTURE_LOCK && Math.abs(dy) < SAVANE_VITRINE_GESTURE_LOCK) return;
-          const ax = Math.abs(dx) * 1.38;
-          const ay = Math.abs(dy) * 1.06;
-          if (ax <= ay) {
+          const desk = savaneVitrineIsDesktopVitrine();
+          const ax = Math.abs(dx) * (desk ? 1.38 : 1.12);
+          const ay = Math.abs(dy) * (desk ? 1.06 : 1.28);
+          const wantVertical = ax <= ay && savaneVitrineFormatVerticalEnabled();
+          if (wantVertical) {
             savaneVitrineDrag.mode = 'v';
           } else {
             savaneVitrineDrag.mode = 'h';
