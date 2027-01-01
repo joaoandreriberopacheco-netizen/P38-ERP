@@ -2288,13 +2288,43 @@ export function buildSavaneVitrineCss() {
     ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock-desc {
       display: none !important;
     }
-    ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock-zone-badges {
-      display: block;
-      margin: 0 0 2px;
-    }
-    ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock-zone-badges .catalog-card-badge-row {
-      gap: 4px;
+    ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock-copy-main {
+      display: flex;
       flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 6px;
+      min-width: 0;
+    }
+    ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock-title {
+      flex: 0 1 auto;
+      max-width: 100%;
+      margin: 0;
+    }
+    ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock-zone-badges.is-inline-title {
+      display: inline-flex;
+      flex: 0 1 auto;
+      margin: 0;
+      padding: 0;
+      min-width: 0;
+      max-width: 100%;
+    }
+    ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock-zone-badges.is-inline-title .catalog-card-badge-row {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+    }
+    ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock-zone-badges.is-inline-title .pedido-meta-formato {
+      display: none !important;
+    }
+    ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock-zone-badges:not(.is-inline-title) {
+      display: none;
+    }
+    ${s}:not(.savane-vitrine-desktop-ui)
+      .savane-vitrine-mount.is-lookbook-dock
+      .savane-vitrine-dock-copy-main:has(.savane-vitrine-dock-zone-badges.is-inline-title:not(:empty))
+      .savane-vitrine-dock-lean-line {
+      display: none;
     }
     ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock-zone-vitals {
       display: block;
@@ -2303,8 +2333,8 @@ export function buildSavaneVitrineCss() {
       border-top: none;
     }
     ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock-vitals {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 2px 6px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2px 8px;
     }
     ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock-vital-l {
       font-size: 0.48rem;
@@ -2325,10 +2355,15 @@ export function buildSavaneVitrineCss() {
     ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-pack-btn-label {
       display: none;
     }
-    ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock-spec-bar {
+    ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock-spec-bar .savane-vitrine-dock-spec-host {
+      display: none;
+    }
+    ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock-shop-row {
       display: flex;
-      align-items: center;
-      margin-bottom: 4px;
+      flex-wrap: nowrap;
+      align-items: stretch;
+      justify-content: flex-end;
+      gap: 0;
     }
     ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-total-block {
       display: flex;
@@ -3761,6 +3796,10 @@ export function buildSavaneVitrineCss() {
         overflow-y: auto;
         overflow-x: hidden;
       }
+      ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock-card {
+        grid-template-areas: "copy shop";
+        grid-template-rows: auto;
+      }
       ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-dock-card {
         display: grid;
         grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
@@ -4299,6 +4338,43 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       return dock;
     }
 
+    function savaneVitrineDockBadgesHtml(item) {
+      let html = typeof renderCatalogCardBadgeRow === 'function' ? renderCatalogCardBadgeRow(item) : '';
+      if (!html || savaneVitrineIsDesktopVitrine()) return html;
+      const wrap = document.createElement('div');
+      wrap.innerHTML = html;
+      wrap.querySelectorAll('.pedido-meta-formato').forEach((el) => el.remove());
+      return wrap.innerHTML;
+    }
+
+    function savaneVitrineSyncDockCardDom() {
+      const badges = document.getElementById('savane-vitrine-dock-badges');
+      const badgesZone = badges?.closest('.savane-vitrine-dock-zone-badges');
+      const main = document.querySelector('.savane-vitrine-dock-copy-main');
+      const specBar = document.querySelector('.savane-vitrine-dock-spec-bar');
+      const shopRow = document.querySelector('.savane-vitrine-dock-shop-row');
+      const packBtn = document.getElementById('savane-vitrine-pack-btn');
+      const desk = savaneVitrineIsDesktopVitrine();
+      if (badges && main && badgesZone) {
+        if (!desk) {
+          if (badges.parentElement !== main) {
+            main.insertBefore(badges, main.querySelector('.savane-vitrine-dock-lean-line'));
+          }
+          badges.classList.add('is-inline-title');
+        } else {
+          badges.classList.remove('is-inline-title');
+          if (badges.parentElement !== badgesZone) badgesZone.appendChild(badges);
+        }
+      }
+      if (packBtn && specBar && shopRow) {
+        if (!desk) {
+          if (packBtn.parentElement !== shopRow) shopRow.insertBefore(packBtn, shopRow.firstChild);
+        } else if (packBtn.parentElement !== specBar) {
+          specBar.insertBefore(packBtn, specBar.firstChild);
+        }
+      }
+    }
+
     function savaneVitrineSyncFormatBadgeHost() {
       const badge = document.getElementById('savane-vitrine-format-badge');
       const stage = document.getElementById('savane-vitrine-stage');
@@ -4328,6 +4404,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       document.documentElement.classList.toggle('savane-vitrine-desktop-ui', savaneVitrineIsDesktopVitrine());
       savaneVitrineSyncFormatSheetHost();
       savaneVitrineSyncFormatBadgeHost();
+      savaneVitrineSyncDockCardDom();
       savaneVitrineSyncHeaderSearch();
       savaneVitrineSyncViewModeFab();
       savaneVitrineSyncClassicDetalhesChrome();
@@ -8173,8 +8250,8 @@ export function buildSavaneVitrineClientJs(opts = {}) {
     function savaneVitrineEnsureDockShell() {
       const dock = document.getElementById('savane-vitrine-dock');
       if (!dock) return null;
-      if (dock.dataset.shell === '6') return dock;
-      dock.dataset.shell = '6';
+      if (dock.dataset.shell === '7') return dock;
+      dock.dataset.shell = '7';
       dock.innerHTML =
         '<div class="savane-vitrine-dock-card catalog-card catalog-card-b2b catalog-card-carmelo pedido-card">' +
         '<div class="savane-vitrine-dock-zone savane-vitrine-dock-zone-copy">' +
@@ -8214,6 +8291,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         '<span class="savane-vitrine-dock-vital-v is-zero" id="savane-vitrine-vital-kg">0</span></div>' +
         '</div></div></div></div>';
       savaneVitrineBindDockOnce();
+      savaneVitrineSyncDockCardDom();
       return dock;
     }
 
@@ -8316,7 +8394,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       const titulo = typeof itemTitulo === 'function' ? itemTitulo(item) : '';
       const sub = qty && typeof itemSubtotal === 'function' ? itemSubtotal(item, qty) : null;
       const fab = typeof catalogCodigoFabricante === 'function' ? catalogCodigoFabricante(item) : '';
-      const badges = typeof renderCatalogCardBadgeRow === 'function' ? renderCatalogCardBadgeRow(item) : '';
+      const badges = savaneVitrineDockBadgesHtml(item);
       titleEl.textContent = titulo;
       const refEl = document.getElementById('savane-vitrine-dock-ref');
       if (refEl) {
