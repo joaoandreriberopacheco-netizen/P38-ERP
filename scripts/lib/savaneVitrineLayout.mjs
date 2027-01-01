@@ -7811,6 +7811,60 @@ export function buildSavaneVitrineClientJs(opts = {}) {
 
     let savaneVitrinePendingGridAfterFormat = false;
     let savaneVitrineBooted = false;
+    let savaneVitrineKeyboardBound = false;
+
+    function savaneVitrineKeyboardNavBlocked() {
+      const t = document.activeElement;
+      const tag = t?.tagName?.toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || t?.isContentEditable) return true;
+      const expand = document.getElementById('savane-vitrine-expand');
+      if (expand && !expand.hidden) return true;
+      const formatSheet = document.getElementById('savane-vitrine-format-sheet');
+      if (formatSheet && !formatSheet.hidden) return true;
+      const packSheet = document.getElementById('savane-vitrine-pack-sheet');
+      if (packSheet && !packSheet.hidden) return true;
+      if (savaneVitrineViewModeMenuOpen) return true;
+      if (document.documentElement.classList.contains('savane-vitrine-mobile-search-open')) return true;
+      const lb = document.getElementById('lightbox');
+      if (lb?.classList.contains('open')) return true;
+      const pedido = document.getElementById('pedido-overlay');
+      if (pedido?.classList?.contains('open')) return true;
+      if (savaneVitrineUiMode === 'classic') return true;
+      const mount = document.getElementById('savane-vitrine-mount');
+      if (!mount || mount.hidden) return true;
+      if (mount.classList.contains('is-grid-view')) return true;
+      return false;
+    }
+
+    function savaneVitrineBindKeyboardOnce() {
+      if (savaneVitrineKeyboardBound) return;
+      savaneVitrineKeyboardBound = true;
+      document.addEventListener('keydown', (e) => {
+        if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+        if (document.documentElement.getAttribute('data-savane-layout') !== 'vitrine') return;
+        if (savaneVitrineKeyboardNavBlocked()) return;
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          savaneVitrineStep(-1);
+          return;
+        }
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          savaneVitrineStep(1);
+          return;
+        }
+        if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          savaneVitrineStepFormato(-1);
+          return;
+        }
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          savaneVitrineStepFormato(1);
+        }
+      });
+    }
+
     function savaneVitrineSyncLightboxImg(item, imgEntry) {
       const lb = document.getElementById('lightbox');
       const img = document.getElementById('lightbox-img');
@@ -7852,6 +7906,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         savaneVitrineBindStageGestures();
         savaneVitrineBindExpandOnce();
         savaneVitrineBindViewUiOnce();
+        savaneVitrineBindKeyboardOnce();
         document.getElementById('savane-vitrine-prev')?.addEventListener('click', () => savaneVitrineStep(-1));
         document.getElementById('savane-vitrine-next')?.addEventListener('click', () => savaneVitrineStep(1));
         window.addEventListener(
