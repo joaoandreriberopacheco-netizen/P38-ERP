@@ -767,7 +767,7 @@ function carmeloMarcaLeanChromeCss(scope) {
     ${scope} .regime-overlay {
       position: fixed;
       inset: 0;
-      z-index: 110;
+      z-index: 310;
       background: rgba(18, 18, 20, .42);
       backdrop-filter: blur(4px);
       -webkit-backdrop-filter: blur(4px);

@@ -2708,8 +2708,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       <p class="regime-summary" id="regime-summary" hidden></p>
     </section>`
     : '';
-  const regimeDialogHtml =
-    isB2bSkin && !b2bFacetLeanChrome
+  const regimeDialogHtml = isB2bSkin
       ? `<div class="regime-overlay" id="regime-overlay" role="dialog" aria-modal="true" aria-label="Regime especial Suframa">
       <section class="regime-dialog" id="regime-dialog">
         <div class="regime-dialog-head">
@@ -5144,21 +5143,11 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       if (!IS_B2B_CATALOG) return;
       regimeDialogMode = mode;
       populateRegimeDialogForm();
-      if (typeof B2B_REGIME_IN_SIDEBAR !== 'undefined' && B2B_REGIME_IN_SIDEBAR) {
-        if (typeof savaneToggleFilterMenu === 'function' && savaneFilterMediaMobile && savaneFilterMediaMobile()) {
-          savaneToggleFilterMenu(true);
-        }
-        if (typeof savaneFilterOpenDesktop === 'function') savaneFilterOpenDesktop('regime');
-        return;
-      }
+      if (typeof syncRegimeDialogUi === 'function') syncRegimeDialogUi();
       document.getElementById('regime-overlay')?.classList.add('open');
     }
     function closeRegimeDialog() {
       regimeDialogMode = null;
-      if (typeof B2B_REGIME_IN_SIDEBAR !== 'undefined' && B2B_REGIME_IN_SIDEBAR) {
-        if (typeof savaneFilterCloseLevel2Panel === 'function') savaneFilterCloseLevel2Panel();
-        return;
-      }
       document.getElementById('regime-overlay')?.classList.remove('open');
     }
     function persistRegimeFromDialog() {
@@ -5237,8 +5226,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       if (valEl) valEl.textContent = fmtDecimal(incentivo, 2) + '%';
       if (editBtn) editBtn.hidden = !regimeState.enabled;
       if (summaryEl) {
-        summaryEl.hidden = !regimeState.enabled;
-        if (regimeState.enabled) summaryEl.textContent = regimeSummaryText();
+        summaryEl.hidden = true;
+        summaryEl.textContent = '';
       }
       if (typeof savaneFilterUpdateRailState === 'function') savaneFilterUpdateRailState();
     }
