@@ -767,14 +767,14 @@ function carmeloMarcaLeanChromeCss(scope) {
     ${scope} .regime-overlay {
       position: fixed;
       inset: 0;
-      z-index: 110;
-      background: rgba(18, 18, 20, .42);
+      z-index: 120;
+      background: rgba(18, 18, 20, .52);
       backdrop-filter: blur(4px);
       -webkit-backdrop-filter: blur(4px);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 20px 16px;
+      padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
     }
     ${scope} .regime-overlay.open { display: flex; }
     ${scope} .regime-dialog {
@@ -782,17 +782,29 @@ function carmeloMarcaLeanChromeCss(scope) {
       max-height: min(90vh, 620px);
       overflow-y: auto;
       background: #fff;
-      border: 1px solid rgba(0, 0, 0, .06);
-      border-radius: 16px;
+      border: 1px solid rgba(0, 0, 0, .1);
+      border-radius: 0;
       padding: 20px 18px calc(18px + env(safe-area-inset-bottom));
-      box-shadow: 0 24px 64px rgba(0, 0, 0, .14);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, .2);
+    }
+  ${scope} .regime-dialog--facet {
+      width: min(640px, calc(100vw - 24px));
+      max-height: none;
+      overflow: visible;
+      padding: 14px 14px 12px;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, .28);
     }
     ${scope} .regime-dialog-head {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
+    }
+    ${scope} .regime-dialog--facet .regime-dialog-head {
+      margin-bottom: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(0, 0, 0, .08);
     }
     ${scope} .regime-dialog-head h2 {
       margin: 0;
@@ -805,31 +817,49 @@ function carmeloMarcaLeanChromeCss(scope) {
     }
     ${scope} .regime-dialog-close {
       background: rgba(0, 0, 0, .04);
-      border: none;
+      border: 1px solid rgba(0, 0, 0, .08);
       color: var(--muted);
-      border-radius: 10px;
-      width: 36px;
-      height: 36px;
+      border-radius: 0;
+      width: 34px;
+      height: 34px;
       cursor: pointer;
       font-size: 1.2rem;
       line-height: 1;
     }
     ${scope} .regime-dialog-close:hover { color: var(--text-strong); }
-    ${scope} .regime-dialog-fabricante {
-      margin: 0 0 14px;
+    ${scope} .regime-dialog-intro {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px 14px;
+      align-items: start;
+      margin: 0 0 10px;
+    }
+    ${scope} .regime-dialog-lead {
+      margin: 0;
+      grid-column: 1;
       font-size: .78rem;
-      color: var(--muted);
       line-height: 1.4;
+      color: var(--text-strong);
+    }
+    ${scope} .regime-dialog-fabricante {
+      margin: 0;
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      font-size: .7rem;
+      color: var(--muted);
+      line-height: 1.35;
+      text-align: right;
+      white-space: nowrap;
     }
     ${scope} .regime-dialog-switch {
       display: flex;
       align-items: center;
       gap: 12px;
-      margin: 0 0 14px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1px solid rgba(0, 0, 0, .08);
-      background: #fafaf9;
+      margin: 0 0 10px;
+      padding: 10px 12px;
+      border-radius: 0;
+      border: 1px solid rgba(0, 0, 0, .1);
+      background: #f8f8f7;
       cursor: pointer;
       user-select: none;
     }
@@ -843,22 +873,23 @@ function carmeloMarcaLeanChromeCss(scope) {
     ${scope} .regime-dialog-switch-ui {
       flex: 0 0 auto;
       width: 44px;
-      height: 26px;
-      border-radius: 999px;
+      height: 24px;
+      border-radius: 0;
       background: rgba(0, 0, 0, .14);
+      border: 1px solid rgba(0, 0, 0, .12);
       position: relative;
       transition: background .15s ease;
     }
     ${scope} .regime-dialog-switch-ui::after {
       content: "";
       position: absolute;
-      top: 3px;
-      left: 3px;
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
+      top: 2px;
+      left: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 0;
       background: #fff;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, .18);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, .2);
       transition: transform .15s ease;
     }
     ${scope} .regime-dialog-switch input:checked + .regime-dialog-switch-ui {
@@ -879,20 +910,26 @@ function carmeloMarcaLeanChromeCss(scope) {
       pointer-events: none;
     }
     ${scope} .regime-dialog-summary {
-      margin: 12px 0 0;
-      padding: 10px 12px;
-      font-size: .8rem;
-      line-height: 1.45;
+      margin: 8px 0 0;
+      padding: 8px 10px;
+      font-size: .76rem;
+      line-height: 1.4;
       color: var(--text-strong);
       background: rgba(0, 0, 0, .04);
-      border-radius: 10px;
+      border: 1px solid rgba(0, 0, 0, .06);
+      border-radius: 0;
     }
     ${scope} .regime-dialog-summary[hidden] { display: none !important; }
     ${scope} .regime-dialog-summary strong { color: var(--accent); font-weight: 700; }
     ${scope} .regime-dialog-fields {
       display: grid;
       gap: 12px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
+    }
+    ${scope} .regime-dialog--facet .regime-dialog-fields {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 6px;
     }
     ${scope} .regime-field label {
       display: block;
@@ -906,11 +943,11 @@ function carmeloMarcaLeanChromeCss(scope) {
     ${scope} .regime-field select {
       width: 100%;
       background: #fafaf9;
-      border: 1px solid rgba(0, 0, 0, .08);
-      border-radius: 10px;
+      border: 1px solid rgba(0, 0, 0, .1);
+      border-radius: 0;
       color: var(--text-strong);
-      padding: 10px 11px;
-      font-size: .84rem;
+      padding: 8px 10px;
+      font-size: .8rem;
     }
     ${scope} .regime-field select:focus {
       border-color: rgba(0, 0, 0, .18);
@@ -918,13 +955,17 @@ function carmeloMarcaLeanChromeCss(scope) {
       box-shadow: 0 0 0 3px rgba(0, 0, 0, .05);
     }
     ${scope} .regime-hint {
-      margin: 10px 0 0;
-      font-size: .76rem;
-      line-height: 1.45;
+      margin: 6px 0 0;
+      font-size: .72rem;
+      line-height: 1.4;
       color: var(--muted);
-      padding: 10px 12px;
-      background: #f6f5f3;
-      border-radius: 10px;
+      padding: 8px 10px;
+      background: #f4f3f1;
+      border: 1px solid rgba(0, 0, 0, .06);
+      border-radius: 0;
+    }
+    ${scope} .regime-dialog--facet .regime-dialog-config .regime-hint + .regime-hint {
+      margin-top: 4px;
     }
     ${scope} .regime-hint[hidden] { display: none !important; }
     ${scope} .regime-dialog-actions {
@@ -946,12 +987,29 @@ function carmeloMarcaLeanChromeCss(scope) {
       border-radius: 10px;
     }
     ${scope} .regime-acumulado .regime-acumulado-total { color: var(--accent); font-weight: 700; }
-    @media (max-width: 720px) {
-      ${scope} .regime-overlay { align-items: flex-end; padding: 0; background: rgba(18, 18, 20, .48); }
-      ${scope} .regime-dialog {
-        width: 100%;
-        max-height: 88vh;
-        border-radius: 18px 18px 0 0;
+    @media (max-width: 640px) {
+      ${scope} .regime-dialog-intro {
+        grid-template-columns: 1fr;
+      }
+      ${scope} .regime-dialog-fabricante {
+        grid-column: 1;
+        grid-row: auto;
+        text-align: left;
+        white-space: normal;
+      }
+      ${scope} .regime-dialog--facet .regime-dialog-fields {
+        grid-template-columns: 1fr 1fr;
+      }
+      ${scope} .regime-dialog--facet .regime-field:last-child {
+        grid-column: 1 / -1;
+      }
+    }
+    @media (max-width: 420px) {
+      ${scope} .regime-dialog--facet .regime-dialog-fields {
+        grid-template-columns: 1fr;
+      }
+      ${scope} .regime-dialog--facet .regime-field:last-child {
+        grid-column: auto;
       }
     }`;
 }

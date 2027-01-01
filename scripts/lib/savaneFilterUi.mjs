@@ -35,12 +35,14 @@ function railIconHtml(group, railIcons) {
 
 function railButtonsHtml({
   regimeInSidebar = false,
+  regimeUseDialog = false,
   tourInSidebar = false,
   discountInSidebar = false,
   skin = '',
   railIcons = null,
 } = {}) {
-  const regimeBtn = regimeInSidebar
+  const showRegimeRail = regimeInSidebar || regimeUseDialog;
+  const regimeBtn = showRegimeRail
     ? `<button type="button" class="savane-filter-rail-btn savane-filter-rail-regime" data-savane-filter-group="regime" id="savane-filter-rail-regime" title="Regime especial Suframa" aria-label="Regime especial Suframa">
         ${railIconHtml('regime', railIcons)}
         <span class="savane-filter-rail-label">Regime especial</span>
@@ -52,7 +54,7 @@ function railButtonsHtml({
         <span class="savane-filter-rail-label">Desc. comercial</span>
       </button>`
     : '';
-  const head = regimeInSidebar || discountInSidebar
+  const head = showRegimeRail || discountInSidebar
     ? `${regimeBtn}${descontoBtn}${(regimeBtn || descontoBtn) ? '<div class="savane-filter-rail-divider" role="separator" aria-hidden="true"></div>' : ''}`
     : '';
   const body = railItemsForSkin(skin).map(
@@ -175,6 +177,7 @@ export function buildSavaneFilterEdgeTabHtml() {
 export function buildSavaneFilterRailHtml(extraFilterPanelHtml = '', options = {}) {
   const {
     regimeInSidebar = false,
+    regimeUseDialog = false,
     tourInSidebar = false,
     discountInSidebar = false,
     regimePanelHtml = '',
@@ -196,7 +199,7 @@ export function buildSavaneFilterRailHtml(extraFilterPanelHtml = '', options = {
     <div class="savane-filter-layer savane-filter-layer-1" id="savane-filter-layer-1" aria-label="Menu principal">
       <button type="button" class="savane-filter-mobile-close" id="savane-filter-mobile-close" aria-label="Fechar menu">×</button>
       <nav class="savane-filter-rail" id="savane-filter-rail">
-        ${railButtonsHtml({ regimeInSidebar, tourInSidebar, discountInSidebar, skin, railIcons })}
+        ${railButtonsHtml({ regimeInSidebar, regimeUseDialog, tourInSidebar, discountInSidebar, skin, railIcons })}
       </nav>
       <div class="savane-filter-rail-active" id="savane-filter-rail-active" hidden aria-label="Filtros selecionados"></div>
     </div>
@@ -651,7 +654,17 @@ export function buildSavaneFilterClientJs(meta, copy) {
       }
       savaneCloseFilterMenu();
     }
+    function savaneFilterRegimeUsesDialog() {
+      return !!(SAVANE_FILTER_META && SAVANE_FILTER_META.regimeUseDialog);
+    }
+    function savaneFilterOpenRegimeDialog() {
+      if (typeof openRegimeDialog === 'function') openRegimeDialog('edit');
+    }
     function savaneFilterOpenDesktop(group) {
+      if (group === 'regime' && savaneFilterRegimeUsesDialog()) {
+        savaneFilterOpenRegimeDialog();
+        return;
+      }
       savaneFilterOpenGroup = group;
       savaneFilterSyncPanelUi(group);
       savaneFilterUpdateRailState();
@@ -667,6 +680,10 @@ export function buildSavaneFilterClientJs(meta, copy) {
       if (savaneFilterMediaMobile()) return;
       if (group === 'clear' || group === 'tour') {
         document.getElementById('savane-filter-sidebar')?.classList.remove('is-level2-open');
+        return;
+      }
+      if (group === 'regime' && savaneFilterRegimeUsesDialog()) {
+        savaneFilterOpenRegimeDialog();
         return;
       }
       if (group === 'desconto' || group === 'regime') {

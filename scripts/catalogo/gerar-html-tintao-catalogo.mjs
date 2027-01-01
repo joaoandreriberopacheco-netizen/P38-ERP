@@ -2652,7 +2652,10 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     })
     : '';
   const regimeEditorFieldsHtml = isB2bSkin
-    ? `<p class="regime-dialog-fabricante" id="regime-fabricante-hint">Fabricante: ${escTpl(cfg.fabricanteNome || 'Formigres')} (${escTpl(cfg.fabricanteUf || 'SP')})</p>
+  ? `<div class="regime-dialog-intro">
+        <p class="regime-dialog-lead">Incentivo fiscal para compradores na ZFM, ALC ou Amazônia Ocidental. Ajuste UF, destino e regime tributário.</p>
+        <p class="regime-dialog-fabricante" id="regime-fabricante-hint">Fabricante: ${escTpl(cfg.fabricanteNome || 'Formigres')} (${escTpl(cfg.fabricanteUf || 'SP')})</p>
+        </div>
         <label class="regime-dialog-switch" for="regime-dialog-enabled">
           <input type="checkbox" id="regime-dialog-enabled" />
           <span class="regime-dialog-switch-ui" aria-hidden="true"></span>
@@ -2708,10 +2711,9 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       <p class="regime-summary" id="regime-summary" hidden></p>
     </section>`
     : '';
-  const regimeDialogHtml =
-    isB2bSkin && !b2bFacetLeanChrome
-      ? `<div class="regime-overlay" id="regime-overlay" role="dialog" aria-modal="true" aria-label="Regime especial Suframa">
-      <section class="regime-dialog" id="regime-dialog">
+  const regimeDialogHtml = isB2bSkin
+    ? `<div class="regime-overlay" id="regime-overlay" role="dialog" aria-modal="true" aria-label="Regime especial Suframa">
+      <section class="regime-dialog regime-dialog--facet" id="regime-dialog">
         <div class="regime-dialog-head">
           <h2>Regime Suframa</h2>
           <button type="button" class="regime-dialog-close" id="regime-dialog-close" aria-label="Fechar">×</button>
@@ -2719,7 +2721,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         ${regimeEditorFieldsHtml}
       </section>
     </div>`
-      : '';
+    : '';
 
   const b2bMarcaSplashAttr =
     cfg.skin === 'cejatel' ? 'data-cejatel-marca' : 'data-carmelo-marca';
@@ -2770,10 +2772,11 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     : '';
   const savaneFilterRailHtml = b2bFacetFilterLayout
     ? buildSavaneFilterRailHtml(b2bFormatoGuideHtml, {
-      regimeInSidebar: b2bFacetLeanChrome,
+      regimeInSidebar: false,
+      regimeUseDialog: b2bFacetLeanChrome,
       tourInSidebar: catalogTourEnabled && b2bFacetFilterLayout,
       discountInSidebar: b2bFacetLeanChrome,
-      regimePanelHtml: b2bFacetLeanChrome ? regimeEditorFieldsHtml : '',
+      regimePanelHtml: '',
       skin: cfg.skin || '',
       railIcons: b2bFacetRailIcons,
     })
@@ -2802,6 +2805,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     ? buildSavaneFilterMeta(itens, {
         skin: cfg.skin || 'arielle',
         marcaSlug: cfg.marcaSlug || '',
+        regimeUseDialog: b2bFacetLeanChrome,
       })
     : null;
   const b2bViewportClientJs = b2bFacetFilterLayout ? buildB2bCatalogViewportClientJs() : '';
@@ -4969,7 +4973,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     const DESCONTO_KEY = '${cfg.descontoKey}';
     const REGIME_KEY = '${cfg.regimeKey || ''}';
     const IS_B2B_CATALOG = ${isB2bSkin};
-    const B2B_REGIME_IN_SIDEBAR = ${b2bFacetLeanChrome ? 'true' : 'false'};
+    const B2B_REGIME_IN_SIDEBAR = false;
     const CARMELO_LOCAL_USO_LABELS = ${JSON.stringify(CARMELO_LOCAL_USO_LABELS)};
     const B2B_THUMB_SHADOW = ${b2bThumbShadowEnabled(cfg) ? 'true' : 'false'};
     const CARMELO_MARCA_SPLASH = ${carmeloMarcaSplash ? 'true' : 'false'};
@@ -5143,21 +5147,11 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       if (!IS_B2B_CATALOG) return;
       regimeDialogMode = mode;
       populateRegimeDialogForm();
-      if (typeof B2B_REGIME_IN_SIDEBAR !== 'undefined' && B2B_REGIME_IN_SIDEBAR) {
-        if (typeof savaneToggleFilterMenu === 'function' && savaneFilterMediaMobile && savaneFilterMediaMobile()) {
-          savaneToggleFilterMenu(true);
-        }
-        if (typeof savaneFilterOpenDesktop === 'function') savaneFilterOpenDesktop('regime');
-        return;
-      }
+      if (typeof savaneCloseFilterMenu === 'function') savaneCloseFilterMenu();
       document.getElementById('regime-overlay')?.classList.add('open');
     }
     function closeRegimeDialog() {
       regimeDialogMode = null;
-      if (typeof B2B_REGIME_IN_SIDEBAR !== 'undefined' && B2B_REGIME_IN_SIDEBAR) {
-        if (typeof savaneFilterCloseLevel2Panel === 'function') savaneFilterCloseLevel2Panel();
-        return;
-      }
       document.getElementById('regime-overlay')?.classList.remove('open');
     }
     function persistRegimeFromDialog() {
