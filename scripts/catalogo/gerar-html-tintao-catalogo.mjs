@@ -2772,7 +2772,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       regimeInSidebar: b2bFacetLeanChrome,
       tourInSidebar: catalogTourEnabled && b2bFacetFilterLayout,
       discountInSidebar: b2bFacetLeanChrome,
-      regimePanelHtml: b2bFacetLeanChrome ? regimeEditorFieldsHtml : '',
+      regimePanelHtml:
+        b2bFacetLeanChrome && cfg.catalogLayout !== 'vitrine' ? regimeEditorFieldsHtml : '',
       skin: cfg.skin || '',
       railIcons: b2bFacetRailIcons,
     })
@@ -4968,7 +4969,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     const DESCONTO_KEY = '${cfg.descontoKey}';
     const REGIME_KEY = '${cfg.regimeKey || ''}';
     const IS_B2B_CATALOG = ${isB2bSkin};
-    const B2B_REGIME_IN_SIDEBAR = ${b2bFacetLeanChrome ? 'true' : 'false'};
+    const B2B_REGIME_IN_SIDEBAR = ${b2bFacetLeanChrome && cfg.catalogLayout !== 'vitrine' ? 'true' : 'false'};
     const CARMELO_LOCAL_USO_LABELS = ${JSON.stringify(CARMELO_LOCAL_USO_LABELS)};
     const B2B_THUMB_SHADOW = ${b2bThumbShadowEnabled(cfg) ? 'true' : 'false'};
     const CARMELO_MARCA_SPLASH = ${carmeloMarcaSplash ? 'true' : 'false'};
@@ -5144,10 +5145,22 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       regimeDialogMode = mode;
       populateRegimeDialogForm();
       if (typeof syncRegimeDialogUi === 'function') syncRegimeDialogUi();
+      if (typeof B2B_REGIME_IN_SIDEBAR !== 'undefined' && B2B_REGIME_IN_SIDEBAR) {
+        if (typeof savaneToggleFilterMenu === 'function' && savaneFilterMediaMobile && savaneFilterMediaMobile()) {
+          savaneToggleFilterMenu(true);
+        }
+        if (typeof savaneFilterOpenDesktop === 'function') savaneFilterOpenDesktop('regime');
+        return;
+      }
+      if (typeof savaneCloseFilterMenu === 'function') savaneCloseFilterMenu();
       document.getElementById('regime-overlay')?.classList.add('open');
     }
     function closeRegimeDialog() {
       regimeDialogMode = null;
+      if (typeof B2B_REGIME_IN_SIDEBAR !== 'undefined' && B2B_REGIME_IN_SIDEBAR) {
+        if (typeof savaneFilterCloseLevel2Panel === 'function') savaneFilterCloseLevel2Panel();
+        return;
+      }
       document.getElementById('regime-overlay')?.classList.remove('open');
     }
     function persistRegimeFromDialog() {

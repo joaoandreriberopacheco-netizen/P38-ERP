@@ -669,7 +669,15 @@ export function buildSavaneFilterClientJs(meta, copy) {
         document.getElementById('savane-filter-sidebar')?.classList.remove('is-level2-open');
         return;
       }
-      if (group === 'desconto' || group === 'regime') {
+      if (group === 'regime') {
+        if (document.documentElement.getAttribute('data-savane-layout') === 'vitrine') {
+          if (typeof openRegimeDialog === 'function') openRegimeDialog('edit');
+        } else {
+          savaneFilterOpenDesktop(group);
+        }
+        return;
+      }
+      if (group === 'desconto') {
         savaneFilterOpenDesktop(group);
         return;
       }
