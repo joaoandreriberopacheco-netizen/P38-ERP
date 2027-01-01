@@ -1169,8 +1169,33 @@ export function buildSavaneVitrineCss() {
         background: transparent !important;
       }
       ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-format-badge {
+        position: fixed;
+        top: auto;
+        right: auto;
+        z-index: 45;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        margin: 0;
+        padding: 0 6px 0 0;
+        bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+        left: max(10px, env(safe-area-inset-left, 0px));
         font-size: clamp(0.95rem, 4.2vw, 1.2rem);
-        opacity: 0.9;
+        opacity: 0.92;
+        max-width: min(42vw, 9.5rem);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      html[data-savane-layout="vitrine"]:has(#savane-vitrine-format-fab:not([hidden]))
+        ${s}:not(.savane-vitrine-desktop-ui)
+        .savane-vitrine-format-badge {
+        left: calc(max(10px, env(safe-area-inset-left, 0px)) + 48px + 4px);
+      }
+      html[data-savane-layout="vitrine"]:not(.savane-vitrine-ui-classic):has(.b2b-facet-filter-fab.is-visible)
+        ${s}:not(.savane-vitrine-desktop-ui)
+        .savane-vitrine-format-badge {
+        bottom: calc(62px + env(safe-area-inset-bottom, 0px));
       }
       ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-stage.is-format-plate-drag .savane-vitrine-peek {
         opacity: 0.55 !important;
