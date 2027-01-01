@@ -3226,6 +3226,88 @@ export function buildSavaneVitrineCss() {
         align-items: center;
         gap: 4px;
       }
+      ${s} .savane-vitrine-expand-panel.is-moodboard-layout .savane-vitrine-expand-head .savane-vitrine-expand-title,
+      ${s} .savane-vitrine-expand-panel.is-moodboard-layout .savane-vitrine-expand-head .savane-vitrine-expand-sub {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+      ${s} .savane-vitrine-expand-panel.is-moodboard-layout .savane-vitrine-expand-head {
+        padding: 6px 10px 4px;
+        min-height: 0;
+      }
+      ${s} .savane-vitrine-expand-panel.is-moodboard-layout .savane-vitrine-expand-aside {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 10px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+      }
+      ${s} .savane-vitrine-expand-panel.is-moodboard-layout .savane-vitrine-expand-aside-model {
+        display: block;
+        margin: 0 0 4px;
+        font-size: 0.95rem;
+        font-weight: 700;
+        line-height: 1.2;
+        color: var(--text-strong, #1a1a1a);
+      }
+      ${s} .savane-vitrine-expand-panel.is-moodboard-layout .savane-vitrine-expand-aside-model[hidden] {
+        display: none !important;
+      }
+      ${s} .savane-vitrine-expand-panel.is-moodboard-layout .savane-vitrine-dock-copy-head {
+        align-items: flex-start;
+        gap: 10px 14px;
+      }
+      ${s} .savane-vitrine-expand-panel.is-moodboard-layout .savane-vitrine-dock-copy-main {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      ${s} .savane-vitrine-expand-panel.is-moodboard-layout .savane-vitrine-dock-zone-badges {
+        margin: 0;
+        padding: 0;
+      }
+      ${s} .savane-vitrine-expand-panel.is-moodboard-layout .savane-vitrine-dock-desc {
+        display: none;
+      }
+      ${s} .savane-vitrine-expand-panel.is-moodboard-layout .savane-vitrine-dock-zone-shop {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 2px;
+      }
+      ${s} .savane-vitrine-expand-panel.is-moodboard-layout .savane-vitrine-dock-shop-row {
+        flex-wrap: nowrap;
+        margin-top: 0;
+      }
+      ${s} .savane-vitrine-expand-panel.is-moodboard-layout .savane-vitrine-dock-zone-vitals {
+        margin-top: 0;
+        padding: 10px 8px 8px;
+        border-top: 1px solid rgba(0, 0, 0, 0.08);
+        border-radius: 10px;
+        background: #fafafa;
+        min-height: 0;
+      }
+      ${s} .savane-vitrine-expand-panel.is-moodboard-layout .savane-vitrine-dock-vitals {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px 12px;
+      }
+      ${s} .savane-vitrine-expand-panel.is-moodboard-layout .savane-vitrine-dock-vital-l {
+        font-size: 0.56rem;
+        margin-bottom: 4px;
+      }
+      ${s} .savane-vitrine-expand-panel.is-moodboard-layout .savane-vitrine-dock-vital-v {
+        font-size: 0.84rem;
+      }
+      ${s} .savane-vitrine-expand-panel.is-moodboard-layout:has(.savane-vitrine-dock-zone-badges:not(:empty))
+        .savane-vitrine-expand-aside
+        .savane-vitrine-dock-lean-line {
+        display: none;
+      }
     }
     @media (min-width: 721px) {
       ${s} .savane-vitrine-expand-panel {
@@ -4006,6 +4088,7 @@ export function buildSavaneVitrineCatalogMountHtml() {
     '<div class="savane-vitrine-dock-zone savane-vitrine-dock-zone-copy">' +
     '<div class="savane-vitrine-dock-copy-head">' +
     '<div class="savane-vitrine-dock-copy-main">' +
+    '<p class="savane-vitrine-expand-aside-model" id="savane-vitrine-expand-aside-model" hidden></p>' +
     '<p class="savane-vitrine-dock-lean-line" id="savane-vitrine-expand-lean-line"></p>' +
     '<p class="savane-vitrine-dock-meta" id="savane-vitrine-expand-ref" hidden></p></div>' +
     '<div class="savane-vitrine-dock-preco"><span class="savane-vitrine-dock-preco-val" id="savane-vitrine-expand-preco"></span>' +
@@ -5520,6 +5603,9 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       }
       board.hidden = !savaneVitrineMoodboardOpen;
       stage?.classList.toggle('has-moodboard', savaneVitrineMoodboardOpen);
+      document
+        .querySelector('.savane-vitrine-expand-panel')
+        ?.classList.toggle('is-moodboard-layout', savaneVitrineMoodboardOpen);
       if (savaneVitrineMoodboardOpen) savaneVitrineArmExpandPanelClickGuard();
     }
 
@@ -5712,6 +5798,11 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       const fab = typeof catalogCodigoFabricante === 'function' ? catalogCodigoFabricante(item) : '';
       const badges = typeof renderCatalogCardBadgeRow === 'function' ? renderCatalogCardBadgeRow(item) : '';
       document.getElementById('savane-vitrine-expand-title').textContent = titulo;
+      const asideModel = document.getElementById('savane-vitrine-expand-aside-model');
+      if (asideModel) {
+        asideModel.textContent = titulo;
+        asideModel.hidden = !titulo;
+      }
       savaneVitrinePaintExpandFabricanteLink(item);
       const subEl = document.getElementById('savane-vitrine-expand-sub');
       if (subEl) {
@@ -5793,6 +5884,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       savaneVitrineMoodboardOpen = false;
       savaneVitrineExpandPanelClickGuardUntil = 0;
       document.getElementById('savane-vitrine-expand-stage')?.classList.remove('has-moodboard');
+      document.querySelector('.savane-vitrine-expand-panel')?.classList.remove('is-moodboard-layout');
       savaneVitrineExpandCurtainDisengage();
       savaneVitrineExpandOpenBusy = false;
     }
