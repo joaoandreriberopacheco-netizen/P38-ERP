@@ -4976,6 +4976,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     const CARMELO_MARCA_CATALOG = ${cfg.marcaSlug ? 'true' : 'false'};
     const B2B_RICH_CARD = ${b2bFacetFilterLayout && isB2bSkin ? 'true' : 'false'};
     const SAVANE_VITRINE_LAYOUT = ${cfg.catalogLayout === 'vitrine' ? 'true' : 'false'};
+    const SAVANE_VITRINE_SPLASH = ${savaneMarcaSplash && cfg.catalogLayout === 'vitrine' ? 'true' : 'false'};
     const CARMELO_MARCA_SLUG = ${JSON.stringify(cfg.marcaSlug || '')};
     const CEJATEL_CONSOLIDADO = ${cfg.marcaFilter?.consolidado ? 'true' : 'false'};
     ${suframaClientJs ? `${suframaClientJs}\n    ` : ''}const GROUP_KEY = '${cfg.groupKey}';
@@ -8237,12 +8238,46 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       }
     }
     async function bootApp() {
-      const fast = (prefersFastBoot() || IS_B2B_CATALOG) && !CARMELO_MARCA_SPLASH;
+      const savaneVitrineSplash =
+        typeof SAVANE_VITRINE_SPLASH !== 'undefined' && SAVANE_VITRINE_SPLASH;
+      const fast =
+        (prefersFastBoot() || IS_B2B_CATALOG) && !CARMELO_MARCA_SPLASH && !savaneVitrineSplash;
       if (fast) {
         setLoadProgress(1, 1);
         revealApp();
         await new Promise((resolve) => setTimeout(resolve, 0));
         try { ensureAppRendered(); } catch (err) { console.error(err); }
+        return;
+      }
+      if (savaneVitrineSplash) {
+        const minSplashMs = 600;
+        const splashStart = Date.now();
+        const msg = document.getElementById('load-msg');
+        if (msg) msg.textContent = 'A preparar vitrine Savane…';
+        try {
+          ensureAppRendered();
+          if (typeof savaneVitrineRegisterServiceWorker === 'function') {
+            await savaneVitrineRegisterServiceWorker();
+          }
+          const urls =
+            typeof savaneVitrineCollectCatalogWarmUrls === 'function'
+              ? savaneVitrineCollectCatalogWarmUrls(84)
+              : collectImageUrls().slice(0, 84);
+          await Promise.race([
+            preloadImages(urls, 7500),
+            new Promise((resolve) => setTimeout(resolve, 7500)),
+          ]);
+          if (typeof savaneVitrineCacheWarmUrls === 'function') {
+            savaneVitrineCacheWarmUrls(urls);
+          }
+        } catch (err) {
+          console.error(err);
+          try { ensureAppRendered(); } catch (e) { console.error(e); }
+        } finally {
+          const wait = Math.max(0, minSplashMs - (Date.now() - splashStart));
+          if (wait) await new Promise((resolve) => setTimeout(resolve, wait));
+          revealApp();
+        }
         return;
       }
       const minSplashMs = CARMELO_MARCA_SPLASH ? 700 : 900;

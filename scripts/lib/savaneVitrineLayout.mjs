@@ -26,12 +26,13 @@ const VITRINE_FORMAT_TURBO_DEBOUNCE_MS = 72;
 const VITRINE_PLATE_FORGE_BG = '#f4f2ef';
 /** Cortina de partículas na troca de formato (reveal “desnevoando”). */
 const VITRINE_FORMAT_CURTAIN_REVEAL_MS = 480;
-const VITRINE_FORMAT_CURTAIN_MIN_MS = 380;
+const VITRINE_FORMAT_CURTAIN_MIN_MS = 200;
 /** Preload do mood board (faces + ambiente) atrás da cortina. */
-const VITRINE_FORMAT_MOOD_PRELOAD_MS = 3600;
-const VITRINE_FORMAT_MOOD_PRELOAD_MS_PEER = 2200;
-const VITRINE_EXPAND_CURTAIN_REVEAL_MS = 440;
-const VITRINE_EXPAND_MOOD_OPEN_PRELOAD_MS = 3200;
+const VITRINE_FORMAT_MOOD_PRELOAD_MS = 1200;
+const VITRINE_FORMAT_MOOD_PRELOAD_MS_PEER = 700;
+const VITRINE_EXPAND_CURTAIN_REVEAL_MS = 400;
+const VITRINE_EXPAND_MOOD_OPEN_PRELOAD_MS = 1100;
+const VITRINE_WARM_CATALOG_MAX_URLS = 84;
 const VITRINE_EASE = 'cubic-bezier(0.16, 0.84, 0.2, 1)';
 /** Curva única do carrossel 2D (modelos + formatos). */
 const VITRINE_CAROUSEL_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
@@ -3880,6 +3881,8 @@ export function buildSavaneVitrineClientJs(opts = {}) {
     let savaneVitrineFormatCurtainCommitIdx = null;
     const SAVANE_VITRINE_EXPAND_CURTAIN_REVEAL_MS = ${VITRINE_EXPAND_CURTAIN_REVEAL_MS};
     const SAVANE_VITRINE_EXPAND_MOOD_OPEN_MS = ${VITRINE_EXPAND_MOOD_OPEN_PRELOAD_MS};
+    const SAVANE_VITRINE_WARM_MAX_URLS = ${VITRINE_WARM_CATALOG_MAX_URLS};
+    const SAVANE_VITRINE_SW_CACHE = 'savane-vitrine-img-v1';
     let savaneVitrineExpandCurtainOn = false;
     let savaneVitrineExpandCurtainRaf = 0;
     let savaneVitrineExpandCurtainParts = null;
@@ -5242,9 +5245,10 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       panel?.classList.remove('is-mood-revealing');
       savaneVitrineExpandCurtainEngage();
       try {
-        await savaneVitrinePreloadMoodUrlsForItem(item, SAVANE_VITRINE_EXPAND_MOOD_OPEN_MS);
+        await savaneVitrinePreloadMoodEssentialForItem(item, SAVANE_VITRINE_EXPAND_MOOD_OPEN_MS);
         savaneVitrineRenderMoodboard(item);
         await savaneVitrineWaitExpandMoodImgsReady();
+        savaneVitrinePreloadMoodUrlsForItem(item, 1800);
         savaneVitrineSetMoodboardVisible(true);
         await savaneVitrineExpandCurtainReveal();
         savaneVitrineArmExpandPanelClickGuard();
@@ -5354,15 +5358,13 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       const fmtMeta = fmtKey ? savaneVitrineFormatAspectMeta(fmtKey) : null;
       const aspect = savaneVitrineMoodPieceAspect(item, fmtMeta);
       const plankWide = savaneVitrineMoodIsPlankWide(fmtMeta, fmtKey);
-      const plankThumb = plankWide;
-      const thumbs = faceUrls.length ? faceUrls : [main];
       board.innerHTML =
         '<div class="savane-vitrine-mood-grid' +
         (plankWide ? ' is-plank-wide' : '') +
         '" style="--mood-fmt-aspect:' +
         aspect +
         '">' +
-        '<button type="button" class="savane-vitrine-mood-slot is-piece" data-slot="piece" aria-label="Ampliar foto da face principal">' +
+        '<button type="button" class="savane-vitrine-mood-slot is-piece" data-slot="piece" aria-label="Abrir galeria de faces">' +
         '<img src="' +
         esc(main) +
         '" alt="" loading="eager" decoding="async" fetchpriority="high" /></button>' +
@@ -5376,29 +5378,8 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         '<div class="savane-vitrine-mood-slot is-texture" data-slot="texture" aria-hidden="true"><img src="' +
         esc(texture) +
         '" alt="" loading="lazy" decoding="async" /></div>' +
-        '<div class="savane-vitrine-mood-faces" role="listbox" aria-label="Faces da peça">' +
-        thumbs
-          .map(
-            (u) =>
-              '<button type="button" class="savane-vitrine-mood-face-thumb' +
-              (plankThumb ? ' is-plank-thumb' : '') +
-              (u === main ? ' is-active' : '') +
-              '" data-fmt-key="' +
-              esc(fmtKey) +
-              '" style="--mood-thumb-aspect:' +
-              aspect +
-              ';" data-url="' +
-              esc(u) +
-              '" role="option" aria-selected="' +
-              (u === main ? 'true' : 'false') +
-              '"><img src="' +
-              esc(u) +
-              '" alt="" loading="lazy" decoding="async" /></button>',
-          )
-          .join('') +
-        '</div></div>';
+        '</div>';
       savaneVitrineSyncMoodPieceTurn(board.querySelector('.savane-vitrine-mood-slot.is-piece'), fmtKey);
-      savaneVitrineSyncMoodFaceThumbFits(board, fmtKey);
       savaneVitrineRenderPaletteColors(item);
       savaneVitrineSetMoodboardVisible(savaneVitrineMoodboardOpen);
     }
@@ -5532,11 +5513,12 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       panel.classList.remove('is-mood-revealing');
       savaneVitrineExpandCurtainEngage();
       try {
-        await savaneVitrinePreloadMoodUrlsForItem(item, SAVANE_VITRINE_EXPAND_MOOD_OPEN_MS);
+        await savaneVitrinePreloadMoodEssentialForItem(item, SAVANE_VITRINE_EXPAND_MOOD_OPEN_MS);
         savaneVitrineRenderMoodboard(item);
         savaneVitrineExpandSetHero(savaneVitrineMoodMainUrl || savaneVitrineStageImageForItem(item));
         savaneVitrineRefreshExpandPanel(item);
         await savaneVitrineWaitExpandMoodImgsReady();
+        savaneVitrinePreloadMoodUrlsForItem(item, 1800);
         savaneVitrineSetMoodboardVisible(showMoodboard);
         await savaneVitrineExpandCurtainReveal();
         savaneVitrineArmExpandPanelClickGuard();
@@ -5576,12 +5558,6 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         if (ambSlot?.dataset.ambienteUrl) {
           e.preventDefault();
           savaneVitrineOpenAmbienteZoom(ambSlot.dataset.ambienteUrl);
-          return;
-        }
-        const faceThumb = e.target.closest('.savane-vitrine-mood-face-thumb');
-        if (faceThumb?.dataset.url) {
-          e.preventDefault();
-          savaneVitrineMoodSelectFace(faceThumb.dataset.url);
           return;
         }
         const step = e.target.closest('[data-expand-delta]');
@@ -6174,6 +6150,30 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       return out;
     }
 
+    function savaneVitrineMoodEssentialUrlsForItem(item) {
+      if (!item) return [];
+      const seen = new Set();
+      const out = [];
+      const push = (u) => {
+        const s = String(u || '').trim();
+        if (!s || seen.has(s)) return;
+        seen.add(s);
+        out.push(s);
+      };
+      const main = savaneVitrineMoodPrincipalFaceForItem(item);
+      push(main);
+      push(savaneVitrineAmbienteUrlForItem(item));
+      push(main);
+      return out;
+    }
+
+    function savaneVitrinePreloadMoodEssentialForItem(item, maxMsPer) {
+      const urls = savaneVitrineMoodEssentialUrlsForItem(item);
+      if (!urls.length) return Promise.resolve(true);
+      const cap = maxMsPer > 0 ? maxMsPer : SAVANE_VITRINE_MOOD_PRELOAD_MS;
+      return Promise.all(urls.map((u) => savaneVitrinePreloadUrlReady(u, cap)));
+    }
+
     function savaneVitrinePreloadUrlReady(url, maxMs) {
       const u = String(url || '').trim();
       if (!u) return Promise.resolve(false);
@@ -6211,19 +6211,21 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       const fmt = keys[safe];
       const list = savaneVitrineVisibleListForFormat(fmt, term);
       const hero = list[0] || savaneVitrineFirstItemForFormat(fmt, term);
-      const jobs = [savaneVitrinePreloadItemReady(hero, 2800)];
-      list.slice(1, 9).forEach((it) => jobs.push(savaneVitrinePreloadItemReady(it, 1800)));
-      jobs.push(savaneVitrinePreloadMoodUrlsForItem(hero, SAVANE_VITRINE_MOOD_PRELOAD_MS));
-      list.slice(1, 6).forEach((it) =>
-        jobs.push(savaneVitrinePreloadMoodUrlsForItem(it, SAVANE_VITRINE_MOOD_PRELOAD_MS_PEER)),
-      );
+      const jobs = [savaneVitrinePreloadItemReady(hero, 1600)];
+      list.slice(1, 6).forEach((it) => jobs.push(savaneVitrinePreloadItemReady(it, 900)));
+      jobs.push(savaneVitrinePreloadMoodEssentialForItem(hero, SAVANE_VITRINE_MOOD_PRELOAD_MS));
       return Promise.all(jobs);
     }
 
+    let savaneVitrineFocusMoodTimer = null;
     function savaneVitrinePreloadMoodForFocusedItem() {
-      const item = savaneVitrineVisible[savaneVitrineFocusIdx];
-      if (!item || savaneVitrineUiMode === 'classic') return;
-      savaneVitrinePreloadMoodUrlsForItem(item, 2400);
+      if (savaneVitrineFocusMoodTimer) clearTimeout(savaneVitrineFocusMoodTimer);
+      savaneVitrineFocusMoodTimer = setTimeout(() => {
+        savaneVitrineFocusMoodTimer = null;
+        const item = savaneVitrineVisible[savaneVitrineFocusIdx];
+        if (!item || savaneVitrineUiMode === 'classic') return;
+        savaneVitrinePreloadMoodEssentialForItem(item, 900);
+      }, 380);
     }
 
     function savaneVitrineExpandCurtainResize(canvas, w, h) {
@@ -6352,7 +6354,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       return new Promise((resolve) => {
         const imgs = Array.from(
           document.querySelectorAll(
-            '#savane-vitrine-expand-hero, #savane-vitrine-moodboard img, #savane-vitrine-expand-palette img',
+            '#savane-vitrine-expand-hero, #savane-vitrine-moodboard .is-piece img, #savane-vitrine-moodboard .is-ambiente img',
           ),
         );
         if (!imgs.length) {
@@ -6371,7 +6373,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
           img.addEventListener('error', tick, { once: true });
         });
         if (pending === 0) resolve();
-        else window.setTimeout(resolve, 500);
+        else window.setTimeout(resolve, 320);
       });
     }
 
@@ -9309,6 +9311,72 @@ export function buildSavaneVitrineClientJs(opts = {}) {
     }
     let savaneVitrineCloseLightboxOrig = null;
 
+    function savaneVitrineCollectCatalogWarmUrls(maxUrls) {
+      const cap = maxUrls > 0 ? maxUrls : SAVANE_VITRINE_WARM_MAX_URLS;
+      const seen = new Set();
+      const out = [];
+      const push = (u) => {
+        const s = String(u || '').trim();
+        if (!s || seen.has(s)) return;
+        seen.add(s);
+        out.push(s);
+      };
+      const items =
+        typeof CATALOGO !== 'undefined' && CATALOGO && Array.isArray(CATALOGO.itens) ? CATALOGO.itens : [];
+      for (let i = 0; i < items.length && out.length < cap; i++) {
+        const item = items[i];
+        if (typeof getGaleria === 'function') {
+          getGaleria(item).forEach((im) => push(im && im.url));
+        }
+        for (const im of item.imagens || []) push(im && im.url);
+        push(item.imagem_url);
+        if (typeof savaneVitrineStageImageForItem === 'function') push(savaneVitrineStageImageForItem(item));
+      }
+      return out.slice(0, cap);
+    }
+
+    function savaneVitrineRegisterServiceWorker() {
+      if (!('serviceWorker' in navigator)) return Promise.resolve(null);
+      return navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => null);
+    }
+
+    async function savaneVitrinePostWarmToServiceWorker(urls) {
+      if (!('serviceWorker' in navigator) || !urls.length) return;
+      try {
+        const reg = await navigator.serviceWorker.ready;
+        reg.active?.postMessage({ type: 'WARM_URLS', urls: urls.slice(0, SAVANE_VITRINE_WARM_MAX_URLS) });
+      } catch {
+        /* ignore */
+      }
+    }
+
+    async function savaneVitrineCacheWarmUrls(urls) {
+      const list = (urls || []).slice(0, SAVANE_VITRINE_WARM_MAX_URLS);
+      if (!list.length) return;
+      savaneVitrinePostWarmToServiceWorker(list);
+      if (!('caches' in window)) return;
+      try {
+        const cache = await caches.open(SAVANE_VITRINE_SW_CACHE);
+        const chunk = 8;
+        for (let i = 0; i < list.length; i += chunk) {
+          await Promise.all(
+            list.slice(i, i + chunk).map(async (u) => {
+              try {
+                const req = new Request(u, { credentials: 'omit' });
+                if (await cache.match(req)) return;
+                const res = await fetch(req);
+                if (res && res.ok) await cache.put(req, res.clone());
+              } catch {
+                /* ignore cross-origin */
+              }
+            }),
+          );
+        }
+      } catch {
+        /* ignore */
+      }
+    }
+
     function savaneVitrineInit() {
       document.getElementById('savane-vitrine-mount')?.classList.add('is-lookbook-dock');
       if (!savaneVitrineBooted) {
@@ -9344,6 +9412,10 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       savaneVitrineSyncDesktopUiClass();
       savaneVitrineBootstrapMobileSearch();
       savaneVitrineApplyFilters(document.getElementById('search')?.value || '');
+      if (!window.__savaneVitrineSwRegistered) {
+        window.__savaneVitrineSwRegistered = true;
+        savaneVitrineRegisterServiceWorker();
+      }
     }
   `;
 }
