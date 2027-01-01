@@ -1171,21 +1171,49 @@ export function buildSavaneVitrineCss() {
       ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-stage .savane-vitrine-format-badge {
         display: none !important;
       }
-      ${s}:not(.savane-vitrine-desktop-ui) #savane-vitrine-format-badge.is-mobile-dock {
+      ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-peek,
+      ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-format-roll-lbl {
+        display: none !important;
+        visibility: hidden !important;
+      }
+      ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-format-mobile-dock {
         position: fixed;
-        top: auto;
-        right: auto;
+        left: max(10px, env(safe-area-inset-left, 0px));
+        bottom: calc(10px + env(safe-area-inset-bottom, 0px));
         z-index: 50;
-        height: 48px;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 6px;
+        max-width: min(52vw, 11.5rem);
+        pointer-events: none;
+      }
+      ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-format-mobile-dock[hidden] {
+        display: none !important;
+      }
+      ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-format-mobile-dock .fab.savane-vitrine-format-fab {
+        position: relative;
+        left: auto;
+        bottom: auto;
+        flex: 0 0 48px;
+        pointer-events: auto;
+      }
+      ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-format-mobile-dock #savane-vitrine-format-badge.is-mobile-dock {
+        position: relative;
+        top: auto;
+        left: auto;
+        right: auto;
+        bottom: auto;
+        flex: 1 1 auto;
+        min-width: 0;
+        height: auto;
+        min-height: 48px;
         display: flex;
         align-items: center;
         margin: 0;
-        padding: 0 6px 0 0;
-        bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-        left: max(10px, env(safe-area-inset-left, 0px));
+        padding: 0;
         font-size: clamp(0.95rem, 4.2vw, 1.2rem);
         opacity: 0.98;
-        max-width: min(42vw, 9.5rem);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -1193,23 +1221,12 @@ export function buildSavaneVitrineCss() {
           0 0 10px #fff,
           0 0 6px #fff,
           0 1px 2px rgba(255, 255, 255, 0.9);
-      }
-      ${s}:not(.savane-vitrine-desktop-ui) #savane-vitrine-format-badge.is-mobile-dock[hidden] {
-        display: none !important;
-      }
-      html[data-savane-layout="vitrine"]:has(#savane-vitrine-format-fab:not([hidden]))
-        ${s}:not(.savane-vitrine-desktop-ui)
-        #savane-vitrine-format-badge.is-mobile-dock {
-        left: calc(max(10px, env(safe-area-inset-left, 0px)) + 48px + 4px);
+        pointer-events: none;
       }
       html[data-savane-layout="vitrine"]:not(.savane-vitrine-ui-classic):has(.b2b-facet-filter-fab.is-visible)
         ${s}:not(.savane-vitrine-desktop-ui)
-        #savane-vitrine-format-badge.is-mobile-dock {
+        .savane-vitrine-format-mobile-dock {
         bottom: calc(62px + env(safe-area-inset-bottom, 0px));
-      }
-      ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-stage.is-format-plate-drag .savane-vitrine-peek {
-        opacity: 0.55 !important;
-        visibility: visible !important;
       }
       ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-format-roll-slot {
         height: min(28dvh, ${VITRINE_FORMAT_LINE_PX}px);
@@ -4173,17 +4190,35 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       }
     }
 
+    function savaneVitrineEnsureFormatMobileDock() {
+      let dock = document.getElementById('savane-vitrine-format-mobile-dock');
+      if (!dock) {
+        dock = document.createElement('div');
+        dock.id = 'savane-vitrine-format-mobile-dock';
+        dock.className = 'savane-vitrine-format-mobile-dock';
+        document.body.appendChild(dock);
+      }
+      return dock;
+    }
+
     function savaneVitrineSyncFormatBadgeHost() {
       const badge = document.getElementById('savane-vitrine-format-badge');
       const stage = document.getElementById('savane-vitrine-stage');
+      const fab = document.getElementById('savane-vitrine-format-fab');
+      const dock = document.getElementById('savane-vitrine-format-mobile-dock');
       if (!badge || !stage) return;
       const desk = savaneVitrineIsDesktopVitrine();
       if (!desk) {
         badge.classList.add('is-mobile-dock');
-        if (badge.parentElement !== document.body) document.body.appendChild(badge);
+        const mobileDock = savaneVitrineEnsureFormatMobileDock();
+        mobileDock.hidden = false;
+        if (fab) mobileDock.appendChild(fab);
+        mobileDock.appendChild(badge);
         return;
       }
       badge.classList.remove('is-mobile-dock');
+      if (dock) dock.hidden = true;
+      if (fab && fab.parentElement !== document.body) document.body.appendChild(fab);
       if (badge.parentElement !== stage) {
         const afterPeek = document.getElementById('savane-vitrine-peek-next');
         if (afterPeek?.parentElement === stage) afterPeek.insertAdjacentElement('afterend', badge);
@@ -7439,8 +7474,14 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       const peekNext = document.getElementById('savane-vitrine-peek-next');
       const badge = document.getElementById('savane-vitrine-format-badge');
       if (badge) badge.textContent = savaneVitrineFormatoLabel(savaneVitrineFormatoFilter);
-      if (peekPrev) peekPrev.textContent = idx > 0 ? savaneVitrineFormatoLabel(keys[idx - 1]) : '';
-      if (peekNext) peekNext.textContent = idx >= 0 && idx < keys.length - 1 ? savaneVitrineFormatoLabel(keys[idx + 1]) : '';
+      const peekFmt = savaneVitrineIsDesktopVitrine();
+      if (peekPrev) {
+        peekPrev.textContent = peekFmt && idx > 0 ? savaneVitrineFormatoLabel(keys[idx - 1]) : '';
+      }
+      if (peekNext) {
+        peekNext.textContent =
+          peekFmt && idx >= 0 && idx < keys.length - 1 ? savaneVitrineFormatoLabel(keys[idx + 1]) : '';
+      }
       savaneVitrineRenderFormatRail();
     }
 
@@ -7588,6 +7629,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         'aria-label',
         show ? 'Formato: ' + lbl + '. Abrir lista de formatos' : 'Escolher formato',
       );
+      savaneVitrineSyncFormatBadgeHost();
     }
 
     function savaneVitrineBindFormatMobileOnce() {
