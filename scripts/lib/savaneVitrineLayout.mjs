@@ -26,7 +26,10 @@ const VITRINE_FORMAT_TURBO_DEBOUNCE_MS = 72;
 const VITRINE_PLATE_FORGE_BG = '#f4f2ef';
 /** Cortina de partículas na troca de formato (reveal “desnevoando”). */
 const VITRINE_FORMAT_CURTAIN_REVEAL_MS = 480;
-const VITRINE_FORMAT_CURTAIN_MIN_MS = 320;
+const VITRINE_FORMAT_CURTAIN_MIN_MS = 380;
+/** Preload do mood board (faces + ambiente) atrás da cortina. */
+const VITRINE_FORMAT_MOOD_PRELOAD_MS = 3600;
+const VITRINE_FORMAT_MOOD_PRELOAD_MS_PEER = 2200;
 const VITRINE_EASE = 'cubic-bezier(0.16, 0.84, 0.2, 1)';
 /** Curva única do carrossel 2D (modelos + formatos). */
 const VITRINE_CAROUSEL_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
@@ -3825,6 +3828,8 @@ export function buildSavaneVitrineClientJs(opts = {}) {
     let savaneVitrineFormatBurstTurbo = false;
     const SAVANE_VITRINE_CURTAIN_REVEAL_MS = ${VITRINE_FORMAT_CURTAIN_REVEAL_MS};
     const SAVANE_VITRINE_CURTAIN_MIN_MS = ${VITRINE_FORMAT_CURTAIN_MIN_MS};
+    const SAVANE_VITRINE_MOOD_PRELOAD_MS = ${VITRINE_FORMAT_MOOD_PRELOAD_MS};
+    const SAVANE_VITRINE_MOOD_PRELOAD_MS_PEER = ${VITRINE_FORMAT_MOOD_PRELOAD_MS_PEER};
     let savaneVitrineFormatCurtainOn = false;
     let savaneVitrineFormatCurtainRaf = 0;
     let savaneVitrineFormatCurtainParts = null;
@@ -6069,14 +6074,66 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       document.getElementById('savane-vitrine-mount')?.classList.toggle('is-format-voila-pending', !!on);
     }
 
+    function savaneVitrineMoodUrlsForItem(item) {
+      if (!item) return [];
+      const seen = new Set();
+      const out = [];
+      const push = (u) => {
+        const s = String(u || '').trim();
+        if (!s || seen.has(s)) return;
+        seen.add(s);
+        out.push(s);
+      };
+      push(savaneVitrineMoodPrincipalFaceForItem(item));
+      savaneVitrineFaceUrls(item).forEach(push);
+      push(savaneVitrineAmbienteUrlForItem(item));
+      savaneVitrineExpandGalleryEntries(item).forEach((e) => push(e.url));
+      return out;
+    }
+
+    function savaneVitrinePreloadUrlReady(url, maxMs) {
+      const u = String(url || '').trim();
+      if (!u) return Promise.resolve(false);
+      let im = savaneVitrineImageCache.get(u);
+      if (!im) {
+        im = new Image();
+        im.decoding = 'async';
+        im.src = u;
+        savaneVitrineImageCache.set(u, im);
+      }
+      if (im.complete && im.naturalWidth > 0) return Promise.resolve(true);
+      return new Promise((resolve) => {
+        let settled = false;
+        const done = () => {
+          if (settled) return;
+          settled = true;
+          resolve(!!(im.complete && im.naturalWidth > 0));
+        };
+        im.addEventListener('load', done, { once: true });
+        im.addEventListener('error', done, { once: true });
+        if (maxMs > 0) window.setTimeout(done, maxMs);
+      });
+    }
+
+    function savaneVitrinePreloadMoodUrlsForItem(item, maxMsPer) {
+      const urls = savaneVitrineMoodUrlsForItem(item);
+      if (!urls.length) return Promise.resolve(true);
+      const cap = maxMsPer > 0 ? maxMsPer : SAVANE_VITRINE_MOOD_PRELOAD_MS;
+      return Promise.all(urls.map((u) => savaneVitrinePreloadUrlReady(u, cap)));
+    }
+
     function savaneVitrinePreloadFormatVoilaBundle(idx, term) {
       const keys = savaneVitrineLastFormatoKeys;
       const safe = savaneVitrineClamp(idx, 0, keys.length - 1);
       const fmt = keys[safe];
       const list = savaneVitrineVisibleListForFormat(fmt, term);
       const hero = list[0] || savaneVitrineFirstItemForFormat(fmt, term);
-      const jobs = [savaneVitrinePreloadItemReady(hero, 2600)];
-      list.slice(1, 9).forEach((it) => jobs.push(savaneVitrinePreloadItemReady(it, 1600)));
+      const jobs = [savaneVitrinePreloadItemReady(hero, 2800)];
+      list.slice(1, 9).forEach((it) => jobs.push(savaneVitrinePreloadItemReady(it, 1800)));
+      jobs.push(savaneVitrinePreloadMoodUrlsForItem(hero, SAVANE_VITRINE_MOOD_PRELOAD_MS));
+      list.slice(1, 6).forEach((it) =>
+        jobs.push(savaneVitrinePreloadMoodUrlsForItem(it, SAVANE_VITRINE_MOOD_PRELOAD_MS_PEER)),
+      );
       return Promise.all(jobs);
     }
 
