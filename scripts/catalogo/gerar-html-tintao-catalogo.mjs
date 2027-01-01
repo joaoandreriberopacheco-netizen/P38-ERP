@@ -8851,24 +8851,49 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const marca = formigresMarcaSlugFromItem(item);
       return 'https://www.formigres.com.br/marca.php?marca=' + encodeURIComponent(marca) + '&produto=' + encodeURIComponent(id);
     }
+    function fabricanteUrlLooksGeneric(url) {
+      const u = String(url || '')
+        .trim()
+        .replace(/[#?].*$/, '')
+        .replace(/\\/+$/, '');
+      if (!u) return true;
+      if (/\\/(produtos|produto)$/i.test(u)) return true;
+      return false;
+    }
     function resolveFabricanteProdutoUrl(item) {
       if (!item) return '';
       const raw = String(item.produto_url || '').trim();
       if (CATALOG_SKIN === 'arielle') {
-        return /^https?:\\/\\//i.test(raw) ? raw : '';
+        return /^https?:\\/\\//i.test(raw) && !fabricanteUrlLooksGeneric(raw) ? raw : '';
       }
       if (CATALOG_SKIN === 'formigres') {
         if (raw && raw.includes('marca.php')) return raw;
-        return formigresProdutoUrlFromItem(item) || (/^https?:\\/\\//i.test(raw) ? raw : '');
+        const built = formigresProdutoUrlFromItem(item);
+        if (built) return built;
+        return /^https?:\\/\\//i.test(raw) && !fabricanteUrlLooksGeneric(raw) ? raw : '';
       }
       if (CATALOG_SKIN === 'savane') {
-        if (raw && raw.includes('/produto/')) return raw;
-        return /^https?:\\/\\//i.test(raw) ? raw : '';
+        if (raw && /\\/produto\\//i.test(raw) && !fabricanteUrlLooksGeneric(raw)) return raw;
+        return '';
+      }
+      if (CATALOG_SKIN === 'cejatel') {
+        if (raw && /\\/produto\\//i.test(raw) && !fabricanteUrlLooksGeneric(raw)) return raw;
+        return '';
+      }
+      if (CATALOG_SKIN === 'rocha') {
+        if (raw && !fabricanteUrlLooksGeneric(raw) && (raw.includes('/produtos/') || /[?&]c=\\d+/i.test(raw))) {
+          return raw;
+        }
+        return '';
+      }
+      if (CATALOG_SKIN === 'alfagres') {
+        if (raw && /\\/produto\\//i.test(raw) && !fabricanteUrlLooksGeneric(raw)) return raw;
+        return '';
       }
       if (CATALOG_SKIN === 'gabriela') {
-        return /^https?:\\/\\//i.test(raw) ? raw : '';
+        return /^https?:\\/\\//i.test(raw) && !fabricanteUrlLooksGeneric(raw) ? raw : '';
       }
-      if (/^https?:\\/\\//i.test(raw)) return raw;
+      if (/^https?:\\/\\//i.test(raw) && !fabricanteUrlLooksGeneric(raw)) return raw;
       if (item.formigres_id) return formigresProdutoUrlFromItem(item);
       return '';
     }
@@ -8881,7 +8906,11 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         btn.querySelector('img')?.currentSrc ||
         '';
       const startIdx = galeriaOpenIndexForItem(item, imagens, thumbSrc);
-      openGaleria(imagens, title, false, resolveFabricanteProdutoUrl(item), item, startIdx);
+      const fabLbUrl =
+        typeof SAVANE_VITRINE_LAYOUT !== 'undefined' && SAVANE_VITRINE_LAYOUT
+          ? ''
+          : resolveFabricanteProdutoUrl(item);
+      openGaleria(imagens, title, false, fabLbUrl, item, startIdx);
     }
 
     btnPrev.addEventListener('click', () => renderGaleriaIdx(galeriaIdx - 1));
