@@ -26,6 +26,11 @@ import { loadSnapshotFromFile as loadSavaneSnapshotFromFile } from '../lib/savan
 import { loadSnapshotFromFile as loadRochaSnapshotFromFile } from '../lib/rochaSnapshot.mjs';
 import { loadSnapshotFromFile as loadAlfagresSnapshotFromFile } from '../lib/alfagresSnapshot.mjs';
 import { loadSnapshotFromFile as loadGabrielaSnapshotFromFile } from '../lib/gabrielaSnapshot.mjs';
+import {
+  buildGabriellaImagensFromUrls,
+  gabriellaFixImageUrl,
+  gabriellaPrincipalAndAmbienteFromImagens,
+} from '../lib/gabriellaVitrineImagens.mjs';
 import { dedupeFormigresGemeas } from '../lib/formigresGemeas.mjs';
 import { REGIME_COMPRADOR_UF_LIST, buildSuframaClientJs, isRegimeCompradorUf } from '../lib/catalogoSuframa.mjs';
 import { CARMELO_LOCAL_USO_LABELS } from '../lib/carmeloLocalUso.mjs';
@@ -1008,8 +1013,8 @@ function enrichItens(itens, snapshot, cfg = CFG) {
   const useGabriela = cfg.skin === 'gabriela';
   return itens.map((item) => {
     const prod = byId.get(String(item.formigres_id));
-    const imagem_url = fixImageUrl(prod?.imagem_url || '');
-    const imagem_amb_url = fixImageUrl(prod?.imagem_amb_url || '');
+    let imagem_url = fixImageUrl(prod?.imagem_url || '');
+    let imagem_amb_url = fixImageUrl(prod?.imagem_amb_url || '');
     const imagens = useCarmelo
       ? extractImagensFromProduto(prod)
       : useCejatel
@@ -1021,10 +1026,7 @@ function enrichItens(itens, snapshot, cfg = CFG) {
             : useAlfagres
               ? extractImagensFromAlfagres(prod)
             : useGabriela && prod?.images?.length
-            ? prod.images.map((url, i) => ({
-                url: fixImageUrl(url),
-                tipo: /ambiente/i.test(url) ? 'ambiente' : i === 0 ? 'principal' : 'face',
-              }))
+            ? buildGabriellaImagensFromUrls(prod.images.map((u) => fixImageUrl(u)))
             : extractImagensFromDetalhe({
           imagem_url,
           imagem_amb_url,
@@ -1044,7 +1046,7 @@ function enrichItens(itens, snapshot, cfg = CFG) {
             ? cejatelProdutoPageUrl(prod)
             : (prod.produto_url || ''))
       : (item.produto_url || '');
-    return {
+    const out = {
       ...item,
       imagem_url,
       imagem_amb_url,
@@ -1058,6 +1060,12 @@ function enrichItens(itens, snapshot, cfg = CFG) {
       material_portal: item.material_portal || prod?.material_portal || '',
       imagens: imagens.length ? imagens : (imagem_url ? [{ url: imagem_url, tipo: 'principal' }] : []),
     };
+    if (useGabriela && out.imagens?.length) {
+      const picked = gabriellaPrincipalAndAmbienteFromImagens(out.imagens);
+      if (picked.imagem_url) out.imagem_url = gabriellaFixImageUrl(picked.imagem_url);
+      if (picked.imagem_amb_url) out.imagem_amb_url = gabriellaFixImageUrl(picked.imagem_amb_url);
+    }
+    return out;
   });
 }
 
@@ -6139,6 +6147,25 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       if (im.tipo !== 'face') return false;
       return true;
     }
+    function catalogGabriellaUrlLooksStudioFace(url) {
+      const base = String(url || '').split('/').pop()?.toLowerCase() || '';
+      if (!base) return false;
+      if (/ambiente/.test(base)) return false;
+      if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\./.test(base)) return false;
+      return true;
+    }
+    function catalogGabriellaSceneFaceMarkedAsAmbiente(item, imOrUrl) {
+      if (CATALOG_SKIN !== 'gabriela' || !item) return false;
+      const im =
+        imOrUrl && typeof imOrUrl === 'object'
+          ? imOrUrl
+          : { url: imOrUrl, tipo: '' };
+      const u = String(im?.url || '').trim();
+      if (!u || im.tipo === 'ambiente' || catalogUrlLooksAmbiente(u)) return false;
+      if (im.tipo === 'principal' && catalogGabriellaUrlLooksStudioFace(u)) return false;
+      if (im.tipo === 'face' && !catalogGabriellaUrlLooksStudioFace(u)) return true;
+      return false;
+    }
     function catalogUrlLooksAmbiente(url) {
       const u = String(url || '').toLowerCase();
       if (!u) return false;
@@ -6162,6 +6189,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       const u = String(im?.url || '').trim();
       if (!u) return false;
       if (im.tipo === 'ambiente' || catalogUrlLooksAmbiente(u)) return true;
+      if (catalogGabriellaSceneFaceMarkedAsAmbiente(item, im)) return true;
       return catalogCejatelSceneFaceMarkedAsAmbiente(item, im);
     }
     function getGaleriaSortRank(im, item) {
@@ -6782,6 +6810,10 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         if (x.includes('-baixa-')) return 40;
         if (x.includes('_original')) return 5;
         if (x.startsWith('data:image/')) return -80;
+        if (CATALOG_SKIN === 'gabriela') {
+          if (/-\d+x\d+\.(jpe?g|png|webp|gif)$/.test(x)) return -50;
+          if (x.includes('gabcer.com.br')) return 45;
+        }
         return 20;
       };
       const ranked = urls.map((url) => ({ url, score: scoreUrl(url) })).sort((a, b) => b.score - a.score);
