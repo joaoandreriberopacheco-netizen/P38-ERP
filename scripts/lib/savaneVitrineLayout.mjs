@@ -3028,10 +3028,25 @@ export function buildSavaneVitrineCss() {
       }
       ${s} .savane-vitrine-expand-panel {
         width: min(100%, 520px);
-        max-height: min(78dvh, calc(100dvh - env(safe-area-inset-top, 0px) - 76px));
+        max-height: min(88dvh, calc(100dvh - env(safe-area-inset-top, 0px) - 56px));
         border-radius: 14px;
         grid-template-rows: auto minmax(0, 1fr) auto;
         margin-top: 2px;
+      }
+      html.savane-vitrine-expand-open[data-savane-layout="vitrine"]:not(.savane-vitrine-desktop-ui)
+        ${s}
+        #savane-vitrine-stage,
+      html.savane-vitrine-expand-open[data-savane-layout="vitrine"]:not(.savane-vitrine-desktop-ui)
+        ${s}
+        #savane-vitrine-view-bar,
+      html.savane-vitrine-expand-open[data-savane-layout="vitrine"]:not(.savane-vitrine-desktop-ui)
+        ${s}
+        #savane-vitrine-dock,
+      html.savane-vitrine-expand-open[data-savane-layout="vitrine"]:not(.savane-vitrine-desktop-ui)
+        ${s}
+        #savane-vitrine-counter {
+        visibility: hidden;
+        pointer-events: none;
       }
       html.savane-vitrine-expand-open[data-savane-layout="vitrine"]:not(.savane-vitrine-desktop-ui) #fab-stack {
         z-index: 292;
@@ -3061,16 +3076,19 @@ export function buildSavaneVitrineCss() {
         align-items: flex-start;
         justify-content: center;
         flex-wrap: nowrap;
-        gap: 14px;
-        padding: 12px 10px 10px;
-        min-height: 0;
+        gap: 12px;
+        padding: 10px 10px 18px;
+        min-height: min(44dvh, 320px);
+        flex: 1 1 auto;
       }
       ${s} .savane-vitrine-expand-stage.has-moodboard .savane-vitrine-moodboard {
         order: 1;
         flex: 1 1 auto;
         min-width: 0;
         width: auto;
-        max-width: calc(100% - 40px);
+        max-width: calc(100% - 44px);
+        position: relative;
+        z-index: 2;
       }
       ${s} .savane-vitrine-expand-stage.has-moodboard .savane-vitrine-expand-palette {
         order: 2;
@@ -3080,7 +3098,10 @@ export function buildSavaneVitrineCss() {
         justify-content: flex-start;
         gap: 10px;
         width: auto;
-        padding: clamp(16px, 5vw, 32px) 4px 8px;
+        padding: clamp(12px, 4vw, 28px) 2px 6px;
+        position: relative;
+        z-index: 3;
+        pointer-events: auto;
       }
       ${s} .savane-vitrine-expand-stage.has-moodboard .savane-vitrine-palette-swatch {
         width: 24px;
@@ -3089,7 +3110,7 @@ export function buildSavaneVitrineCss() {
       ${s} .savane-vitrine-mood-grid {
         grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.68fr);
         grid-template-rows: minmax(0, 1fr) minmax(0, 0.72fr) auto;
-        gap: 14px;
+        gap: 12px;
         align-items: stretch;
         width: 100%;
       }
@@ -3097,15 +3118,24 @@ export function buildSavaneVitrineCss() {
         grid-row: 1 / span 2;
         grid-column: 1;
         aspect-ratio: var(--mood-fmt-aspect, 3 / 4);
-        max-height: min(34dvh, 260px);
+        max-height: min(36dvh, 280px);
         width: 100%;
         min-height: 0;
         height: auto;
+        z-index: 1;
+      }
+      ${s} .savane-vitrine-mood-grid.is-plank-wide {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 0.82fr);
+        grid-template-rows: auto auto;
+        row-gap: 10px;
+        column-gap: 12px;
       }
       ${s} .savane-vitrine-mood-grid.is-plank-wide .savane-vitrine-mood-slot.is-piece {
+        grid-row: 1;
+        grid-column: 1 / -1;
         aspect-ratio: var(--mood-fmt-aspect, 3 / 1);
-        max-height: min(22dvh, 160px);
-        min-height: 72px;
+        max-height: min(28dvh, 210px);
+        min-height: 88px;
       }
       ${s} .savane-vitrine-expand-stage.has-moodboard .savane-vitrine-moodboard {
         max-width: 100%;
@@ -3115,19 +3145,34 @@ export function buildSavaneVitrineCss() {
         grid-column: 2;
         grid-row: 1;
         min-height: 72px;
-        max-height: min(24dvh, 168px);
+        max-height: min(26dvh, 190px);
+        z-index: 2;
       }
       ${s} .savane-vitrine-mood-grid.is-plank-wide .savane-vitrine-mood-slot.is-ambiente {
-        max-height: min(22dvh, 150px);
-        min-height: 64px;
+        grid-column: 1;
+        grid-row: 2;
+        max-height: min(30dvh, 220px);
+        min-height: 96px;
       }
       ${s} .savane-vitrine-mood-slot.is-texture {
         grid-column: 2;
         grid-row: 2;
         width: min(82%, 108px);
         justify-self: center;
-        align-self: center;
+        align-self: end;
         aspect-ratio: 1;
+        z-index: 3;
+      }
+      ${s} .savane-vitrine-mood-grid.is-plank-wide .savane-vitrine-mood-slot.is-texture {
+        grid-column: 2;
+        grid-row: 2;
+        width: min(100%, 116px);
+        justify-self: end;
+        align-self: end;
+      }
+      ${s} .savane-vitrine-mood-slot.is-piece:not(:disabled),
+      ${s} .savane-vitrine-mood-slot.is-ambiente:not(.is-empty) {
+        pointer-events: auto;
       }
       ${s} .savane-vitrine-mood-faces {
         grid-column: 1 / -1;
