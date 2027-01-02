@@ -2812,7 +2812,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         marcaSlug: cfg.marcaSlug || '',
       })
     : null;
-  const b2bViewportClientJs = b2bFacetFilterLayout ? buildB2bCatalogViewportClientJs() : '';
+  const b2bViewportClientJs =
+    b2bFacetFilterLayout || cfg.catalogLayout === 'vitrine' ? buildB2bCatalogViewportClientJs() : '';
   const savaneFilterClientJs = b2bFacetFilterLayout
     ? buildSavaneFilterClientJs(savaneFilterMeta, savaneFilterGroupCopy(cfg.skin || ''))
   : '';
