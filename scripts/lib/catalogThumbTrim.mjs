@@ -37,8 +37,21 @@ function rgbMaxChannelDist(r, g, b, br, bg, bb) {
   return Math.max(Math.abs(r - br), Math.abs(g - bg), Math.abs(b - bb));
 }
 
-/** Flood a partir das bordas: fundo ligado à moldura (branco/cinza) → alpha 0; sombra e cerâmica ficam. */
-export function knockOutConnectedBackgroundRgba(data, width, height, channels, { tolerance = 34 } = {}) {
+function backdropChannelDist(r, g, b, bg, tol) {
+  return rgbMaxChannelDist(r, g, b, bg[0], bg[1], bg[2]) <= tol;
+}
+
+/**
+ * Flood a partir das bordas: só pixels que parecem o fundo do estúdio (cor das quinas + JPEG na moldura).
+ * Não usa regra genérica “qualquer cinza claro” — isso comia o tom original de réguas/peças claras.
+ */
+export function knockOutConnectedBackgroundRgba(
+  data,
+  width,
+  height,
+  channels,
+  { tolerance = 18, edgeTolerance = 28 } = {},
+) {
   if (channels < 4 || !width || !height) return false;
   const corners = [
     0,
@@ -53,14 +66,17 @@ export function knockOutConnectedBackgroundRgba(data, width, height, channels, {
     bg[c] = Math.round(sum / corners.length);
   }
 
-  const isBackgroundPixel = (i) => {
+  const isBackgroundPixel = (i, onFrame) => {
     const r = data[i];
     const g = data[i + 1];
     const b = data[i + 2];
-    if (rgbMaxChannelDist(r, g, b, bg[0], bg[1], bg[2]) <= tolerance) return true;
+    const tol = onFrame ? edgeTolerance : tolerance;
+    if (backdropChannelDist(r, g, b, bg, tol)) return true;
+    if (!onFrame) return false;
     const min = Math.min(r, g, b);
     const max = Math.max(r, g, b);
-    return min >= 228 && max - min <= 14;
+    if (min >= 238 && max - min <= 10 && backdropChannelDist(r, g, b, bg, edgeTolerance + 8)) return true;
+    return false;
   };
 
   const visited = new Uint8Array(width * height);
@@ -73,7 +89,8 @@ export function knockOutConnectedBackgroundRgba(data, width, height, channels, {
     const pi = y * width + x;
     if (visited[pi]) return;
     const i = pi * channels;
-    if (!isBackgroundPixel(i)) return;
+    const onFrame = x === 0 || y === 0 || x === width - 1 || y === height - 1;
+    if (!isBackgroundPixel(i, onFrame)) return;
     visited[pi] = 1;
     queue[qTail++] = pi;
   };
@@ -132,7 +149,7 @@ export async function trimThumbForVitrineKnockout(buf) {
 
     const { data, info } = pipe;
     const { width, height, channels } = info;
-    knockOutConnectedBackgroundRgba(data, width, height, channels, { tolerance: 34 });
+    knockOutConnectedBackgroundRgba(data, width, height, channels, { tolerance: 18, edgeTolerance: 28 });
 
     let knocked = await sharp(data, { raw: { width, height, channels } })
       .png()
