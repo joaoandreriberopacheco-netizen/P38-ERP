@@ -1212,7 +1212,12 @@ function b2bRichCatalogCardCss(scope) {
       aspect-ratio: var(--thumb-aspect, 1);
     }
     ${scope} .catalog-card-carmelo .catalog-card-thumb-btn.catalog-card-thumb-ruler {
-      max-height: calc(var(--carmelo-card-thumb) * 0.52);
+      max-height: calc(var(--carmelo-card-thumb) * 0.78);
+      min-height: calc(var(--carmelo-card-thumb) * 0.36);
+    }
+    ${scope} .pedido-card.catalog-card-carmelo .catalog-card-thumb-btn.catalog-card-thumb-ruler {
+      max-height: calc(var(--carmelo-card-thumb) * 0.78);
+      min-height: calc(var(--carmelo-card-thumb) * 0.36);
     }
     ${scope} .catalog-card-carmelo .catalog-card-thumb-btn.catalog-card-thumb-formato .pedido-card-thumb {
       width: 100%;

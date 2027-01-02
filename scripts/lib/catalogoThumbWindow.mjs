@@ -14,6 +14,24 @@ export function buildCatalogoThumbWindowCss() {
       overflow: hidden;
       box-sizing: border-box;
     }
+    .pedido-card-thumb-wrap.catalog-card-thumb-formato {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 52px;
+      min-height: 52px;
+      max-height: 72px;
+      background: #fff;
+      border-radius: 6px;
+      box-sizing: border-box;
+    }
+    .pedido-card-thumb-wrap.catalog-card-thumb-ruler {
+      max-height: 84px;
+      width: 56px;
+    }
+    .pedido-card-thumb-wrap.catalog-card-thumb-formato .pedido-card-thumb {
+      aspect-ratio: var(--thumb-aspect, 1);
+    }
     .thumb-btn img,
     .catalog-card-thumb-btn img,
     .pedido-card-thumb-wrap .pedido-card-thumb,
