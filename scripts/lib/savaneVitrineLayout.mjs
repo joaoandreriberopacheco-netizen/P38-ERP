@@ -3906,7 +3906,7 @@ export function buildSavaneVitrineCss() {
         height: auto;
         min-height: 0;
         transform: none;
-        pointer-events: none;
+        pointer-events: auto;
         z-index: 300;
         border-left: 1px solid var(--border, #e4e4e4);
         background: linear-gradient(to left, #fff 88%, rgba(255, 255, 255, 0.94));
@@ -3943,6 +3943,8 @@ export function buildSavaneVitrineCss() {
         color: #454545;
         letter-spacing: 0.015em;
         padding: 4px 4px 4px 2px;
+        cursor: pointer;
+        pointer-events: auto;
       }
       ${s}.savane-vitrine-desktop-ui .savane-vitrine-format-rail-item.is-active,
       ${s}.savane-vitrine-desktop-ui .savane-vitrine-format-rail-item.is-preview {
@@ -3962,7 +3964,7 @@ export function buildSavaneVitrineCss() {
         display: block !important;
         visibility: visible !important;
         opacity: 1 !important;
-        pointer-events: none;
+        pointer-events: auto;
       }
       ${s} .savane-vitrine-stage.is-ruler-format {
         flex: 0 1 auto;
@@ -4389,12 +4391,21 @@ export function buildSavaneVitrineClientJs(opts = {}) {
     let savaneVitrineHDragBias = 0;
     const SAVANE_VITRINE_H_SNAP_MS = ${VITRINE_H_SNAP_MS};
     const SAVANE_VITRINE_H_SNAP_MS_DESKTOP = ${VITRINE_H_SNAP_MS_DESKTOP};
+    function savaneVitrineViewportIsMobile() {
+      if (typeof b2bCatalogViewportMobile === 'function') return b2bCatalogViewportMobile();
+      try {
+        if (window.matchMedia('(orientation: portrait)').matches) return true;
+        return window.matchMedia('(max-width: 899px)').matches;
+      } catch (_e) {
+        return window.innerWidth < 900;
+      }
+    }
+
     function savaneVitrineIsDesktopVitrine() {
       return (
         typeof SAVANE_VITRINE_LAYOUT !== 'undefined' &&
         SAVANE_VITRINE_LAYOUT &&
-        typeof b2bCatalogViewportMobile === 'function' &&
-        !b2bCatalogViewportMobile()
+        !savaneVitrineViewportIsMobile()
       );
     }
     function savaneVitrineLoopEnabled() {
@@ -5517,7 +5528,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       return String(str || '')
         .toLowerCase()
         .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[\\u0300-\\u036f]/g, '')
         .replace(/[^a-z0-9]+/g, ' ')
         .trim();
     }
@@ -5526,7 +5537,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       const u = String(url || '').toLowerCase();
       if (!u) return true;
       if (u.includes('no-image')) return true;
-      if (/\/ambients\/1-[a-f0-9]{6,}\.png(?:\?|$)/i.test(u)) return true;
+      if (u.includes('/ambients/1-') && /1-[a-f0-9]{6,}\\.png(?:\\?|$)/i.test(u)) return true;
       return false;
     }
 
@@ -5545,12 +5556,12 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         externo: 1,
         relevo: 1,
       };
-      return raw.split(/\s+/).filter((w) => w.length >= 4 && !stop[w]);
+      return raw.split(/\\s+/).filter((w) => w.length >= 4 && !stop[w]);
     }
 
     function savaneVitrineScoreAmbienteUrl(item, url, im) {
       if (savaneVitrineAmbienteUrlRejected(url)) return -1e9;
-      const u = savaneVitrineNormAmbTokens(url).replace(/\s+/g, '');
+      const u = savaneVitrineNormAmbTokens(url).replace(/\\s+/g, '');
       let sc = savaneVitrineUrlIsAmbiente(url) ? 36 : 8;
       const principal = String(item?.imagem_url || '').toLowerCase();
       const hashM = principal.match(/([a-f0-9]{32})_original/);
