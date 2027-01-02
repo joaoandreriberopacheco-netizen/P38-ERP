@@ -573,6 +573,41 @@ if (VITRINE_BUILD) {
 
 const VITRINE_SAVANE_TRIM = VITRINE_BUILD && CFG.skin === 'savane';
 const VITRINE_FORMIGRES_RULER_TRIM = VITRINE_BUILD && CFG.skin === 'formigres';
+const VITRINE_CEJATEL_TRIM = VITRINE_BUILD && CFG.skin === 'cejatel';
+
+/** Vitrine Cejatel: knockout em réguas + recorte com sombra nos demais (cards e palco, como catálogo clássico). */
+async function enrichCejatelVitrineThumbTrim(itens, deployDir, cfg = CFG) {
+  let out = await enrichFormigresVitrineRulerThumbTrim(itens, deployDir);
+  if (!b2bThumbShadowEnabled(cfg)) return out;
+  const pending = out.filter((item) => !item.vitrine_use_trim);
+  if (!pending.length) return out;
+  const urls = pending.map(firstCatalogImageUrl).filter(Boolean);
+  console.error(`Cejatel vitrine — recorte nos cards (${urls.length} fotos, sombra sem moldura)…`);
+  const trimMap = await buildThumbTrimFileMap(urls, deployDir, {
+    onProgress: (done, total) => {
+      if (total > 0 && (done === total || done % 40 === 0)) {
+        console.error(`  recorte ${done}/${total}`);
+      }
+    },
+  });
+  out = out.map((item) => {
+    if (item.vitrine_use_trim) return item;
+    const url = firstCatalogImageUrl(item);
+    const rel = url ? trimMap[url] : '';
+    return rel ? { ...item, thumb_card_src: rel, vitrine_use_trim: true } : item;
+  });
+  const n = out.filter((i) => i.vitrine_use_trim).length;
+  console.error(`Cejatel vitrine — miniaturas prontas: ${n} de ${out.length}.`);
+  return out;
+}
+
+async function enrichVitrineThumbTrimForCfg(itens, deployDir, cfg = CFG) {
+  if (VITRINE_SAVANE_TRIM) return enrichSavaneVitrineSelectiveThumbTrim(itens, deployDir);
+  if (VITRINE_FORMIGRES_RULER_TRIM) return enrichFormigresVitrineRulerThumbTrim(itens, deployDir);
+  if (VITRINE_CEJATEL_TRIM) return enrichCejatelVitrineThumbTrim(itens, deployDir, cfg);
+  if (!VITRINE_BUILD) return enrichItensThumbTrim(itens, deployDir, cfg);
+  return itens;
+}
 
 async function enrichVitrineCatalogPalettesIfNeeded(itens) {
   if (!VITRINE_BUILD || !itens?.length) return itens;
@@ -9211,13 +9246,8 @@ async function mainAsync() {
       itens = mergeCarmeloLocalUsoFromSnapshot(itens, CFG.snapshotSlug || 'arielle');
     }
     itens = filterItensByMarcaHub(itens);
-    if (VITRINE_SAVANE_TRIM) {
-      itens = await enrichSavaneVitrineSelectiveThumbTrim(itens, path.dirname(OUT_DEPLOY_HTML));
-    } else if (VITRINE_FORMIGRES_RULER_TRIM) {
-      itens = await enrichFormigresVitrineRulerThumbTrim(itens, path.dirname(OUT_DEPLOY_HTML));
-    } else if (!VITRINE_BUILD) {
-      itens = await enrichItensThumbTrim(itens, path.dirname(OUT_DEPLOY_HTML), CFG);
-    }
+    if (MODO === 'cejatel') copyCejatelLogosToDeploy(path.join(path.dirname(OUT_DEPLOY_HTML), 'assets'));
+    itens = await enrichVitrineThumbTrimForCfg(itens, path.dirname(OUT_DEPLOY_HTML), CFG);
     itens = await enrichVitrineCatalogPalettesIfNeeded(itens);
     let pdfThumbs = {};
     let pdfThumbsInline = {};
@@ -9317,14 +9347,8 @@ async function mainAsync() {
     console.error(`Gêmeas: ${gemeasStats.twinGroups} grupos · ${gemeasStats.hidden} linhas fundidas · ${gemeasStats.visible} visíveis`);
   }
   itens = filterItensByMarcaHub(itens);
-  if (MODO === 'cejatel') copyCejatelLogosToDeploy();
-  if (VITRINE_SAVANE_TRIM) {
-    itens = await enrichSavaneVitrineSelectiveThumbTrim(itens, path.dirname(OUT_DEPLOY_HTML));
-  } else if (VITRINE_FORMIGRES_RULER_TRIM) {
-    itens = await enrichFormigresVitrineRulerThumbTrim(itens, path.dirname(OUT_DEPLOY_HTML));
-  } else if (!VITRINE_BUILD) {
-    itens = await enrichItensThumbTrim(itens, path.dirname(OUT_DEPLOY_HTML), CFG);
-  }
+  if (MODO === 'cejatel') copyCejatelLogosToDeploy(path.join(path.dirname(OUT_DEPLOY_HTML), 'assets'));
+  itens = await enrichVitrineThumbTrimForCfg(itens, path.dirname(OUT_DEPLOY_HTML), CFG);
   itens = await enrichVitrineCatalogPalettesIfNeeded(itens);
   let pdfThumbs = {};
   if (!CFG.skipPdfThumbs) {

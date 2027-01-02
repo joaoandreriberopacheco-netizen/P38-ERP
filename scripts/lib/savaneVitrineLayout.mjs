@@ -5470,7 +5470,15 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       return { w: parseFloat(m[1].replace(',', '.')), h: parseFloat(m[2].replace(',', '.')) };
     }
 
-    const SAVANE_VITRINE_RULER_FMT = { '27x113': 1, '18x113': 1, '56x113': 1, '19x119': 1, '29x119': 1 };
+    const SAVANE_VITRINE_RULER_FMT = {
+      '27x113': 1,
+      '18x113': 1,
+      '56x113': 1,
+      '19x119': 1,
+      '29x119': 1,
+      '56x117': 1,
+      '58x119': 1,
+    };
 
     function savaneVitrineFormatKey(fmtRaw) {
       const m = String(fmtRaw || '').toLowerCase().match(/(\d+[,.]?\d*)\s*[x×]\s*(\d+[,.]?\d*)/i);
