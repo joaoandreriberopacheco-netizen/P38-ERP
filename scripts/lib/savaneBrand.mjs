@@ -63,8 +63,11 @@ export function savaneFaviconLgPath() {
   return path.join(ASSETS, SAVANE_BRAND.faviconLgFile);
 }
 
-/** Favicon cerâmica Savane (site oficial) — sem ícone redondo à parte. */
-export function buildSavaneFaviconLinksHtml(favicon32DataUri, favicon64DataUri) {
+/** Favicon cerâmica Savane — HTML embutido (clássico) ou paths PWA na vitrine. */
+export function buildSavaneFaviconLinksHtml(favicon32DataUri, favicon64DataUri, opts = {}) {
+  if (opts.vitrinePwaHeadHtml) {
+    return opts.vitrinePwaHeadHtml;
+  }
   const lg = favicon64DataUri || favicon32DataUri;
   const sm = favicon32DataUri || favicon64DataUri;
   if (!sm && !lg) return '';
@@ -777,6 +780,50 @@ function carmeloMarcaLeanChromeCss(scope) {
       padding: 20px 16px;
     }
     ${scope} .regime-overlay.open { display: flex; }
+    ${scope} .catalog-confirm-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+      background: rgba(29, 29, 27, .52);
+      backdrop-filter: blur(4px);
+    }
+    ${scope} .catalog-confirm-overlay.open { display: flex; }
+    ${scope} .catalog-confirm-dialog {
+      width: min(400px, 100%);
+      background: #fff;
+      border: 1px solid rgba(0, 0, 0, .06);
+      border-radius: 16px;
+      padding: 22px 20px calc(20px + env(safe-area-inset-bottom));
+      box-shadow: 0 24px 64px rgba(0, 0, 0, .16);
+    }
+    ${scope} .catalog-confirm-dialog h2 {
+      margin: 0 0 10px;
+      font-family: "Montserrat", sans-serif;
+      font-size: .95rem;
+      font-weight: 700;
+      letter-spacing: .04em;
+      color: var(--text-strong);
+    }
+    ${scope} .catalog-confirm-msg {
+      margin: 0 0 18px;
+      font-size: .86rem;
+      line-height: 1.45;
+      color: var(--muted, #5a5a5a);
+    }
+    ${scope} .catalog-confirm-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+    ${scope} .catalog-confirm-actions .catalog-confirm-ok {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
     ${scope} .regime-dialog {
       width: min(420px, 100%);
       max-height: min(90vh, 620px);

@@ -170,6 +170,10 @@ export function applyCatalogVitrineLayoutCfg(cfg) {
     next.carmeloHubUrl = vitrineHubPublicUrlForCfg(cfg);
     next.hubNavLabel = '← Outras marcas (vitrine)';
   }
+  if (cfg.skin === 'savane') {
+    next.likeKey = 'savane-vitrine-likes-v1';
+    next.likesInSidebar = true;
+  }
   return next;
 }
 
