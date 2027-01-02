@@ -5016,7 +5016,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       cfg.likeKey ||
         (cfg.catalogLayout === 'vitrine' && cfg.skin === 'savane' ? 'savane-vitrine-likes-v1' : ''),
     )};
-    const LIKES_ENABLED = SAVANE_VITRINE_LAYOUT && CATALOG_SKIN === 'savane' && !!LIKE_KEY;
+    const LIKES_ENABLED = SAVANE_VITRINE_LAYOUT && !!LIKE_KEY;
     const SAVANE_VITRINE_SPLASH = ${savaneMarcaSplash && cfg.catalogLayout === 'vitrine' ? 'true' : 'false'};
     const CARMELO_MARCA_SLUG = ${JSON.stringify(cfg.marcaSlug || '')};
     const CEJATEL_CONSOLIDADO = ${cfg.marcaFilter?.consolidado ? 'true' : 'false'};
