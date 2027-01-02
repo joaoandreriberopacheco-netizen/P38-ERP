@@ -8272,6 +8272,12 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
           if (typeof savaneVitrineCacheWarmUrls === 'function') {
             savaneVitrineCacheWarmUrls(urls);
           }
+          await Promise.race([
+            typeof savaneVitrineWhenBootFrameReady === 'function'
+              ? savaneVitrineWhenBootFrameReady()
+              : Promise.resolve(),
+            new Promise((resolve) => setTimeout(resolve, 9000)),
+          ]);
         } catch (err) {
           console.error(err);
           try { ensureAppRendered(); } catch (e) { console.error(e); }
