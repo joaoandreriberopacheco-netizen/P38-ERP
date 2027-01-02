@@ -5012,7 +5012,10 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     const CARMELO_MARCA_CATALOG = ${cfg.marcaSlug ? 'true' : 'false'};
     const B2B_RICH_CARD = ${b2bFacetFilterLayout && isB2bSkin ? 'true' : 'false'};
     const SAVANE_VITRINE_LAYOUT = ${cfg.catalogLayout === 'vitrine' ? 'true' : 'false'};
-    const LIKE_KEY = '${cfg.likeKey || ''}';
+    const LIKE_KEY = ${JSON.stringify(
+      cfg.likeKey ||
+        (cfg.catalogLayout === 'vitrine' && cfg.skin === 'savane' ? 'savane-vitrine-likes-v1' : ''),
+    )};
     const LIKES_ENABLED = SAVANE_VITRINE_LAYOUT && CATALOG_SKIN === 'savane' && !!LIKE_KEY;
     const SAVANE_VITRINE_SPLASH = ${savaneMarcaSplash && cfg.catalogLayout === 'vitrine' ? 'true' : 'false'};
     const CARMELO_MARCA_SLUG = ${JSON.stringify(cfg.marcaSlug || '')};

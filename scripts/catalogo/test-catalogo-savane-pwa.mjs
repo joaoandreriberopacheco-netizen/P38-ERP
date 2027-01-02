@@ -16,7 +16,13 @@ const manifest = fs.existsSync(manifestPath)
   : null;
 const sw = fs.existsSync(swPath) ? fs.readFileSync(swPath, 'utf8') : '';
 
-const icons = ['pwa/icon-32.png', 'pwa/icon-192.png', 'pwa/icon-512.png', 'pwa/icon-512-maskable.png'];
+const icons = [
+  'pwa/icon-32.png',
+  'pwa/icon-192.png',
+  'pwa/icon-512.png',
+  'pwa/icon-512-maskable.png',
+  'pwa/splash-portrait.png',
+];
 const iconsExist = icons.every((rel) => fs.existsSync(path.join(deployDir, rel)));
 
 const checks = {
@@ -30,6 +36,9 @@ const checks = {
   htmlManifestLink: html.includes('rel="manifest"') && html.includes('manifest.webmanifest'),
   htmlThemeColor: html.includes('theme-color') && html.includes('#1d1d1b'),
   htmlAppleTouchPwa: html.includes('apple-touch-icon') && html.includes('pwa/icon-192.png'),
+  htmlStartupSplash: html.includes('apple-touch-startup-image') && html.includes('splash-portrait.png'),
+  htmlLikesEnabled:
+    html.includes('savane-vitrine-likes-v1') && html.includes('const LIKES_ENABLED ='),
   noDataUriFaviconOnly:
     !html.includes('sizes="64x64" href="data:image') ||
     html.includes('pwa/icon-32.png'),
