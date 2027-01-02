@@ -317,6 +317,71 @@ export function buildSavaneVitrineCss() {
       line-height: 1;
       cursor: pointer;
     }
+    ${s} .savane-vitrine-mobile-search-panel {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+    }
+    ${s} .savane-vitrine-search-suggest {
+      width: 100%;
+      max-height: min(56vh, 440px);
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+      box-sizing: border-box;
+    }
+    ${s} .savane-vitrine-search-suggest[hidden] {
+      display: none !important;
+    }
+    ${s} .savane-vitrine-search-suggest-empty {
+      margin: 0;
+      padding: 14px 16px;
+      font-size: 0.85rem;
+      color: #666;
+    }
+    ${s} .savane-vitrine-search-suggest-item {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border: none;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+      background: #fff;
+      color: #181a1b;
+      font-family: inherit;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    ${s} .savane-vitrine-search-suggest-item:last-child {
+      border-bottom: none;
+    }
+    ${s} .savane-vitrine-search-suggest-item.is-active,
+    ${s} .savane-vitrine-search-suggest-item:active {
+      background: color-mix(in srgb, var(--accent, #c45c26) 12%, #fff);
+    }
+    ${s} .savane-vitrine-search-suggest-fmt {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--accent, #c45c26);
+    }
+    ${s} .savane-vitrine-search-suggest-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+    html.savane-vitrine-search-in-header .savane-vitrine-search-suggest {
+      position: fixed;
+      z-index: 240;
+      max-width: min(420px, calc(100vw - 24px));
+    }
     ${s} .savane-vitrine-view-mode-fab {
       position: absolute;
       right: max(10px, env(safe-area-inset-right, 0px));
@@ -4574,8 +4639,201 @@ export function buildSavaneVitrineClientJs(opts = {}) {
     const SAVANE_VITRINE_SEARCH_SVG =
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>';
 
+    let savaneVitrineSearchSuggestIdx = 0;
+    let savaneVitrineSearchSuggestItems = [];
+
+    function savaneVitrineShouldUseSearchPicker() {
+      if (typeof SAVANE_VITRINE_LAYOUT === 'undefined' || !SAVANE_VITRINE_LAYOUT) return false;
+      if (savaneVitrineUiMode === 'classic') return false;
+      if (document.documentElement.classList.contains('savane-vitrine-mobile-search-open')) return true;
+      if (savaneVitrineIsDesktopVitrine()) return true;
+      return false;
+    }
+
+    function savaneVitrineCollectSearchSuggestItems(termRaw, limit) {
+      const max = limit != null ? limit : 48;
+      const list = [];
+      for (const item of CATALOGO.itens) {
+        const cod = String(item.codigo_tintao || '');
+        if (filterQtyOnly && typeof inSelection === 'function' && !inSelection(cod)) continue;
+        if (typeof filterLikesOnly !== 'undefined' && filterLikesOnly && typeof isLiked === 'function' && !isLiked(cod)) {
+          continue;
+        }
+        if (!savaneVitrineItemSearchOk(item, termRaw)) continue;
+        if (!savaneVitrineItemFacetOk(item)) continue;
+        list.push(item);
+      }
+      list.sort((a, b) => {
+        const fa = a.filter_fmt || a.formato || '';
+        const fb = b.filter_fmt || b.formato || '';
+        const cmp = savaneVitrineCompareFormatoKeys(fa, fb);
+        if (cmp !== 0) return cmp;
+        const ta = typeof itemTitulo === 'function' ? itemTitulo(a) : '';
+        const tb = typeof itemTitulo === 'function' ? itemTitulo(b) : '';
+        return String(ta).localeCompare(String(tb), 'pt-BR');
+      });
+      return list.slice(0, max);
+    }
+
+    function savaneVitrineEnsureSearchSuggestEl() {
+      let el = document.getElementById('savane-vitrine-search-suggest');
+      if (el) return el;
+      el = document.createElement('div');
+      el.id = 'savane-vitrine-search-suggest';
+      el.className = 'savane-vitrine-search-suggest';
+      el.setAttribute('role', 'listbox');
+      el.setAttribute('aria-label', 'Resultados da busca');
+      el.hidden = true;
+      el.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-savane-search-suggest-cod]');
+        if (!btn) return;
+        const cod = btn.getAttribute('data-savane-search-suggest-cod');
+        const item = CATALOGO.itens.find((it) => String(it.codigo_tintao || '') === cod);
+        if (item) savaneVitrinePickSearchItem(item);
+      });
+      const panel = document.getElementById('savane-vitrine-mobile-search-panel');
+      if (panel) panel.appendChild(el);
+      else document.body.appendChild(el);
+      return el;
+    }
+
+    function savaneVitrinePositionSearchSuggest() {
+      const el = document.getElementById('savane-vitrine-search-suggest');
+      const search = document.getElementById('search');
+      if (!el || !search || el.hidden) return;
+      if (!document.documentElement.classList.contains('savane-vitrine-search-in-header')) return;
+      const r = search.getBoundingClientRect();
+      el.style.left = Math.max(12, r.left) + 'px';
+      el.style.top = Math.round(r.bottom + 6) + 'px';
+      el.style.width = Math.max(220, Math.round(r.width)) + 'px';
+    }
+
+    function savaneVitrineHideSearchSuggest() {
+      const el = document.getElementById('savane-vitrine-search-suggest');
+      if (el) el.hidden = true;
+      savaneVitrineSearchSuggestItems = [];
+      savaneVitrineSearchSuggestIdx = 0;
+    }
+
+    function savaneVitrineMountSearchSuggest() {
+      const el = savaneVitrineEnsureSearchSuggestEl();
+      const panel = document.getElementById('savane-vitrine-mobile-search-panel');
+      if (document.documentElement.classList.contains('savane-vitrine-mobile-search-open') && panel) {
+        if (el.parentElement !== panel) panel.appendChild(el);
+        return;
+      }
+      if (document.documentElement.classList.contains('savane-vitrine-search-in-header')) {
+        if (el.parentElement !== document.body) document.body.appendChild(el);
+      }
+    }
+
+    function savaneVitrineRenderSearchSuggest(termRaw) {
+      if (!savaneVitrineShouldUseSearchPicker()) return;
+      const term = String(termRaw || '').trim();
+      savaneVitrineMountSearchSuggest();
+      const el = savaneVitrineEnsureSearchSuggestEl();
+      if (!term) {
+        savaneVitrineHideSearchSuggest();
+        return;
+      }
+      savaneVitrineSearchSuggestItems = savaneVitrineCollectSearchSuggestItems(termRaw);
+      savaneVitrineSearchSuggestIdx = 0;
+      if (!savaneVitrineSearchSuggestItems.length) {
+        el.innerHTML = '<p class="savane-vitrine-search-suggest-empty">Nenhum modelo com esse texto.</p>';
+        el.hidden = false;
+        savaneVitrinePositionSearchSuggest();
+        return;
+      }
+      el.innerHTML = savaneVitrineSearchSuggestItems
+        .map((item, idx) => {
+          const cod = String(item.codigo_tintao || '');
+          const fmt = savaneVitrineFormatoLabel(item.filter_fmt || item.formato || '');
+          const title = typeof itemTitulo === 'function' ? itemTitulo(item) : cod;
+          const active = idx === savaneVitrineSearchSuggestIdx ? ' is-active' : '';
+          return (
+            '<button type="button" class="savane-vitrine-search-suggest-item' +
+            active +
+            '" role="option" data-savane-search-suggest-cod="' +
+            cod +
+            '" aria-selected="' +
+            (idx === savaneVitrineSearchSuggestIdx ? 'true' : 'false') +
+            '">' +
+            '<span class="savane-vitrine-search-suggest-fmt">' +
+            (typeof esc === 'function' ? esc(fmt) : fmt) +
+            '</span>' +
+            '<span class="savane-vitrine-search-suggest-title">' +
+            (typeof esc === 'function' ? esc(title) : title) +
+            '</span></button>'
+          );
+        })
+        .join('');
+      el.hidden = false;
+      savaneVitrinePositionSearchSuggest();
+    }
+
+    function savaneVitrineSyncSearchSuggestActiveUi() {
+      const el = document.getElementById('savane-vitrine-search-suggest');
+      if (!el || el.hidden) return;
+      el.querySelectorAll('.savane-vitrine-search-suggest-item').forEach((btn, idx) => {
+        btn.classList.toggle('is-active', idx === savaneVitrineSearchSuggestIdx);
+        btn.setAttribute('aria-selected', idx === savaneVitrineSearchSuggestIdx ? 'true' : 'false');
+      });
+      const active = el.querySelector('.savane-vitrine-search-suggest-item.is-active');
+      active?.scrollIntoView({ block: 'nearest' });
+    }
+
+    function savaneVitrineSearchSuggestMove(delta) {
+      if (!savaneVitrineSearchSuggestItems.length) return;
+      savaneVitrineSearchSuggestIdx = savaneVitrineClamp(
+        savaneVitrineSearchSuggestIdx + delta,
+        0,
+        savaneVitrineSearchSuggestItems.length - 1,
+      );
+      savaneVitrineSyncSearchSuggestActiveUi();
+    }
+
+    function savaneVitrineNavigateToItem(item) {
+      if (!item) return;
+      savaneVitrineFormatoFilter = item.filter_fmt || item.formato || savaneVitrineFormatoFilter;
+      const cod = String(item.codigo_tintao || '');
+      savaneVitrineRebuildVisibleList('');
+      const idx = savaneVitrineVisible.findIndex((it) => String(it.codigo_tintao || '') === cod);
+      if (idx >= 0) savaneVitrineFocusIdx = idx;
+      savaneVitrineRenderAll();
+      savaneVitrinePreloadAdjacentFormats('');
+    }
+
+    function savaneVitrinePickSearchItem(item) {
+      savaneVitrineNavigateToItem(item);
+      savaneVitrineClearSearchWithoutFilter();
+    }
+
+    function savaneVitrineCommitSearchPick(termRaw) {
+      const term = termRaw != null ? termRaw : document.getElementById('search')?.value || '';
+      if (!String(term).trim()) return false;
+      if (!savaneVitrineSearchSuggestItems.length) {
+        savaneVitrineRenderSearchSuggest(term);
+      }
+      if (!savaneVitrineSearchSuggestItems.length) return false;
+      const item = savaneVitrineSearchSuggestItems[savaneVitrineSearchSuggestIdx] || savaneVitrineSearchSuggestItems[0];
+      savaneVitrinePickSearchItem(item);
+      return true;
+    }
+
+    function savaneVitrineClearSearchWithoutFilter() {
+      const search = document.getElementById('search');
+      if (search) search.value = '';
+      savaneVitrineHideSearchSuggest();
+      savaneVitrineApplyFilters('');
+      savaneVitrineCloseMobileSearch();
+      const toggle = document.getElementById('savane-vitrine-mobile-search-toggle');
+      toggle?.setAttribute('aria-expanded', 'false');
+      search?.blur();
+    }
+
     function savaneVitrineCloseMobileSearch() {
       document.documentElement.classList.remove('savane-vitrine-mobile-search-open');
+      savaneVitrinePositionSearchSuggest();
     }
 
     function savaneVitrineSyncMobileSearchInset() {
@@ -4593,6 +4851,10 @@ export function buildSavaneVitrineClientJs(opts = {}) {
     }
 
     function savaneVitrineFlushMobileSearchAndClose() {
+      if (savaneVitrineShouldUseSearchPicker()) {
+        savaneVitrineCommitSearchPick();
+        return;
+      }
       const search = document.getElementById('search');
       const term = search?.value || '';
       if (typeof applySearch === 'function') applySearch(term);
@@ -4629,6 +4891,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
           const end = search.value.length;
           search.setSelectionRange(end, end);
         }
+        if (search.value.trim()) savaneVitrineRenderSearchSuggest(search.value);
       });
     }
 
@@ -4650,8 +4913,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
           e.stopPropagation();
           e.preventDefault();
           if (document.documentElement.classList.contains('savane-vitrine-mobile-search-open')) {
-            savaneVitrineCloseMobileSearch();
-            toggle.setAttribute('aria-expanded', 'false');
+            savaneVitrineClearSearchWithoutFilter();
           } else {
             savaneVitrineOpenMobileSearch();
           }
@@ -4677,14 +4939,10 @@ export function buildSavaneVitrineClientJs(opts = {}) {
           savaneVitrineFlushMobileSearchAndClose();
         });
         panel.querySelector('.savane-vitrine-mobile-search-close')?.addEventListener('click', () => {
-          savaneVitrineCloseMobileSearch();
-          toggle.setAttribute('aria-expanded', 'false');
+          savaneVitrineClearSearchWithoutFilter();
         });
         panel.addEventListener('click', (e) => {
-          if (e.target === panel) {
-            savaneVitrineCloseMobileSearch();
-            toggle.setAttribute('aria-expanded', 'false');
-          }
+          if (e.target === panel) savaneVitrineClearSearchWithoutFilter();
         });
         document.body.appendChild(panel);
       }
@@ -4696,11 +4954,57 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       }
       if (!search.dataset.savaneVitrineMobileSearchBound) {
         search.dataset.savaneVitrineMobileSearchBound = '1';
-        search.addEventListener('keydown', (e) => {
-          if (e.key !== 'Enter') return;
-          e.preventDefault();
-          savaneVitrineFlushMobileSearchAndClose();
+        search.classList.add('savane-vitrine-mobile-search-input');
+        search.addEventListener(
+          'keydown',
+          (e) => {
+            if (!savaneVitrineShouldUseSearchPicker()) {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                savaneVitrineFlushMobileSearchAndClose();
+              }
+              return;
+            }
+            if (e.key === 'ArrowDown') {
+              e.preventDefault();
+              savaneVitrineSearchSuggestMove(1);
+              return;
+            }
+            if (e.key === 'ArrowUp') {
+              e.preventDefault();
+              savaneVitrineSearchSuggestMove(-1);
+              return;
+            }
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              e.stopPropagation();
+              savaneVitrineCommitSearchPick();
+              return;
+            }
+            if (e.key === 'Escape') {
+              e.preventDefault();
+              savaneVitrineClearSearchWithoutFilter();
+            }
+          },
+          true,
+        );
+        search.addEventListener('focus', () => {
+          if (!savaneVitrineShouldUseSearchPicker()) return;
+          const v = search.value || '';
+          if (v.trim()) savaneVitrineRenderSearchSuggest(v);
         });
+        search.addEventListener('blur', () => {
+          if (!savaneVitrineShouldUseSearchPicker()) return;
+          window.setTimeout(() => {
+            if (document.activeElement?.closest('#savane-vitrine-search-suggest')) return;
+            if (document.documentElement.classList.contains('savane-vitrine-mobile-search-open')) return;
+            savaneVitrineHideSearchSuggest();
+          }, 120);
+        });
+        if (!window.__savaneVitrineSearchSuggestResize) {
+          window.__savaneVitrineSearchSuggestResize = true;
+          window.addEventListener('resize', () => savaneVitrinePositionSearchSuggest());
+        }
       }
     }
 
@@ -10204,16 +10508,45 @@ export function buildSavaneVitrineClientJs(opts = {}) {
     function savaneVitrinePatchApplySearch() {
       if (savaneVitrineApplySearchOrig || typeof applySearch !== 'function') return;
       savaneVitrineApplySearchOrig = applySearch;
-      applySearch = function (termRaw) {
+      applySearch = function (termRaw, opts) {
         if (typeof SAVANE_VITRINE_LAYOUT !== 'undefined' && SAVANE_VITRINE_LAYOUT) {
           if (savaneVitrineUiMode === 'classic' && savaneVitrineApplySearchOrig) {
             return savaneVitrineApplySearchOrig(termRaw);
           }
+          const term = String(termRaw || '').trim();
+          if (savaneVitrineShouldUseSearchPicker()) {
+            if (opts && opts.commitPick) {
+              if (!savaneVitrineCommitSearchPick(termRaw)) savaneVitrineRenderSearchSuggest(termRaw);
+              return;
+            }
+            if (!term) {
+              savaneVitrineHideSearchSuggest();
+              savaneVitrineApplyFilters('');
+              return;
+            }
+            savaneVitrineRenderSearchSuggest(termRaw);
+            return;
+          }
+          savaneVitrineHideSearchSuggest();
           savaneVitrineApplyFilters(termRaw);
           return;
         }
         return savaneVitrineApplySearchOrig(termRaw);
       };
+      const q = document.getElementById('search');
+      if (q && !q.dataset.savaneVitrineEnterPickBound) {
+        q.dataset.savaneVitrineEnterPickBound = '1';
+        q.addEventListener(
+          'keydown',
+          (e) => {
+            if (e.key !== 'Enter' || !savaneVitrineShouldUseSearchPicker()) return;
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            applySearch(q.value || '', { commitPick: true });
+          },
+          true,
+        );
+      }
     }
 
     let savaneVitrinePendingGridAfterFormat = false;
