@@ -119,6 +119,47 @@ export function knockOutConnectedBackgroundRgba(
   return qTail > 0;
 }
 
+/** Caixa da peça (alpha) com margem para o corte não roer bordas nem sombra de estúdio. */
+export function alphaBoundingCropBox(data, width, height, channels, marginPx) {
+  const thr = 10;
+  let minX = width;
+  let minY = height;
+  let maxX = -1;
+  let maxY = -1;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const a = data[(y * width + x) * channels + 3];
+      if (a > thr) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+  if (maxX < 0) return null;
+  const m = Math.max(0, marginPx | 0);
+  const left = Math.max(0, minX - m);
+  const top = Math.max(0, minY - m);
+  const right = Math.min(width - 1, maxX + m);
+  const bottom = Math.min(height - 1, maxY + m);
+  return { left, top, width: right - left + 1, height: bottom - top + 1 };
+}
+
+function vitrineTrimSafetyMarginPx(width, height) {
+  const longSide = Math.max(width, height);
+  return Math.max(20, Math.min(48, Math.round(longSide * 0.032)));
+}
+
+async function cropKnockedPngWithSafetyMargin(pngBuf, width, height, channels, data) {
+  const margin = vitrineTrimSafetyMarginPx(width, height);
+  const box = alphaBoundingCropBox(data, width, height, channels, margin);
+  if (!box || box.width < 8 || box.height < 8) {
+    return sharp(pngBuf).png().toBuffer();
+  }
+  return sharp(pngBuf).extract(box).png().toBuffer();
+}
+
 async function sharpBorderTrimPng(buf) {
   const metaIn = await sharp(buf).metadata();
   for (const threshold of [36, 28, 20, 14]) {
@@ -151,20 +192,21 @@ export async function trimThumbForVitrineKnockout(buf) {
     const { width, height, channels } = info;
     knockOutConnectedBackgroundRgba(data, width, height, channels, { tolerance: 18, edgeTolerance: 28 });
 
-    let knocked = await sharp(data, { raw: { width, height, channels } })
+    const knockedPng = await sharp(data, { raw: { width, height, channels } })
       .png()
       .toBuffer();
-    knocked = await sharp(knocked).trim().png().toBuffer();
+    const knocked = await cropKnockedPngWithSafetyMargin(knockedPng, width, height, channels, data);
     const metaOut = await sharp(knocked).metadata();
     if (!metaOut.width || !metaOut.height || metaOut.width < 8) return null;
 
+    const pad = 14;
     return sharp(knocked)
       .resize(480, 480, { fit: 'inside', withoutEnlargement: true })
       .extend({
-        top: 8,
-        bottom: 8,
-        left: 8,
-        right: 8,
+        top: pad,
+        bottom: pad,
+        left: pad,
+        right: pad,
         background: { r: 0, g: 0, b: 0, alpha: 0 },
       })
       .webp({ quality: 90, alphaQuality: 100 })
@@ -199,13 +241,14 @@ export async function trimThumbForCardShadow(buf) {
     if (!trimmed) return null;
     const metaOut = await sharp(trimmed).metadata();
     if (!metaOut.width || !metaOut.height || metaOut.width < 12) return null;
+    const pad = 12;
     return sharp(trimmed)
       .resize(360, 360, { fit: 'inside', withoutEnlargement: true })
       .extend({
-        top: 6,
-        bottom: 6,
-        left: 6,
-        right: 6,
+        top: pad,
+        bottom: pad,
+        left: pad,
+        right: pad,
         background: { r: 0, g: 0, b: 0, alpha: 0 },
       })
       .webp({ quality: 88, alphaQuality: 100 })
