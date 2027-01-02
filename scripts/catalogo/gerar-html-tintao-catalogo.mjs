@@ -5659,6 +5659,20 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       }
       if (typeof savaneFilterUpdateRailState === 'function') savaneFilterUpdateRailState();
     }
+    function resetAllLikes() {
+      if (!LIKES_ENABLED) return;
+      const cods = [...likeSet];
+      likeSet.clear();
+      saveLikes();
+      cods.forEach((cod) => syncLikeUi(cod));
+      const wasBrowse = typeof filterLikesOnly !== 'undefined' && filterLikesOnly;
+      if (wasBrowse) {
+        filterLikesOnly = false;
+        if (typeof savaneVitrineExitLikesBrowseMode === 'function') savaneVitrineExitLikesBrowseMode();
+        else applySearch(document.getElementById('search')?.value || '');
+      }
+      if (typeof savaneFilterUpdateRailState === 'function') savaneFilterUpdateRailState();
+    }
     let catalogConfirmResolver = null;
     function closeCatalogConfirm(result) {
       const root = document.getElementById('catalog-confirm');
