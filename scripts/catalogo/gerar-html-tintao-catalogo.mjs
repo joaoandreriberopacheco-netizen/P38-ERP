@@ -5648,8 +5648,15 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     }
     function toggleFilterLikesOnly() {
       if (!LIKES_ENABLED) return;
-      filterLikesOnly = !filterLikesOnly;
-      applySearch(document.getElementById('search')?.value || '');
+      if (filterLikesOnly) {
+        filterLikesOnly = false;
+        if (typeof savaneVitrineExitLikesBrowseMode === 'function') savaneVitrineExitLikesBrowseMode();
+        else applySearch(document.getElementById('search')?.value || '');
+      } else {
+        filterLikesOnly = true;
+        if (typeof savaneVitrineEnterLikesBrowseMode === 'function') savaneVitrineEnterLikesBrowseMode();
+        else applySearch(document.getElementById('search')?.value || '');
+      }
       if (typeof savaneFilterUpdateRailState === 'function') savaneFilterUpdateRailState();
     }
     let catalogConfirmResolver = null;
