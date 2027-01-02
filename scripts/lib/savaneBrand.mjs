@@ -129,6 +129,24 @@ export function buildSavaneSplashCss() {
   `;
 }
 
+/** Mesmas regras de cards/pedido da Savane, com seletor `data-skin` noutra marca (ex. Cejatel vitrine). */
+export function buildB2bSavaneParityLayoutCss(skin, heroBgDataUri = '') {
+  const raw = buildSavaneB2bLayoutCss(heroBgDataUri);
+  if (skin === 'savane') return raw;
+  return raw.replaceAll('html[data-skin="savane"]', `html[data-skin="${skin}"]`);
+}
+
+/** Chrome facet vitrine Cejatel — masthead/menu; cards vêm de {@link buildB2bSavaneParityLayoutCss}. */
+export function buildCejatelVitrineChromeCss() {
+  const s = 'html[data-skin="cejatel"]';
+  return `
+    ${B2B_MASTHEAD_MENU_BTN_BASE(s)}
+    ${B2B_CLEAN_MASTHEAD_TOOLS(s)}
+    ${s} { --savane-filter-layer2-w: 300px; }
+    ${carmeloMarcaLeanChromeCss(s)}
+    ${carmeloMarcaWatercolorCss(s)}`;
+}
+
 /** Layout mobile + cards B2B — catálogo Savane Cerâmica. */
 export function buildSavaneB2bLayoutCss(heroBgDataUri = '') {
   const s = 'html[data-skin="savane"]';

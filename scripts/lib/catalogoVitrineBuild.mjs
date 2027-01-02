@@ -177,6 +177,8 @@ export function applyCatalogVitrineLayoutCfg(cfg) {
   if (cfg.skin === 'cejatel') {
     next.likeKey = 'cejatel-vitrine-likes-v1';
     next.likesInSidebar = true;
+    next.vitrineBootSplash = true;
+    next.carmeloMarcaSplash = false;
   }
   return next;
 }
