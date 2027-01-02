@@ -1,18 +1,24 @@
 /**
- * PWA — catálogo Savane vitrine (instalar no celular e no desktop).
- * Ícones: lockup branco em fundo #1d1d1b (mesma leitura da faixa / splash).
+ * PWA — catálogo Savane vitrine.
+ * Ícone do app (aba / instalar): favicon oficial (girafa em fundo laranja).
+ * Abertura / splash: lockup branco em preto (não usar o favicon pequeno).
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
-import { SAVANE_BRAND, savaneLogoWhitePath } from './savaneBrand.mjs';
+import {
+  SAVANE_BRAND,
+  savaneFaviconLgPath,
+  savaneFaviconPath,
+  savaneLogoWhitePath,
+} from './savaneBrand.mjs';
 
 const PWA_DIR = 'pwa';
 
 /** @typedef {{ name: string, shortName: string, description: string }} SavanePwaCopy */
 
 export const SAVANE_VITRINE_SW_SOURCE = `/* Savane vitrine — shell PWA + cache de imagens */
-const CACHE_SHELL = 'savane-vitrine-shell-v1';
+const CACHE_SHELL = 'savane-vitrine-shell-v2';
 const CACHE_IMG = 'savane-vitrine-img-v1';
 
 const SHELL_URLS = [
@@ -23,6 +29,7 @@ const SHELL_URLS = [
   './pwa/icon-192.png',
   './pwa/icon-512.png',
   './pwa/icon-512-maskable.png',
+  './pwa/splash-portrait.png',
   './sw.js',
 ];
 
@@ -142,30 +149,56 @@ self.addEventListener('message', (event) => {
 });
 `;
 
-/**
- * @param {number} size
- * @param {{ maskable?: boolean }} opts
- */
-async function renderSavanePwaIconPng(size, opts = {}) {
-  const maskable = Boolean(opts.maskable);
-  const logoPath = savaneLogoWhitePath();
-  if (!fs.existsSync(logoPath)) {
-    throw new Error(`Logo Savane em falta: ${logoPath}`);
-  }
-  const meta = await sharp(logoPath).metadata();
-  const pad = maskable ? Math.round(size * 0.22) : Math.round(size * 0.14);
+function savaneFaviconSourcePath() {
+  const lg = savaneFaviconLgPath();
+  const sm = savaneFaviconPath();
+  if (fs.existsSync(lg)) return lg;
+  if (fs.existsSync(sm)) return sm;
+  throw new Error('Favicon Savane em falta em scripts/catalogo/assets/');
+}
+
+/** Ícone quadrado do app — favicon oficial ampliado. */
+async function renderSavanePwaAppIconPng(size, { maskable = false } = {}) {
+  const src = savaneFaviconSourcePath();
+  const pad = maskable ? Math.round(size * 0.12) : 0;
   const inner = size - pad * 2;
-  const scale = Math.min(inner / meta.width, inner / meta.height);
-  const w = Math.max(1, Math.round(meta.width * scale));
-  const h = Math.max(1, Math.round(meta.height * scale));
-  const resized = await sharp(logoPath).resize(w, h, { fit: 'inside' }).png().toBuffer();
-  const left = Math.round((size - w) / 2);
-  const top = Math.round((size - h) / 2);
+  const resized = await sharp(src).resize(inner, inner, { fit: 'contain' }).png().toBuffer();
+  if (!pad) return resized;
   return sharp({
     create: {
       width: size,
       height: size,
       channels: 4,
+      background: { r: 232, g: 120, b: 48, alpha: 1 },
+    },
+  })
+    .composite([{ input: resized, left: pad, top: pad }])
+    .png()
+    .toBuffer();
+}
+
+/** Splash de abertura — lockup branco em preto (qualidade alta, não o favicon). */
+async function renderSavanePwaSplashPortraitPng() {
+  const logoPath = savaneLogoWhitePath();
+  if (!fs.existsSync(logoPath)) {
+    throw new Error(`Logo Savane em falta: ${logoPath}`);
+  }
+  const W = 1170;
+  const H = 2532;
+  const meta = await sharp(logoPath).metadata();
+  const maxW = Math.round(W * 0.78);
+  const maxH = Math.round(H * 0.14);
+  const scale = Math.min(maxW / meta.width, maxH / meta.height);
+  const w = Math.max(1, Math.round(meta.width * scale));
+  const h = Math.max(1, Math.round(meta.height * scale));
+  const resized = await sharp(logoPath).resize(w, h, { fit: 'inside' }).png().toBuffer();
+  const left = Math.round((W - w) / 2);
+  const top = Math.round((H - h) * 0.42);
+  return sharp({
+    create: {
+      width: W,
+      height: H,
+      channels: 3,
       background: SAVANE_BRAND.siteHeaderBlack,
     },
   })
@@ -217,7 +250,7 @@ export function buildSavaneVitrineManifestJson(copy = {}) {
   };
 }
 
-/** Head tags quando os ficheiros PWA vivem na pasta deploy (paths relativos). */
+/** Head: favicon PWA + splash iOS com lockup (não o ícone girafa). */
 export function buildSavaneVitrinePwaHeadHtml(copy = {}) {
   const shortName = copy.shortName || 'Savane';
   return [
@@ -230,6 +263,7 @@ export function buildSavaneVitrinePwaHeadHtml(copy = {}) {
     `<link rel="icon" type="image/png" sizes="32x32" href="${PWA_DIR}/icon-32.png" />`,
     `<link rel="icon" type="image/png" sizes="192x192" href="${PWA_DIR}/icon-192.png" />`,
     `<link rel="apple-touch-icon" href="${PWA_DIR}/icon-192.png" />`,
+    `<link rel="apple-touch-startup-image" href="${PWA_DIR}/splash-portrait.png" media="(orientation: portrait)" />`,
   ].join('\n  ');
 }
 
@@ -243,16 +277,18 @@ export async function writeSavaneVitrinePwaDeployFiles(deployDirAbs, copy = {}) 
   const pwaDir = path.join(deployDir, PWA_DIR);
   fs.mkdirSync(pwaDir, { recursive: true });
 
-  const sizes = [
+  const iconJobs = [
     ['icon-32.png', 32, { maskable: false }],
     ['icon-192.png', 192, { maskable: false }],
     ['icon-512.png', 512, { maskable: false }],
     ['icon-512-maskable.png', 512, { maskable: true }],
   ];
-  for (const [file, size, opts] of sizes) {
-    const buf = await renderSavanePwaIconPng(size, opts);
+  for (const [file, size, opts] of iconJobs) {
+    const buf = await renderSavanePwaAppIconPng(size, opts);
     fs.writeFileSync(path.join(pwaDir, file), buf);
   }
+
+  fs.writeFileSync(path.join(pwaDir, 'splash-portrait.png'), await renderSavanePwaSplashPortraitPng());
 
   const manifest = buildSavaneVitrineManifestJson(copy);
   fs.writeFileSync(

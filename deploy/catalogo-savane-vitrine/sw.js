@@ -1,5 +1,5 @@
 /* Savane vitrine — shell PWA + cache de imagens */
-const CACHE_SHELL = 'savane-vitrine-shell-v1';
+const CACHE_SHELL = 'savane-vitrine-shell-v2';
 const CACHE_IMG = 'savane-vitrine-img-v1';
 
 const SHELL_URLS = [
@@ -10,6 +10,7 @@ const SHELL_URLS = [
   './pwa/icon-192.png',
   './pwa/icon-512.png',
   './pwa/icon-512-maskable.png',
+  './pwa/splash-portrait.png',
   './sw.js',
 ];
 
