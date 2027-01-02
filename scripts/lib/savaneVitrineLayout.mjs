@@ -3866,7 +3866,15 @@ export function buildSavaneVitrineCss() {
       font-weight: 600;
       color: var(--text, #f2f2f2);
     }
-    ${s} .savane-likes-browse-bar-close {
+    ${s} .savane-likes-browse-bar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: flex-end;
+    }
+    ${s} .savane-likes-browse-bar-close,
+    ${s} .savane-likes-browse-bar-reset {
       font-size: 0.75rem;
       font-weight: 600;
       padding: 8px 12px;
@@ -3876,6 +3884,12 @@ export function buildSavaneVitrineCss() {
       color: var(--accent);
       cursor: pointer;
       white-space: nowrap;
+      font-family: inherit;
+    }
+    ${s} .savane-likes-browse-bar-reset {
+      border-color: rgba(0, 0, 0, 0.14);
+      background: rgba(255, 255, 255, 0.88);
+      color: #333;
     }
     ${s} .savane-vitrine-view-mode-menu-item.is-disabled,
     ${s} .savane-vitrine-view-mode-menu-item:disabled {
@@ -4663,9 +4677,9 @@ export function buildSavaneVitrineClientJs(opts = {}) {
 
     function savaneVitrineShouldUseSearchPicker() {
       if (typeof SAVANE_VITRINE_LAYOUT === 'undefined' || !SAVANE_VITRINE_LAYOUT) return false;
-      if (savaneVitrineUiMode === 'classic') return false;
       if (document.documentElement.classList.contains('savane-vitrine-mobile-search-open')) return true;
       if (savaneVitrineIsDesktopVitrine()) return true;
+      if (savaneVitrineUiMode === 'classic') return true;
       return false;
     }
 
@@ -4811,10 +4825,41 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       savaneVitrineSyncSearchSuggestActiveUi();
     }
 
+    function savaneVitrineClassicScrollToCod(cod) {
+      const root = document.getElementById('catalogo');
+      const c = String(cod || '');
+      if (!root || !c) return;
+      let target = null;
+      for (const row of root.querySelectorAll('.model-row[data-cod]')) {
+        if (row.dataset.cod === c) {
+          target = row;
+          break;
+        }
+      }
+      if (!target || target.classList.contains('hidden')) return;
+      let el = target;
+      while (el && el !== document.body) {
+        if (el.tagName === 'DETAILS' && !el.open) el.open = true;
+        el = el.parentElement;
+      }
+      savaneVitrineFormatoFilter = target.getAttribute('data-filter-fmt') || savaneVitrineFormatoFilter;
+      savaneVitrineRenderFormatRail();
+      requestAnimationFrame(() => {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        target.classList.add('savane-classic-format-jump');
+        window.setTimeout(() => target.classList.remove('savane-classic-format-jump'), 1400);
+      });
+    }
+
     function savaneVitrineNavigateToItem(item) {
       if (!item) return;
-      savaneVitrineFormatoFilter = item.filter_fmt || item.formato || savaneVitrineFormatoFilter;
       const cod = String(item.codigo_tintao || '');
+      if (savaneVitrineUiMode === 'classic') {
+        savaneVitrineFormatoFilter = item.filter_fmt || item.formato || savaneVitrineFormatoFilter;
+        savaneVitrineClassicScrollToCod(cod);
+        return;
+      }
+      savaneVitrineFormatoFilter = item.filter_fmt || item.formato || savaneVitrineFormatoFilter;
       savaneVitrineRebuildVisibleList('');
       const idx = savaneVitrineVisible.findIndex((it) => String(it.codigo_tintao || '') === cod);
       if (idx >= 0) savaneVitrineFocusIdx = idx;
@@ -4843,7 +4888,12 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       const search = document.getElementById('search');
       if (search) search.value = '';
       savaneVitrineHideSearchSuggest();
-      savaneVitrineApplyFilters('');
+      if (savaneVitrineUiMode === 'classic' && savaneVitrineApplySearchOrig) {
+        savaneVitrineApplySearchOrig('');
+        savaneVitrineRefreshFormatNavFromFilters();
+      } else {
+        savaneVitrineApplyFilters('');
+      }
       savaneVitrineCloseMobileSearch();
       const toggle = document.getElementById('savane-vitrine-mobile-search-toggle');
       toggle?.setAttribute('aria-expanded', 'false');
@@ -9690,34 +9740,47 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       return savaneVitrineUiMode;
     }
 
-    let savaneVitrineLikesBrowseBarBound = false;
+    function savaneVitrineBindLikesBrowseBar(bar) {
+      if (!bar || bar.dataset.savaneLikesBrowseBarBound === '1') return;
+      bar.dataset.savaneLikesBrowseBarBound = '1';
+      bar.querySelector('[data-savane-likes-browse-close]')?.addEventListener('click', () => {
+        if (typeof filterLikesOnly !== 'undefined' && filterLikesOnly && typeof toggleFilterLikesOnly === 'function') {
+          toggleFilterLikesOnly();
+          return;
+        }
+        if (typeof savaneVitrineExitLikesBrowseMode === 'function') savaneVitrineExitLikesBrowseMode();
+      });
+      bar.querySelector('[data-savane-likes-browse-reset]')?.addEventListener('click', () => {
+        if (typeof resetAllLikes === 'function') resetAllLikes();
+      });
+    }
 
     function savaneVitrineEnsureLikesBrowseBar() {
-      if (document.getElementById('savane-likes-browse-bar')) return;
+      let bar = document.getElementById('savane-likes-browse-bar');
+      const barHtml =
+        '<p class="savane-likes-browse-bar-text">Minhas curtidas</p>' +
+        '<div class="savane-likes-browse-bar-actions">' +
+        '<button type="button" class="savane-likes-browse-bar-reset" data-savane-likes-browse-reset>Zerar curtidas</button>' +
+        '<button type="button" class="savane-likes-browse-bar-close" data-savane-likes-browse-close>Fechar e voltar à vitrine</button>' +
+        '</div>';
+      if (bar) {
+        if (!bar.querySelector('[data-savane-likes-browse-reset]')) bar.innerHTML = barHtml;
+        savaneVitrineBindLikesBrowseBar(bar);
+        return;
+      }
       const anchor =
         document.querySelector('.b2b-facet-masthead-wrap') ||
         document.querySelector('.wrap.savane-wrap-with-filters') ||
         document.getElementById('catalogo');
       if (!anchor) return;
-      const bar = document.createElement('div');
+      bar = document.createElement('div');
       bar.id = 'savane-likes-browse-bar';
       bar.className = 'savane-likes-browse-bar';
       bar.hidden = true;
       bar.setAttribute('role', 'status');
-      bar.innerHTML =
-        '<p class="savane-likes-browse-bar-text">Minhas curtidas</p>' +
-        '<button type="button" class="savane-likes-browse-bar-close" data-savane-likes-browse-close>Fechar e voltar à vitrine</button>';
+      bar.innerHTML = barHtml;
       anchor.insertAdjacentElement('afterend', bar);
-      if (!savaneVitrineLikesBrowseBarBound) {
-        savaneVitrineLikesBrowseBarBound = true;
-        bar.querySelector('[data-savane-likes-browse-close]')?.addEventListener('click', () => {
-          if (typeof filterLikesOnly !== 'undefined' && filterLikesOnly && typeof toggleFilterLikesOnly === 'function') {
-            toggleFilterLikesOnly();
-            return;
-          }
-          if (typeof savaneVitrineExitLikesBrowseMode === 'function') savaneVitrineExitLikesBrowseMode();
-        });
-      }
+      savaneVitrineBindLikesBrowseBar(bar);
     }
 
     function savaneVitrineSyncLikesBrowseChrome() {
@@ -10626,11 +10689,6 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       savaneVitrineApplySearchOrig = applySearch;
       applySearch = function (termRaw, opts) {
         if (typeof SAVANE_VITRINE_LAYOUT !== 'undefined' && SAVANE_VITRINE_LAYOUT) {
-          if (savaneVitrineUiMode === 'classic' && savaneVitrineApplySearchOrig) {
-            savaneVitrineApplySearchOrig(termRaw);
-            savaneVitrineRefreshFormatNavFromFilters();
-            return;
-          }
           const term = String(termRaw || '').trim();
           if (savaneVitrineShouldUseSearchPicker()) {
             if (opts && opts.commitPick) {
@@ -10639,13 +10697,24 @@ export function buildSavaneVitrineClientJs(opts = {}) {
             }
             if (!term) {
               savaneVitrineHideSearchSuggest();
-              savaneVitrineApplyFilters('');
+              if (savaneVitrineUiMode === 'classic' && savaneVitrineApplySearchOrig) {
+                savaneVitrineApplySearchOrig('');
+                savaneVitrineRefreshFormatNavFromFilters();
+              } else {
+                savaneVitrineApplyFilters('');
+                savaneVitrineRefreshFormatNavFromFilters();
+              }
               return;
             }
             savaneVitrineRenderSearchSuggest(termRaw);
             return;
           }
           savaneVitrineHideSearchSuggest();
+          if (savaneVitrineUiMode === 'classic' && savaneVitrineApplySearchOrig) {
+            savaneVitrineApplySearchOrig(termRaw);
+            savaneVitrineRefreshFormatNavFromFilters();
+            return;
+          }
           savaneVitrineApplyFilters(termRaw);
           savaneVitrineRefreshFormatNavFromFilters();
           return;
