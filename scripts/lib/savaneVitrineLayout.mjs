@@ -2482,10 +2482,20 @@ export function buildSavaneVitrineCss() {
       order: 4;
       flex: 0 0 auto;
     }
+    html.savane-vitrine-desktop-ui[data-savane-layout="vitrine"] .savane-vitrine-mount.is-lookbook-dock:not(.is-grid-view) {
+      --vitrine-desktop-chrome: calc(11.25rem + 4.75rem + env(safe-area-inset-bottom, 0px));
+    }
     html.savane-vitrine-desktop-ui[data-savane-layout="vitrine"] .savane-vitrine-mount:not(.is-grid-view) .savane-vitrine-stage {
-      flex: 1 1 auto;
+      flex: 1 1 0;
       min-height: 0;
       max-height: min(56vh, 500px);
+    }
+    html.savane-vitrine-desktop-ui[data-savane-layout="vitrine"]
+      .savane-vitrine-mount.is-lookbook-dock:not(.is-grid-view)
+      #savane-vitrine-stage {
+      max-height: calc(
+        100dvh - var(--savane-masthead-h, 58px) - var(--vitrine-desktop-chrome, 16rem) - 10px
+      );
     }
     html.savane-vitrine-desktop-ui[data-savane-layout="vitrine"] .savane-vitrine-mount:not(.is-grid-view) .savane-vitrine-view-bar {
       min-height: 72px;
@@ -3909,9 +3919,9 @@ export function buildSavaneVitrineCss() {
         width: 100%;
         margin: 0;
         height: 100%;
-        pointer-events: none;
-        touch-action: auto;
-        cursor: default;
+        pointer-events: auto;
+        touch-action: pan-y;
+        cursor: ns-resize;
       }
       ${s}.savane-vitrine-desktop-ui .savane-vitrine-format-rail-index {
         justify-content: flex-start;
@@ -4665,23 +4675,30 @@ export function buildSavaneVitrineClientJs(opts = {}) {
     }
 
     function savaneVitrineSyncDockCardDom() {
+      const expandRoot = document.getElementById('savane-vitrine-expand');
+      if (expandRoot && !expandRoot.hidden) return;
       const badges = document.getElementById('savane-vitrine-dock-badges');
-      const badgesZone = badges?.closest('.savane-vitrine-dock-zone-badges');
+      const dockCard = document.querySelector('#savane-vitrine-dock .savane-vitrine-dock-card');
+      const copyZoneDock = dockCard?.querySelector(':scope > .savane-vitrine-dock-zone-copy');
+      const shopZone = dockCard?.querySelector(':scope > .savane-vitrine-dock-zone-shop');
       const specBar = document.querySelector('.savane-vitrine-dock-spec-bar');
       const shopRow = document.querySelector('.savane-vitrine-dock-shop-row');
       const packBtn = document.getElementById('savane-vitrine-pack-btn');
       const desk = savaneVitrineIsDesktopVitrine();
-      const copyZone = document.querySelector('.savane-vitrine-mount.is-lookbook-dock .savane-vitrine-dock-zone-copy');
+      const copyZone =
+        copyZoneDock ||
+        document.querySelector('.savane-vitrine-mount.is-lookbook-dock #savane-vitrine-dock .savane-vitrine-dock-zone-copy');
       const descEl = document.getElementById('savane-vitrine-dock-desc');
-      if (badges && badgesZone) {
+      if (badges && dockCard) {
         badges.classList.remove('is-inline-title');
         if (!desk && copyZone) {
           if (badges.parentElement !== copyZone) copyZone.appendChild(badges);
           else if (descEl && descEl.parentElement === copyZone && descEl.nextElementSibling !== badges) {
             copyZone.insertBefore(badges, descEl.nextSibling);
           }
-        } else if (badges.parentElement !== badgesZone) {
-          badgesZone.appendChild(badges);
+        } else if (badges.parentElement !== dockCard) {
+          if (shopZone) dockCard.insertBefore(badges, shopZone);
+          else dockCard.appendChild(badges);
         }
       }
       const m2Vital = document.querySelector('.savane-vitrine-dock-vital-shop-m2');
@@ -5496,6 +5513,77 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       return out;
     }
 
+    function savaneVitrineNormAmbTokens(str) {
+      return String(str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim();
+    }
+
+    function savaneVitrineAmbienteUrlRejected(url) {
+      const u = String(url || '').toLowerCase();
+      if (!u) return true;
+      if (u.includes('no-image')) return true;
+      if (/\/ambients\/1-[a-f0-9]{6,}\.png(?:\?|$)/i.test(u)) return true;
+      return false;
+    }
+
+    function savaneVitrineAmbienteNameTokens(item) {
+      const raw = savaneVitrineNormAmbTokens(
+        item?.catalogo_nome_modelo || item?.descricao || item?.formigres_titulo || '',
+      );
+      const stop = {
+        retificada: 1,
+        bold: 1,
+        extra: 1,
+        acetinado: 1,
+        brilhante: 1,
+        polida: 1,
+        mate: 1,
+        externo: 1,
+        relevo: 1,
+      };
+      return raw.split(/\s+/).filter((w) => w.length >= 4 && !stop[w]);
+    }
+
+    function savaneVitrineScoreAmbienteUrl(item, url, im) {
+      if (savaneVitrineAmbienteUrlRejected(url)) return -1e9;
+      const u = savaneVitrineNormAmbTokens(url).replace(/\s+/g, '');
+      let sc = savaneVitrineUrlIsAmbiente(url) ? 36 : 8;
+      const principal = String(item?.imagem_url || '').toLowerCase();
+      const hashM = principal.match(/([a-f0-9]{32})_original/);
+      if (hashM && u.includes(hashM[1])) sc += 220;
+      for (const t of savaneVitrineAmbienteNameTokens(item)) {
+        if (u.includes(t)) sc += 110;
+        else if (t.startsWith('terrazz') && u.includes('terrazz')) sc += 75;
+        else if (t.startsWith('calacatt') && u.includes('calacat')) sc += 75;
+      }
+      const name = savaneVitrineNormAmbTokens(
+        item?.catalogo_nome_modelo || item?.descricao || item?.formigres_titulo || '',
+      );
+      const conflicts = [
+        ['grigio', 'grafite'],
+        ['grigio', 'grafito'],
+        ['bianco', 'grafite'],
+        ['amazon', 'wood'],
+        ['amazon', 'taupe'],
+        ['travertino', 'anticato'],
+        ['travertino', 'vaticano'],
+        ['corten', 'oxyde'],
+      ];
+      for (let i = 0; i < conflicts.length; i += 1) {
+        const a = conflicts[i][0];
+        const b = conflicts[i][1];
+        if (name.includes(a) && u.includes(b)) sc -= 900;
+        if (name.includes(b) && u.includes(a)) sc -= 900;
+      }
+      if (im?.tipo === 'ambiente' || savaneVitrineCejatelSceneFaceMarkedAsAmbiente(item, im)) sc += 80;
+      sc += savaneVitrineExpandUrlScore(url) * 0.02;
+      return sc;
+    }
+
     function savaneVitrineAmbienteUrlForItem(item) {
       const imgs = typeof getGaleria === 'function' ? getGaleria(item) : item?.imagens || [];
       if (!Array.isArray(imgs)) return '';
@@ -5506,13 +5594,13 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         const u = String(im.url).trim();
         const isAmb = savaneVitrineImageIsAmbienteForItem(item, im);
         if (!isAmb) continue;
-        let sc = savaneVitrineExpandUrlScore(u);
-        if (im.tipo === 'ambiente' || savaneVitrineCejatelSceneFaceMarkedAsAmbiente(item, im)) sc += 800;
+        const sc = savaneVitrineScoreAmbienteUrl(item, u, im);
         if (sc > bestScore) {
           bestScore = sc;
           best = u;
         }
       }
+      if (bestScore < 20) return '';
       return best;
     }
 
@@ -5853,6 +5941,9 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         savaneVitrineSetMoodboardVisible(true);
         await savaneVitrineExpandCurtainReveal();
         savaneVitrineArmExpandPanelClickGuard();
+      } catch (err) {
+        console.error(err);
+        savaneVitrineExpandCurtainDisengage();
       } finally {
         savaneVitrineExpandOpenBusy = false;
       }
@@ -5974,7 +6065,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
             esc(ambiente) +
             '" aria-label="Ver foto de ambiente ampliada"><img src="' +
             esc(ambiente) +
-            '" alt="" loading="lazy" decoding="async" /></button>'
+            '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></button>'
           : '<div class="savane-vitrine-mood-slot is-ambiente is-empty" aria-hidden="true"></div>') +
         '<div class="savane-vitrine-mood-slot is-texture" data-slot="texture" aria-hidden="true"><img src="' +
         esc(texture) +
@@ -6080,7 +6171,6 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       setVital('savane-vitrine-expand-kg', kgTxt, !qn || pesoTot == null);
       const packBody = document.getElementById('savane-vitrine-expand-pack-body');
       if (packBody && !packBody.hidden) packBody.innerHTML = savaneVitrinePackBodyHtml(item, qty);
-      savaneVitrineRefreshDockValues(savaneVitrineFocusIdx);
     }
 
     function savaneVitrineCloseExpand() {
@@ -6139,6 +6229,9 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         savaneVitrineArmExpandPanelClickGuard();
         savaneVitrineRenderFormatRail();
         document.getElementById('savane-vitrine-expand-close')?.focus({ preventScroll: true });
+      } catch (err) {
+        console.error(err);
+        savaneVitrineExpandCurtainDisengage();
       } finally {
         savaneVitrineExpandOpenBusy = false;
       }
@@ -8065,7 +8158,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         savaneVitrineCommitFormatAtIdxInstant(safe);
         return;
       }
-      savaneVitrineAnimateFormatRollToTarget(safe, 0);
+      savaneVitrineAnimateFormatRollToTarget(safe, 0, { skipQueue: true });
     }
 
     function savaneVitrineWantGridBrowse() {
@@ -8241,6 +8334,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       if (savaneVitrineFormatRailBound) return;
       savaneVitrineFormatRailBound = true;
       const index = document.getElementById('savane-vitrine-format-rail-index');
+      const hit = document.getElementById('savane-vitrine-format-rail-hit');
       if (!index) return;
       index.addEventListener('click', (e) => {
         const el = e.target.closest('.savane-vitrine-format-rail-item');
@@ -8248,6 +8342,59 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         const idx = Number(el.dataset.idx);
         if (Number.isFinite(idx)) savaneVitrineCommitFormatAtIdx(idx);
       });
+      const railCommitPreview = () => {
+        const preview = savaneVitrineFormatRailDrag.previewIdx;
+        savaneVitrineFormatRailDrag.active = false;
+        savaneVitrineFormatRailHideBubble();
+        if (preview >= 0 && Number.isFinite(preview)) {
+          savaneVitrineCommitFormatAtIdx(preview);
+        }
+        savaneVitrineFormatRailDrag.previewIdx = -1;
+      };
+      const railMove = (clientX, clientY) => {
+        const keys = savaneVitrineLastFormatoKeys;
+        if (!keys.length) return;
+        const idx = savaneVitrineFormatRailIdxFromClientY(clientY);
+        savaneVitrineFormatRailPaintPreview(idx);
+        savaneVitrineFormatRailShowBubble(
+          clientX,
+          clientY,
+          savaneVitrineFormatoLabel(keys[idx]),
+        );
+      };
+      hit?.addEventListener('pointerdown', (e) => {
+        if (!savaneVitrineIsDesktopVitrine()) return;
+        if (e.button !== 0) return;
+        savaneVitrineFormatRailDrag.active = true;
+        try {
+          hit.setPointerCapture(e.pointerId);
+        } catch (_) {}
+        railMove(e.clientX, e.clientY);
+      });
+      hit?.addEventListener('pointermove', (e) => {
+        if (!savaneVitrineFormatRailDrag.active) return;
+        railMove(e.clientX, e.clientY);
+      });
+      const railUp = (e) => {
+        if (!savaneVitrineFormatRailDrag.active) return;
+        try {
+          hit.releasePointerCapture(e.pointerId);
+        } catch (_) {}
+        railCommitPreview();
+      };
+      hit?.addEventListener('pointerup', railUp);
+      hit?.addEventListener('pointercancel', railUp);
+      index.addEventListener(
+        'wheel',
+        (e) => {
+          if (!savaneVitrineIsDesktopVitrine()) return;
+          if (Math.abs(e.deltaY) < 2) return;
+          e.preventDefault();
+          e.stopPropagation();
+          savaneVitrineStepFormato(e.deltaY > 0 ? 1 : -1);
+        },
+        { passive: false },
+      );
     }
 
     function savaneVitrineSetFormatRollUi(on) {
@@ -8836,7 +8983,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       if (idx < 0) idx = 0;
       const next = idx + delta;
       if (next < 0 || next >= keys.length) return;
-      savaneVitrineAnimateFormatRollToTarget(next, 0);
+      savaneVitrineAnimateFormatRollToTarget(next, 0, { skipQueue: true });
     }
 
     function savaneVitrineRenderDock(focusIdxOverride) {
@@ -9636,8 +9783,8 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         if (!savaneVitrineDrag.mode) {
           if (Math.abs(dx) < SAVANE_VITRINE_GESTURE_LOCK && Math.abs(dy) < SAVANE_VITRINE_GESTURE_LOCK) return;
           const desk = savaneVitrineIsDesktopVitrine();
-          const ax = Math.abs(dx) * (desk ? 1.38 : 1.12);
-          const ay = Math.abs(dy) * (desk ? 1.06 : 1.28);
+          const ax = Math.abs(dx) * (desk ? 1.65 : 1.12);
+          const ay = Math.abs(dy) * (desk ? 0.95 : 1.28);
           const wantVertical = ax <= ay && savaneVitrineFormatVerticalEnabled();
           if (wantVertical) {
             savaneVitrineDrag.mode = 'v';
@@ -9736,11 +9883,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
     function savaneVitrineKickInitialReveal() {
       if (savaneVitrineInitialRevealStarted) return;
       savaneVitrineInitialRevealStarted = true;
-      if (
-        savaneVitrineIsDesktopVitrine() ||
-        savaneVitrineUiMode === 'classic' ||
-        !savaneVitrineLastFormatoKeys.length
-      ) {
+      if (savaneVitrineUiMode === 'classic' || !savaneVitrineLastFormatoKeys.length) {
         savaneVitrineResolveInitialReveal();
         return;
       }

@@ -69,6 +69,116 @@ export function savaneUrlLooksAmbiente(url = '') {
   );
 }
 
+function savaneNormTokens(str = '') {
+  return stripAccents(String(str || '').toLowerCase())
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+/** Placeholder / genérico — mostra “branco” ou 404 no catálogo. */
+export function savaneAmbienteUrlRejected(url = '') {
+  const u = String(url || '').toLowerCase();
+  if (!u) return true;
+  if (u.includes('no-image')) return true;
+  if (/\/ambients\/1-[a-f0-9]{6,}\.png(?:\?|$)/i.test(u)) return true;
+  return false;
+}
+
+export function savaneAmbienteNameTokens(prod = {}) {
+  const raw = savaneNormTokens(
+    prod.titulo || prod.catalogo_nome_modelo || prod.descricao || prod.nome || '',
+  );
+  const stop = new Set([
+    'retificada',
+    'bold',
+    'extra',
+    'acetinado',
+    'brilhante',
+    'polida',
+    'mate',
+    'externo',
+    'relevo',
+    'semi',
+    'gres',
+    'porcelanato',
+  ]);
+  return raw.split(/\s+/).filter((w) => w.length >= 4 && !stop.has(w));
+}
+
+function savanePrincipalImageHash(prod = {}) {
+  const u = String(prod.imagem_url || prod.images?.[0]?.url || '').toLowerCase();
+  const m = u.match(/([a-f0-9]{32})_original/);
+  return m ? m[1] : '';
+}
+
+/** Pontua URL de ambiente vs nome do produto (maior = melhor). */
+export function savaneScoreAmbienteUrlForProd(prod, url) {
+  if (savaneAmbienteUrlRejected(url)) return -1e9;
+  const u = savaneNormTokens(url).replace(/\s+/g, '');
+  let score = savaneUrlLooksAmbiente(url) ? 36 : 8;
+  const hash = savanePrincipalImageHash(prod);
+  if (hash && u.includes(hash)) score += 220;
+  for (const t of savaneAmbienteNameTokens(prod)) {
+    if (u.includes(t)) score += 110;
+    else if (t.startsWith('terrazz') && u.includes('terrazz')) score += 75;
+    else if (t.startsWith('calacatt') && u.includes('calacat')) score += 75;
+  }
+  const name = savaneNormTokens(prod.titulo || prod.catalogo_nome_modelo || prod.descricao || '');
+  const conflicts = [
+    ['grigio', 'grafite'],
+    ['grigio', 'grafito'],
+    ['bianco', 'grafite'],
+    ['amazon', 'wood'],
+    ['amazon', 'taupe'],
+    ['travertino', 'anticato'],
+    ['travertino', 'vaticano'],
+    ['corten', 'oxyde'],
+  ];
+  for (const [a, b] of conflicts) {
+    if (name.includes(a) && u.includes(b)) score -= 900;
+    if (name.includes(b) && u.includes(a)) score -= 900;
+  }
+  return score;
+}
+
+export function savanePickBestAmbienteUrl(prod, urls) {
+  const list = [...new Set((urls || []).map((u) => String(u || '').trim()).filter(Boolean))];
+  if (!list.length) return '';
+  let best = '';
+  let bestSc = -Infinity;
+  for (const u of list) {
+    const sc = savaneScoreAmbienteUrlForProd(prod, u);
+    if (sc > bestSc) {
+      bestSc = sc;
+      best = u;
+    }
+  }
+  if (bestSc < 20) return '';
+  return best;
+}
+
+/** Recoloca ou remove ambiente após extrair galeria (corrige API errada). */
+export function repairSavaneCatalogImagens(prod, imagens) {
+  const list = (imagens || []).filter((i) => i && i.tipo !== 'ambiente');
+  const ambCandidates = [
+    ...(imagens || []).filter((i) => i?.tipo === 'ambiente').map((i) => i.url),
+    ...(prod?.ambients || []).map((a) => a.url || savaneAmbientImageUrl(a.image || a.image_thumb)),
+    prod?.imagem_amb_url,
+  ];
+  for (const img of prod?.images || []) {
+    const url = img.url || savaneImageUrl(img.image || img.thumb || img.image_thumb);
+    if (url && savaneUrlLooksAmbiente(url)) ambCandidates.push(url);
+  }
+  const best = savanePickBestAmbienteUrl(prod, ambCandidates);
+  if (!best) return list;
+  const principalIdx = list.findIndex((i) => i.tipo === 'principal');
+  const insertAt = principalIdx >= 0 ? principalIdx + 1 : 0;
+  list.splice(insertAt, 0, { url: best, tipo: 'ambiente' });
+  return list;
+}
+
 export function savaneProdutoPageUrl(prod) {
   const slug = String(prod?.slug || '').trim();
   return slug ? `${SAVANE_BASE}/produto/${slug}` : '';
@@ -186,15 +296,14 @@ export function extractImagensFromSavane(prod) {
 
   if (faceUrls[0]) push(faceUrls[0], 'principal');
 
+  const ambCandidates = [];
   for (const a of prod?.ambients || []) {
-    push(a.url || savaneAmbientImageUrl(a.image || a.image_thumb), 'ambiente');
+    ambCandidates.push(a.url || savaneAmbientImageUrl(a.image || a.image_thumb));
   }
-  for (const u of ambientFromImages) {
-    push(u, 'ambiente');
-  }
-  if (!out.some((i) => i.tipo === 'ambiente') && prod?.imagem_amb_url) {
-    push(prod.imagem_amb_url, 'ambiente');
-  }
+  ambCandidates.push(...ambientFromImages);
+  if (prod?.imagem_amb_url) ambCandidates.push(prod.imagem_amb_url);
+  const bestAmb = savanePickBestAmbienteUrl(prod, ambCandidates);
+  if (bestAmb) push(bestAmb, 'ambiente');
 
   for (let i = 1; i < faceUrls.length; i += 1) {
     push(faceUrls[i], 'detalhe');

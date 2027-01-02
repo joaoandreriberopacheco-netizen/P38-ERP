@@ -17,7 +17,7 @@ import {
 } from '../lib/formigresCatalog.mjs';
 import { extractImagensFromProduto } from '../lib/carmeloFiorCatalog.mjs';
 import { extractImagensFromCejatel, cejatelProdutoPageUrl } from '../lib/cejatelCatalog.mjs';
-import { extractImagensFromSavane, savaneProdutoPageUrl } from '../lib/savaneCatalog.mjs';
+import { extractImagensFromSavane, repairSavaneCatalogImagens, savaneProdutoPageUrl } from '../lib/savaneCatalog.mjs';
 import { extractImagensFromRocha, rochaProdutoPageUrl } from '../lib/rochaCatalog.mjs';
 import { extractImagensFromAlfagres, alfagresProdutoUrl } from '../lib/alfagresCatalog.mjs';
 import { composeAlfagresTexturaChipLabel } from '../lib/alfagresTextureChip.mjs';
@@ -1006,7 +1006,7 @@ function enrichItens(itens, snapshot, cfg = CFG) {
   const useRocha = cfg.skin === 'rocha';
   const useAlfagres = cfg.skin === 'alfagres';
   const useGabriela = cfg.skin === 'gabriela';
-  return itens.map((item) => {
+  const enriched = itens.map((item) => {
     const prod = byId.get(String(item.formigres_id));
     const imagem_url = fixImageUrl(prod?.imagem_url || '');
     const imagem_amb_url = fixImageUrl(prod?.imagem_amb_url || '');
@@ -1015,7 +1015,14 @@ function enrichItens(itens, snapshot, cfg = CFG) {
       : useCejatel
         ? extractImagensFromCejatel(prod)
         : useSavane
-          ? extractImagensFromSavane(prod)
+          ? repairSavaneCatalogImagens(
+              {
+                ...prod,
+                titulo: item.catalogo_nome_modelo || item.descricao || prod?.titulo,
+                catalogo_nome_modelo: item.catalogo_nome_modelo || item.descricao,
+              },
+              extractImagensFromSavane(prod),
+            )
           : useRocha
             ? extractImagensFromRocha(prod)
             : useAlfagres
@@ -1059,6 +1066,7 @@ function enrichItens(itens, snapshot, cfg = CFG) {
       imagens: imagens.length ? imagens : (imagem_url ? [{ url: imagem_url, tipo: 'principal' }] : []),
     };
   });
+  return enriched;
 }
 
 function mergeCarmeloLocalUsoFromSnapshot(itens, snapshotSlug = 'arielle') {
