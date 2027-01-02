@@ -3756,6 +3756,48 @@ export function buildSavaneVitrineCss() {
       font: inherit;
       cursor: pointer;
     }
+    ${s}.savane-likes-browse-active .savane-catalog-crosslink {
+      display: none !important;
+    }
+    ${s} .savane-likes-browse-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 0 auto 10px;
+      max-width: var(--page-max, 1120px);
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--accent) 12%, var(--surface, #1a1a1a));
+      border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+      box-sizing: border-box;
+    }
+    ${s} .savane-likes-browse-bar[hidden] {
+      display: none !important;
+    }
+    ${s} .savane-likes-browse-bar-text {
+      margin: 0;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text, #f2f2f2);
+    }
+    ${s} .savane-likes-browse-bar-close {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+      background: var(--surface-elevated, rgba(255, 255, 255, 0.06));
+      color: var(--accent);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    ${s} .savane-vitrine-view-mode-menu-item.is-disabled,
+    ${s} .savane-vitrine-view-mode-menu-item:disabled {
+      opacity: 0.45;
+      pointer-events: none;
+    }
     ${s} .lightbox.lb-vitrine-zoom .lightbox-panel {
       max-width: min(920px, calc(100vw - 24px));
       overflow: hidden;
@@ -9228,8 +9270,62 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       return savaneVitrineUiMode;
     }
 
+    let savaneVitrineLikesBrowseBarBound = false;
+
+    function savaneVitrineEnsureLikesBrowseBar() {
+      if (document.getElementById('savane-likes-browse-bar')) return;
+      const anchor =
+        document.querySelector('.b2b-facet-masthead-wrap') ||
+        document.querySelector('.wrap.savane-wrap-with-filters') ||
+        document.getElementById('catalogo');
+      if (!anchor) return;
+      const bar = document.createElement('div');
+      bar.id = 'savane-likes-browse-bar';
+      bar.className = 'savane-likes-browse-bar';
+      bar.hidden = true;
+      bar.setAttribute('role', 'status');
+      bar.innerHTML =
+        '<p class="savane-likes-browse-bar-text">Minhas curtidas</p>' +
+        '<button type="button" class="savane-likes-browse-bar-close" data-savane-likes-browse-close>Fechar e voltar à vitrine</button>';
+      anchor.insertAdjacentElement('afterend', bar);
+      if (!savaneVitrineLikesBrowseBarBound) {
+        savaneVitrineLikesBrowseBarBound = true;
+        bar.querySelector('[data-savane-likes-browse-close]')?.addEventListener('click', () => {
+          if (typeof filterLikesOnly !== 'undefined' && filterLikesOnly && typeof toggleFilterLikesOnly === 'function') {
+            toggleFilterLikesOnly();
+            return;
+          }
+          if (typeof savaneVitrineExitLikesBrowseMode === 'function') savaneVitrineExitLikesBrowseMode();
+        });
+      }
+    }
+
+    function savaneVitrineSyncLikesBrowseChrome() {
+      const on = typeof filterLikesOnly !== 'undefined' && filterLikesOnly;
+      document.documentElement.classList.toggle('savane-likes-browse-active', on);
+      savaneVitrineEnsureLikesBrowseBar();
+      const bar = document.getElementById('savane-likes-browse-bar');
+      if (bar) bar.hidden = !on;
+      savaneVitrineSyncViewModeFab();
+    }
+
+    function savaneVitrineEnterLikesBrowseMode() {
+      if (typeof savaneCloseFilterMenu === 'function') savaneCloseFilterMenu();
+      savaneVitrineSyncLikesBrowseChrome();
+      if (savaneVitrineUiMode !== 'classic') savaneVitrineEnterClassicCatalog();
+      else if (savaneVitrineApplySearchOrig) savaneVitrineApplySearchOrig(document.getElementById('search')?.value || '');
+      else if (typeof applySearch === 'function') applySearch(document.getElementById('search')?.value || '');
+    }
+
+    function savaneVitrineExitLikesBrowseMode() {
+      savaneVitrineSyncLikesBrowseChrome();
+      if (savaneVitrineUiMode === 'classic') savaneVitrineEnterVitrineFromClassic();
+      else if (typeof applySearch === 'function') applySearch(document.getElementById('search')?.value || '');
+    }
+
     function savaneVitrineSelectViewMode(mode) {
       savaneVitrineCloseViewModeMenu();
+      if (mode === 'vitrine' && typeof filterLikesOnly !== 'undefined' && filterLikesOnly) return;
       if (mode === savaneVitrineUiMode) return;
       if (mode === 'vitrine') {
         if (savaneVitrineUiMode === 'classic') savaneVitrineEnterVitrineFromClassic();
@@ -9319,11 +9415,17 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         fab.querySelector('.savane-vitrine-view-mode-icon-trigger'),
         savaneVitrineUiMode === 'classic' ? 'classic' : 'vitrine',
       );
+      const likesBrowseLock = typeof filterLikesOnly !== 'undefined' && filterLikesOnly;
       fab.querySelectorAll('.savane-vitrine-view-mode-menu-item').forEach((item) => {
         const mode = item.dataset.viewMode;
         const on = mode === 'vitrine' ? savaneVitrineUiMode === 'vitrine' : savaneVitrineUiMode === 'classic';
         item.classList.toggle('is-active', on);
         item.setAttribute('aria-checked', on ? 'true' : 'false');
+        if (mode === 'vitrine') {
+          item.disabled = likesBrowseLock;
+          item.classList.toggle('is-disabled', likesBrowseLock);
+          item.setAttribute('aria-disabled', likesBrowseLock ? 'true' : 'false');
+        }
         savaneVitrinePaintViewModeIcon(item.querySelector('.savane-vitrine-view-mode-icon'), mode);
       });
       savaneVitrineSyncUiChromeClasses();

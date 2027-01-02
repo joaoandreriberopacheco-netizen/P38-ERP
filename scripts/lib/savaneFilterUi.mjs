@@ -881,11 +881,13 @@ export function buildSavaneFilterClientJs(meta, copy) {
       savaneFilterLinha.clear();
       savaneFilterTextura.clear();
       savaneFilterUso.clear();
+      const wasLikesBrowse = typeof filterLikesOnly !== 'undefined' && filterLikesOnly;
       if (typeof filterLikesOnly !== 'undefined') filterLikesOnly = false;
       savaneFilterSyncPanelUi(savaneFilterOpenGroup);
       savaneFilterUpdateRailState();
       savaneFilterUpdateSidebarSummary();
-      applySearch(document.getElementById('search')?.value || '');
+      if (wasLikesBrowse && typeof savaneVitrineExitLikesBrowseMode === 'function') savaneVitrineExitLikesBrowseMode();
+      else applySearch(document.getElementById('search')?.value || '');
     }
     function savaneFilterClearGroup() {
       const group = savaneFilterOpenGroup;
