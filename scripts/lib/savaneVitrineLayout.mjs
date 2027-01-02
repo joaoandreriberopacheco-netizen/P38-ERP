@@ -9953,8 +9953,8 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         if (!savaneVitrineDrag.mode) {
           if (Math.abs(dx) < SAVANE_VITRINE_GESTURE_LOCK && Math.abs(dy) < SAVANE_VITRINE_GESTURE_LOCK) return;
           const formatV = savaneVitrineFormatVerticalEnabled();
-          const onPiece = savaneVitrineDrag.startedOnPiece;
-          if (!onPiece) {
+          const inModelBand = savaneVitrineDrag.startedOnStage;
+          if (!inModelBand) {
             if (!formatV || Math.abs(dy) < SAVANE_VITRINE_GESTURE_LOCK) {
               savaneVitrineDrag.active = false;
               return;
@@ -9966,8 +9966,8 @@ export function buildSavaneVitrineClientJs(opts = {}) {
             savaneVitrineDrag.mode = 'v';
           } else {
             const desk = savaneVitrineIsDesktopVitrine();
-            const ax = Math.abs(dx) * (desk ? 1.52 : 1.02);
-            const ay = Math.abs(dy) * (desk ? 1.02 : 1.26);
+            const ax = Math.abs(dx) * (desk ? 1.55 : 1.05);
+            const ay = Math.abs(dy) * (desk ? 1.0 : 1.24);
             const wantVertical = ax <= ay && formatV;
             savaneVitrineDrag.mode = wantVertical ? 'v' : 'h';
           }
@@ -9999,13 +9999,13 @@ export function buildSavaneVitrineClientJs(opts = {}) {
           if (savaneVitrineGestureIgnoreTarget(e.target)) return;
           if (document.getElementById('savane-vitrine-stage')?.classList.contains('is-format-plate-drag')) return;
           if (Math.abs(e.deltaX) < 2 && Math.abs(e.deltaY) < 2) return;
-          const onPiece = savaneVitrineGestureOnCeramicPiece(e.target);
+          const inModelBand = !!e.target.closest('#savane-vitrine-stage');
           let step = 0;
           if (savaneVitrineIsDesktopVitrine()) {
             const dx = e.deltaX;
             const dy = e.deltaY;
             if (Math.abs(dx) > Math.abs(dy) * 0.55) {
-              if (!onPiece) return;
+              if (!inModelBand) return;
               if (dx > 5) step = 1;
               else if (dx < -5) step = -1;
             } else if (Math.abs(dy) >= 8) {
@@ -10016,7 +10016,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
           } else {
             const horiz = Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.05;
             if (horiz) {
-              if (!onPiece) return;
+              if (!inModelBand) return;
               if (e.deltaX > 8) step = 1;
               else if (e.deltaX < -8) step = -1;
             } else if (Math.abs(e.deltaY) >= 8) {
