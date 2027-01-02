@@ -88,6 +88,10 @@ import {
   savaneLogoWhitePath,
 } from '../lib/savaneBrand.mjs';
 import {
+  buildSavaneVitrinePwaHeadHtml,
+  writeSavaneVitrinePwaDeployFiles,
+} from '../lib/savanePwa.mjs';
+import {
   buildRochaBrandAccentCss,
   buildRochaB2bLayoutCss,
   buildRochaCatalogLayoutCss,
@@ -2627,9 +2631,18 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       ${siteStatHtml}
     </div>
   </header>`;
+  const savaneVitrinePwa =
+    cfg.skin === 'savane' && cfg.catalogLayout === 'vitrine';
+  const savaneVitrinePwaHead = savaneVitrinePwa
+    ? buildSavaneVitrinePwaHeadHtml({
+      shortName: 'Savane',
+    })
+    : '';
   const faviconHtml =
-    cfg.skin === 'savane' && (faviconDataUri || savaneFaviconLgDataUri)
-      ? buildSavaneFaviconLinksHtml(faviconDataUri, savaneFaviconLgDataUri)
+    cfg.skin === 'savane' && (faviconDataUri || savaneFaviconLgDataUri || savaneVitrinePwa)
+      ? buildSavaneFaviconLinksHtml(faviconDataUri, savaneFaviconLgDataUri, {
+        vitrinePwaHeadHtml: savaneVitrinePwaHead || undefined,
+      })
       : cfg.skin === 'rocha' && (faviconDataUri || rochaFaviconLgDataUri)
         ? buildRochaFaviconLinksHtml(faviconDataUri, rochaFaviconLgDataUri)
         : cfg.skin === 'alfagres' && (faviconDataUri || alfagresFaviconLgDataUri)
@@ -2727,6 +2740,18 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       </section>
     </div>`
       : '';
+  const catalogConfirmHtml = isB2bSkin
+    ? `<div class="catalog-confirm-overlay" id="catalog-confirm" hidden role="dialog" aria-modal="true" aria-labelledby="catalog-confirm-title">
+      <div class="catalog-confirm-dialog">
+        <h2 id="catalog-confirm-title" data-catalog-confirm-title>Confirmar</h2>
+        <p class="catalog-confirm-msg" data-catalog-confirm-msg></p>
+        <div class="catalog-confirm-actions">
+          <button type="button" class="btn" data-catalog-confirm-cancel>Cancelar</button>
+          <button type="button" class="btn btn-primary catalog-confirm-ok" data-catalog-confirm-ok>Limpar</button>
+        </div>
+      </div>
+    </div>`
+    : '';
 
   const b2bMarcaSplashAttr =
     cfg.skin === 'cejatel' ? 'data-cejatel-marca' : 'data-carmelo-marca';
@@ -2780,6 +2805,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       regimeInSidebar: b2bFacetLeanChrome,
       tourInSidebar: catalogTourEnabled && b2bFacetFilterLayout,
       discountInSidebar: b2bFacetLeanChrome,
+      likesInSidebar: Boolean(cfg.likesInSidebar),
       regimePanelHtml:
         b2bFacetLeanChrome && cfg.catalogLayout !== 'vitrine' ? regimeEditorFieldsHtml : '',
       skin: cfg.skin || '',
@@ -4882,6 +4908,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
   </div>
 
   ${regimeDialogHtml}
+  ${catalogConfirmHtml}
   ${paglevePrecoDialogHtml}
   ${catalogTourEnabled ? buildCatalogTourHtml() : ''}
 
@@ -4985,6 +5012,8 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     const CARMELO_MARCA_CATALOG = ${cfg.marcaSlug ? 'true' : 'false'};
     const B2B_RICH_CARD = ${b2bFacetFilterLayout && isB2bSkin ? 'true' : 'false'};
     const SAVANE_VITRINE_LAYOUT = ${cfg.catalogLayout === 'vitrine' ? 'true' : 'false'};
+    const LIKE_KEY = '${cfg.likeKey || ''}';
+    const LIKES_ENABLED = SAVANE_VITRINE_LAYOUT && CATALOG_SKIN === 'savane' && !!LIKE_KEY;
     const SAVANE_VITRINE_SPLASH = ${savaneMarcaSplash && cfg.catalogLayout === 'vitrine' ? 'true' : 'false'};
     const CARMELO_MARCA_SLUG = ${JSON.stringify(cfg.marcaSlug || '')};
     const CEJATEL_CONSOLIDADO = ${cfg.marcaFilter?.consolidado ? 'true' : 'false'};
@@ -5002,6 +5031,14 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         if (Array.isArray(rawMarks)) markSet = new Set(rawMarks.map((c) => String(c)));
       } catch { markSet = new Set(); }
     }
+    let likeSet = new Set();
+    if (LIKES_ENABLED) {
+      try {
+        const rawLikes = JSON.parse(localStorage.getItem(LIKE_KEY) || '[]');
+        if (Array.isArray(rawLikes)) likeSet = new Set(rawLikes.map((c) => String(c)));
+      } catch { likeSet = new Set(); }
+    }
+    let filterLikesOnly = false;
     let descontoComercialPct = 0;
     try {
       const d = Number(localStorage.getItem(DESCONTO_KEY));
@@ -5580,6 +5617,92 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
     function isMarked(cod) {
       return MARKS_ENABLED && markSet.has(String(cod));
     }
+    function isLiked(cod) {
+      return LIKES_ENABLED && likeSet.has(String(cod));
+    }
+    function saveLikes() {
+      if (!LIKES_ENABLED) return;
+      localStorage.setItem(LIKE_KEY, JSON.stringify([...likeSet]));
+    }
+    function syncLikeUi(cod) {
+      if (!LIKES_ENABLED) return;
+      const on = isLiked(cod);
+      document.querySelectorAll('.savane-like-btn[data-cod="' + cod + '"]').forEach((btn) => {
+        btn.classList.toggle('is-liked', on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        btn.setAttribute('aria-label', on ? 'Remover dos curtidos' : 'Curtir para comparar depois');
+      });
+    }
+    function toggleLike(cod) {
+      if (!LIKES_ENABLED || cod == null || cod === '') return;
+      const c = String(cod);
+      if (likeSet.has(c)) likeSet.delete(c);
+      else likeSet.add(c);
+      saveLikes();
+      syncLikeUi(c);
+      if (filterLikesOnly) {
+        if (typeof savaneVitrineApplyFilters === 'function') {
+          savaneVitrineApplyFilters(document.getElementById('search')?.value || '');
+        } else {
+          applySearch(document.getElementById('search')?.value || '');
+        }
+      }
+      if (typeof savaneFilterUpdateRailState === 'function') savaneFilterUpdateRailState();
+    }
+    function toggleFilterLikesOnly() {
+      if (!LIKES_ENABLED) return;
+      filterLikesOnly = !filterLikesOnly;
+      if (typeof savaneVitrineApplyFilters === 'function') {
+        savaneVitrineApplyFilters(document.getElementById('search')?.value || '');
+      } else {
+        applySearch(document.getElementById('search')?.value || '');
+      }
+      if (typeof savaneFilterUpdateRailState === 'function') savaneFilterUpdateRailState();
+    }
+    let catalogConfirmResolver = null;
+    function closeCatalogConfirm(result) {
+      const root = document.getElementById('catalog-confirm');
+      if (root) {
+        root.hidden = true;
+        root.classList.remove('open');
+      }
+      document.body.classList.remove('catalog-confirm-open');
+      const resolve = catalogConfirmResolver;
+      catalogConfirmResolver = null;
+      if (resolve) resolve(!!result);
+    }
+    function openCatalogConfirm(opts) {
+      opts = opts || {};
+      const root = document.getElementById('catalog-confirm');
+      if (!root) {
+        return Promise.resolve(!!confirm(String(opts.message || opts.title || 'Confirmar?')));
+      }
+      return new Promise((resolve) => {
+        catalogConfirmResolver = resolve;
+        const titleEl = root.querySelector('[data-catalog-confirm-title]');
+        const msgEl = root.querySelector('[data-catalog-confirm-msg]');
+        const okBtn = root.querySelector('[data-catalog-confirm-ok]');
+        const cancelBtn = root.querySelector('[data-catalog-confirm-cancel]');
+        if (titleEl) titleEl.textContent = opts.title || 'Confirmar?';
+        if (msgEl) msgEl.textContent = opts.message || '';
+        if (okBtn) okBtn.textContent = opts.confirmLabel || 'Confirmar';
+        if (cancelBtn) cancelBtn.textContent = opts.cancelLabel || 'Cancelar';
+        root.hidden = false;
+        root.classList.add('open');
+        document.body.classList.add('catalog-confirm-open');
+        cancelBtn?.focus();
+      });
+    }
+    function initCatalogConfirmDialog() {
+      const root = document.getElementById('catalog-confirm');
+      if (!root || root.dataset.bound === '1') return;
+      root.dataset.bound = '1';
+      root.querySelector('[data-catalog-confirm-cancel]')?.addEventListener('click', () => closeCatalogConfirm(false));
+      root.querySelector('[data-catalog-confirm-ok]')?.addEventListener('click', () => closeCatalogConfirm(true));
+      root.addEventListener('click', (e) => {
+        if (e.target === root) closeCatalogConfirm(false);
+      });
+    }
     function inSelection(cod) {
       return getQty(cod) > 0 || isMarked(cod);
     }
@@ -5642,7 +5765,22 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
         || [...document.querySelectorAll('.qty-input')].some((el) => Number(el.value) > 0)
         || (MARKS_ENABLED && markSet.size > 0);
       if (!hasQty) return;
-      if (!confirm('Limpar toda a seleção?\\n\\nFavoritos ♥ e ' + QTY_LABEL_PL + ' serão apagados.')) return;
+      const msg = LIKES_ENABLED
+        ? 'Zera as quantidades de ' + QTY_LABEL_PL + ' no pedido. Suas curtidas no catálogo continuam salvas para comparar modelos.'
+        : MARKS_ENABLED
+          ? 'Favoritos ♥ e quantidades de ' + QTY_LABEL_PL + ' serão removidos do pedido.'
+          : 'Todas as quantidades de ' + QTY_LABEL_PL + ' serão zeradas.';
+      openCatalogConfirm({
+        title: 'Limpar seleção do pedido?',
+        message: msg,
+        confirmLabel: 'Limpar pedido',
+        cancelLabel: 'Manter',
+      }).then((ok) => {
+        if (!ok) return;
+        clearAllQtyConfirmed();
+      });
+    }
+    function clearAllQtyConfirmed() {
       qtyMap = {};
       localStorage.removeItem(QTY_KEY);
       if (MARKS_ENABLED) {
@@ -5668,6 +5806,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       renderPedido();
       updateCartFab();
       if (filterQtyOnly) applySearch(document.getElementById('search').value);
+      if (typeof savaneVitrineRenderDock === 'function') savaneVitrineRenderDock();
     }
     function visibleQtyInputs() {
       return [...document.querySelectorAll('#catalogo ' + catalogRowSelector() + ':not(.hidden) .qty-input')];
@@ -5877,7 +6016,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
           qty: getQty(item.codigo_tintao),
           marked: isMarked(item.codigo_tintao),
         }))
-        .filter((x) => x.qty > 0 || x.marked)
+        .filter((x) => x.qty > 0 || (MARKS_ENABLED && x.marked))
         .sort((a, b) => compareItensFormatoNome(a.item, b.item));
     }
     function fmtPedidoQtyCell(qty, marked) {
@@ -8619,6 +8758,7 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       if (el) el.addEventListener('click', fn);
     }
     initTopControls();
+    initCatalogConfirmDialog();
     initCatalogControls();
     ${catalogTourJs ? `${catalogTourJs}\n    ` : ''}function onCatalogViewportChange() {
       if (IS_B2B_CATALOG || CATALOG_SKIN === 'pagleve') renderCatalogo();
@@ -9066,6 +9206,13 @@ async function mainAsync() {
     fs.mkdirSync(path.dirname(OUT_DEPLOY_HTML), { recursive: true });
     fs.writeFileSync(OUT_HTML, html);
     fs.writeFileSync(OUT_DEPLOY_HTML, html);
+    if (VITRINE_BUILD && CFG.skin === 'savane') {
+      await writeSavaneVitrinePwaDeployFiles(path.dirname(OUT_DEPLOY_HTML), {
+        name: CFG.title || 'Savane Cerâmica — Catálogo B2B',
+        shortName: 'Savane',
+        description: 'Catálogo B2B Savane Cerâmica — vitrine e pedido.',
+      });
+    }
     if (!CFG.skipPdfThumbs) {
       fs.writeFileSync(OUT_PDF_THUMBS, `${JSON.stringify(pdfThumbs)}\n`);
       if (CFG.pdfThumbsExternal) {
@@ -9157,6 +9304,13 @@ async function mainAsync() {
   fs.mkdirSync(path.dirname(OUT_DEPLOY_HTML), { recursive: true });
   fs.writeFileSync(OUT_HTML, html);
   fs.writeFileSync(OUT_DEPLOY_HTML, html);
+  if (VITRINE_BUILD && CFG.skin === 'savane') {
+    await writeSavaneVitrinePwaDeployFiles(path.dirname(OUT_DEPLOY_HTML), {
+      name: CFG.title || 'Savane Cerâmica — Catálogo B2B',
+      shortName: 'Savane',
+      description: 'Catálogo B2B Savane Cerâmica — vitrine e pedido.',
+    });
+  }
   fs.writeFileSync(OUT_PDF_THUMBS, `${JSON.stringify(pdfThumbs)}\n`);
   if (VITRINE_BUILD) ensureVitrineDeployVercelJson(OUT_DEPLOY_HTML);
   if (MODO === 'formigres') ensureFormigresPublicRootAccess();

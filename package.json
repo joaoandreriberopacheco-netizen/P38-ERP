@@ -256,6 +256,7 @@
     "catalogo:test-savane-brand": "node scripts/catalogo/test-catalogo-savane-brand.mjs",
     "catalogo:test-savane-links": "node scripts/catalogo/test-catalogo-savane-links.mjs",
     "catalogo:test-savane-filters": "node scripts/catalogo/test-catalogo-savane-filters.mjs",
+    "catalogo:test-savane-pwa": "node scripts/catalogo/test-catalogo-savane-pwa.mjs",
     "catalogo:test-b2b-facet-filters": "node scripts/catalogo/test-catalogo-b2b-facet-filters.mjs",
     "catalogo:aplicar-estoque-savane": "node scripts/catalogo/savane-aplicar-estoque-siah.mjs",
     "catalogo:publicar-savane": "node scripts/catalogo/publicar-savane-catalogo.mjs",

@@ -10,13 +10,14 @@ export function savaneFacetTextureUiLabel(skin = '') {
   return skin === 'savane' ? 'Tipologia' : 'Textura';
 }
 
-function railItemsForSkin(skin = '') {
+function railItemsForSkin(skin = '', { likesInSidebar = false } = {}) {
   const textureLabel = savaneFacetTextureUiLabel(skin);
   const items = [
     { group: 'formato', label: 'Formato' },
     ...(skin === 'alfagres' ? [] : [{ group: 'linha', label: 'Linha' }]),
     { group: 'textura', label: textureLabel },
     { group: 'uso', label: 'Local de uso' },
+    ...(likesInSidebar ? [{ group: 'curtidas', label: 'Minhas curtidas' }] : []),
     { group: 'clear', label: 'Limpar filtros' },
   ];
   return items;
@@ -37,6 +38,7 @@ function railButtonsHtml({
   regimeInSidebar = false,
   tourInSidebar = false,
   discountInSidebar = false,
+  likesInSidebar = false,
   skin = '',
   railIcons = null,
 } = {}) {
@@ -55,7 +57,7 @@ function railButtonsHtml({
   const head = regimeInSidebar || discountInSidebar
     ? `${regimeBtn}${descontoBtn}${(regimeBtn || descontoBtn) ? '<div class="savane-filter-rail-divider" role="separator" aria-hidden="true"></div>' : ''}`
     : '';
-  const body = railItemsForSkin(skin).map(
+  const body = railItemsForSkin(skin, { likesInSidebar }).map(
     (it) =>
       `<button type="button" class="savane-filter-rail-btn" data-savane-filter-group="${it.group}" title="${it.label}" aria-label="${it.label}">` +
       railIconHtml(it.group, railIcons) +
@@ -177,6 +179,7 @@ export function buildSavaneFilterRailHtml(extraFilterPanelHtml = '', options = {
     regimeInSidebar = false,
     tourInSidebar = false,
     discountInSidebar = false,
+    likesInSidebar = false,
     regimePanelHtml = '',
     skin = '',
     railIcons = null,
@@ -196,7 +199,7 @@ export function buildSavaneFilterRailHtml(extraFilterPanelHtml = '', options = {
     <div class="savane-filter-layer savane-filter-layer-1" id="savane-filter-layer-1" aria-label="Menu principal">
       <button type="button" class="savane-filter-mobile-close" id="savane-filter-mobile-close" aria-label="Fechar menu">×</button>
       <nav class="savane-filter-rail" id="savane-filter-rail">
-        ${railButtonsHtml({ regimeInSidebar, tourInSidebar, discountInSidebar, skin, railIcons })}
+        ${railButtonsHtml({ regimeInSidebar, tourInSidebar, discountInSidebar, likesInSidebar, skin, railIcons })}
       </nav>
       <div class="savane-filter-rail-active" id="savane-filter-rail-active" hidden aria-label="Filtros selecionados"></div>
     </div>
@@ -613,6 +616,11 @@ export function buildSavaneFilterClientJs(meta, copy) {
           return;
         }
         if (g === 'tour') return;
+        if (g === 'curtidas') {
+          const on = typeof filterLikesOnly !== 'undefined' && filterLikesOnly;
+          btn.classList.toggle('is-active', !!on);
+          return;
+        }
         const set = savaneFilterActiveSet(g);
         btn.classList.toggle('is-active', set.size > 0);
         btn.classList.toggle('is-open', g === savaneFilterOpenGroup);
@@ -665,8 +673,8 @@ export function buildSavaneFilterClientJs(meta, copy) {
     }
     function savaneFilterHoverDesktopGroup(group) {
       if (savaneFilterMediaMobile()) return;
-      // Regime especial: só abre com clique (dialog), nunca ao passar o mouse.
-      if (group === 'clear' || group === 'tour' || group === 'regime') {
+      // Regime / curtidas: só clique, nunca hover.
+      if (group === 'clear' || group === 'tour' || group === 'regime' || group === 'curtidas') {
         document.getElementById('savane-filter-sidebar')?.classList.remove('is-level2-open');
         return;
       }
@@ -1013,6 +1021,12 @@ export function buildSavaneFilterClientJs(meta, copy) {
           e.preventDefault();
           savaneCloseFilterMenu();
           if (typeof window.startCatalogTourFromMenu === 'function') window.startCatalogTourFromMenu();
+          return;
+        }
+        if (group === 'curtidas') {
+          e.preventDefault();
+          if (typeof toggleFilterLikesOnly === 'function') toggleFilterLikesOnly();
+          savaneFilterUpdateRailState();
           return;
         }
         if (group === 'desconto') {

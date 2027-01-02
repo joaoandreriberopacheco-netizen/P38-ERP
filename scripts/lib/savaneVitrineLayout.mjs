@@ -2143,6 +2143,52 @@ export function buildSavaneVitrineCss() {
     ${s} .savane-vitrine-dock-desc:empty::before {
       content: "\\00a0";
     }
+    ${s} .savane-vitrine-dock-badges-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+    }
+    ${s} .savane-vitrine-dock-badges-row #savane-vitrine-dock-badges,
+    ${s} .savane-vitrine-dock-badges-row #savane-vitrine-expand-badges {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    ${s} .savane-like-btn {
+      flex: 0 0 auto;
+      width: 44px;
+      height: 44px;
+      margin: 0;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 0, 0, .1);
+      background: #fff;
+      color: #9a948f;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, .06);
+      transition: color .15s ease, border-color .15s ease, background .15s ease, transform .12s ease;
+    }
+    ${s} .savane-like-btn:hover {
+      color: var(--accent);
+      border-color: rgba(176, 91, 32, .35);
+    }
+    ${s} .savane-like-btn.is-liked {
+      color: var(--accent);
+      border-color: rgba(176, 91, 32, .45);
+      background: rgba(176, 91, 32, .1);
+    }
+    ${s} .savane-like-btn.is-liked svg {
+      fill: currentColor;
+    }
+    ${s} .savane-like-btn svg {
+      width: 22px;
+      height: 22px;
+      pointer-events: none;
+    }
     ${s} .savane-vitrine-dock-zone-badges {
       min-height: 0;
       margin-bottom: 8px;
@@ -4281,7 +4327,11 @@ export function buildSavaneVitrineCatalogMountHtml() {
     '<div class="savane-vitrine-dock-preco"><span class="savane-vitrine-dock-preco-val" id="savane-vitrine-expand-preco"></span>' +
     '<span class="savane-vitrine-dock-preco-lbl">Preço/m²</span></div></div>' +
     '<p class="savane-vitrine-dock-desc" id="savane-vitrine-expand-desc"></p></div>' +
-    '<div class="savane-vitrine-dock-zone savane-vitrine-dock-zone-badges catalog-card-spec-block" id="savane-vitrine-expand-badges"></div>' +
+    '<div class="savane-vitrine-dock-zone savane-vitrine-dock-zone-badges catalog-card-spec-block">' +
+    '<div class="savane-vitrine-dock-badges-row">' +
+    '<div id="savane-vitrine-expand-badges"></div>' +
+    '<button type="button" class="savane-like-btn" id="savane-vitrine-expand-like" hidden aria-pressed="false" aria-label="Curtir para comparar depois" title="Curtir (não vai ao carrinho)">' +
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></button></div></div>' +
     '<div class="savane-vitrine-dock-zone savane-vitrine-dock-zone-shop">' +
     '<div class="savane-vitrine-dock-shop-row">' +
     '<button type="button" class="savane-vitrine-pack-btn" id="savane-vitrine-expand-pack" aria-expanded="false" title="Packing — embalagem geral" aria-label="Packing, embalagem geral">' +
@@ -4899,6 +4949,9 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       for (const item of CATALOGO.itens) {
         const cod = String(item.codigo_tintao || '');
         if (filterQtyOnly && typeof inSelection === 'function' && !inSelection(cod)) continue;
+        if (typeof filterLikesOnly !== 'undefined' && filterLikesOnly && typeof isLiked === 'function' && !isLiked(cod)) {
+          continue;
+        }
         if (!savaneVitrineItemSearchOk(item, term)) continue;
         if (!savaneVitrineItemFacetOk(item)) continue;
         if (fmt) {
@@ -6119,6 +6172,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       }
       const badgesEl = document.getElementById('savane-vitrine-expand-badges');
       if (badgesEl) badgesEl.innerHTML = badges || '';
+      savaneVitrineSyncLikeBtn(document.getElementById('savane-vitrine-expand-like'), cod);
       const descEl = document.getElementById('savane-vitrine-expand-desc');
       const moodAside = savaneVitrineMoodboardOpen || savaneVitrineMoodboardIsVisible();
       if (descEl) {
@@ -6262,6 +6316,17 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       };
       const handleExpandPanelClick = (e) => {
         if (savaneVitrineExpandPanelClickGuarded(e)) return;
+        const likeBtn = e.target.closest('.savane-like-btn');
+        if (likeBtn && typeof toggleLike === 'function') {
+          e.preventDefault();
+          const cod =
+            likeBtn.dataset.cod ||
+            savaneVitrineExpandItem?.codigo_tintao ||
+            document.getElementById('savane-vitrine-expand-qty')?.dataset?.cod;
+          if (cod) toggleLike(cod);
+          savaneVitrineSyncLikeBtn(likeBtn, cod);
+          return;
+        }
         if (e.target.closest('#savane-vitrine-expand-close')) {
           savaneVitrineCloseExpand();
           return;
@@ -8772,7 +8837,11 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         '<div class="savane-vitrine-dock-preco"><span class="savane-vitrine-dock-preco-val" id="savane-vitrine-dock-preco-val"></span>' +
         '<span class="savane-vitrine-dock-preco-lbl">Preço/m²</span></div></div>' +
         '<p class="savane-vitrine-dock-desc" id="savane-vitrine-dock-desc"></p></div>' +
-        '<div class="savane-vitrine-dock-zone savane-vitrine-dock-zone-badges catalog-card-spec-block" id="savane-vitrine-dock-badges"></div>' +
+        '<div class="savane-vitrine-dock-zone savane-vitrine-dock-zone-badges catalog-card-spec-block">' +
+        '<div class="savane-vitrine-dock-badges-row">' +
+        '<div id="savane-vitrine-dock-badges"></div>' +
+        '<button type="button" class="savane-like-btn" id="savane-vitrine-dock-like" hidden aria-pressed="false" aria-label="Curtir para comparar depois" title="Curtir (não vai ao carrinho)">' +
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></button></div></div>' +
         '<div class="savane-vitrine-dock-zone savane-vitrine-dock-zone-shop">' +
         '<div class="savane-vitrine-dock-spec-bar">' +
         '<button type="button" class="savane-vitrine-pack-btn" id="savane-vitrine-pack-btn" aria-expanded="false" aria-controls="savane-vitrine-pack-sheet" title="Packing — embalagem geral" aria-label="Packing, embalagem geral">' +
@@ -8851,6 +8920,20 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       savaneVitrineApplyDockQtyCod(cod, val);
     }
 
+    function savaneVitrineSyncLikeBtn(btn, cod) {
+      if (!btn) return;
+      if (typeof isLiked !== 'function') {
+        btn.hidden = true;
+        return;
+      }
+      btn.hidden = false;
+      btn.dataset.cod = String(cod);
+      const on = isLiked(cod);
+      btn.classList.toggle('is-liked', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.setAttribute('aria-label', on ? 'Remover dos curtidos' : 'Curtir para comparar depois');
+    }
+
     function savaneVitrineBindDockOnce() {
       if (savaneVitrineDockBound) return;
       savaneVitrineDockBound = true;
@@ -8858,6 +8941,13 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       const sheet = document.getElementById('savane-vitrine-pack-sheet');
       const applyQty = (cod, v) => savaneVitrineApplyDockQtyCod(cod, v);
       dock?.addEventListener('click', (e) => {
+        const likeBtn = e.target.closest('.savane-like-btn');
+        if (likeBtn && typeof toggleLike === 'function') {
+          e.preventDefault();
+          toggleLike(likeBtn.dataset.cod || savaneVitrineDockActiveCod());
+          savaneVitrineSyncLikeBtn(likeBtn, likeBtn.dataset.cod);
+          return;
+        }
         if (e.target.closest('#savane-vitrine-pack-btn')) {
           e.preventDefault();
           savaneVitrineTogglePackSheet();
@@ -8918,6 +9008,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       const descEl = document.getElementById('savane-vitrine-dock-desc');
       const badgesEl = document.getElementById('savane-vitrine-dock-badges');
       if (badgesEl) badgesEl.innerHTML = badges || '';
+      savaneVitrineSyncLikeBtn(document.getElementById('savane-vitrine-dock-like'), cod);
       if (descEl) {
         if (badges && !savaneVitrineIsDesktopVitrine()) {
           const subBits = [];
