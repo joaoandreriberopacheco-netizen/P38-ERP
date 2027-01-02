@@ -21,6 +21,7 @@ const ASSETS_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..',
  * | uso      | Local de uso         | icone-local-uso-branco-v2               |
  * | clear    | Limpar filtros       | icone-limpar-filtros-branco-v2          |
  * | tour     | Tour guiado          | icone-tutorial-journey-branco           |
+ * | curtidas | Minhas curtidas      | SVG Lucide (coração) em savaneFilterUi  |
  */
 export const ROCHA_RAIL_ICON_FILES = {
   regime: 'rocha-rail-regime.png',
