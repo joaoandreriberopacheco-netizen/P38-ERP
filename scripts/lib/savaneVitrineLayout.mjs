@@ -877,9 +877,16 @@ export function buildSavaneVitrineCss() {
       opacity: 1;
       transition: opacity 0.12s ease;
     }
+    ${s} .savane-vitrine-mount.is-format-voila-pending #savane-vitrine-stage,
     ${s} .savane-vitrine-mount.is-format-voila-pending .savane-vitrine-filmstrip-wrap,
     ${s} .savane-vitrine-mount.is-format-voila-pending .savane-vitrine-counter,
     ${s} .savane-vitrine-mount.is-format-voila-pending .savane-vitrine-dock {
+      opacity: 0;
+      pointer-events: none;
+    }
+    html[data-savane-layout="vitrine"]:not(.savane-vitrine-desktop-ui):has(.savane-vitrine-mount.is-format-voila-pending)
+      .savane-vitrine-format-mobile-dock,
+    html[data-savane-layout="vitrine"]:not(.savane-vitrine-desktop-ui) body.is-loading .savane-vitrine-format-mobile-dock {
       opacity: 0;
       pointer-events: none;
     }
@@ -1150,14 +1157,20 @@ export function buildSavaneVitrineCss() {
       ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-stage.is-flat-carousel .savane-vitrine-slide.is-center .savane-vitrine-slide-inner.is-mobile-bare-stage {
         width: min(var(--vitrine-bare-w, 96vw), 560px) !important;
         height: min(
-          var(--vitrine-bare-h, 72dvh),
-          calc(100dvh - 280px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)),
-          72dvh
+          var(--vitrine-bare-h, 56dvh),
+          calc(
+            100dvh - var(--savane-masthead-h, 56px) - var(--vitrine-lookbook-chrome, 12.75rem) -
+              env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)
+          ),
+          56dvh
         ) !important;
         max-width: min(96vw, 560px) !important;
         max-height: min(
-          calc(100dvh - 280px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)),
-          72dvh
+          calc(
+            100dvh - var(--savane-masthead-h, 56px) - var(--vitrine-lookbook-chrome, 12.75rem) -
+              env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)
+          ),
+          56dvh
         ) !important;
         aspect-ratio: unset !important;
         overflow: hidden;
@@ -1251,6 +1264,16 @@ export function buildSavaneVitrineCss() {
       }
       ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-mount.is-lookbook-dock #savane-vitrine-counter {
         order: 4;
+      }
+      ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-mount.is-lookbook-dock {
+        --vitrine-lookbook-chrome: calc(12.75rem + env(safe-area-inset-bottom, 0px));
+      }
+      ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-mount.is-lookbook-dock #savane-vitrine-stage {
+        flex: 1 1 0;
+        min-height: 0;
+        max-height: calc(
+          100dvh - var(--savane-masthead-h, 56px) - var(--vitrine-lookbook-chrome) - env(safe-area-inset-top, 0px)
+        );
       }
       ${s}:not(.savane-vitrine-desktop-ui) .savane-vitrine-view-bar {
         flex: 0 0 auto;
@@ -3359,8 +3382,16 @@ export function buildSavaneVitrineCss() {
         flex: 1 1 auto;
         min-width: 0;
       }
+      ${s} .savane-vitrine-expand-panel.is-moodboard-layout .savane-vitrine-dock-zone-copy {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+      }
+      ${s} .savane-vitrine-expand-panel.is-moodboard-layout .savane-vitrine-dock-desc {
+        display: none !important;
+      }
       ${s} .savane-vitrine-expand-panel.is-moodboard-layout .savane-vitrine-dock-zone-badges {
-        margin: 0;
+        margin: 2px 0 5px;
         padding: 0;
       }
       ${s} .savane-vitrine-expand-panel.is-moodboard-layout .savane-vitrine-dock-zone-badges .catalog-card-badge-row {
@@ -3371,17 +3402,6 @@ export function buildSavaneVitrineCss() {
         min-height: 1.2rem;
         font-size: 0.55rem;
         padding: 1px 5px;
-      }
-      ${s} .savane-vitrine-expand-panel.is-moodboard-layout .savane-vitrine-dock-desc {
-        display: block;
-        margin: 2px 0 3px;
-        min-height: 0;
-        font-size: 0.64rem;
-        line-height: 1.25;
-        color: var(--muted);
-      }
-      ${s} .savane-vitrine-expand-panel.is-moodboard-layout .savane-vitrine-dock-desc:empty {
-        display: none;
       }
       ${s} .savane-vitrine-expand-panel.is-moodboard-layout .savane-vitrine-dock-zone-shop {
         display: flex;
@@ -4630,6 +4650,20 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       return wrap.innerHTML;
     }
 
+    function savaneVitrineSyncExpandAsideDom() {
+      const badges = document.getElementById('savane-vitrine-expand-badges');
+      const copyZone = document.querySelector(
+        '#savane-vitrine-expand-aside .savane-vitrine-dock-zone-copy',
+      );
+      const head = copyZone?.querySelector('.savane-vitrine-dock-copy-head');
+      const moodLayout = document
+        .querySelector('.savane-vitrine-expand-panel')
+        ?.classList.contains('is-moodboard-layout');
+      if (!moodLayout || !badges || !copyZone || !head) return;
+      if (badges.parentElement !== copyZone) copyZone.appendChild(badges);
+      if (head.nextElementSibling !== badges) copyZone.insertBefore(badges, head.nextElementSibling);
+    }
+
     function savaneVitrineSyncDockCardDom() {
       const badges = document.getElementById('savane-vitrine-dock-badges');
       const badgesZone = badges?.closest('.savane-vitrine-dock-zone-badges');
@@ -5774,7 +5808,10 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       document
         .querySelector('.savane-vitrine-expand-panel')
         ?.classList.toggle('is-moodboard-layout', savaneVitrineMoodboardOpen);
-      if (savaneVitrineMoodboardOpen) savaneVitrineArmExpandPanelClickGuard();
+      if (savaneVitrineMoodboardOpen) {
+        savaneVitrineSyncExpandAsideDom();
+        savaneVitrineArmExpandPanelClickGuard();
+      }
     }
 
     function savaneVitrineMoodboardIsVisible() {
@@ -5978,17 +6015,25 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         subEl.textContent = showSubRef ? 'Ref. ' + fab : '';
         subEl.hidden = !showSubRef;
       }
-      const descEl = document.getElementById('savane-vitrine-expand-desc');
-      if (descEl) {
-        const descBits = [];
-        if (item.acabamento_label) descBits.push(String(item.acabamento_label).trim());
-        if (item.textura_label && item.textura_label !== item.acabamento_label) {
-          descBits.push(String(item.textura_label).trim());
-        }
-        descEl.textContent = descBits.join(' · ');
-      }
       const badgesEl = document.getElementById('savane-vitrine-expand-badges');
       if (badgesEl) badgesEl.innerHTML = badges || '';
+      const descEl = document.getElementById('savane-vitrine-expand-desc');
+      const moodAside = savaneVitrineMoodboardOpen || savaneVitrineMoodboardIsVisible();
+      if (descEl) {
+        if (moodAside) {
+          descEl.textContent = '';
+          descEl.hidden = true;
+        } else {
+          descEl.hidden = false;
+          const descBits = [];
+          if (item.acabamento_label) descBits.push(String(item.acabamento_label).trim());
+          if (item.textura_label && item.textura_label !== item.acabamento_label) {
+            descBits.push(String(item.textura_label).trim());
+          }
+          descEl.textContent = descBits.join(' · ');
+        }
+      }
+      savaneVitrineSyncExpandAsideDom();
       const leanEl = document.getElementById('savane-vitrine-expand-lean-line');
       if (leanEl) {
         if (badges) {
@@ -7111,6 +7156,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
     savaneVitrineSetVoilaPending(false);
     savaneVitrineSetFormatRollUi(false);
     savaneVitrineFormatNavBusy = false;
+    savaneVitrineResolveInitialReveal();
     const keys = savaneVitrineLastFormatoKeys;
     const chainTurbo = savaneVitrineFormatBurstTurbo;
     savaneVitrineFormatBurstTurbo = false;
@@ -9674,6 +9720,47 @@ export function buildSavaneVitrineClientJs(opts = {}) {
 
     let savaneVitrinePendingGridAfterFormat = false;
     let savaneVitrineBooted = false;
+    let savaneVitrineInitialRevealStarted = false;
+    let savaneVitrineInitialRevealDone = false;
+    let savaneVitrineInitialRevealResolve = null;
+    const savaneVitrineInitialRevealPromise = new Promise((resolve) => {
+      savaneVitrineInitialRevealResolve = resolve;
+    });
+
+    function savaneVitrineResolveInitialReveal() {
+      if (savaneVitrineInitialRevealDone) return;
+      savaneVitrineInitialRevealDone = true;
+      savaneVitrineInitialRevealResolve?.();
+    }
+
+    function savaneVitrineKickInitialReveal() {
+      if (savaneVitrineInitialRevealStarted) return;
+      savaneVitrineInitialRevealStarted = true;
+      if (
+        savaneVitrineIsDesktopVitrine() ||
+        savaneVitrineUiMode === 'classic' ||
+        !savaneVitrineLastFormatoKeys.length
+      ) {
+        savaneVitrineResolveInitialReveal();
+        return;
+      }
+      const keys = savaneVitrineLastFormatoKeys;
+      const idx = Math.max(0, keys.indexOf(savaneVitrineFormatoFilter));
+      savaneVitrineSetVoilaPending(true);
+      savaneVitrineFormatCurtainEngage();
+      savaneVitrineFormatCurtainCommitIdx = idx;
+      void savaneVitrineRunFormatCurtainPipeline().catch(() => {
+        savaneVitrineFormatCurtainDisengage();
+        savaneVitrineSetVoilaPending(false);
+        savaneVitrineResolveInitialReveal();
+      });
+    }
+
+    window.savaneVitrineWhenBootFrameReady = function savaneVitrineWhenBootFrameReady() {
+      if (savaneVitrineInitialRevealDone) return Promise.resolve();
+      savaneVitrineKickInitialReveal();
+      return savaneVitrineInitialRevealPromise;
+    };
     let savaneVitrineKeyboardBound = false;
     let savaneVitrineQtyTypeBuffer = '';
     let savaneVitrineQtyTypeTimer = null;
@@ -10012,6 +10099,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       savaneVitrineSyncDesktopUiClass();
       savaneVitrineBootstrapMobileSearch();
       savaneVitrineApplyFilters(document.getElementById('search')?.value || '');
+      savaneVitrineKickInitialReveal();
       if (!window.__savaneVitrineSwRegistered) {
         window.__savaneVitrineSwRegistered = true;
         savaneVitrineRegisterServiceWorker();
