@@ -1,5 +1,5 @@
 /**
- * HTML + JS cliente — filtros Savane (menu hambúrguer + sidebar; desktop hover / mobile toque).
+ * HTML + JS cliente — filtros Savane (menu hambúrguer + sidebar; desktop hover nos filtros, regime só clique).
  */
 import { B2B_FACET_FILTER_SKINS } from './savaneBrand.mjs';
 
@@ -665,16 +665,9 @@ export function buildSavaneFilterClientJs(meta, copy) {
     }
     function savaneFilterHoverDesktopGroup(group) {
       if (savaneFilterMediaMobile()) return;
-      if (group === 'clear' || group === 'tour') {
+      // Regime especial: só abre com clique (dialog), nunca ao passar o mouse.
+      if (group === 'clear' || group === 'tour' || group === 'regime') {
         document.getElementById('savane-filter-sidebar')?.classList.remove('is-level2-open');
-        return;
-      }
-      if (group === 'regime') {
-        if (document.documentElement.getAttribute('data-savane-layout') === 'vitrine') {
-          if (typeof openRegimeDialog === 'function') openRegimeDialog('edit');
-        } else {
-          savaneFilterOpenDesktop(group);
-        }
         return;
       }
       if (group === 'desconto') {
