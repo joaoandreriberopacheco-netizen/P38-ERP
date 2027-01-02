@@ -5,6 +5,8 @@ import path from 'node:path';
 import {
   extractImagensFromSavane,
   savaneAmbientImageUrl,
+  savaneAmbienteUrlRejected,
+  savanePickBestAmbienteUrl,
   savaneProdutoPageUrl,
   savaneUrlLooksAmbiente,
 } from '../lib/savaneCatalog.mjs';
@@ -39,6 +41,27 @@ assert.equal(
   ),
   true,
 );
+
+assert.equal(savaneAmbienteUrlRejected('https://x/no-image-pagina.jpg'), true);
+assert.equal(
+  savaneAmbienteUrlRejected(
+    'https://www.savane.com.br/public/images/products/ambients/1-2bfa474e5f.png',
+  ),
+  true,
+);
+
+const grigioPick = savanePickBestAmbienteUrl(
+  { titulo: 'Terrazzine Grigio', imagem_url: 'https://x/4a4800085ea65ffb26050b9f54a09342_original.jpg' },
+  [
+    'https://www.savane.com.br/public/images/products/ambients/terrazzo-grafite-2af6064fd9.png',
+    'https://www.savane.com.br/public/images/products/ambients/677ae2b53c981837f8589d3ad81df6dd_original.jpg',
+  ],
+);
+assert.equal(
+  grigioPick,
+  'https://www.savane.com.br/public/images/products/ambients/677ae2b53c981837f8589d3ad81df6dd_original.jpg',
+);
+
 
 const galAmbInFaces = extractImagensFromSavane({
   imagem_url: 'https://example.com/face1.jpg',
