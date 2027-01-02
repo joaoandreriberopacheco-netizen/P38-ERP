@@ -174,6 +174,10 @@ export function applyCatalogVitrineLayoutCfg(cfg) {
     next.likeKey = 'savane-vitrine-likes-v1';
     next.likesInSidebar = true;
   }
+  if (cfg.skin === 'cejatel') {
+    next.likeKey = 'cejatel-vitrine-likes-v1';
+    next.likesInSidebar = true;
+  }
   return next;
 }
 
