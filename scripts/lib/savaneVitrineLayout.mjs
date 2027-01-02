@@ -2172,6 +2172,10 @@ export function buildSavaneVitrineCss() {
     ${s} .savane-vitrine-mount.is-grid-view .savane-like-btn--stage-float {
       display: none !important;
     }
+    html.savane-vitrine-desktop-ui[data-savane-layout="vitrine"] ${s} .savane-like-btn.savane-like-btn--stage-float {
+      right: calc(var(--vitrine-sacred-rail, 5.35rem) + clamp(8px, 1vw, 14px));
+      z-index: 320;
+    }
     ${s} .savane-vitrine-expand-head-actions .savane-like-btn {
       width: 40px;
       height: 40px;
