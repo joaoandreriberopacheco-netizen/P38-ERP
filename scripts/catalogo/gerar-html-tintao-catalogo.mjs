@@ -7604,17 +7604,36 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       }
       return renderPedidoCard(rowData, opts);
     }
+    function renderPedidoCardThumbSlot(item, imgSrc, forPdf, thumbs) {
+      if (forPdf) return pedidoPdfThumbSlotHtml(imgSrc);
+      const fmt = item ? catalogThumbFormatForItem(item) : { cls: '', style: '' };
+      const fmtRaw = item ? catalogFormatoRawFromItem(item) : '';
+      if (!imgSrc) {
+        return (
+          '<span class="pedido-card-thumb pedido-card-thumb-empty thumb-window-slot' +
+          fmt.cls +
+          '"' +
+          fmt.style +
+          ' aria-hidden="true">—</span>'
+        );
+      }
+      return (
+        '<span class="thumb-window-slot pedido-card-thumb-wrap' +
+        fmt.cls +
+        '"' +
+        fmt.style +
+        ' data-catalog-fmt="' +
+        esc(fmtRaw) +
+        '"><img class="pedido-card-thumb" src="' +
+        esc(imgSrc) +
+        '" alt="" loading="lazy" /></span>'
+      );
+    }
     function renderPedidoCard({ item, qty, marked, img, titulo, m2unit, m2tot, pesoUnit, pesoTot, cxTot, cxpl, sub }, opts) {
       const forPdf = opts && opts.pdf;
       const thumbs = opts && opts.thumbs;
       const imgSrc = forPdf ? (pdfImgSrcForPrint(img, thumbs, item) || '') : img;
-      const thumb = forPdf
-        ? pedidoPdfThumbSlotHtml(imgSrc)
-        : imgSrc
-          ? '<span class="thumb-window-slot pedido-card-thumb-wrap"><img class="pedido-card-thumb" src="' +
-            esc(imgSrc) +
-            '" alt="" loading="lazy" /></span>'
-          : '<span class="pedido-card-thumb pedido-card-thumb-empty thumb-window-slot" aria-hidden="true">—</span>';
+      const thumb = renderPedidoCardThumbSlot(item, imgSrc || img, forPdf, thumbs);
       const row1 = renderPedidoCardRow1({ thumb, titulo, item, qty, marked, m2tot, sub });
       const precoOpts = forPdf ? { pdf: true } : null;
       const cardClass = 'pedido-card' + (forPdf ? ' pedido-card-pdf' : '');
