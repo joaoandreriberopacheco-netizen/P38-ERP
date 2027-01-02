@@ -6562,6 +6562,44 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       if (hero) hero.src = url;
     }
 
+    function savaneVitrineMoodFaceThumbsHtml(item, fmtKey, fmtMeta, activeUrl) {
+      const urls = [];
+      const seen = new Set();
+      savaneVitrineFaceUrls(item).forEach((raw) => {
+        if (!savaneVitrineIsSelectableFaceUrl(item, raw)) return;
+        const u = String(raw || '').trim();
+        if (!u || seen.has(u)) return;
+        seen.add(u);
+        urls.push(u);
+      });
+      if (urls.length <= 1) return '';
+      const plankWide = savaneVitrineMoodIsPlankWide(fmtMeta, fmtKey);
+      const aspectStyle =
+        plankWide && fmtMeta?.aspect
+          ? ' style="--mood-thumb-aspect:' + fmtMeta.aspect + '"'
+          : '';
+      const active = String(activeUrl || '').trim();
+      let html =
+        '<div class="savane-vitrine-mood-faces" role="list" aria-label="Miniaturas das faces">';
+      urls.forEach((url) => {
+        const isOn = url === active ? ' is-active' : '';
+        const plankCls = plankWide ? ' is-plank-thumb' : '';
+        html +=
+          '<button type="button" class="savane-vitrine-mood-face-thumb' +
+          isOn +
+          plankCls +
+          '"' +
+          aspectStyle +
+          ' data-url="' +
+          esc(url) +
+          '" role="listitem" aria-label="Selecionar face"><img src="' +
+          esc(url) +
+          '" alt="" loading="lazy" decoding="async" /></button>';
+      });
+      html += '</div>';
+      return html;
+    }
+
     function savaneVitrineRenderMoodboard(item) {
       const board = document.getElementById('savane-vitrine-moodboard');
       const stage = document.getElementById('savane-vitrine-expand-stage');
@@ -6613,8 +6651,11 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         '<div class="savane-vitrine-mood-slot is-texture" data-slot="texture" aria-hidden="true"><img src="' +
         esc(texture) +
         '" alt="" loading="lazy" decoding="async" /></div>' +
+        savaneVitrineMoodFaceThumbsHtml(item, fmtKey, fmtMeta, main) +
         '</div>';
       savaneVitrineSyncMoodPieceTurn(board.querySelector('.savane-vitrine-mood-slot.is-piece'), fmtKey);
+      savaneVitrineSyncMoodFaceThumbFits(board, fmtKey);
+      savaneVitrineMoodSyncPieceImg(main);
       savaneVitrineRenderPaletteColors(item);
       savaneVitrineSetMoodboardVisible(savaneVitrineMoodboardOpen);
     }
@@ -6821,6 +6862,12 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         if (ambSlot?.dataset.ambienteUrl) {
           e.preventDefault();
           savaneVitrineOpenAmbienteZoom(ambSlot.dataset.ambienteUrl);
+          return;
+        }
+        const faceThumb = e.target.closest('.savane-vitrine-mood-face-thumb[data-url]');
+        if (faceThumb?.dataset.url) {
+          e.preventDefault();
+          savaneVitrineMoodSelectFace(faceThumb.dataset.url);
           return;
         }
         const step = e.target.closest('[data-expand-delta]');

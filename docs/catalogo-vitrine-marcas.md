@@ -61,3 +61,14 @@ Visibilidade recomendada: **privado** (login Grok Build), igual ao catálogo B2B
 Regenerar HTML antes de publicar: `npm run catalogo:html-todos-vitrine` (ou por marca). Commit + push na `main`.
 
 Na **vitrine** (ex.: `catalogo-savane-vitrine-p38`), o FAB no cabeçalho alterna três modos na **mesma URL**: **vitrine** (carrossel), **galeria** (grelha) e **detalhes** (lista acordeão — o mesmo conteúdo que o HTML clássico em `catalogo-savane-p38`). No deploy só-clássico, o link **Modo vitrine** abre a vitrine.
+
+## Casca Savane (referência única de layout)
+
+O que **não muda** entre marcas (motor `savaneVitrineLayout.mjs` + CSS de paridade B2B):
+
+- Carrossel, cortina entre formatos, mood board (peça + ambiente + textura + **faixa de miniaturas das faces**), filmstrip, dock, curtidas, lupa, filtros facetados.
+- Ordem e estrutura dos **cards** no pedido / modo detalhes (`buildB2bSavaneParityLayoutCss` + `buildB2bRichCatalogUiCss`).
+
+O que **muda por marca**: logo, cores (`--accent`), tipografia de título, fotos, nomes, JSON de classificação, `thumb-trim` no deploy.
+
+**Cejatel vitrine** foi a primeira réplica completa desta casca (`vitrineBootSplash`, `likeKey`, trim de thumbs, `index.html` para Grok Build). Outras marcas facet devem seguir o mesmo checklist antes do deploy.
