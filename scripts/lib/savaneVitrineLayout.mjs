@@ -4392,6 +4392,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       tapTarget: null,
       startedOnStage: false,
       startedOnPiece: false,
+      formatOnly: false,
     };
     const SAVANE_VITRINE_SNAP_MS = ${VITRINE_SNAP_MS};
     const SAVANE_VITRINE_EASE = '${VITRINE_EASE}';
@@ -9762,6 +9763,7 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         savaneVitrineDrag.dy = 0;
         savaneVitrineDrag.velSamples = [];
         savaneVitrineDrag.tapTarget = null;
+        savaneVitrineDrag.formatOnly = false;
         document.getElementById('savane-vitrine-stage')?.classList.remove('is-dragging', 'is-drag-v');
         return;
       }
@@ -9854,6 +9856,26 @@ export function buildSavaneVitrineClientJs(opts = {}) {
       savaneVitrineDrag.velSamples = [];
       savaneVitrineDrag.startedOnStage = false;
       savaneVitrineDrag.startedOnPiece = false;
+      savaneVitrineDrag.formatOnly = false;
+    }
+
+    function savaneVitrineGestureArmPointerDown() {
+      if (savaneVitrineFormatApplyTimer) {
+        savaneVitrineCancelFormatApplyHold();
+        savaneVitrineSetFormatRollUi(true);
+      }
+      if (savaneVitrineFormatRollAnim || savaneVitrineRollSnapTimer) {
+        savaneVitrineVDragBias = savaneVitrineInterruptFormatRoll();
+      } else {
+        savaneVitrineCancelFormatRollSnap(true);
+        savaneVitrineVDragBias = 0;
+      }
+      if (savaneVitrineHSnapAnim || savaneVitrineHSnapTimer) {
+        savaneVitrineHDragBias = savaneVitrineInterruptHSnap();
+      } else {
+        savaneVitrineCancelHSnap(true);
+        savaneVitrineHDragBias = 0;
+      }
     }
 
     function savaneVitrineGestureSurfaceActive() {
@@ -9896,8 +9918,8 @@ export function buildSavaneVitrineClientJs(opts = {}) {
     function savaneVitrineBindStageGestures() {
       const shell = document.getElementById('app-shell');
       const stage = document.getElementById('savane-vitrine-stage');
-      if (!shell || !stage || shell.dataset.vitrineGesturesBound) return;
-      shell.dataset.vitrineGesturesBound = '1';
+      if (!shell || !stage || stage.dataset.gesturesBound) return;
+      stage.dataset.gesturesBound = '1';
       const stageLike = document.getElementById('savane-vitrine-stage-like');
       if (stageLike && !stageLike.dataset.bound) {
         stageLike.dataset.bound = '1';
@@ -9912,28 +9934,13 @@ export function buildSavaneVitrineClientJs(opts = {}) {
           savaneVitrineSyncLikeBtn(stageLike, cod);
         });
       }
-      const onDown = (e) => {
+      const stageDown = (e) => {
         if (!savaneVitrineGestureSurfaceActive()) return;
-        if (savaneVitrineGestureIgnoreTarget(e.target)) return;
         if (e.target.closest('.savane-vitrine-nav')) return;
         if (e.target.closest('.savane-like-btn--stage-float')) return;
-        if (savaneVitrineFormatApplyTimer) {
-          savaneVitrineCancelFormatApplyHold();
-          savaneVitrineSetFormatRollUi(true);
-        }
-        if (savaneVitrineFormatRollAnim || savaneVitrineRollSnapTimer) {
-          savaneVitrineVDragBias = savaneVitrineInterruptFormatRoll();
-        } else {
-          savaneVitrineCancelFormatRollSnap(true);
-          savaneVitrineVDragBias = 0;
-        }
-        if (savaneVitrineHSnapAnim || savaneVitrineHSnapTimer) {
-          savaneVitrineHDragBias = savaneVitrineInterruptHSnap();
-        } else {
-          savaneVitrineCancelHSnap(true);
-          savaneVitrineHDragBias = 0;
-        }
+        savaneVitrineGestureArmPointerDown();
         savaneVitrineDrag.active = true;
+        savaneVitrineDrag.formatOnly = false;
         savaneVitrineDrag.mode = '';
         savaneVitrineDrag.x0 = e.clientX;
         savaneVitrineDrag.y0 = e.clientY;
@@ -9942,56 +9949,104 @@ export function buildSavaneVitrineClientJs(opts = {}) {
         savaneVitrineDrag.pointerId = e.pointerId;
         savaneVitrineDrag.velSamples = [{ t: Date.now(), x: e.clientX, y: e.clientY }];
         savaneVitrineDrag.tapTarget = e.target;
-        savaneVitrineDrag.startedOnStage = !!e.target.closest('#savane-vitrine-stage');
+        savaneVitrineDrag.startedOnStage = true;
         savaneVitrineDrag.startedOnPiece = savaneVitrineGestureOnCeramicPiece(e.target);
       };
-      const onMove = (e) => {
-        if (!savaneVitrineDrag.active) return;
+      const stageMove = (e) => {
+        if (!savaneVitrineDrag.active || savaneVitrineDrag.formatOnly) return;
+        if (savaneVitrineDrag.pointerId != null && e.pointerId !== savaneVitrineDrag.pointerId) return;
         savaneVitrineVelPush(e.clientX, e.clientY);
         const dx = e.clientX - savaneVitrineDrag.x0;
         const dy = e.clientY - savaneVitrineDrag.y0;
         if (!savaneVitrineDrag.mode) {
           if (Math.abs(dx) < SAVANE_VITRINE_GESTURE_LOCK && Math.abs(dy) < SAVANE_VITRINE_GESTURE_LOCK) return;
-          const formatV = savaneVitrineFormatVerticalEnabled();
-          const inModelBand = savaneVitrineDrag.startedOnStage;
-          if (!inModelBand) {
-            if (!formatV || Math.abs(dy) < SAVANE_VITRINE_GESTURE_LOCK) {
-              savaneVitrineDrag.active = false;
-              return;
-            }
-            if (Math.abs(dy) < Math.abs(dx) * 0.5) {
-              savaneVitrineDrag.active = false;
-              return;
-            }
-            savaneVitrineDrag.mode = 'v';
-          } else {
-            const desk = savaneVitrineIsDesktopVitrine();
-            const ax = Math.abs(dx) * (desk ? 1.55 : 1.05);
-            const ay = Math.abs(dy) * (desk ? 1.0 : 1.24);
-            const wantVertical = ax <= ay && formatV;
-            savaneVitrineDrag.mode = wantVertical ? 'v' : 'h';
-          }
+          const desk = savaneVitrineIsDesktopVitrine();
+          const ax = Math.abs(dx) * (desk ? 1.65 : 1.12);
+          const ay = Math.abs(dy) * (desk ? 0.95 : 1.28);
+          const wantVertical = ax <= ay && savaneVitrineFormatVerticalEnabled();
+          savaneVitrineDrag.mode = wantVertical ? 'v' : 'h';
           try {
-            shell.setPointerCapture(e.pointerId);
+            stage.setPointerCapture(e.pointerId);
           } catch (_) {}
         }
         savaneVitrineDrag.dx = dx;
         savaneVitrineDrag.dy = dy;
         savaneVitrineApplyDragVisuals();
       };
-      const onUp = (e) => {
-        if (!savaneVitrineDrag.active) return;
+      const stageUp = (e) => {
+        if (!savaneVitrineDrag.active || savaneVitrineDrag.formatOnly) return;
+        if (savaneVitrineDrag.pointerId != null && e.pointerId !== savaneVitrineDrag.pointerId) return;
         savaneVitrineDrag.dx = e.clientX - savaneVitrineDrag.x0;
         savaneVitrineDrag.dy = e.clientY - savaneVitrineDrag.y0;
         try {
-          shell.releasePointerCapture(e.pointerId);
+          stage.releasePointerCapture(e.pointerId);
         } catch (_) {}
         savaneVitrineEndDrag(e.target);
       };
-      shell.addEventListener('pointerdown', onDown, { capture: true });
-      shell.addEventListener('pointermove', onMove);
-      shell.addEventListener('pointerup', onUp);
-      shell.addEventListener('pointercancel', onUp);
+      stage.addEventListener('pointerdown', stageDown, { capture: true });
+      stage.addEventListener('pointermove', stageMove);
+      stage.addEventListener('pointerup', stageUp);
+      stage.addEventListener('pointercancel', stageUp);
+
+      if (!shell.dataset.vitrineFormatGesturesBound) {
+        shell.dataset.vitrineFormatGesturesBound = '1';
+        const formatDown = (e) => {
+          if (!savaneVitrineGestureSurfaceActive()) return;
+          if (e.target.closest('#savane-vitrine-stage')) return;
+          if (savaneVitrineGestureIgnoreTarget(e.target)) return;
+          if (!savaneVitrineFormatVerticalEnabled()) return;
+          savaneVitrineGestureArmPointerDown();
+          savaneVitrineDrag.active = true;
+          savaneVitrineDrag.formatOnly = true;
+          savaneVitrineDrag.mode = '';
+          savaneVitrineDrag.x0 = e.clientX;
+          savaneVitrineDrag.y0 = e.clientY;
+          savaneVitrineDrag.dx = 0;
+          savaneVitrineDrag.dy = 0;
+          savaneVitrineDrag.pointerId = e.pointerId;
+          savaneVitrineDrag.velSamples = [{ t: Date.now(), x: e.clientX, y: e.clientY }];
+          savaneVitrineDrag.tapTarget = e.target;
+          savaneVitrineDrag.startedOnStage = false;
+          savaneVitrineDrag.startedOnPiece = false;
+        };
+        const formatMove = (e) => {
+          if (!savaneVitrineDrag.active || !savaneVitrineDrag.formatOnly) return;
+          if (savaneVitrineDrag.pointerId != null && e.pointerId !== savaneVitrineDrag.pointerId) return;
+          savaneVitrineVelPush(e.clientX, e.clientY);
+          const dx = e.clientX - savaneVitrineDrag.x0;
+          const dy = e.clientY - savaneVitrineDrag.y0;
+          if (!savaneVitrineDrag.mode) {
+            if (Math.abs(dx) < SAVANE_VITRINE_GESTURE_LOCK && Math.abs(dy) < SAVANE_VITRINE_GESTURE_LOCK) return;
+            if (Math.abs(dy) < Math.abs(dx) * 0.55) {
+              savaneVitrineDrag.active = false;
+              savaneVitrineDrag.formatOnly = false;
+              return;
+            }
+            savaneVitrineDrag.mode = 'v';
+            try {
+              shell.setPointerCapture(e.pointerId);
+            } catch (_) {}
+          }
+          savaneVitrineDrag.dx = dx;
+          savaneVitrineDrag.dy = dy;
+          savaneVitrineApplyDragVisuals();
+        };
+        const formatUp = (e) => {
+          if (!savaneVitrineDrag.active || !savaneVitrineDrag.formatOnly) return;
+          if (savaneVitrineDrag.pointerId != null && e.pointerId !== savaneVitrineDrag.pointerId) return;
+          savaneVitrineDrag.dx = e.clientX - savaneVitrineDrag.x0;
+          savaneVitrineDrag.dy = e.clientY - savaneVitrineDrag.y0;
+          try {
+            shell.releasePointerCapture(e.pointerId);
+          } catch (_) {}
+          savaneVitrineEndDrag(e.target);
+        };
+        shell.addEventListener('pointerdown', formatDown, { capture: true });
+        shell.addEventListener('pointermove', formatMove);
+        shell.addEventListener('pointerup', formatUp);
+        shell.addEventListener('pointercancel', formatUp);
+      }
+
       shell.addEventListener(
         'wheel',
         (e) => {
