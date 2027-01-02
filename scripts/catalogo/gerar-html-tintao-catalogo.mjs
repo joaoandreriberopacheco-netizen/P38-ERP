@@ -591,6 +591,7 @@ async function enrichCejatelVitrineThumbTrim(itens, deployDir, cfg = CFG) {
   const urls = pending.map(firstCatalogImageUrl).filter(Boolean);
   console.error(`Cejatel vitrine — recorte nos cards (${urls.length} fotos, sombra sem moldura)…`);
   const trimMap = await buildThumbTrimFileMap(urls, deployDir, {
+    cacheKeySuffix: ':card-shadow-pad-v1',
     onProgress: (done, total) => {
       if (total > 0 && (done === total || done % 40 === 0)) {
         console.error(`  recorte ${done}/${total}`);
@@ -997,7 +998,7 @@ async function enrichFormigresVitrineRulerThumbTrim(itens, deployDir) {
   );
   const trimMap = await buildThumbTrimFileMap(urls, deployDir, {
     trimFn: trimThumbForVitrineKnockout,
-    cacheKeySuffix: ':vitrine-knockout-v2',
+    cacheKeySuffix: ':vitrine-knockout-v3',
   });
   const out = (itens || []).map((item) => {
     if (!pick(item)) return item;
