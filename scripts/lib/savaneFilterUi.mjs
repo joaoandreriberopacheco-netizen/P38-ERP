@@ -296,7 +296,8 @@ export function buildSavaneFilterClientJs(meta, copy) {
       return savaneFilterFormato.size + savaneFilterLinha.size + savaneFilterTextura.size + savaneFilterUso.size;
     }
     function savaneFilterAnyActive() {
-      return savaneFilterActiveCount() > 0;
+      const likesOn = typeof filterLikesOnly !== 'undefined' && filterLikesOnly;
+      return savaneFilterActiveCount() > 0 || likesOn;
     }
     const B2B_FACET_FILTER_SKINS = ${JSON.stringify(B2B_FACET_FILTER_SKINS_JS)};
     function b2bFacetFiltersEnabled() {
@@ -880,6 +881,7 @@ export function buildSavaneFilterClientJs(meta, copy) {
       savaneFilterLinha.clear();
       savaneFilterTextura.clear();
       savaneFilterUso.clear();
+      if (typeof filterLikesOnly !== 'undefined') filterLikesOnly = false;
       savaneFilterSyncPanelUi(savaneFilterOpenGroup);
       savaneFilterUpdateRailState();
       savaneFilterUpdateSidebarSummary();

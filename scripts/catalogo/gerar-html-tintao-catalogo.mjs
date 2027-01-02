@@ -5643,23 +5643,13 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
       else likeSet.add(c);
       saveLikes();
       syncLikeUi(c);
-      if (filterLikesOnly) {
-        if (typeof savaneVitrineApplyFilters === 'function') {
-          savaneVitrineApplyFilters(document.getElementById('search')?.value || '');
-        } else {
-          applySearch(document.getElementById('search')?.value || '');
-        }
-      }
+      if (filterLikesOnly) applySearch(document.getElementById('search')?.value || '');
       if (typeof savaneFilterUpdateRailState === 'function') savaneFilterUpdateRailState();
     }
     function toggleFilterLikesOnly() {
       if (!LIKES_ENABLED) return;
       filterLikesOnly = !filterLikesOnly;
-      if (typeof savaneVitrineApplyFilters === 'function') {
-        savaneVitrineApplyFilters(document.getElementById('search')?.value || '');
-      } else {
-        applySearch(document.getElementById('search')?.value || '');
-      }
+      applySearch(document.getElementById('search')?.value || '');
       if (typeof savaneFilterUpdateRailState === 'function') savaneFilterUpdateRailState();
     }
     let catalogConfirmResolver = null;
@@ -7397,7 +7387,13 @@ function buildHtml({ classif, itens, antLogoDataUri = '', brandLogoDataUri = '',
           const eff = item ? precoEfetivo(item.preco_m2) : null;
           showPreco = eff != null && eff >= filterPrecoMin && eff <= filterPrecoMax;
         }
-        const show = showQty && showTerm && showSuperficie && showPei && showPreco && showSavane && showGabriela;
+        const showLikes =
+          typeof filterLikesOnly === 'undefined' || !filterLikesOnly
+            ? true
+            : typeof isLiked === 'function'
+              ? isLiked(cod)
+              : true;
+        const show = showQty && showTerm && showSuperficie && showPei && showPreco && showSavane && showGabriela && showLikes;
         row.classList.toggle('hidden', !show);
         if (cod && !show) {
           document.querySelectorAll('.model-gemeas-detail[data-gemeas-for="' + cod + '"]').forEach((el) => el.classList.add('hidden'));
